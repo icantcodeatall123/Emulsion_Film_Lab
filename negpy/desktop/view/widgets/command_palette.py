@@ -256,7 +256,10 @@ def open_entry(window, entry: Entry) -> None:
             presets.preset_list.setCurrentItem(hits[0])
             presets.apply_btn.click()
         return
-    if not window.drawer.isVisible():
+    library_dock = getattr(window, "library_dock", None)
+    if library_dock is not None and library_dock.isAncestorOf(entry.target):
+        window.set_library_expanded(True)
+    elif not window.drawer.isVisible():
         window.toggle_controls_dock()
     show_page(entry)
     window.right_panel.reveal_widget(entry.target)

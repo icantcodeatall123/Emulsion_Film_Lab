@@ -387,6 +387,9 @@ class TutorialOverlay(QWidget):
         for dock in (getattr(self._win, "drawer", None), getattr(self._win, "library_dock", None)):
             if dock is not None and dock.isAncestorOf(target) and not dock.isVisible():
                 dock.show()
+        library_dock = getattr(self._win, "library_dock", None)
+        if library_dock is not None and library_dock.isAncestorOf(target):
+            self._win.set_library_expanded(True)
         parent: Optional[QWidget] = target
         while parent is not None:
             if (

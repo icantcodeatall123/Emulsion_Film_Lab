@@ -2,6 +2,10 @@ Emulsion Film Lab is a fork of NegPy, Copyright (c) marcinz606 and the NegPy con
 GNU General Public License v3.0. The fork keeps that license.
 https://github.com/marcinz606/NegPy
 
+The Rubik font in media/fonts is Copyright 2015 The Rubik Project Authors
+(https://github.com/googlefonts/rubik), licensed under the SIL Open Font License,
+Version 1.1 (https://scripts.sil.org/OFL).
+
 The IR dust reconstruction in negpy/features/retouch/logic.py ports algorithm
 concepts (continuous defect score, score-weighted multiscale reconstruction,
 original-floor writer rule, interior-radius routing with feathered compositing)

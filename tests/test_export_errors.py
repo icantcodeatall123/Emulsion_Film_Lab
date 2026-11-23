@@ -63,10 +63,10 @@ def test_show_library_raises_the_left_panel_when_the_library_has_one():
     win = SimpleNamespace(
         controller=SimpleNamespace(has_rolls=lambda: True),
         library_dock=dock,
-        _set_library_visible=lambda visible: calls.append(("visible", visible)),
+        set_library_expanded=lambda expanded: calls.append(("expanded", expanded)),
         right_panel=SimpleNamespace(show_tab_by_key=calls.append),
     )
 
     MainWindow.show_library(win)
 
-    assert calls == [("visible", True), "raise"]
+    assert calls == [("expanded", True), "raise"]

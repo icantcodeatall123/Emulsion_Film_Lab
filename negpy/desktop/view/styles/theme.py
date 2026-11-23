@@ -17,16 +17,16 @@ class ThemeConfig:
     # Chart axis and swatch captions only: the one size below the reading scale.
     font_size_micro: int = 9
 
-    # Colors. Surfaces, darkest first.
+    # Colors. Every surface is black: hover, selection and edges take tints of the warm accent, never a gray.
     # bg_dark is also the macOS window background (view/mac_window.py): an alternate theme updates that fix.
-    bg_dark: str = "#1E1E1E"
-    bg_panel: str = "#1E1E1E"
-    bg_input: str = "#171717"
-    bg_card: str = "#252525"
-    bg_header: str = "#2A2A2A"
-    bg_selected: str = "#383838"
-    bg_hover: str = "#3D3D3D"
-    bg_menu_selected: str = "#474747"
+    bg_dark: str = "#000000"
+    bg_panel: str = "#000000"
+    bg_input: str = "#000000"
+    bg_card: str = "#000000"
+    bg_header: str = "#000000"
+    bg_selected: str = "#2A1717"
+    bg_hover: str = "#1F1111"
+    bg_menu_selected: str = "#3A1F1F"
     # A checked toggle and a segmented control's current choice; also the Scan button's tint
     # while it cannot start or while it reads Stop.
     bg_checked: str = "#4B3535"
@@ -42,15 +42,15 @@ class ThemeConfig:
     mark_edited: str = "#C79A3A"
     # The canvas strip's job bar: the one warm red bright enough to read as progress.
     progress_fill: str = "#9C3B3B"
-    bg_accent_muted: str = "#2E2727"
-    border_input: str = "#2C2C2C"
-    border_primary: str = "#3A3A3A"
-    border_color: str = "#4A4A4A"
-    border_hover: str = "#575757"
-    # Keyboard focus: a neutral edge, as hover and the arrow-key row are neutral.
-    border_focus: str = "#8C8C8C"
-    border_indicator: str = "#636363"
-    slider_disabled: str = "#6A6A6A"
+    bg_accent_muted: str = "#221414"
+    border_input: str = "#2E1C1C"
+    border_primary: str = "#3A2424"
+    border_color: str = "#4A2C2C"
+    border_hover: str = "#6A3C3C"
+    # Keyboard focus: a lighter accent edge than hover and the arrow-key row.
+    border_focus: str = "#9A5A5A"
+    border_indicator: str = "#6A3C3C"
+    slider_disabled: str = "#4A3030"
     text_on_accent: str = "#FFFFFF"
     text_primary: str = "#E6E6E6"
     text_secondary: str = "#BDBDBD"
@@ -86,12 +86,12 @@ class ThemeConfig:
     surface_scrim: str = "rgba(5, 5, 5, 115)"
     surface_pill: str = "rgba(0, 0, 0, 140)"
     surface_reveal_flash: str = "rgba(138, 82, 82, 0.35)"  # border_checked_hover, faint
-    surface_hover_faint: str = "#0CFFFFFF"  # #AARRGGBB: QColor reads it, not rgba()
-    surface_overlay: str = "rgba(30,30,30,0.88)"
+    surface_hover_faint: str = "#14C25050"  # #AARRGGBB, a faint accent: QColor reads it, not rgba()
+    surface_overlay: str = "rgba(0,0,0,0.88)"
     # A card header over its chart: light enough for the chart to read through.
-    header_veil: str = "rgba(42,42,42,0.55)"
-    header_veil_hover: str = "rgba(56,56,56,0.62)"
-    surface_overlay_hover: str = "rgba(56,56,56,0.88)"
+    header_veil: str = "rgba(0,0,0,0.55)"
+    header_veil_hover: str = "rgba(40,20,20,0.62)"
+    surface_overlay_hover: str = "rgba(40,20,20,0.88)"
 
     # Font weight scale
     weight_regular: int = 400
@@ -122,7 +122,7 @@ class ThemeConfig:
     mode_e6: str = "#4FB0D8"
 
     # Canvas background swatches, equal CIE L* steps from black to white.
-    canvas_bg_black: str = "#070707"
+    canvas_bg_black: str = "#000000"
     canvas_bg_dark_grey: str = "#3A3A3A"
     canvas_bg_mid_grey: str = "#6F6F6F"
     canvas_bg_light_grey: str = "#AAAAAA"

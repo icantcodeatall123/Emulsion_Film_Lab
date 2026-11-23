@@ -36,8 +36,16 @@ from negpy.desktop.view.confirm import (
 from negpy.desktop.view.widgets.file_dialogs import last_open_folder
 from negpy.desktop.view.widgets.rename_roll_dialog import RenameRollDialog
 from negpy.desktop.view.keyboard_shortcuts import _unload_all, remove_missing_frames, reset_open_roll, restore_removed_frames
-from negpy.desktop.view.shortcut_registry import label_with_shortcut
-from negpy.desktop.view.styles.templates import TOOLBAR_BUTTON_HEIGHT, TOOLBAR_ICON_SIZE, hint_label, labeled_action, wrap_tooltip
+from negpy.desktop.view.shortcut_registry import label_with_shortcut, tooltip_with_shortcut
+from negpy.desktop.view.styles.templates import (
+    ICON_BUTTON_WIDTH,
+    TOOLBAR_BUTTON_HEIGHT,
+    TOOLBAR_ICON_SIZE,
+    hint_label,
+    labeled_action,
+    tool_toggle,
+    wrap_tooltip,
+)
 from negpy.desktop.view.widgets.flat_rows import ICON, more_press, more_rect, paint_fill, paint_more, paint_pill, two_line_rects
 from negpy.desktop.view.widgets.sort_button import SortButton
 from negpy.desktop.view.styles.theme import THEME
@@ -61,6 +69,9 @@ from negpy.services.assets.triplets import applied_triplets
 from negpy.services.assets.presets import is_valid_preset_name
 from negpy.services.assets.gear import GearProfiles
 from negpy.features.process.models import ProcessMode
+
+_STARTS_WITH_KEY = "library_filter_starts_with"
+_STARTS_WITH_TIP = tr("Starts With: show only the rolls whose name starts with the filter text, such as S -")
 
 # What Delete loses: the whole roll record. A frame's shared edit is per file and stays; an edit made
 # only in the roll has no other way back. A deleted folder roll's folder is dismissed, so Refresh skips it.
@@ -304,6 +315,11 @@ class LibraryTree(QWidget):
         self.filter_input.setFixedHeight(TOOLBAR_BUTTON_HEIGHT)
         self.filter_input.setMinimumWidth(40)
         self.filter_input.textChanged.connect(lambda _text: self._apply_filter())
+        self.starts_with_btn = tool_toggle("mdi6.format-letter-starts-with", "", "")
+        self.starts_with_btn.setToolTip(tooltip_with_shortcut(_STARTS_WITH_TIP, "library_filter_starts_with"))
+        self.starts_with_btn.setFixedSize(ICON_BUTTON_WIDTH, TOOLBAR_BUTTON_HEIGHT)
+        self.starts_with_btn.setChecked(bool(self.repo.get_global_setting(_STARTS_WITH_KEY, False)))
+        self.starts_with_btn.toggled.connect(self._on_starts_with_toggled)
 
         self.sort_btn = SortButton((("name", tr("Name")), ("date", tr("Date"))), tr("Sort the roll list"))
         self.sort_btn.order_selected.connect(lambda order: self.set_sort(order, self._sort_descending, save=True))
@@ -355,6 +371,7 @@ class LibraryTree(QWidget):
         toolbar.setContentsMargins(0, 0, 0, 0)
         toolbar.setSpacing(THEME.space_sm)
         toolbar.addWidget(self.filter_input, 1)
+        toolbar.addWidget(self.starts_with_btn)
         for btn in (self.sort_btn, self.import_btn, self.more_btn):
             toolbar.addWidget(btn)
         layout.addLayout(toolbar)
@@ -849,13 +866,25 @@ class LibraryTree(QWidget):
         item.setData(0, _DETAIL_ROLE, " · ".join(parts))
         item.setData(0, _DOT_ROLE, color)
 
+    def _on_starts_with_toggled(self, checked: bool) -> None:
+        self.repo.save_global_setting(_STARTS_WITH_KEY, checked)
+        self._apply_filter()
+
     def _apply_filter(self) -> None:
-        """Hide the rolls the filter box rules out, a folder row with them, and say how many show."""
+        """Hide the rolls the filter box rules out, a folder row with them, and say how many show.
+        Starts With matches the start of the roll name only; otherwise the text can be anywhere in
+        the name or the line under it."""
         needle = self.filter_input.text().strip().casefold()
+        starts_with = self.starts_with_btn.isChecked()
         shown = 0
         rolls_ = self._roll_items()
         for item in rolls_:
-            visible = not needle or needle in f"{item.text(0)} {item.data(0, _DETAIL_ROLE) or ''}".casefold()
+            if not needle:
+                visible = True
+            elif starts_with:
+                visible = item.text(0).casefold().startswith(needle)
+            else:
+                visible = needle in f"{item.text(0)} {item.data(0, _DETAIL_ROLE) or ''}".casefold()
             item.setHidden(not visible)
             shown += visible
         for item in reversed(self._folder_items()):

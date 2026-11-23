@@ -334,6 +334,11 @@ def main() -> None:
             QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontCreateNativeWidgetSiblings)
 
         qInstallMessageHandler(_filter_qt_messages)
+        if sys.platform == "win32" and not os.environ.get("QT_QPA_PLATFORM"):
+            # The DirectWrite font database reads every installed font before the first text, and a
+            # large font library adds seconds to the start. The GDI one reads them when asked, and
+            # draws the bundled UI font the same.
+            os.environ["QT_QPA_PLATFORM"] = "windows:fontengine=gdi"
         app = QApplication(sys.argv)
         install_qt_translations(app)
         app.setApplicationName("Emulsion Film Lab")
@@ -345,10 +350,11 @@ def main() -> None:
             app.setWindowIcon(QIcon(icon_path))
 
         if os.path.exists(get_resource_path("negpy/desktop/view/styles/modern_dark.qss")):
-            from negpy.desktop.view.styles.templates import load_stylesheet, themed_palette
+            from negpy.desktop.view.styles.templates import load_stylesheet, themed_palette, ui_font
 
             app.setStyleSheet(load_stylesheet())
             app.setPalette(themed_palette(app.palette()))
+            app.setFont(ui_font())
 
         session_manager = DesktopSessionManager(repo)
         controller = AppController(session_manager)

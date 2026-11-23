@@ -82,9 +82,10 @@ _TAB_ICONS = {
 # Frame tabs that show only their icon, after the workflow tabs.
 _ICON_TABS = ("favourites", "history")
 
-# Where the Library shows: "controls" (its first tab) or "left" (a panel of its own, which MainWindow docks).
+# Where the Library shows: "left" (a panel of its own, which MainWindow docks) or "controls" (the first tab).
 LIBRARY_POSITION_KEY = "library_position"
 LIBRARY_LEFT = "left"
+LIBRARY_CONTROLS = "controls"
 
 # A tab saved as an index, in this tab order.
 _INDEXED_GROUPS = ("roll", "frame", "metadata", "gear", "export", "scan")
@@ -159,7 +160,7 @@ class RightPanel(QWidget):
         )
         self.library_page = library_page
         # Read once: the tab bar is built from it, so a change applies when the app starts again.
-        self.library_on_left = self.controller.session.repo.get_global_setting(LIBRARY_POSITION_KEY, "controls") == LIBRARY_LEFT
+        self.library_on_left = self.controller.session.repo.get_global_setting(LIBRARY_POSITION_KEY, LIBRARY_LEFT) != LIBRARY_CONTROLS
 
         # (key, label, content_widget)
         group_specs = [

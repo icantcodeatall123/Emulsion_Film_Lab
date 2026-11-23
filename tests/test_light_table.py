@@ -68,7 +68,9 @@ def _window():
         _strip_open_before_light_table=True,
         controller=MagicMock(),
         state=SimpleNamespace(selected_file_idx=0),
+        library_dock=None,
     )
+    win.library_expanded = lambda: False
     win.toolbar.set_light_table = lambda on: setattr(win.toolbar, "light_table", on)
     win.film_strip_expanded = lambda: win.strip_open
     win.set_film_strip_expanded = lambda on, persist=True: setattr(win, "strip_open", on)

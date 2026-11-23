@@ -340,7 +340,8 @@ class _ThumbnailDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         area = option.rect
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(THEME.bg_header))
+        # A tint, not a surface color: the Film Strip and the Light Table are black.
+        painter.setBrush(QColor(THEME.bg_accent_muted))
         painter.drawRoundedRect(area, self._RADIUS, self._RADIUS)
         if rejected:
             self._draw_mark_badge(painter, area, check=False)
@@ -365,7 +366,7 @@ class _ThumbnailDelegate(QStyledItemDelegate):
             rejected = bool(file_info.get("excluded"))
             keeper = bool(file_info.get("keeper"))
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(THEME.bg_header))
+            painter.setBrush(QColor(THEME.bg_accent_muted))
             painter.drawRoundedRect(img_rect, self._RADIUS, self._RADIUS)
             glyph_side = min(32, min(img_rect.width(), img_rect.height()) // 3)
             glyph_rect = QRect(0, 0, glyph_side, glyph_side)

@@ -267,6 +267,25 @@ def test_the_filter_box_hides_the_rolls_it_rules_out(widget, tree_dirs):
     assert not folder.isHidden() and widget.tally_label.text().startswith("2 rolls")
 
 
+def test_starts_with_matches_only_the_start_of_a_roll_name(widget, tree_dirs):
+    create_virtual_roll(widget.repo, "S - MOBOT - 35-0002 - FUJI 200", [])
+    create_virtual_roll(widget.repo, "O - GOL PORTRAITS - PORTRA 400", [])
+    create_virtual_roll(widget.repo, "RAW SCANS", [])
+    widget.reload()
+    rows = {widget.tree.topLevelItem(i).text(0): widget.tree.topLevelItem(i) for i in range(3)}
+
+    widget.filter_input.setText("S -")
+    assert not rows["O - GOL PORTRAITS - PORTRA 400"].isHidden()
+
+    widget.starts_with_btn.setChecked(True)
+    assert [name for name, row in rows.items() if not row.isHidden()] == ["S - MOBOT - 35-0002 - FUJI 200"]
+    assert widget.tally_label.text() == "1 of 3 rolls"
+    assert widget.repo.get_global_setting("library_filter_starts_with") is True
+
+    widget.starts_with_btn.setChecked(False)
+    assert not rows["O - GOL PORTRAITS - PORTRA 400"].isHidden()
+
+
 def test_a_folder_roll_row_counts_its_removed_frames_and_the_filter_finds_them(widget, tree_dirs):
     a = recognize_folder(widget.repo, str(tree_dirs / "roll_a"), name="A")
     recognize_folder(widget.repo, str(tree_dirs / "roll_b"), name="B")

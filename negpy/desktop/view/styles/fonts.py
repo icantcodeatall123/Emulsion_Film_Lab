@@ -1,31 +1,72 @@
-"""UI and monospace font stacks resolved against the installed families.
+"""The one UI font: Rubik, shipped in media/fonts.
 
-Qt gives a family name it cannot find to the alias table, and populating that
-table walks every installed font — a visible part of startup. Resolve each stack
-to a name the system has, once, and give Qt only that. Resolution needs a live
-QApplication, so it must not run at import time.
+Qt gives a family name it cannot find to the alias table, and populating that table walks every
+installed font, a visible part of startup. Registering a file rebuilds Qt's font catalogue, which is
+as slow on a machine with many fonts, so the bundled files are registered only when the system does
+not have Rubik. Registration needs a live QApplication, so it must not run at import time.
 """
 
+import glob
+import os
+import sys
 from functools import lru_cache
 
-from PyQt6.QtGui import QFontDatabase
+from PyQt6.QtGui import QFontDatabase, QTextCharFormat, QTextCursor, QTextDocument
 
-UI_STACK = ("Inter", "Segoe UI", "Roboto", "Arial")
-MONO_STACK = ("Consolas", "SF Mono", "Menlo", "DejaVu Sans Mono", "Courier New")
+from negpy.kernel.system.paths import get_resource_path
+
+UI_FAMILY = "Rubik"
+
+
+def _installed_on_windows(family: str) -> bool:
+    """Whether Windows lists a face of `family` in its font registry, per machine or per user."""
+    if sys.platform != "win32":
+        return False
+    import winreg
+
+    prefix = family.casefold() + " "
+    for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            key = winreg.OpenKey(root, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts")
+        except OSError:
+            continue
+        with key:
+            index = 0
+            while True:
+                try:
+                    name = winreg.EnumValue(key, index)[0]
+                except OSError:
+                    break
+                # "Rubik Regular (TrueType)", never a sibling family such as "Rubik Mono One".
+                if name.casefold().startswith(prefix) and name.casefold()[len(prefix) :].split(" (")[0] in _FACES:
+                    return True
+                index += 1
+    return False
+
+
+_FACES = frozenset({"regular", "medium", "semibold", "bold"})
 
 
 @lru_cache(maxsize=None)
-def _resolve(stack: tuple[str, ...], fallback: QFontDatabase.SystemFont) -> str:
-    installed = set(QFontDatabase.families())
-    for family in stack:
-        if family in installed:
-            return family
-    return QFontDatabase.systemFont(fallback).family()
-
-
 def ui_font_family() -> str:
-    return _resolve(UI_STACK, QFontDatabase.SystemFont.GeneralFont)
+    """Rubik, installed or registered from the bundled files; the system UI font when neither works."""
+    if _installed_on_windows(UI_FAMILY):
+        return UI_FAMILY
+    loaded: set[str] = set()
+    for path in sorted(glob.glob(os.path.join(get_resource_path("media/fonts"), "*.ttf"))):
+        font_id = QFontDatabase.addApplicationFont(path)
+        if font_id >= 0:
+            loaded.update(QFontDatabase.applicationFontFamilies(font_id))
+    if UI_FAMILY in loaded:
+        return UI_FAMILY
+    return QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont).family()
 
 
-def mono_font_family() -> str:
-    return _resolve(MONO_STACK, QFontDatabase.SystemFont.FixedFont)
+def one_font(document: QTextDocument) -> None:
+    """Draw every run of a document in the UI font: Qt's markdown importer gives code spans a fixed-pitch one."""
+    fmt = QTextCharFormat()
+    fmt.setFontFamilies([ui_font_family()])
+    fmt.setFontFixedPitch(False)
+    cursor = QTextCursor(document)
+    cursor.select(QTextCursor.SelectionType.Document)
+    cursor.mergeCharFormat(fmt)

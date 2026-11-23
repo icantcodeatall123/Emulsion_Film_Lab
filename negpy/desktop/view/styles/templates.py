@@ -6,7 +6,7 @@ import math
 
 import qtawesome as qta
 from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
-from PyQt6.QtGui import QColor, QIcon, QIconEngine, QImage, QLinearGradient, QPainter, QPalette, QPixmap
+from PyQt6.QtGui import QColor, QFont, QIcon, QIconEngine, QImage, QLinearGradient, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -119,6 +119,13 @@ def load_stylesheet() -> str:
     # the absolute icon path, with forward slashes for Qt.
     qss = qss.replace("__CHEVRON_DOWN_ICON__", get_resource_path("media/icons/chevron_down.svg").replace("\\", "/"))
     return qss.replace("__UI_FONT__", ui_font_family())
+
+
+def ui_font() -> QFont:
+    """The application font, so text a painter draws without a widget's font is Rubik too."""
+    font = QFont(ui_font_family())
+    font.setPixelSize(THEME.font_size_base)
+    return font
 
 
 def default_button_height() -> int:

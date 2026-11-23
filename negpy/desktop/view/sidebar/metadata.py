@@ -33,7 +33,6 @@ from negpy.desktop.view.styles.templates import (
     tool_toggle,
     wrap_tooltip,
 )
-from negpy.desktop.view.styles.fonts import mono_font_family
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.controller import AppController
 from negpy.desktop.view.widgets.collapsible import NO_ROLL_SCOPE_HINT, CollapsibleSection, fit_pane, make_section
@@ -1176,7 +1175,7 @@ class MetadataSidebar(BaseSidebar):
 
         self.preview_empty.setText(tr("Select gear or enter process metadata to see a preview."))
         self.preview_empty.setVisible(not sections)
-        mono = f"font-family: {mono_font_family()}; font-size: {THEME.font_size_small}px;"
+        mono = f"font-size: {THEME.font_size_small}px;"
 
         labels: list[QLabel] = []
         for title, rows in sections:

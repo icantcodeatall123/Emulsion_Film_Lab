@@ -38,7 +38,6 @@ from negpy.desktop.view.shortcut_registry import (
     display_key,
     slider_step_for,
 )
-from negpy.desktop.view.styles.fonts import mono_font_family
 from negpy.desktop.view.styles.templates import pin_dialog_default
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
@@ -270,7 +269,7 @@ class ShortcutsOverlay(QDialog):
             grid.addWidget(hdr, 0, col)
             headers.append(hdr)
 
-        mono = f"color: {THEME.text_secondary}; font-family: {mono_font_family()};"
+        mono = f"color: {THEME.text_secondary};"
         rows = category_editor_rows(items)
         for row, editor_row in enumerate(rows, start=1):
             if isinstance(editor_row, EditorRowSlider):
@@ -298,7 +297,6 @@ class ShortcutsOverlay(QDialog):
             background-color: {THEME.bg_header};
             border: 1px solid {THEME.border_primary};
             border-radius: {THEME.radius_sm}px;
-            font-family: {mono_font_family()};
             font-size: {THEME.font_size_small}px;
             padding: {THEME.space_xs}px {THEME.space_md}px;
         """)

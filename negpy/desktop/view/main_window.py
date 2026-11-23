@@ -8,6 +8,7 @@ from PIL import Image
 from PyQt6.QtCore import QByteArray, Qt, QEvent, QTimer, pyqtSignal
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
+    QWIDGETSIZE_MAX,
     QApplication,
     QLabel,
     QMainWindow,
@@ -40,6 +41,7 @@ from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import fit_pane
+from negpy.desktop.view.widgets.library_dock import LibraryDockContent
 from negpy.desktop.view.widgets.command_palette import CommandPalette, FindField
 from negpy.desktop.view.widgets.loading_overlay import LoadingOverlay
 from negpy.desktop.view.widgets.pinnable_dock import PinnableDockWidget
@@ -150,8 +152,9 @@ _STRIP_DEFAULT_SPLIT = (700, 300)
 _CANVAS_MIN_HEIGHT = 120
 _LOADING_MESSAGE = tr("Processing…")
 # The Film Strip section's key, so a strip folded before keeps its fold.
-_LIBRARY_VISIBLE_KEY = "panel_left_visible"
-_LIBRARY_DOCK_WIDTH = 340
+_LIBRARY_EXPANDED_KEY = "library_expanded"
+_LIBRARY_WIDTH_KEY = "library_dock_width"
+_LIBRARY_DOCK_WIDTH = 420
 _STRIP_EXPANDED_KEY = "section_expanded_frames"
 
 
@@ -286,7 +289,9 @@ class MainWindow(QMainWindow):
                 self._schedule_onboarding()
                 return
         self.file_browser.restore_hot_folder(False)
-        self.show_library(ask_if_unset=False)
+        # The Library panel on the left is already in view, or folded by the user's choice.
+        if self.library_dock is None:
+            self.show_library(ask_if_unset=False)
         self._schedule_onboarding()
 
     def _schedule_onboarding(self) -> None:
@@ -413,8 +418,9 @@ class MainWindow(QMainWindow):
         self.drawer.setWidget(self.right_panel)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.drawer)
 
-        # The Library in a panel of its own on the left, when Preferences puts it there.
+        # The Library in a panel of its own on the left, unless Preferences puts it in the Controls panel.
         self.library_dock: PinnableDockWidget | None = None
+        self.library_content: LibraryDockContent | None = None
         if self.right_panel.library_on_left:
             self.library_dock = PinnableDockWidget(
                 tr("Library"),
@@ -424,7 +430,10 @@ class MainWindow(QMainWindow):
             )
             self.library_dock.setObjectName("library_dock")
             self.library_dock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
-            self.library_dock.setWidget(self.right_panel.library_page)
+            self.library_content = LibraryDockContent(self.right_panel.library_page)
+            self.library_content.expand_requested.connect(lambda: self.set_library_expanded(True))
+            self.library_content.collapse_requested.connect(lambda: self.set_library_expanded(False))
+            self.library_dock.setWidget(self.library_content)
             self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.library_dock)
 
         self.central_stack.addWidget(self.file_browser.light_table_view)
@@ -442,7 +451,7 @@ class MainWindow(QMainWindow):
         # The visibility keys are what the toggles write, so they win over the dock snapshot.
         self.drawer.setVisible(repo.get_global_setting("panel_right_visible", True))
         if self.library_dock is not None:
-            self.library_dock.setVisible(repo.get_global_setting(_LIBRARY_VISIBLE_KEY, True))
+            self.set_library_expanded(bool(repo.get_global_setting(_LIBRARY_EXPANDED_KEY, True)))
         saved_strip = repo.get_global_setting("film_strip_splitter_sizes")
         if isinstance(saved_strip, list) and len(saved_strip) == 2:
             self.strip_splitter.setSizes([int(s) for s in saved_strip])
@@ -483,7 +492,7 @@ class MainWindow(QMainWindow):
     def show_library(self, ask_if_unset: bool = True) -> None:
         """Open the Library tab, or its panel on the left, offering an import when there is no roll yet."""
         if self.library_dock is not None:
-            self._set_library_visible(True)
+            self.set_library_expanded(True)
             self.library_dock.raise_()
         else:
             if not self.drawer.isVisible():
@@ -558,28 +567,51 @@ class MainWindow(QMainWindow):
         self._restore_default_dock_state()
         self.drawer.setVisible(True)
         self.controller.session.repo.save_global_setting("panel_right_visible", True)
-        # The snapshot also holds the Library panel, shown: it keeps the visibility the user chose.
+        # The snapshot also holds the Library panel, open: it keeps the state the user chose.
         if self.library_dock is not None:
-            self.library_dock.setVisible(self.controller.session.repo.get_global_setting(_LIBRARY_VISIBLE_KEY, True))
+            self.set_library_expanded(bool(self.controller.session.repo.get_global_setting(_LIBRARY_EXPANDED_KEY, True)))
 
     def dock_library_panel(self) -> None:
         if self.library_dock is None:
             return
         self.library_dock.setFloating(False)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.library_dock)
-        self._set_library_visible(True)
+        self.set_library_expanded(True)
 
-    def _set_library_visible(self, visible: bool) -> None:
-        if self.library_dock is None:
+    def library_expanded(self) -> bool:
+        return self.library_content is not None and self.library_content.is_expanded()
+
+    def set_library_expanded(self, expanded: bool) -> None:
+        """Open the Library panel, or fold it to a strip with one button. A folded panel stays docked."""
+        dock, content = self.library_dock, self.library_content
+        if dock is None or content is None:
             return
-        self.library_dock.setVisible(visible)
-        self.controller.session.repo.save_global_setting(_LIBRARY_VISIBLE_KEY, visible)
+        repo = self.controller.session.repo
+        if not expanded and dock.isFloating():
+            dock.setFloating(False)
+            self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
+        if not expanded and content.is_expanded() and dock.isVisible() and not dock.isFloating():
+            repo.save_global_setting(_LIBRARY_WIDTH_KEY, dock.width())
+        content.set_expanded(expanded)
+        dock.setVisible(True)
+        if expanded:
+            dock.setMaximumWidth(QWIDGETSIZE_MAX)
+            width = repo.get_global_setting(_LIBRARY_WIDTH_KEY)
+            width = width if isinstance(width, int) and width > content.rail_width() else _LIBRARY_DOCK_WIDTH
+            if not dock.isFloating():
+                QTimer.singleShot(0, lambda: self.resizeDocks([dock], [width], Qt.Orientation.Horizontal))
+        else:
+            dock.setMaximumWidth(content.rail_width())
+        repo.save_global_setting(_LIBRARY_EXPANDED_KEY, expanded)
+
+    def toggle_library_panel(self) -> None:
+        self.set_library_expanded(not self.library_expanded())
 
     def _fit_library_dock(self) -> None:
         """Give the Library panel a readable width the first time it shows, once per data folder."""
         repo = self.controller.session.repo
         dock = self.library_dock
-        if dock is None or repo.get_global_setting("library_dock_fitted") or not dock.isVisible() or dock.isFloating():
+        if dock is None or repo.get_global_setting("library_dock_fitted") or not self.library_expanded() or dock.isFloating():
             return
         if dock.width() < _LIBRARY_DOCK_WIDTH:
             self.resizeDocks([dock], [_LIBRARY_DOCK_WIDTH], Qt.Orientation.Horizontal)
@@ -641,13 +673,12 @@ class MainWindow(QMainWindow):
 
     def toggle_side_panels(self) -> None:
         """Hide the side panels and collapse the Film Strip together, or bring them all back."""
-        library_shown = self.library_dock is not None and self.library_dock.isVisible()
-        show = not (self.film_strip_expanded() or self.drawer.isVisible() or library_shown)
+        show = not (self.film_strip_expanded() or self.drawer.isVisible() or self.library_expanded())
         if not self.drawer.isFloating():
             self.drawer.setVisible(show)
             self.controller.session.repo.save_global_setting("panel_right_visible", show)
         if self.library_dock is not None and not self.library_dock.isFloating():
-            self._set_library_visible(show)
+            self.set_library_expanded(show)
         self.set_film_strip_expanded(show)
 
     def toggle_reference(self) -> None:
@@ -725,7 +756,7 @@ class MainWindow(QMainWindow):
         """Restore the controls panel to its original edge and width, show it and expand the Film Strip."""
         self._restore_default_dock_state()
         self.drawer.setVisible(True)
-        self._set_library_visible(True)
+        self.set_library_expanded(True)
         self.set_film_strip_expanded(True)
         self.controller.session.repo.save_global_setting("panel_right_visible", True)
         self.canvas.hud.showMessage(tr("Panel layout reset"), timeout=1500)

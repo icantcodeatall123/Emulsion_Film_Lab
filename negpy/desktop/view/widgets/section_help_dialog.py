@@ -15,6 +15,8 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QTextListFormat, QTextTable
 from PyQt6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
+from negpy.desktop.view.styles.fonts import one_font
+
 from negpy.desktop.view.styles.templates import pin_dialog_default
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
@@ -112,6 +114,7 @@ class SectionHelpDialog(QDialog):
             f"QTextBrowser {{ background: transparent; border: none; color: {THEME.text_secondary}; font-size: {THEME.font_size_base}px; }}"
         )
         self.body.setMarkdown(guide_markdown(key))
+        one_font(self.body.document())
         for frame in self.body.document().rootFrame().childFrames():
             # Qt's markdown importer draws the grid in light gray, the brightest line in the app.
             if isinstance(frame, QTextTable):

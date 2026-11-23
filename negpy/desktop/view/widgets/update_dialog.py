@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
 )
 
 from negpy.desktop.view.styles.templates import hint_label, pin_dialog_default
+from negpy.desktop.view.styles.fonts import one_font
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.kernel.system.logging import get_logger
@@ -177,6 +178,7 @@ class UpdateDialog(QDialog):
             f"QTextBrowser {{ background: transparent; border: none; color: {THEME.text_secondary}; font-size: {THEME.font_size_base}px; }}"
         )
         self.notes.setMarkdown(info.notes or tr("_No release notes._"))
+        one_font(self.notes.document())
         root.addWidget(self.notes, stretch=1)
 
         self.status = hint_label()

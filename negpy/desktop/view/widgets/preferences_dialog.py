@@ -23,7 +23,7 @@ from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.desktop.view.widgets.semantic_download_dialog import ClipDownloadDialog
-from negpy.desktop.view.sidebar.right_panel import LIBRARY_LEFT, LIBRARY_POSITION_KEY
+from negpy.desktop.view.sidebar.right_panel import LIBRARY_CONTROLS, LIBRARY_LEFT, LIBRARY_POSITION_KEY
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.types import AppConfig
@@ -259,9 +259,9 @@ class PreferencesDialog(QDialog):
         self.library_choice = SegmentedChoice(
             (("mdi6.dock-right", tr("Controls Panel")), ("mdi6.dock-left", tr("Left Side"))),
             tr("Where the Library shows, as a tab of the Controls panel or in its own panel on the left, after a restart"),
-            data=("controls", LIBRARY_LEFT),
+            data=(LIBRARY_CONTROLS, LIBRARY_LEFT),
         )
-        saved_position = self.repo.get_global_setting(LIBRARY_POSITION_KEY, "controls")
+        saved_position = self.repo.get_global_setting(LIBRARY_POSITION_KEY, LIBRARY_LEFT)
         self.library_choice.setCurrentIndex(max(0, self.library_choice.findData(saved_position)))
         self.library_choice.currentChanged.connect(self._on_library_position_changed)
         grid.addWidget(self.library_choice, row, 1)

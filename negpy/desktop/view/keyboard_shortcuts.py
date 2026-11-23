@@ -659,6 +659,8 @@ class ShortcutManager:
             "toggle_soft_proof": lambda: controller.set_soft_proof(not controller.state.soft_proof_enabled),
             "cancel_tool": lambda: _context_cancel(controller, self.window),
             "show_library": self.window.show_library,
+            "toggle_library_panel": self.window.toggle_library_panel,
+            "library_filter_starts_with": lambda: self.window.right_panel.library_tree.starts_with_btn.toggle(),
             "focus_search": self.window.focus_search,
             "search_library": self.window.file_browser.search_library,
             "library_discovery_filters": self.window.right_panel.library_tree.edit_discovery_filters,
@@ -801,6 +803,9 @@ class ShortcutManager:
         self.window.controls_panel.apply_shortcut_tooltips()
         self.window.right_panel.apply_shortcut_tooltips()
         self.window.toolbar.apply_shortcut_tooltips()
+        library = getattr(self.window, "library_content", None)
+        if library is not None:
+            library.apply_shortcut_tooltips()
         # The macOS menu bar carries key equivalents of its own; a rebind has to reach them
         # or the retired key keeps working from the menu.
         menus = getattr(self.window, "mac_menus", None)

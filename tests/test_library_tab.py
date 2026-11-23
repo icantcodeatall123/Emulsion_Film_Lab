@@ -10,6 +10,7 @@ def _window(*, has_rolls: bool, drawer_visible: bool) -> SimpleNamespace:
         right_panel=MagicMock(),
         drawer=SimpleNamespace(isVisible=lambda: drawer_visible),
         toggle_controls_dock=MagicMock(),
+        library_dock=None,
     )
     win.controller.has_rolls.return_value = has_rolls
     return win

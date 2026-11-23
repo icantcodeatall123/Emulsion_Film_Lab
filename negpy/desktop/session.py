@@ -235,7 +235,7 @@ class AppState:
     hq_preview: bool = False
 
     # Canvas background color swatch index (0=Black, 1=Dark Gray, 2=Mid Gray, 3=White, 4=Light Gray)
-    canvas_bg_index: int = 2
+    canvas_bg_index: int = 0
     # Render the thumbnails of frames a bulk edit wrote without opening them; off marks them stale
     auto_thumbnail_refresh: bool = False
     # Measure the roll average in the background when a frame lacks it; off waits for Roll Analysis
