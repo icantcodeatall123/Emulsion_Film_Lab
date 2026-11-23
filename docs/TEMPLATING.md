@@ -40,7 +40,7 @@ The **Export** and **Scan** tabs name files with Jinja2 templates.
 | `{{ capture_date }}` | Original capture date, YYYYMMDD. A partial date pads to the first day. Empty if unset. | `19980714` |
 | `{{ capture_year }}` | Original capture year. Empty if unset. | `1998` |
 
-Gear and process values come from the **Metadata** panel, or from each file's saved metadata in a batch. NegPy strips path-unsafe characters from them.
+Gear and process values come from the **Metadata** panel, or from each file's saved metadata in a batch. Emulsion Film Lab strips path-unsafe characters from them.
 
 ### Examples
 
@@ -74,7 +74,7 @@ Zero-pad it with Python's `%` operator: `{{ "%03d" % seq }}`.
 
 ### Auto-increment
 
-The sequence starts at `1` for each scan session and increments until the filename is free, so NegPy never overwrites a file.
+The sequence starts at `1` for each scan session and increments until the filename is free, so Emulsion Film Lab never overwrites a file.
 
 ## Filename cleanup
 

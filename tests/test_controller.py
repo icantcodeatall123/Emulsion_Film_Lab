@@ -5822,11 +5822,11 @@ class TestContactSheetOutputDir(unittest.TestCase):
         export = ExportConfig(
             contact_sheet_output_path="",
             output_mode=ExportPresetOutputMode.ABSOLUTE,
-            export_path="/home/user/NegPy/export",
+            export_path="/home/user/Emulsion Film Lab/export",
         )
         self.controller.state.config = replace(self.controller.state.config, export=export)
         out = self.controller._contact_sheet_default_dir(self.visible_files)
-        self.assertEqual(out, "/home/user/NegPy/export")
+        self.assertEqual(out, "/home/user/Emulsion Film Lab/export")
 
     def _dict_repo(self) -> None:
         store: dict = {}
@@ -6205,7 +6205,7 @@ class TestNegativePeekColor(unittest.TestCase):
 
 
 class TestEmbeddedPeek(unittest.TestCase):
-    """The reference view: the camera's own JPEG of the capture, not NegPy's decode."""
+    """The reference view: the camera's own JPEG of the capture, not Emulsion Film Lab's decode."""
 
     def setUp(self):
         import numpy as np

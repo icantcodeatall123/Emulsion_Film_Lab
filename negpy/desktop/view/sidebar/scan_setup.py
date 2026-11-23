@@ -44,7 +44,7 @@ class ScanSetupSidebar(BaseSidebar):
     def _init_ui(self) -> None:
         self.capture_btn = SegmentedChoice(
             (("fa5s.camera", tr("Camera")), ("fa5s.camera-retro", tr("Film Scanner"))),
-            tr("What you scanned with, which NegPy reads from the file until you pick one."),
+            tr("What you scanned with, which Emulsion Film Lab reads from the file until you pick one."),
             data=("camera", "scanner"),
         )
         self.light_btn = SegmentedChoice(

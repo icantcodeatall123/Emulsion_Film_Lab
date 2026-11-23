@@ -57,6 +57,10 @@ def build_xmp_xml(payload: MetadataPayload, *, standalone: bool = True) -> str:
         _sub(desc, "negpy", "CaptureFocalLength", _to_rational(payload.focal_length_mm))
     if payload.max_aperture is not None:
         _sub(desc, "negpy", "CaptureMaxAperture", _to_rational(payload.max_aperture))
+    if payload.flash:
+        _sub(desc, "negpy", "CaptureFlash", payload.flash)
+    if payload.lens_filter:
+        _sub(desc, "negpy", "CaptureLensFilter", payload.lens_filter)
     if payload.capture_exposure:
         _sub(desc, "negpy", "CaptureExposure", payload.capture_exposure)
     if payload.capture_date is not None:

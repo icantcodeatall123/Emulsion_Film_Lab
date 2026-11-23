@@ -5,7 +5,7 @@ plusteck itself already validates the real scan protocol against real hardware
 tested here is this adapter's own logic: dpi-tier mapping, transient-vs-real error
 classification, and above all PlusteckBackend._scan_via_cache -- the one physical
 pass that has to serve every frame in a batch. That cache HAS to live on the
-backend, not on PlusteckSession: NegPy's real batch-scan path (ScanWorker.run_batch
+backend, not on PlusteckSession: Emulsion Film Lab's real batch-scan path (ScanWorker.run_batch
 -> ScannerService.run_scan) calls backend.scan() once per frame directly, never
 through one held-open ScannerSession (confirmed by reading scan_worker.py's
 run_batch). The tests below therefore drive PlusteckBackend.scan() the same way --
@@ -170,7 +170,7 @@ def test_list_devices_one_device_when_connected(monkeypatch):
 
 
 def test_backend_scan_only_triggers_one_physical_pass_across_separate_calls(tmp_path, monkeypatch):
-    """The regression this whole test module exists to catch: NegPy's real
+    """The regression this whole test module exists to catch: Emulsion Film Lab's real
     batch-scan path calls PlusteckBackend.scan() once per frame with NO
     shared session object (see module docstring) -- so it's this, not a
     session-held cache, that has to avoid one physical tray pass per frame."""

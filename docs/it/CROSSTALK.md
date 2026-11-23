@@ -1,6 +1,6 @@
 # Matrici di diafonia personalizzate
 
-Il controllo **Diafonia** nel riquadro Calibrazione (scheda Rullino) separa i canali di colore. NegPy fornisce
+Il controllo **Diafonia** nel riquadro Calibrazione (scheda Rullino) separa i canali di colore. Emulsion Film Lab fornisce
 una matrice integrata (**Generic C41**). Puoi aggiungere le tue, calibrate per la tua pellicola *e
 la tua configurazione di scansione*, senza scrivere codice.
 
@@ -17,7 +17,7 @@ Il menu offre solo le matrici per la pellicola corrente, e la resa usa lo stesso
 condizione: un profilo non corrispondente diventa l'identità. I vecchi nomi delle modalità (`C41`, `B&W`, `E-6`)
 si caricano ancora.
 
-NegPy non fornisce alcuna matrice per Trasparenza. Sulle diapositive il menu Matrice parte vuoto, e il menu
+Emulsion Film Lab non fornisce alcuna matrice per Trasparenza. Sulle diapositive il menu Matrice parte vuoto, e il menu
 e il cursore Intensità sono disattivati. Il pulsante dell'editor resta attivo: **+** nell'editor
 crea una matrice per il processo corrente, e il controllo **Processo** dell'editor imposta il
 processo su qualsiasi profilo salvi. La Diafonia è nascosta solo in Negativo B/N, che ha un'unica
@@ -103,7 +103,7 @@ La matrice è ordinata per righe. **Le righe sono i canali di uscita**, **le col
 Metti i file `.toml` nella tua cartella utente:
 
 ```
-<Documents>/NegPy/crosstalk/
+<Documents>/Emulsion Film Lab/crosstalk/
 ```
 
 Il programma legge sul posto la raccolta inclusa (`crosstalk/` nel repository), quindi quei profili
@@ -133,15 +133,15 @@ matrix = [                         # 3x3, per righe (usc. R/G/B × ingr. R/G/B)
   | `specsheet-based` | Dalle schede tecniche (approssimativo) | Letta dalle curve pubblicate di densità dei coloranti. Ogni profilo incluso. |
   | qualsiasi altro valore o assente | Altro | Si carica e funziona, senza provenienza. |
 
-- NegPy salta in silenzio i file malformati (forma sbagliata, valori non numerici, TOML non valido).
+- Emulsion Film Lab salta in silenzio i file malformati (forma sbagliata, valori non numerici, TOML non valido).
 - Il nome `Generic C41` è riservato alla matrice integrata e viene ignorato se riutilizzato.
 
-NegPy **incorpora la matrice scelta nella modifica** quando la selezioni, così le modifiche e le
+Emulsion Film Lab **incorpora la matrice scelta nella modifica** quando la selezioni, così le modifiche e le
 preimpostazioni salvate restano riproducibili anche se in seguito sposti o elimini il file.
 
 ## Come usarla
 
-1. Metti il tuo `.toml` in `<Documents>/NegPy/crosstalk/`.
+1. Metti il tuo `.toml` in `<Documents>/Emulsion Film Lab/crosstalk/`.
 2. Apri il riquadro **Calibrazione** nella scheda Rullino e trova il **menu della diafonia** sotto DIAFONIA. I nuovi
    file compaiono alla successiva sincronizzazione del pannello, per esempio quando cambi foto. Se il tuo
    non compare, riavvia.
@@ -179,7 +179,7 @@ L'**icona dei cursori** accanto al menu apre l'**editor della matrice**:
   ridondante, quindi sono modificabili solo i sei termini di miscela. Il cursore **Intensità dell'anteprima**
   controlla solo questa anteprima. Il cursore **Intensità** del riquadro applica la matrice.
 - **Crea una copia modificabile** clona la matrice bloccata selezionata in un profilo modificabile.
-- **Salva** scrive il profilo come `.toml` in `<Documents>/NegPy/crosstalk/`, così compare
+- **Salva** scrive il profilo come `.toml` in `<Documents>/Emulsion Film Lab/crosstalk/`, così compare
   nel menu.
 - **Applica e chiudi** conserva ciò che stavi vedendo in anteprima. **Annulla** ripristina.
 
@@ -190,7 +190,7 @@ una ColorChecker 24 alla luce del giorno su un fotogramma del rullino, scansiona
 **pulsante con il campione di colore** accanto al menu apre **Misura dalla tabella** (solo Negativo a colori).
 
 1. Trascina i quattro punti sui centri delle quattro tacche d'angolo della tabella. L'ordine dei punti e
-   l'orientamento della tabella non contano: NegPy legge la griglia in ogni verso, anche di lato e specchiata,
+   l'orientamento della tabella non contano: Emulsion Film Lab legge la griglia in ogni verso, anche di lato e specchiata,
    e tiene quello i cui colori corrispondono alla tabella.
 2. Dai al profilo il nome della combinazione e premi **Misura e salva**.
 

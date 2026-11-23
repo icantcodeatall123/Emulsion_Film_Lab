@@ -1,4 +1,4 @@
-"""Files named on the command line, and the handoff of those files to a NegPy that is already open."""
+"""Files named on the command line, and the handoff of those files to an Emulsion Film Lab that is already open."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class LaunchRequest:
 
 
 class LaunchArgsError(ValueError):
-    """A command-line flag NegPy cannot use. The launch stops before it opens or hands off anything."""
+    """A command-line flag Emulsion Film Lab cannot use. The launch stops before it opens or hands off anything."""
 
 
 class _Parser(argparse.ArgumentParser):
@@ -69,7 +69,7 @@ def _choice(parse):
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = _Parser(prog="NegPy", add_help=False, allow_abbrev=False)
+    parser = _Parser(prog="EmulsionFilmLab", add_help=False, allow_abbrev=False)
     parser.add_argument("--preset")
     parser.add_argument("--intent", choices=INTENTS)
     parser.add_argument("--format", dest="export_fmt", type=_choice(parse_format))
@@ -123,7 +123,7 @@ def parse_launch_args(argv: Sequence[str]) -> LaunchRequest:
 
 
 def server_name(user_dir: str) -> str:
-    """One name per data folder: two NegPy instances on separate data folders never share databases."""
+    """One name per data folder: two Emulsion Film Lab instances on separate data folders never share databases."""
     key = os.path.normcase(os.path.abspath(user_dir))
     user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
     return "negpy-" + hashlib.sha1(f"{user}|{key}".encode("utf-8")).hexdigest()[:16]
@@ -146,7 +146,7 @@ def decode_request(data: bytes) -> Optional[LaunchRequest]:
 
 
 def hand_off(name: str, request: LaunchRequest) -> bool:
-    """Send the request to the NegPy listening on ``name``. True when it took the request; the
+    """Send the request to the Emulsion Film Lab listening on ``name``. True when it took the request; the
     caller then exits. Blocking socket calls need no QCoreApplication."""
     socket = QLocalSocket()
     socket.connectToServer(name)
@@ -169,7 +169,7 @@ def hand_off(name: str, request: LaunchRequest) -> bool:
 
 
 class LaunchServer(QObject):
-    """Listens for a second NegPy launch and emits its request on the GUI thread."""
+    """Listens for a second Emulsion Film Lab launch and emits its request on the GUI thread."""
 
     received = pyqtSignal(object)  # LaunchRequest
 

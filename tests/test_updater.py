@@ -27,10 +27,10 @@ def _asset(name: str, size: int = 10) -> dict:
 
 
 ASSETS = [
-    _asset("NegPy-0.9.5-x86_64.AppImage"),
-    _asset("NegPy-0.9.5-Win64-Setup.exe"),
-    _asset("NegPy-0.9.5-macOS-arm64.dmg"),
-    _asset("NegPy-0.9.5-macOS-x86_64.dmg"),
+    _asset("EmulsionFilmLab-0.9.5-x86_64.AppImage"),
+    _asset("EmulsionFilmLab-0.9.5-Win64-Setup.exe"),
+    _asset("EmulsionFilmLab-0.9.5-macOS-arm64.dmg"),
+    _asset("EmulsionFilmLab-0.9.5-macOS-x86_64.dmg"),
 ]
 
 
@@ -46,12 +46,12 @@ def test_each_install_kind_picks_its_own_asset():
 def test_the_mac_build_follows_the_machine_architecture(monkeypatch, machine, expected):
     monkeypatch.setattr("platform.machine", lambda: machine)
 
-    assert select_asset(ASSETS, APP_BUNDLE)["name"] == f"NegPy-0.9.5-macOS-{expected}.dmg"
+    assert select_asset(ASSETS, APP_BUNDLE)["name"] == f"EmulsionFilmLab-0.9.5-macOS-{expected}.dmg"
 
 
 def test_a_single_dmg_release_serves_any_mac(monkeypatch):
     monkeypatch.setattr("platform.machine", lambda: "arm64")
-    only = [_asset("NegPy-0.9.5-macOS-x86_64.dmg")]
+    only = [_asset("EmulsionFilmLab-0.9.5-macOS-x86_64.dmg")]
 
     assert select_asset(only, APP_BUNDLE) is only[0]
 
@@ -76,7 +76,7 @@ def _release(tag: str = "v0.9.5", assets: list | None = None) -> dict:
 @pytest.fixture
 def frozen_appimage(monkeypatch, tmp_path):
     """A running copy that looks like an installed AppImage."""
-    target = tmp_path / "NegPy.AppImage"
+    target = tmp_path / "EmulsionFilmLab.AppImage"
     target.write_bytes(b"old")
     monkeypatch.setattr(updater.sys, "frozen", True, raising=False)
     monkeypatch.setattr(updater.sys, "platform", "linux")
@@ -91,7 +91,7 @@ def test_a_newer_release_reports_the_matching_asset(monkeypatch, frozen_appimage
     info = find_update()
 
     assert info.version == "0.9.5"
-    assert info.asset_name == "NegPy-0.9.5-x86_64.AppImage"
+    assert info.asset_name == "EmulsionFilmLab-0.9.5-x86_64.AppImage"
     assert info.can_self_install
 
 
@@ -143,7 +143,7 @@ def _info(size: int = 6) -> UpdateInfo:
         version="0.9.5",
         notes="",
         page_url="https://example.test/release",
-        asset_name="NegPy-0.9.5-x86_64.AppImage",
+        asset_name="EmulsionFilmLab-0.9.5-x86_64.AppImage",
         download_url="https://example.test/asset",
         size=size,
     )
@@ -155,7 +155,7 @@ def test_the_asset_lands_whole_and_progress_is_reported(tmp_path):
     with patch("urllib.request.urlopen", _urlopen_serving(b"payload")):
         path = download_asset(_info(7), tmp_path, on_progress=lambda d, t: seen.append((d, t)))
 
-    assert path == tmp_path / "NegPy-0.9.5-x86_64.AppImage"
+    assert path == tmp_path / "EmulsionFilmLab-0.9.5-x86_64.AppImage"
     assert path.read_bytes() == b"payload"
     assert seen[-1] == (7, 7)
 
@@ -187,11 +187,11 @@ def test_a_release_with_no_asset_cannot_be_downloaded(tmp_path):
 
 
 def test_the_appimage_script_waits_then_replaces_and_relaunches():
-    script = appimage_script(Path("/tmp/new.AppImage"), Path("/home/u/NegPy.AppImage"), 4242)
+    script = appimage_script(Path("/tmp/new.AppImage"), Path("/home/u/EmulsionFilmLab.AppImage"), 4242)
 
     assert "kill -0 4242" in script
-    assert "mv -f /tmp/new.AppImage /home/u/NegPy.AppImage" in script
-    assert script.rstrip().endswith("exec /home/u/NegPy.AppImage")
+    assert "mv -f /tmp/new.AppImage /home/u/EmulsionFilmLab.AppImage" in script
+    assert script.rstrip().endswith("exec /home/u/EmulsionFilmLab.AppImage")
 
 
 def test_the_posix_scripts_wait_on_the_pipe_not_only_the_pid():
@@ -207,23 +207,30 @@ def test_the_windows_script_does_not_wait_on_a_stuck_pid_forever():
 
 
 def test_the_macos_script_mounts_swaps_the_bundle_and_reopens():
-    script = macos_script(Path("/tmp/n.dmg"), Path("/Applications/NegPy.app"), 7, Path("/tmp/mnt"), Path("/tmp/NegPy.app"))
+    script = macos_script(
+        Path("/tmp/n.dmg"), Path("/Applications/EmulsionFilmLab.app"), 7, Path("/tmp/mnt"), Path("/tmp/EmulsionFilmLab.app")
+    )
 
     assert "kill -0 7" in script
     assert "hdiutil attach /tmp/n.dmg" in script
-    assert "ditto /tmp/mnt/NegPy.app /tmp/NegPy.app" in script
-    assert "rm -rf /Applications/NegPy.app" in script
-    assert "open /Applications/NegPy.app" in script
+    assert "ditto /tmp/mnt/EmulsionFilmLab.app /tmp/EmulsionFilmLab.app" in script
+    assert "rm -rf /Applications/EmulsionFilmLab.app" in script
+    assert "open /Applications/EmulsionFilmLab.app" in script
 
 
 def test_the_windows_script_installs_silently_over_the_current_install():
-    script = nsis_script(Path(r"C:\Temp\Setup.exe"), Path(r"C:\Program Files\NegPy"), Path(r"C:\Program Files\NegPy\NegPy.exe"), 9)
+    script = nsis_script(
+        Path(r"C:\Temp\Setup.exe"),
+        Path(r"C:\Program Files\Emulsion Film Lab"),
+        Path(r"C:\Program Files\Emulsion Film Lab\EmulsionFilmLab.exe"),
+        9,
+    )
 
     assert "Wait-Process -Id 9" in script
     # NSIS wants /D last and unquoted, spaces and all.
-    assert r'start "" /wait "C:\Temp\Setup.exe" /S /D=C:\Program Files\NegPy' in script
+    assert r'start "" /wait "C:\Temp\Setup.exe" /S /D=C:\Program Files\Emulsion Film Lab' in script
     # Through Explorer: the script is elevated, the app it restarts must not be.
-    assert r'explorer.exe "C:\Program Files\NegPy\NegPy.exe"' in script
+    assert r'explorer.exe "C:\Program Files\Emulsion Film Lab\EmulsionFilmLab.exe"' in script
 
 
 def test_the_windows_script_switches_cmd_to_utf8_before_the_paths():
@@ -231,7 +238,10 @@ def test_the_windows_script_switches_cmd_to_utf8_before_the_paths():
     staging path carries the profile name, so a non-ASCII user name garbles every path
     unless the script switches the codepage first."""
     script = nsis_script(
-        Path("C:\\Users\\José\\Temp\\Setup.exe"), Path(r"C:\Program Files\NegPy"), Path(r"C:\Program Files\NegPy\NegPy.exe"), 3
+        Path("C:\\Users\\José\\Temp\\Setup.exe"),
+        Path(r"C:\Program Files\Emulsion Film Lab"),
+        Path(r"C:\Program Files\Emulsion Film Lab\EmulsionFilmLab.exe"),
+        3,
     )
 
     assert "chcp 65001 >nul" in script

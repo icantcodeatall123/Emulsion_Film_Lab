@@ -27,7 +27,7 @@ def clip_hint_due(scan_clip) -> bool:
 
 
 def _mode_label(mode: str) -> str:
-    """The demosaic choice as shown: NegPy's own words translated, LibRaw's method names as they are."""
+    """The demosaic choice as shown: Emulsion Film Lab's own words translated, LibRaw's method names as they are."""
     return {"Auto": tr("Auto"), "Linear": tr("Linear")}.get(mode, mode)
 
 

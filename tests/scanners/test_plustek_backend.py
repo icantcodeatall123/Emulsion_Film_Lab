@@ -435,7 +435,7 @@ def test_capture_ir_returns_ir_plane(monkeypatch):
 
 
 def test_scan_rgb_not_mirrored(monkeypatch):
-    """Guard against re-introducing NegPy-side horizontal flips."""
+    """Guard against re-introducing Emulsion Film Lab-side horizontal flips."""
     _patch_enum(monkeypatch)
     rgb = np.zeros((8, 8, 3), dtype=np.uint16)
     rgb[:, 0, 0] = 1000

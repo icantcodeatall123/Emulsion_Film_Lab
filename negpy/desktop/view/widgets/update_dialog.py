@@ -1,7 +1,7 @@
 """The update window behind the ⋯ menu's "Update to vX.Y.Z…" item.
 
 Shows the release notes, downloads the asset that matches this install, and hands
-it to `updater.apply_update`. NegPy then closes: the swap only happens once this
+it to `updater.apply_update`. Emulsion Film Lab then closes: the swap only happens once this
 process is gone.
 """
 
@@ -138,7 +138,7 @@ class UpdateDialog(QDialog):
         self.info = info
         self._worker: Optional[DownloadWorker] = None
 
-        self.setWindowTitle(tr("NegPy {version} Is Available", version=info.version))
+        self.setWindowTitle(tr("Emulsion Film Lab {version} Is Available", version=info.version))
         self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.WindowCloseButtonHint)
         self.setModal(True)
         self.resize(640, 560)
@@ -147,13 +147,15 @@ class UpdateDialog(QDialog):
         root.setContentsMargins(18, 18, 18, 18)
         root.setSpacing(THEME.space_xl)
 
-        heading = QLabel(tr("NegPy {version}", version=info.version))
+        heading = QLabel(tr("Emulsion Film Lab {version}", version=info.version))
         heading.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
         root.addWidget(heading)
 
         if info.can_self_install:
             subtitle = tr(
-                "You are on {value}. NegPy can install this for you ({size} download).", value=get_app_version(), size=_mb(info.size)
+                "You are on {value}. Emulsion Film Lab can install this for you ({size} download).",
+                value=get_app_version(),
+                size=_mb(info.size),
             )
         else:
             subtitle = tr("You are on {value}. Download it from the releases page to update.", value=get_app_version())
@@ -244,7 +246,7 @@ class UpdateDialog(QDialog):
         self.later_button.setEnabled(False)
         self.bar.setRange(0, 1)
         self.bar.setValue(1)
-        self._set_status(tr("Installing. NegPy closes and opens again on the new version."))
+        self._set_status(tr("Installing. Emulsion Film Lab closes and opens again on the new version."))
 
         try:
             apply_update(path, self.info)

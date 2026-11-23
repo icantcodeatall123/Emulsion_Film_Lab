@@ -1,7 +1,7 @@
 # Scansione con fotocamera
 
 La scheda **Scansione**, con **Scanner** impostato su **Fotocamera**, acquisisce i negativi con una fotocamera collegata e li importa
-in NegPy. Ha due modalità e ne sceglie una in base all'hardware che trova.
+in Emulsion Film Lab. Ha due modalità e ne sceglie una in base all'hardware che trova.
 
 ## Che cosa fa
 
@@ -10,7 +10,7 @@ normale RAW. Richiede solo una fotocamera supportata.
 
 **Scansione tricromica.** Con uno [Scanlight](https://github.com/jackw01/scanlight)
 collegato, la luce lampeggia in rosso, poi in verde, poi in blu, e la fotocamera esegue un'esposizione
-per canale. La fusione **Tricromia** di NegPy allinea al sottopixel i tre RAW in un unico fotogramma
+per canale. La fusione **Tricromia** di Emulsion Film Lab allinea al sottopixel i tre RAW in un unico fotogramma
 prima dell'inversione. Una banda stretta alla volta elimina la diafonia tra gli strati di colorante, e
 ogni canale ottiene l'intera gamma dinamica del sensore.
 
@@ -36,7 +36,7 @@ profilo di [calibrazione del sensore](#calibrazione-del-sensore). Vedi [Miscela]
 | **Lento Dock** *(facoltativo)* | Si usa al posto di uno Scanlight. Vedi [Lento Dock](#lento-dock). |
 
 Senza python-gphoto2, lo scanner Fotocamera della scheda Scansione mostra un suggerimento di configurazione di una riga e il resto
-di NegPy funziona come al solito.
+di Emulsion Film Lab funziona come al solito.
 
 > **Solo macOS e Linux.** libgphoto2 non ha una versione per Windows, quindi non ci sono pacchetti
 > per Windows e la scheda lì non può collegarsi.
@@ -51,10 +51,10 @@ libgphoto2 è contenuto nel pacchetto wheel. Se crei tu il pacchetto del program
 prima di `make build` per includere i driver delle fotocamere di libgphoto2; senza di esso, il programma impacchettato
 mostra il suggerimento di configurazione.
 
-Metti la fotocamera in modalità **PC Remote** e collegala via USB. NegPy la rileva.
+Metti la fotocamera in modalità **PC Remote** e collegala via USB. Emulsion Film Lab la rileva.
 
 > Su macOS il demone di sistema delle fotocamere si appropria di una fotocamera PTP libera e la tiene per minuti, quindi
-> NegPy prende il corpo non appena lo scanner Fotocamera della scheda Scansione lo vede. Finché quello scanner è
+> Emulsion Film Lab prende il corpo non appena lo scanner Fotocamera della scheda Scansione lo vede. Finché quello scanner è
 > aperto, Anteprima, Foto, Acquisizione Immagine e altri programmi di scatto remoto non possono usare la fotocamera.
 > Scollega il cavo per liberarla. Se la fotocamera risulta in uso senza che nulla di visibile sia
 > in esecuzione, vedi [Risoluzione dei problemi](#risoluzione-dei-problemi).
@@ -174,15 +174,15 @@ apre **Calibra sensore**, dove **Acquisisci dalla fotocamera…** crea un profil
 
 **Scatto dell'otturatore** stabilisce cosa tiene aperto l'otturatore:
 
-- **USB.** NegPy imposta l'otturatore su posa B e preme il comando della posa B della fotocamera tramite il
+- **USB.** Emulsion Film Lab imposta l'otturatore su posa B e preme il comando della posa B della fotocamera tramite il
   cavo USB: `eosremoterelease` su Canon, l'interruttore `bulb` su Nikon e Sony. Un corpo
   che non ha nessuno dei due non può usare l'USB.
 - **Cavo.** Un cavo di scatto va dalla presa jack da 3,5 mm dello Scanlight alla fotocamera. La luce
-  tiene attiva la linea dell'otturatore per tutta l'esposizione, che il firmware limita a 2,55 s. NegPy
+  tiene attiva la linea dell'otturatore per tutta l'esposizione, che il firmware limita a 2,55 s. Emulsion Film Lab
   imposta la posa B via USB se il corpo la elenca. Altrimenti, imposta la posa B sulla fotocamera. La fotocamera
   resta collegata via USB, perché il file arriva comunque via USB.
 
-Ogni canale resta acceso per il tempo di otturazione della preimpostazione al livello della preimpostazione. NegPy temporizza
+Ogni canale resta acceso per il tempo di otturazione della preimpostazione al livello della preimpostazione. Emulsion Film Lab temporizza
 i canali, quindi un canale più breve di 0,2 s viene attenuato e acceso più a lungo, con la stessa
 luce. Tutti e tre i livelli cambiano dello stesso fattore, quindi i canali mantengono il loro equilibrio. Un livello
 non scende mai sotto 40, il minimo della calibrazione. Con Cavo, un'esposizione lunga viene schiarita per
@@ -220,44 +220,44 @@ ideali; una carta o una pellicola da stampa in **Supporto di stampa** li stampa 
 ### Lento Dock
 
 Un Lento Dock può fare da luce al posto di uno Scanlight.
-NegPy pilota la luce continua del caricatore, quindi l'otturatore della fotocamera stabilisce ogni esposizione, come con
+Emulsion Film Lab pilota la luce continua del caricatore, quindi l'otturatore della fotocamera stabilisce ogni esposizione, come con
 uno Scanlight. Live View, Esposimetro, Calibra, preimpostazioni, Tricromia ed Esposizione singola funzionano come
 descritto sopra.
 
 - Chiudi Dock Connect prima di aprire la scheda Scansione. Un solo programma alla volta può usare la porta del caricatore.
-- NegPy usa per primo uno Scanlight. Per eseguire la scansione con il caricatore, scollega lo Scanlight.
-- Il caricatore non ha un LED bianco né una luce a infrarossi. NegPy offre comunque le preimpostazioni a luce bianca
+- Emulsion Film Lab usa per primo uno Scanlight. Per eseguire la scansione con il caricatore, scollega lo Scanlight.
+- Il caricatore non ha un LED bianco né una luce a infrarossi. Emulsion Film Lab offre comunque le preimpostazioni a luce bianca
   e per esse accende insieme rosso, verde e blu allo stesso livello.
 - **Pellicola** stabilisce cosa fa il caricatore quando fai clic su Scansiona:
   - **Disattivata**: la pellicola resta dov'è.
   - **Fotogramma successivo**: dopo ogni scansione, il caricatore porta la pellicola al fotogramma successivo.
   - **Intera striscia**: un clic scansiona tutti i fotogrammi della striscia. **Ferma** termina la striscia.
-    NegPy conserva i fotogrammi già scansionati e scarta il fotogramma in corso.
+    Emulsion Film Lab conserva i fotogrammi già scansionati e scarta il fotogramma in corso.
 
   Riprendi non sposta mai la pellicola. Alla fine della striscia, il caricatore la espelle. L'ultimo
   fotogramma si ferma nella finestra, prima dell'uscita, quindi il caricatore lo spinge fuori. **Espelli** (accanto a
   Pellicola) fa uscire la striscia in qualsiasi momento.
-- **Scatta Campo piatto**, con **Intera striscia**: dopo l'espulsione della striscia, NegPy fotografa il caricatore
+- **Scatta Campo piatto**, con **Intera striscia**: dopo l'espulsione della striscia, Emulsion Film Lab fotografa il caricatore
   vuoto ai livelli dei LED della preimpostazione. Parte tre stop più rapido dell'otturatore di scansione e
-  scatta di nuovo se il canale più luminoso è tosato o troppo scuro. NegPy salva lo scatto come profilo di Campo piatto
+  scatta di nuovo se il canale più luminoso è tosato o troppo scuro. Emulsion Film Lab salva lo scatto come profilo di Campo piatto
   del rullino, con il nome del rullino, e lo applica ai fotogrammi del rullino. Lo scatto
   resta nella cartella `flatfield/references`, fuori dal rullino. Una striscia che si ferma prima della
   fine non riceve alcun campo piatto. Il campo piatto non viene mai per primo: dopo che il caricatore ha fatto uscire la pellicola dalla
   finestra e l'ha riportata indietro, non avanza.
 - Metti la striscia all'ingresso del caricatore. Il firmware 1.0.238 e successivi la allineano da soli al primo
   fotogramma. Con **Fotogramma successivo** o **Intera striscia**, Scansiona fa avanzare una striscia ancora ferma
-  all'ingresso (`INSERT`), per esempio una che era nel caricatore quando NegPy ne ha aperto la porta, perché
+  all'ingresso (`INSERT`), per esempio una che era nel caricatore quando Emulsion Film Lab ne ha aperto la porta, perché
   aprire la porta reimposta il caricatore.
-- Mentre NegPy usa il caricatore:
-  - Un tocco di S funziona come Scansiona: avvia una scansione, oppure la ferma. NegPy legge il pulsante (`BTN?`)
+- Mentre Emulsion Film Lab usa il caricatore:
+  - Un tocco di S funziona come Scansiona: avvia una scansione, oppure la ferma. Emulsion Film Lab legge il pulsante (`BTN?`)
     e agisce quando lo rilasci. Con un fotogramma nella finestra, il caricatore esegue anche una breve esposizione
     propria, e la pellicola si muove solo quando è finita. Con una striscia all'ingresso, un tocco
     prima la allinea. Una pressione prolungata di S è lasciata al caricatore, che con il firmware 1.0.238 espelle la striscia.
   - Un pulsante freccia sposta la pellicola di poco a ogni tocco e la muove finché lo tieni premuto (`BTNMODE JOG`),
     perché Fotogramma successivo e Intera striscia spostano fotogrammi interi.
   - La sospensione automatica del caricatore è disattivata (`SLEEP 0`), perché un caricatore sospeso non risponde a nulla. Se il
-    caricatore smette comunque di rispondere, NegPy ne riapre la porta al successivo utilizzo.
-- Quando NegPy rilascia il caricatore, ripristina la modalità della luce, la modalità di controllo, la modalità dei
+    caricatore smette comunque di rispondere, Emulsion Film Lab ne riapre la porta al successivo utilizzo.
+- Quando Emulsion Film Lab rilascia il caricatore, ripristina la modalità della luce, la modalità di controllo, la modalità dei
   pulsanti e il tempo di sospensione salvati del caricatore.
 
 La luce pulsata propria del caricatore resta a Dock Connect.
@@ -275,17 +275,17 @@ Tre modi di costruire un profilo danno correzioni quasi identiche (vedi
 - **Con una preimpostazione.** Una preimpostazione a Esposizione singola calibrata con **Crea profilo di diafonia del sensore** attivo
   salva un profilo misurato attraverso la base della pellicola (flusso A).
 - **Acquisisci dalla fotocamera…** Con la fotocamera collegata, uno Scanlight connesso e nessuna pellicola nel
-  supporto, NegPy accende a turno ogni LED, imposta l'otturatore e salva il profilo. Usa
+  supporto, Emulsion Film Lab accende a turno ogni LED, imposta l'otturatore e salva il profilo. Usa
   l'ISO e il diaframma della fotocamera e non richiede il Live View. Un unico profilo vale per tutte le pellicole
   e tutte le preimpostazioni (flusso B, passaggio 1).
 - **Da file.** Tre acquisizioni RAW della sola luce (solo rossa, solo verde, solo blu),
-  per una luce che NegPy non può controllare (flusso D, passaggio 1).
+  per una luce che Emulsion Film Lab non può controllare (flusso D, passaggio 1).
 
 I profili ricavati dalla base della pellicola e dalla sola luce differiscono leggermente, e nessuno dei due è più preciso. Un
 profilo per ogni coppia sensore e luce è sufficiente.
 
 Il profilo separa ogni scansione con una matrice 3×3 nel dominio lineare, prima dell'inversione.
-I profili sono file TOML nella cartella `NegPy/sensor`. Esegui di nuovo l'**Analisi del rullino** dopo aver
+I profili sono file TOML nella cartella `Emulsion Film Lab/sensor`. Esegui di nuovo l'**Analisi del rullino** dopo aver
 cambiato il profilo.
 
 ### Flussi di lavoro del profilo di diafonia del sensore
@@ -299,7 +299,7 @@ lo assegna a ogni scansione. Un profilo del pannello Calibrazione lo assegni tu,
 | Fotocamera collegata e Scanlight, preimpostazione calibrata | [A](#a-la-preimpostazione-crea-il-profilo) | Calibrazione della preimpostazione | La preimpostazione |
 | Fotocamera collegata e Scanlight, preimpostazione calibrata, un profilo per tutte le preimpostazioni | [B](#b-una-preimpostazione-calibrata-e-un-profilo-separato) | Pannello Calibrazione | Tu |
 | Fotocamera collegata e Scanlight, preimpostazione manuale | [C](#c-una-preimpostazione-manuale) | Pannello Calibrazione | Tu |
-| File scattati senza NegPy | [D](#d-file-non-scansionati-con-negpy) | Pannello Calibrazione | Tu |
+| File scattati senza Emulsion Film Lab | [D](#d-file-non-scansionati-con-negpy) | Pannello Calibrazione | Tu |
 
 Tutti e quattro valgono solo per i fotogrammi a Esposizione singola e a Miscela. Una scansione tricromica non richiede alcun profilo. Una
 preimpostazione Miscela calibrata crea il proprio profilo, come nel flusso A.
@@ -324,7 +324,7 @@ Per ogni rullino di quella pellicola:
 Note:
 
 - Calibra di nuovo solo quando cambiano la fotocamera, l'obiettivo, la luce o la pellicola.
-- La preimpostazione contiene il nome del profilo; il profilo è un file nella cartella `NegPy/sensor`.
+- La preimpostazione contiene il nome del profilo; il profilo è un file nella cartella `Emulsion Film Lab/sensor`.
   Se quel file viene eliminato, la preimpostazione esegue comunque la scansione e il rullino non riceve correzione.
 - Ogni scansione rende il profilo della preimpostazione quello del rullino e attiva il RAW lineare, sostituendo un
   profilo che avevi scelto a mano per quel rullino.
@@ -373,12 +373,12 @@ con essa non ha correzione finché non ne scegli una.
 Valgono le note del flusso B. Il profilo non dipende dai livelli dei LED né
 dall'otturatore, quindi un unico profilo vale per una preimpostazione manuale a qualsiasi livello.
 
-#### D. File non scansionati con NegPy
+#### D. File non scansionati con Emulsion Film Lab
 
-Per i file RAW a esposizione singola scattati sulla scheda, con un altro programma di scatto remoto, o sotto una luce a banda stretta che NegPy non può controllare.
+Per i file RAW a esposizione singola scattati sulla scheda, con un altro programma di scatto remoto, o sotto una luce a banda stretta che Emulsion Film Lab non può controllare.
 
 1. Costruisci il profilo per la fotocamera e la luce che hanno scattato i file. Se quell'attrezzatura è una
-   fotocamera che NegPy può collegare e uno Scanlight, usa **Acquisisci dalla fotocamera…** come nel flusso B.
+   fotocamera che Emulsion Film Lab può collegare e uno Scanlight, usa **Acquisisci dalla fotocamera…** come nel flusso B.
    Altrimenti, fotografa tre volte la sola luce senza pellicola nel supporto: solo rossa,
    solo verde, solo blu, in RAW, esposte appena sotto la tosatura. Nel pannello **Calibrazione**,
    attiva **RAW lineare**, premi il pulsante di calibrazione, scegli i tre file, dai un nome
@@ -396,7 +396,7 @@ Note:
 
 ### Quando nessun profilo si applica
 
-Le scansioni tricromiche non hanno diafonia del sensore, e NegPy salta la correzione per gli
+Le scansioni tricromiche non hanno diafonia del sensore, e Emulsion Film Lab salta la correzione per gli
 elementi a terna. Nemmeno uno scanner per pellicola dedicato ne ha (il CCD monocromatico di un Coolscan legge un
 LED alla volta). Il suo errore di colore residuo è la diafonia dei coloranti della pellicola, che la matrice di
 **Diafonia** nel dominio delle densità corregge (vedi [CROSSTALK.md](CROSSTALK.md)).
@@ -405,18 +405,18 @@ LED alla volta). Il suo errore di colore residuo è la diafonia dei coloranti de
 
 | Sintomo | Causa | Soluzione |
 |---|---|---|
-| Il punto della fotocamera indica **"in uso"** (suggerimento ambra) | Un altro programma tiene occupato il corpo. Su macOS è il demone di sistema delle fotocamere, risvegliato da qualsiasi app che sorveglia le fotocamere, spesso un client di sincronizzazione in background senza finestra (Google Drive come elemento di login, Dropbox). | Chiudi l'app in background, oppure rimuovila da **Impostazioni di Sistema → Generali → Elementi login**. Ricollegare il cavo libera la fotocamera finché quell'app non la richiede di nuovo. Anteprima, Foto o Acquisizione Immagine aperti fanno lo stesso. NegPy si ricollega quando la fotocamera è libera. |
+| Il punto della fotocamera indica **"in uso"** (suggerimento ambra) | Un altro programma tiene occupato il corpo. Su macOS è il demone di sistema delle fotocamere, risvegliato da qualsiasi app che sorveglia le fotocamere, spesso un client di sincronizzazione in background senza finestra (Google Drive come elemento di login, Dropbox). | Chiudi l'app in background, oppure rimuovila da **Impostazioni di Sistema → Generali → Elementi login**. Ricollegare il cavo libera la fotocamera finché quell'app non la richiede di nuovo. Anteprima, Foto o Acquisizione Immagine aperti fanno lo stesso. Emulsion Film Lab si ricollega quando la fotocamera è libera. |
 | Nessuna fotocamera trovata, e nient'altro è in esecuzione | Il corpo non è in modalità PC Remote, oppure è collegato come archivio di massa/MTP. | Imposta la modalità di connessione USB della fotocamera su **PC Remote**. |
-| `[-10] Timeout reading from or writing to the port`, e nessun altro programma la sta usando | Un programma si è arrestato mentre era collegato, e la *fotocamera* tiene ancora la vecchia sessione. NegPy riprova i timeout che si risolvono da soli, quindi questo non si è risolto. | Spegni e riaccendi la fotocamera, oppure scollega e ricollega il cavo. Nulla sul computer lo risolve. |
+| `[-10] Timeout reading from or writing to the port`, e nessun altro programma la sta usando | Un programma si è arrestato mentre era collegato, e la *fotocamera* tiene ancora la vecchia sessione. Emulsion Film Lab riprova i timeout che si risolvono da soli, quindi questo non si è risolto. | Spegni e riaccendi la fotocamera, oppure scollega e ricollega il cavo. Nulla sul computer lo risolve. |
 | Il Live View è nero | Il corpo è uscito dalla modalità PC Remote, oppure c'è il tappo sull'obiettivo. | Spegni e riaccendi la fotocamera. |
 | La finestra di scansione si apre con **"nessun Live View"** invece di un'anteprima | La voce di libgphoto2 per questo corpo non prevede l'anteprima (Sony a6000), oppure è collegato in modalità MTP, dove nessun corpo la prevede. | Se il messaggio indica MTP, imposta la modalità USB su **PC Remote** e ricollega. Altrimenti la scansione funziona, ma inquadratura e messa a fuoco si impostano sulla fotocamera, e la calibrazione non è disponibile. |
 | L'acquisizione dice che la fotocamera ha restituito un JPEG invece di un RAW | La qualità d'immagine è impostata su JPEG, oppure RAW+JPEG ha selezionato il file elaborato. | Imposta la qualità d'immagine su **solo RAW**, poi riprova. |
 | Una scansione a Miscela dice che la fotocamera non è passata in posa B | Il modo di scatto è continuo (un corpo Sony rifiuta la posa B in qualsiasi modo a raffica), oppure la ghiera dei modi non è su M. | Imposta il modo di scatto su scatto singolo e la ghiera dei modi su M, poi esegui di nuovo la scansione. |
 | Una scansione a Miscela dice che la fotocamera non ha inviato alcun file RAW | Il corpo non è in posa B, è impostato su JPEG, oppure il cavo di scatto non lo raggiunge. | Imposta la posa B e solo RAW. Con **Cavo**, controlla che il cavo sia nella presa jack da 3,5 mm dello Scanlight e che l'otturatore scatti dalla luce. |
-| Una scansione a Miscela espone in modo leggermente diverso dalla scansione tricromica della stessa preimpostazione | NegPy ha attenuato o schiarito i LED per temporizzare i canali, e i LED non sono del tutto lineari. | Imposta un tempo di otturazione di 0,2 s o più per canale. Con **Cavo**, mantieni i tre canali entro l'impulso di 2,55 s. |
-| Una scansione a Miscela perde l'inizio della luce rossa | Il corpo apre l'otturatore più di 0,35 s dopo la pressione della posa B. | Chiudi NegPy, lascia un fotogramma nella luce ed esegui `uv run python scripts/bulb_lead_probe.py`. Indica l'anticipo sicuro più breve per il tuo corpo. |
+| Una scansione a Miscela espone in modo leggermente diverso dalla scansione tricromica della stessa preimpostazione | Emulsion Film Lab ha attenuato o schiarito i LED per temporizzare i canali, e i LED non sono del tutto lineari. | Imposta un tempo di otturazione di 0,2 s o più per canale. Con **Cavo**, mantieni i tre canali entro l'impulso di 2,55 s. |
+| Una scansione a Miscela perde l'inizio della luce rossa | Il corpo apre l'otturatore più di 0,35 s dopo la pressione della posa B. | Chiudi Emulsion Film Lab, lascia un fotogramma nella luce ed esegui `uv run python scripts/bulb_lead_probe.py`. Indica l'anticipo sicuro più breve per il tuo corpo. |
 | Il selettore del diaframma è disattivato | L'obiettivo non ha un diaframma elettronico. | Imposta il diaframma sull'obiettivo. |
-| Un'impostazione torna al vecchio valore | Le scritture delle proprietà sono asincrone. | NegPy controlla finché il valore non viene applicato e registra un avviso se non succede mai. In quel caso l'impostazione non è scrivibile nella modalità attuale del corpo. Prova **M**. |
+| Un'impostazione torna al vecchio valore | Le scritture delle proprietà sono asincrone. | Emulsion Film Lab controlla finché il valore non viene applicato e registra un avviso se non succede mai. In quel caso l'impostazione non è scrivibile nella modalità attuale del corpo. Prova **M**. |
 | Lo Scanlight non viene rilevato | Porta USB-C sbagliata. | Solo una delle due porte trasporta dati; l'altra è solo alimentazione. Usa la porta dati. |
 | Il Lento Dock non viene rilevato | Dock Connect tiene occupata la porta del caricatore, oppure è collegato uno Scanlight. | Chiudi Dock Connect. Scollega lo Scanlight. |
 | Lo Scanlight non viene rilevato su Linux, e la porta dati è quella giusta | Il tuo utente non può aprire la porta seriale (la maggior parte delle distribuzioni la assegna al gruppo `dialout`). | `sudo usermod -aG dialout $USER`, poi esci dalla sessione e rientra. |
@@ -426,7 +426,7 @@ LED alla volta). Il suo errore di colore residuo è la diafonia dei coloranti de
 - **Solo USB.** libgphoto2 può raggiungere alcune fotocamere via rete, ma non i corpi Sony.
 - **La Miscela non è stata provata su un corpo reale.** I comandi USB della posa B seguono i nomi di libgphoto2 per
   Canon, Nikon e Sony, e l'attrezzatura simulata copre entrambi i tipi di scatto.
-- **Sono stati provati solo corpi Sony.** NegPy cerca ogni controllo e non presume alcun produttore.
+- **Sono stati provati solo corpi Sony.** Emulsion Film Lab cerca ogni controllo e non presume alcun produttore.
   `iso` e `shutterspeed` hanno gli stessi nomi ovunque. Il diaframma è `f-number` su
   Sony e Panasonic, e `aperture` su Canon, Nikon, Fujifilm, Olympus e Sigma. L'estensione del RAW
   proviene dalla fotocamera, e lo scatto va in memoria, non su una scheda. Canon e

@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report unexpected color, artifact, or crash behavior in NegPy
+description: Report unexpected color, artifact, or crash behavior in Emulsion Film Lab
 title: "[Bug]: "
 labels: ["bug", "needs-triage"]
 body:
@@ -13,7 +13,7 @@ body:
   - type: input
     id: negpy-version
     attributes:
-      label: NegPy version / build
+      label: Emulsion Film Lab version / build
       description: Version number, or commit hash / branch if built from source
       placeholder: "e.g. 0.48, or main @ a1b2c3d"
     validations:

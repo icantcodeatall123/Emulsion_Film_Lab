@@ -8,7 +8,9 @@ import subprocess
 import PyInstaller.__main__
 
 # Define the application name
-APP_NAME = "NegPy"
+# The executable and package name. No spaces: it is also a path in shell scripts and desktop files.
+APP_NAME = "EmulsionFilmLab"
+DISPLAY_NAME = "Emulsion Film Lab"
 
 # Read version
 VERSION = "dev"
@@ -253,7 +255,7 @@ def package_linux():
                 print(f"  WARNING: Could not clear execstack from {os.path.relpath(libpath, appdir)} — install patchelf or execstack")
 
     # 4. Add Desktop file and Icon
-    shutil.copy("NegPy.desktop", os.path.join(appdir, "NegPy.desktop"))
+    shutil.copy("EmulsionFilmLab.desktop", os.path.join(appdir, "EmulsionFilmLab.desktop"))
     shutil.copy("media/icons/icon.png", os.path.join(appdir, "negpy.png"))
     # Also install into the hicolor theme so desktop integrators (e.g. appimaged)
     # that read usr/share/icons rather than the AppDir root find the icon too.
@@ -266,7 +268,7 @@ def package_linux():
     # also install desktop file into /usr/share/applications
     applications_dir = os.path.join(appdir, "usr", "share", "applications")
     os.makedirs(applications_dir, exist_ok=True)
-    shutil.copy("NegPy.desktop", os.path.join(applications_dir, "NegPy.desktop"))
+    shutil.copy("EmulsionFilmLab.desktop", os.path.join(applications_dir, "EmulsionFilmLab.desktop"))
 
     # 5. Create AppRun script
     apprun_path = os.path.join(appdir, "AppRun")
@@ -516,7 +518,7 @@ def package_macos():
                 "hdiutil",
                 "create",
                 "-volname",
-                f"{APP_NAME} {VERSION}",
+                f"{DISPLAY_NAME} {VERSION}",
                 "-srcfolder",
                 temp_dmg_dir,
                 "-ov",
@@ -536,7 +538,7 @@ def package_macos():
 
 
 def build():
-    print(f"Building {APP_NAME} for {system}...")
+    print(f"Building {DISPLAY_NAME} for {system}...")
     print("PyInstaller parameters:", params)
 
     PyInstaller.__main__.run(params)

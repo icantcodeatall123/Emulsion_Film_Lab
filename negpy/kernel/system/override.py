@@ -62,7 +62,7 @@ def cache_entry_limit(key: str, machine: Machine, scale: int = 1, share: float =
 
 
 _DEFAULT_TOML_LINUX_WIN = """\
-# NegPy Override Configuration
+# Emulsion Film Lab Override Configuration
 # Edit this file and restart the app to apply changes.
 #
 # The [performance] numbers are also in Preferences. A value set here wins over the one
@@ -95,7 +95,7 @@ qt_platform = "auto"
 # low_vram_export_tiling = true
 
 # Cap GPU texture dimensions in pixels, including the HQ/full-resolution preview load.
-# "auto" lets wgpu/hardware decide the maximum -- except on an integrated GPU, where NegPy
+# "auto" lets wgpu/hardware decide the maximum -- except on an integrated GPU, where Emulsion Film Lab
 # applies a conservative default (currently 6144px) since shared VRAM can't be queried
 # reliably up front. Set a number (e.g. 4096) to override either default.
 max_texture_size = "auto"

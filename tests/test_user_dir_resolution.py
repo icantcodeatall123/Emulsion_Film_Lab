@@ -13,9 +13,9 @@ from negpy.kernel.system.paths import _usable_user_dir, get_default_user_dir
 def test_usable_dir_existing_base_returns_without_creating(tmp_path):
     result = _usable_user_dir(tmp_path)
 
-    assert result == str((tmp_path / "NegPy").absolute())
+    assert result == str((tmp_path / "Emulsion Film Lab").absolute())
     # Base exists, so resolution must not touch the filesystem.
-    assert not (tmp_path / "NegPy").exists()
+    assert not (tmp_path / "Emulsion Film Lab").exists()
 
 
 def test_usable_dir_missing_but_creatable_base_creates(tmp_path):
@@ -23,8 +23,8 @@ def test_usable_dir_missing_but_creatable_base_creates(tmp_path):
 
     result = _usable_user_dir(base)
 
-    assert result == str((base / "NegPy").absolute())
-    assert (base / "NegPy").is_dir()
+    assert result == str((base / "Emulsion Film Lab").absolute())
+    assert (base / "Emulsion Film Lab").is_dir()
 
 
 def test_usable_dir_uncreatable_base_returns_none(tmp_path):
@@ -68,7 +68,7 @@ def test_broken_documents_falls_back_to_home(monkeypatch, tmp_path):
     result = get_default_user_dir()
 
     # Falls past the broken Documents to home/Documents, created on the spot.
-    assert result == str((home / "Documents" / "NegPy").absolute())
+    assert result == str((home / "Documents" / "Emulsion Film Lab").absolute())
     assert Path(result).is_dir()
 
 
@@ -82,5 +82,5 @@ def test_existing_documents_used_without_side_effects(monkeypatch, tmp_path):
 
     result = get_default_user_dir()
 
-    assert result == str((docs / "NegPy").absolute())
-    assert not (docs / "NegPy").exists()
+    assert result == str((docs / "Emulsion Film Lab").absolute())
+    assert not (docs / "Emulsion Film Lab").exists()

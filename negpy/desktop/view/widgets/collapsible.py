@@ -204,7 +204,7 @@ class CollapsibleSection(QWidget):
 
     def set_modified(self, count: int) -> None:
         """Append count to the title when non-zero and show the reset button. The count is the
-        distance from NegPy's defaults; the scope pair carries the roll state."""
+        distance from Emulsion Film Lab's defaults; the scope pair carries the roll state."""
         self.modified_count = count
         visible = count > 0
         self.reset_btn.setVisible(visible)

@@ -29,7 +29,7 @@ def _patch_urlopen(monkeypatch, payload: object, status: int = 200) -> list[str]
 
     def fake(request, timeout=None):
         urls.append(request.full_url)
-        assert request.headers["User-agent"].startswith("NegPy/")
+        assert request.headers["User-agent"].startswith("EmulsionFilmLab/")
         if payload is None:
             raise OSError("offline")
         body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()

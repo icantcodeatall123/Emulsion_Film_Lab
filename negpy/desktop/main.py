@@ -162,7 +162,7 @@ def _show_error_notice(error: str) -> None:
 
     QMessageBox.critical(
         None,
-        tr("NegPy Hit an Error"),
+        tr("Emulsion Film Lab Hit an Error"),
         tr(
             "Something went wrong and was logged:\n\n{error}\n\nThe app kept running. If it keeps happening, please attach the log file ({value}) to a bug report on GitHub.",
             error=error,
@@ -172,7 +172,7 @@ def _show_error_notice(error: str) -> None:
 
 
 class UserDirectoryError(Exception):
-    """NegPy has nowhere to keep its databases, caches and presets.
+    """Emulsion Film Lab has nowhere to keep its databases, caches and presets.
 
     Raised instead of the bare OSError so the startup path can say which directory it
     could not create and what to do about it, rather than aborting on a makedirs
@@ -183,7 +183,7 @@ class UserDirectoryError(Exception):
         self.failed_dir = failed_dir
         env_override = os.environ.get("NEGPY_USER_DIR")
         lines = [
-            "NegPy could not create the directory it keeps its data in:",
+            "Emulsion Film Lab could not create the directory it keeps its data in:",
             f"    {failed_dir}",
             f"    {cause.strerror or cause} (errno {cause.errno})",
         ]
@@ -235,7 +235,7 @@ def _run_headless_render(launch, override_cfg) -> int:
         repo = StorageRepository(APP_CONFIG.edits_db_path, APP_CONFIG.settings_db_path)
         apply_stored_override(override_cfg, APP_CONFIG, repo.get_global_setting)
     app = QCoreApplication(sys.argv)
-    app.setApplicationName("NegPy")
+    app.setApplicationName("Emulsion Film Lab")
     try:
         return run_render(launch)
     except Exception:
@@ -257,14 +257,14 @@ def main() -> None:
     try:
         launch = parse_launch_args(sys.argv[1:])
     except LaunchArgsError as error:
-        logger.error("NegPy did not start: %s", error)
-        print(f"NegPy: {error}", file=sys.stderr)
+        logger.error("Emulsion Film Lab did not start: %s", error)
+        print(f"Emulsion Film Lab: {error}", file=sys.stderr)
         sys.exit(2)
     if launch.render:
         sys.exit(_run_headless_render(launch, override_cfg))
     handoff_name = server_name(BASE_USER_DIR)
     if hand_off(handoff_name, launch):
-        logger.info("Handed the launch paths to the running NegPy: %d", len(launch.paths))
+        logger.info("Handed the launch paths to the running Emulsion Film Lab: %d", len(launch.paths))
         sys.exit(0)
 
     try:
@@ -336,7 +336,7 @@ def main() -> None:
         qInstallMessageHandler(_filter_qt_messages)
         app = QApplication(sys.argv)
         install_qt_translations(app)
-        app.setApplicationName("NegPy")
+        app.setApplicationName("Emulsion Film Lab")
         app.setStyle(_AppStyle("Fusion"))
         app.installEventFilter(AppEventFilter(app))
 
@@ -368,7 +368,7 @@ def main() -> None:
             sip.delete(widget)
         sys.exit(exit_code)
     except Exception:
-        logger.critical("NegPy stopped on an unhandled exception", exc_info=True)
+        logger.critical("Emulsion Film Lab stopped on an unhandled exception", exc_info=True)
         raise
 
 

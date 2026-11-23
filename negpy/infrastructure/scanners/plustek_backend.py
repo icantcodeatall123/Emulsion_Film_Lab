@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""NegPy ``ScannerBackend`` adapter for the pyopticfilm Plustek USB driver."""
+"""Emulsion Film Lab ``ScannerBackend`` adapter for the pyopticfilm Plustek USB driver."""
 
 from __future__ import annotations
 

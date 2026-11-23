@@ -21,10 +21,10 @@ def load_edit_from_sidecar(parent, controller) -> None:
     start = sidecar_path_for(asset["path"], int(asset.get("half") or 0))
     if not os.path.exists(start):
         start = os.path.dirname(start)
-    path, _ = QFileDialog.getOpenFileName(parent, tr("Load Edit from Sidecar"), start, tr("NegPy Sidecars (*.negpy)"))
+    path, _ = QFileDialog.getOpenFileName(parent, tr("Load Edit from Sidecar"), start, tr("Emulsion Film Lab Sidecars (*.negpy)"))
     if not path:
         return
     if controller.session.load_edit_from_sidecar(path):
         controller.set_status(tr("Loaded edit from {value}", value=os.path.basename(path)), 4000)
     else:
-        QMessageBox.warning(parent, tr("Sidecar"), tr("{value} is not a readable NegPy sidecar.", value=os.path.basename(path)))
+        QMessageBox.warning(parent, tr("Sidecar"), tr("{value} is not a readable Emulsion Film Lab sidecar.", value=os.path.basename(path)))

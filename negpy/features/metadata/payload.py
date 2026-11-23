@@ -25,7 +25,7 @@ from negpy.features.metadata.models import (
     resolve_description_fields,
 )
 
-_NEGPY_SOFTWARE = "NegPy"
+_NEGPY_SOFTWARE = "Emulsion Film Lab"
 NEGPY_SOFTWARE = _NEGPY_SOFTWARE
 
 
@@ -88,6 +88,8 @@ class MetadataPayload:
     lens_model: str = ""
     focal_length_mm: Optional[float] = None
     max_aperture: Optional[float] = None
+    flash: str = ""
+    lens_filter: str = ""
     iso: Optional[int] = None
     film_stock: str = ""
     film_manufacturer: str = ""
@@ -171,6 +173,10 @@ class MetadataPayload:
             capture.append((mark("Focal length"), f"{self.focal_length_mm:g} mm"))
         if self.max_aperture is not None:
             capture.append((mark("Max aperture"), f"f/{self.max_aperture:g}"))
+        if self.flash:
+            capture.append((mark("Flash unit"), self.flash))
+        if self.lens_filter:
+            capture.append((mark("Filter"), self.lens_filter))
         if self.capture_exposure:
             capture.append((mark("Exposure"), self.capture_exposure))
         if self.iso is not None:
@@ -278,6 +284,10 @@ def build_image_description(payload: MetadataPayload, fields: object = None) -> 
         lens = payload.lens_display()
         if lens:
             parts.append(lens)
+    if "flash" in enabled and payload.flash:
+        parts.append(payload.flash)
+    if "filter" in enabled and payload.lens_filter:
+        parts.append(payload.lens_filter)
     if "film" in enabled and payload.film_stock:
         parts.append(payload.film_stock)
     if "iso" in enabled and payload.iso is not None:
@@ -314,8 +324,17 @@ def build_metadata_payload(
     film_format = config.format_other if config.format == "Other" else config.format
     film_color_type = config.film_color_type
     film_stock = config.film
+    flash = config.gear_flash
+    lens_filter = config.gear_filter
 
     if gear is not None:
+        # The library name wins over the stored one: an item renamed after the pick exports its new name.
+        item = gear.get_flash(config.gear_flash_id) if config.gear_flash_id else None
+        if item is not None:
+            flash = item.resolved_display_name
+        item = gear.get_filter(config.gear_filter_id) if config.gear_filter_id else None
+        if item is not None:
+            lens_filter = item.resolved_display_name
         if config.camera_id:
             cam = gear.get_camera(config.camera_id)
             if cam:
@@ -360,6 +379,8 @@ def build_metadata_payload(
         lens_model=lens_model.strip(),
         focal_length_mm=focal_length,
         max_aperture=max_aperture,
+        flash=flash.strip(),
+        lens_filter=lens_filter.strip(),
         iso=iso,
         film_stock=film_stock.strip(),
         film_manufacturer=film_manufacturer.strip(),
@@ -410,6 +431,8 @@ def build_metadata_payload(
         lens_model=draft.lens_model,
         focal_length_mm=draft.focal_length_mm,
         max_aperture=draft.max_aperture,
+        flash=draft.flash,
+        lens_filter=draft.lens_filter,
         iso=draft.iso,
         film_stock=draft.film_stock,
         film_manufacturer=draft.film_manufacturer,

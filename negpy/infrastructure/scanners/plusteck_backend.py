@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""NegPy ``ScannerBackend`` adapter for plusteck (Plustek OpticFilm 135i).
+"""Emulsion Film Lab ``ScannerBackend`` adapter for plusteck (Plustek OpticFilm 135i).
 
 This backend never touches USB. It drives plusteck's own local FastAPI service
 (plusteck/backend/src/plusteck/api/main.py, default http://127.0.0.1:48213) over HTTP and
@@ -70,7 +70,7 @@ _SCAN_MAX_WAIT_S = 1800.0
 
 _TRANSIENT_ERROR_HINTS = ("lost connection", "wedged", "timed out", "timeout", "usb error")
 
-#: NegPy dpi -> plusteck's own named resolution tiers (ResolutionTier in
+#: Emulsion Film Lab dpi -> plusteck's own named resolution tiers (ResolutionTier in
 #: backend/src/plusteck/usb/base.py). Only Color + STANDARD_1800 is validated
 #: end to end there; plusteck's "Known limitations" panel holds that caveat.
 _DPI_TO_TIER = {
@@ -161,7 +161,7 @@ class PlusteckSession:
     """Thin `ScannerSession` wrapper: real one-pass caching lives on the
     `PlusteckBackend` this session was opened from, not here -- see
     `PlusteckBackend._scan_via_cache`'s own docstring for why a
-    session-scoped cache would silently do nothing against NegPy's real
+    session-scoped cache would silently do nothing against Emulsion Film Lab's real
     batch-scan codepath."""
 
     device_id = DEVICE_ID
@@ -209,7 +209,7 @@ def _wait_for_scan(base_url: str, session_id: str, progress: ProgressCb | None, 
     """Poll /api/status until this session's scan leaves 'scanning'.
 
     plusteck's per-byte percent lives on its WebSocket event stream (main.py's
-    /api/events). Polling keeps a websocket-client dependency out of NegPy, at the cost of
+    /api/events). Polling keeps a websocket-client dependency out of Emulsion Film Lab, at the cost of
     a coarse phase indicator instead of fractional progress.
     """
     start = time.monotonic()
@@ -400,7 +400,7 @@ class PlusteckBackend:
             return self._cache_frames
 
         tier = _resolve_dpi_tier(params.dpi)
-        # plusteck's mode is the capture colorspace, a different axis from NegPy's
+        # plusteck's mode is the capture colorspace, a different axis from Emulsion Film Lab's
         # ScanMode (the holder type, see params.py). ScanParams has no grayscale
         # capture, so this asks for Color, plus IR when requested.
         mode_value = "ir" if params.capture_ir else "color"

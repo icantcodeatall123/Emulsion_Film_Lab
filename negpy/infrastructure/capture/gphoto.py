@@ -52,7 +52,7 @@ logger = get_logger(__name__)
 #: generic name is `f-number` (Sony, Panasonic) while Canon, Nikon, Fujifilm, Olympus and
 #: Sigma expose `aperture`. No body offers both.
 #:
-#: There is no white balance here: NegPy decodes with a fixed neutral WB, so the camera's
+#: There is no white balance here: Emulsion Film Lab decodes with a fixed neutral WB, so the camera's
 #: setting only tints the preview, never a scan.
 _PROPERTIES: dict[str, tuple[str, ...]] = {
     "iso": ("iso",),
@@ -128,7 +128,7 @@ _SETTINGS_INTERVAL_S = 2.0
 #: is normal; three in a row means the camera was unplugged, powered off, or taken away.
 _MAX_PREVIEW_FAILURES = 3
 
-# General NegPy imports also accept JPEG and TIFF, but camera scanning promises a linear RAW
+# General Emulsion Film Lab imports also accept JPEG and TIFF, but camera scanning promises a linear RAW
 # source. A body left in JPEG mode can produce a large file that passes the size guard while
 # permanently discarding highlight and color information.
 _CAMERA_RAW_EXTENSIONS = frozenset(SUPPORTED_RAW_EXTENSIONS - SUPPORTED_JPEG_EXTENSIONS - SUPPORTED_TIFF_EXTENSIONS)
@@ -234,7 +234,7 @@ def _pin_locale() -> None:
 
 
 def _gp() -> Any:
-    """Import python-gphoto2 lazily, so NegPy runs fine without it."""
+    """Import python-gphoto2 lazily, so Emulsion Film Lab runs fine without it."""
     _pin_locale()
     if simulated.enabled():
         from negpy.infrastructure.simulated.gphoto import module
@@ -468,7 +468,7 @@ class GphotoCamera:
             prev.join(timeout=3.0)  # let a post-shot drain finish before the handle goes away
         with self._lock:
             try:
-                self.release_bulb()  # the body must not stay in Bulb after NegPy lets go of it
+                self.release_bulb()  # the body must not stay in Bulb after Emulsion Film Lab lets go of it
             except Exception as exc:  # noqa: BLE001 — teardown must not raise
                 logger.warning("gphoto2: could not restore the shutter: %s", exc)
             self._alive = False

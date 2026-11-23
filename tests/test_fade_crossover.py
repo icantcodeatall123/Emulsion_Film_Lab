@@ -274,7 +274,7 @@ def test_a_stored_table_applies_under_another_tag():
 
 def test_a_survival_set_by_hand_keeps_the_estimates_grays():
     """With the Estimate's survivals the table is the Estimate's own; with NC's grays it keeps their zero,
-    where a render's measurement would take NegPy's."""
+    where a render's measurement would take Emulsion Film Lab's."""
     from fade_crossover_scene import estimate_grid
 
     from fade_crossover_scene import estimate_fade

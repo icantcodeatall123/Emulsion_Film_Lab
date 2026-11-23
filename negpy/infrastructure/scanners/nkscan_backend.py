@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""NegPy ``ScannerBackend`` adapter for the nkscan Nikon Coolscan driver.
+"""Emulsion Film Lab ``ScannerBackend`` adapter for the nkscan Nikon Coolscan driver.
 
 nkscan addresses a frame by its rectangle on the film, measured per strip, where the rest of
-NegPy addresses one by index. The index is resolved against the rectangles the last discovery
+Emulsion Film Lab addresses one by index. The index is resolved against the rectangles the last discovery
 found, cached per device: they are absolute stage addresses, so they stay valid until the film moves.
 
 The backend keeps one nkscan session open per unit, as Nikon Scan does. Each operation uses that
@@ -128,7 +128,7 @@ def _safe_progress(
 
 
 def _progress_bridge(progress: Callable[..., None] | None, cancel: threading.Event) -> Callable[..., bool]:
-    """nkscan's (phase, pass, done, total) callback over NegPy's (fraction, phase) one.
+    """nkscan's (phase, pass, done, total) callback over Emulsion Film Lab's (fraction, phase) one.
 
     Returning False is how nkscan is cancelled, so the event is polled here rather than
     between passes.
@@ -281,7 +281,7 @@ class NkscanBackend:
         self._nk = nkscan
         self._devices_cache: list[ScannerDevice] | None = None
         self._sessions: dict[str, NkscanSession] = {}
-        # The open nkscan session of each unit. The finalizer closes them when NegPy stops.
+        # The open nkscan session of each unit. The finalizer closes them when Emulsion Film Lab stops.
         self._units: dict[str, Any] = {}
         self._finalizer = weakref.finalize(self, _close_units, self._units)
         # Frame rects from the last discovery, per device. Absolute stage addresses, so they
@@ -774,7 +774,7 @@ class NkscanBackend:
 
     @contextmanager
     def _mapped_errors(self) -> Iterator[None]:
-        """nkscan's exception tree onto NegPy's, by type — never by message."""
+        """nkscan's exception tree onto Emulsion Film Lab's, by type — never by message."""
         nk = self._nk
         try:
             yield

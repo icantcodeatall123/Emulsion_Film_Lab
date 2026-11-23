@@ -34,7 +34,7 @@ class Channel(Enum):
         )
 
 
-#: Capture order: red first, blue last, matching TriRGB and NegPy RGB-scan.
+#: Capture order: red first, blue last, matching TriRGB and Emulsion Film Lab RGB-scan.
 CAPTURE_ORDER: tuple[Channel, Channel, Channel] = (Channel.RED, Channel.GREEN, Channel.BLUE)
 
 

@@ -15,7 +15,7 @@ def local_data_root() -> Path:
     base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     if not base.is_absolute():
         raise OSError(tr("LOCALAPPDATA must be an absolute path."))
-    return base / "NegPy"
+    return base / "Emulsion Film Lab"
 
 
 def saved_user_directory() -> Path | None:
@@ -26,23 +26,23 @@ def saved_user_directory() -> Path | None:
     except FileNotFoundError:
         return None
     if not isinstance(record, dict) or not isinstance(record.get("directory"), str):
-        raise ValueError(tr("Invalid NegPy data location in {value}.", value=record_path))
+        raise ValueError(tr("Invalid Emulsion Film Lab data location in {value}.", value=record_path))
     name = record["directory"]
     if record.get("version") == 1 and name.startswith("data-") and Path(name).name == name:
         target = root / name
     elif record.get("version") == 2 and Path(name).is_absolute():
         target = Path(name)
     else:
-        raise ValueError(tr("Invalid NegPy data location in {value}.", value=record_path))
+        raise ValueError(tr("Invalid Emulsion Film Lab data location in {value}.", value=record_path))
     if not target.is_dir():
-        raise OSError(tr("The saved NegPy data folder is missing: {value}", value=target))
+        raise OSError(tr("The saved Emulsion Film Lab data folder is missing: {value}", value=target))
     return target
 
 
 def _probe_directory(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryFile(dir=path) as probe:
-        probe.write(b"NegPy")
+        probe.write(b"Emulsion Film Lab")
         probe.flush()
 
 
@@ -80,7 +80,9 @@ def select_user_directory(target: Path) -> None:
         os.link(temporary_path, root / "data-location.json")
     except FileExistsError:
         if saved_user_directory() != target:
-            raise OSError(tr("Another NegPy instance selected a data folder. Close NegPy and start it again.")) from None
+            raise OSError(
+                tr("Another Emulsion Film Lab instance selected a data folder. Close Emulsion Film Lab and start it again.")
+            ) from None
     finally:
         try:
             temporary_path.unlink()

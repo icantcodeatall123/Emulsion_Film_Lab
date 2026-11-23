@@ -115,6 +115,8 @@ def _fmt_gear(values: tuple) -> str:
     parts = [
         " ".join(str(x) for x in (v["camera_make"], v["camera_model"]) if x),
         " ".join(str(x) for x in (v["lens_make"], v["lens_model"]) if x),
+        str(v["gear_flash"] or ""),
+        str(v["gear_filter"] or ""),
         str(v["film"] or ""),
         str(film_format or ""),
     ]

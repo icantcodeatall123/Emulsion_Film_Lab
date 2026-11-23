@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 
+from negpy.kernel.system.legacy_data import import_legacy_data
 from negpy.kernel.system.paths import get_default_user_dir
 from negpy.kernel.system.user_directory import ensure_writable, local_data_root, select_user_directory
 
@@ -14,7 +15,7 @@ def _message(text: str, flags: int) -> int:
     message_box = ctypes.windll.user32.MessageBoxW
     message_box.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint)
     message_box.restype = ctypes.c_int
-    return message_box(None, text, tr("NegPy data folder"), flags | 0x10000)
+    return message_box(None, text, tr("Emulsion Film Lab data folder"), flags | 0x10000)
 
 
 def _choose_directory(source: Path, suggested: Path) -> Path | None:
@@ -24,7 +25,17 @@ def _choose_directory(source: Path, suggested: Path) -> Path | None:
     return choose_directory(source, suggested)
 
 
+def _import_legacy_data() -> None:
+    if os.environ.get("NEGPY_USER_DIR"):
+        return
+    try:
+        import_legacy_data(Path(get_default_user_dir()))
+    except (OSError, ValueError):
+        pass  # prepare_user_directory reports a folder it cannot use
+
+
 def prepare_user_directory() -> bool:
+    _import_legacy_data()
     if sys.platform != "win32":
         return True
     try:
@@ -39,7 +50,9 @@ def prepare_user_directory() -> bool:
         from negpy.kernel.system.user_directory import saved_user_directory
 
         if saved_user_directory() is not None:
-            raise OSError(tr("Cannot write to the saved data folder: {value}. Restore access and start NegPy again.", value=selected))
+            raise OSError(
+                tr("Cannot write to the saved data folder: {value}. Restore access and start Emulsion Film Lab again.", value=selected)
+            )
         suggested = local_data_root() / "data"
         while True:
             choice = _choose_directory(selected, suggested)
@@ -51,7 +64,7 @@ def prepare_user_directory() -> bool:
             except (OSError, ValueError) as error:
                 _message(
                     tr(
-                        "NegPy could not use this data folder:\n{value}\n\n{value1}\n\nSelect another folder or cancel.",
+                        "Emulsion Film Lab could not use this data folder:\n{value}\n\n{value1}\n\nSelect another folder or cancel.",
                         value=choice,
                         value1=error,
                     ),
@@ -61,7 +74,7 @@ def prepare_user_directory() -> bool:
     except (OSError, ValueError) as error:
         _message(
             tr(
-                "NegPy could not prepare its data folder:\n\n{value}\n\nCheck folder access and available disk space, then try again. If NEGPY_USER_DIR is set, check that it names a writable folder.",
+                "Emulsion Film Lab could not prepare its data folder:\n\n{value}\n\nCheck folder access and available disk space, then try again. If NEGPY_USER_DIR is set, check that it names a writable folder.",
                 value=error,
             ),
             0x10,

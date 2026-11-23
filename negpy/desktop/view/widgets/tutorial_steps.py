@@ -102,9 +102,9 @@ def build(window: "MainWindow") -> list[TutorialStep]:
     return [
         step(
             BASICS,
-            tr("Welcome to NegPy"),
+            tr("Welcome to Emulsion Film Lab"),
             tr(
-                "NegPy turns scans of film into finished pictures. It works like a darkroom: you pick a paper, "
+                "Emulsion Film Lab turns scans of film into finished pictures. It works like a darkroom: you pick a paper, "
                 "then set brightness, contrast and color.<br><br>"
                 "The chapter menu jumps anywhere. A circle marks a task to try; Undo reverses it."
             ),
@@ -124,7 +124,9 @@ def build(window: "MainWindow") -> list[TutorialStep]:
         step(
             BASICS,
             tr("Find Anything"),
-            tr("Every slider, card and action is one search away. Type what you want in your own words, and NegPy opens the control."),
+            tr(
+                "Every slider, card and action is one search away. Type what you want in your own words, and Emulsion Film Lab opens the control."
+            ),
             lambda w: w.drawer.titleBarWidget(),
             task=tr("Press {value} and type a word such as “grade”.", value=_k("command_palette")),
             watch=_palette_open,
@@ -134,7 +136,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("The Library: Rolls"),
             tr(
                 "A <b>roll</b> is a group of frames, usually one film. <b>+</b> imports a folder as a roll. "
-                "NegPy never moves or changes your files."
+                "Emulsion Film Lab never moves or changes your files."
             ),
             lambda w: rp(w).library_tree.tree,
             task=tr("Open a frame: double-click a roll, or load the demo negative."),
@@ -182,7 +184,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("Setup"),
             tr(
                 "Start here. Pick the film (<b>Color</b>, <b>B&amp;W</b> or <b>Slide</b>), what you scanned with, "
-                "and the light. NegPy then shows only the controls your setup uses."
+                "and the light. Emulsion Film Lab then shows only the controls your setup uses."
             ),
             lambda w: cp(w).film_section,
             task=tr("Change the film mode, then set it back."),
@@ -205,7 +207,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             ROLL,
             tr("Metering"),
             tr(
-                "To invert a negative, NegPy measures its darkest and brightest parts. Keep the film border and "
+                "To invert a negative, Emulsion Film Lab measures its darkest and brightest parts. Keep the film border and "
                 "holder out: crop tight, or draw the area to measure ({value}).",
                 value=_k("analysis_draw"),
             ),
@@ -496,7 +498,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             SCANNING,
             tr("Scanning"),
             tr(
-                "Scan straight into NegPy, from a film scanner (Coolscan, Plustek or SANE) or a camera on a copy "
+                "Scan straight into Emulsion Film Lab, from a film scanner (Coolscan, Plustek or SANE) or a camera on a copy "
                 "stand with a Scanlight. The frames open as a roll while they scan."
             ),
             lambda w: rp(w).scan_device_section,

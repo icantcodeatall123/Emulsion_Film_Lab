@@ -1,4 +1,4 @@
-"""Render a film stock's edge print as NegPy draws it, and list every item in roll millimeters.
+"""Render a film stock's edge print as Emulsion Film Lab draws it, and list every item in roll millimeters.
 
     uv run python .claude/skills/edge-print-from-photo/render_edge.py film-hp5-400 --out /tmp/hp5.png
     uv run python .claude/skills/edge-print-from-photo/render_edge.py film-hp5-400 --edge '{"text": "HP5 PLUS"}'

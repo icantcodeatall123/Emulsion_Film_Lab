@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive a NegPy spectral-crosstalk matrix from sampled dye spectral densities.
+"""Derive an Emulsion Film Lab spectral-crosstalk matrix from sampled dye spectral densities.
 
 The hard arithmetic lives here so it stays deterministic: the caller only reads
 values off the datasheet's dye-density curves and hands them over as a 3x3
@@ -7,7 +7,7 @@ leakage matrix ``A`` (rows = R/G/B measurement bands, cols = C/M/Y dyes).
 
 Pipeline: column-normalize A so each dye's own band = 1 -> invert (M = A^-1,
 giving a diagonal-dominant matrix with negative off-diagonals) -> rescale each
-row so its diagonal = 1 (cosmetic; NegPy row-normalizes anyway) -> emit TOML.
+row so its diagonal = 1 (cosmetic; Emulsion Film Lab row-normalizes anyway) -> emit TOML.
 
 Usage:
     derive_matrix.py --in readings.json [--name NAME] [--out film.toml]

@@ -109,7 +109,7 @@ class SensorSidebar(BaseSidebar):
         matrix_row.addWidget(self.crosstalk_combo, 1)
 
         # Shown when the film process has no matrices yet. Muted, not a warning: it is the normal
-        # state for any process NegPy ships nothing for.
+        # state for any process Emulsion Film Lab ships nothing for.
         self.crosstalk_hint = hint_label(tr("No matrices for this film type yet. Make one in the editor."))
         self.crosstalk_hint.setToolTip(
             wrap_tooltip(tr("A matrix shows only for the film type that it was saved for, so open the editor to make one."))

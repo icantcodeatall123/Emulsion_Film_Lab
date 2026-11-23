@@ -1,6 +1,6 @@
 # Custom Crosstalk Matrices
 
-The **Crosstalk** control in the Calibration card (Roll tab) unmixes the color channels. NegPy ships
+The **Crosstalk** control in the Calibration card (Roll tab) unmixes the color channels. Emulsion Film Lab ships
 one built-in matrix (**Generic C41**). You can add your own, calibrated for your film *and
 your scanning setup*, without code.
 
@@ -17,7 +17,7 @@ The dropdown offers only matrices for the current film, and the render gates on 
 value: a mismatched profile resolves to identity. The old mode names (`C41`, `B&W`, `E-6`)
 still load.
 
-No Transparency matrix ships with NegPy. On slides the Matrix dropdown starts empty, and it
+No Transparency matrix ships with Emulsion Film Lab. On slides the Matrix dropdown starts empty, and it
 and the Strength slider are disabled. The editor button stays live: **+** in the editor
 makes a matrix for the current process, and the editor's **Process** control sets the
 process on any profile you save. Crosstalk is hidden only in B&W Negative, which has one
@@ -103,7 +103,7 @@ The matrix is row-major. **Rows are output channels**, **columns are input chann
 Put `.toml` files in your user folder:
 
 ```
-<Documents>/NegPy/crosstalk/
+<Documents>/Emulsion Film Lab/crosstalk/
 ```
 
 The app reads the bundled gallery (`crosstalk/` in the repo) in place, so those profiles
@@ -133,15 +133,15 @@ matrix = [                         # 3x3, row-major (out R/G/B × in R/G/B)
   | `specsheet-based` | From spec sheets (approx) | Read off published dye-density curves. Every bundled profile. |
   | anything else or absent | Other | Loads and works, with no provenance. |
 
-- NegPy silently skips malformed files (wrong shape, non-numbers, bad TOML).
+- Emulsion Film Lab silently skips malformed files (wrong shape, non-numbers, bad TOML).
 - The name `Generic C41` is reserved for the built-in matrix and ignored if reused.
 
-NegPy **bakes the chosen matrix into the edit** when you select it, so saved edits and
+Emulsion Film Lab **bakes the chosen matrix into the edit** when you select it, so saved edits and
 presets stay reproducible if you later move or delete the file.
 
 ## Using it
 
-1. Put your `.toml` into `<Documents>/NegPy/crosstalk/`.
+1. Put your `.toml` into `<Documents>/Emulsion Film Lab/crosstalk/`.
 2. Open the **Calibration** card on the Roll tab and find the **crosstalk dropdown** under CROSSTALK. New
    files show the next time the panel syncs, for example when you switch photos. If yours
    does not show, restart.
@@ -179,7 +179,7 @@ The **sliders icon** beside the dropdown opens the **matrix editor**:
   redundant, so only the six mixing terms are editable. The **Preview Strength** slider
   controls only this preview. The card's **Strength** slider applies the matrix.
 - **Make Editable Copy** clones the selected locked matrix into an editable profile.
-- **Save** writes the profile as a `.toml` into `<Documents>/NegPy/crosstalk/`, so it shows
+- **Save** writes the profile as a `.toml` into `<Documents>/Emulsion Film Lab/crosstalk/`, so it shows
   in the dropdown.
 - **Apply & Close** keeps what you were previewing. **Cancel** reverts.
 
@@ -190,7 +190,7 @@ ColorChecker 24 or a DKC-Pro in daylight on a frame of the roll, scan it on your
 **swatch button** beside the dropdown opens **Measure from Chart** (Color Negative only).
 
 1. Drag the four dots onto the centers of the chart's four corner patches. The dot order and the
-   chart's way up do not matter: NegPy reads the grid every way, sideways and mirrored included,
+   chart's way up do not matter: Emulsion Film Lab reads the grid every way, sideways and mirrored included,
    and keeps the one whose colors match the chart.
 2. Name the profile after the combination and press **Measure and Save**.
 

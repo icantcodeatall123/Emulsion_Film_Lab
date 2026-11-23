@@ -89,7 +89,7 @@ class ICCMode(Enum):
 class ProofIntent(StrEnum):
     """ICC rendering intent for the soft proof's source-to-paper leg.
 
-    Not `RenderIntent`, which is NegPy's own PRINT/FLAT master mode and reaches no ICC
+    Not `RenderIntent`, which is Emulsion Film Lab's own PRINT/FLAT master mode and reaches no ICC
     transform. Values are the lcms intent numbers as strings, so a saved condition reads
     plainly and survives a round trip through the settings table.
     """

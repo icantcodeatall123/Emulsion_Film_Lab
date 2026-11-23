@@ -53,6 +53,8 @@ GUIDED_KEYS = (
     "metadata_preview",
     "gear_items",
     "gear_presets",
+    "film_fridge",
+    "chemistry",
     "scan_source",
     "scan_device",
     "scan_quality",

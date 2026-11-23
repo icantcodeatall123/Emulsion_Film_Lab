@@ -95,13 +95,13 @@ format:
 # Run the application locally
 .PHONY: run
 run:
-	@echo "Starting NegPy Desktop..."
+	@echo "Starting Emulsion Film Lab Desktop..."
 	@$(UV) python desktop.py
 
 # Run with a simulated camera, Scanlight and film scanners (no hardware needed).
 .PHONY: run-sim
 run-sim:
-	@echo "Starting NegPy Desktop with simulated hardware..."
+	@echo "Starting Emulsion Film Lab Desktop with simulated hardware..."
 	@NEGPY_SIMULATE_HARDWARE=1 $(UV) python desktop.py
 
 # Delete the development user directory, so the next run starts with no saved edits
@@ -144,7 +144,7 @@ run-ir:
 		echo "No patched sane-backends at $(SANE_RGBI)"; \
 		echo "Run 'make sane-rgbi-help' for how to build it, or set SANE_RGBI=<prefix>."; \
 		exit 1; }
-	@echo "Starting NegPy Desktop with IR-enabled coolscan3 ($(SANE_RGBI))..."
+	@echo "Starting Emulsion Film Lab Desktop with IR-enabled coolscan3 ($(SANE_RGBI))..."
 	@LD_LIBRARY_PATH="$(SANE_RGBI)/lib" SANE_CONFIG_DIR="$(SANE_RGBI)/etc/sane.d" $(UV) python desktop.py
 
 .PHONY: sane-rgbi-help
@@ -167,7 +167,7 @@ sane-rgbi-help:
 # Build the application
 .PHONY: build
 build:
-	@echo "Building NegPy..."
+	@echo "Building Emulsion Film Lab..."
 	rm -rf dist/
 	@$(UV) python build.py
 

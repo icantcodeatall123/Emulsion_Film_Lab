@@ -154,7 +154,7 @@ def test_zero_dpi_config_still_tags_a_positive_resolution(proc):
 
 # --- Source EXIF resolution must not survive into the export -------------------
 #
-# A scan's XResolution describes the scanner, not the resized file NegPy writes.
+# A scan's XResolution describes the scanner, not the resized file Emulsion Film Lab writes.
 # JPEG and JPEG XL keep their only resolution record in EXIF, and PNG's eXIf chunk
 # sits beside the pHYs the encoder writes, so all three have to be rewritten.
 

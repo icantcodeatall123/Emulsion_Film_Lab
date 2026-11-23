@@ -154,7 +154,7 @@ def test_builtin_white_preset_sets_white_mode():
     w.preset_combo.setCurrentIndex(idx)
     w._on_preset_selected(idx)
     assert w._settings.white_mode is True
-    assert w._settings.white_process_mode is WhiteCaptureMode.AUTO  # B&W/slide merged → NegPy autodetects
+    assert w._settings.white_process_mode is WhiteCaptureMode.AUTO  # B&W/slide merged → Emulsion Film Lab autodetects
 
 
 def test_white_light_color_negative_imports_as_c41_with_live_steppers_and_the_meter(tmp_path, monkeypatch):

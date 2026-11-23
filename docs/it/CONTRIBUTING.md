@@ -1,4 +1,4 @@
-# Contribuire a NegPy
+# Contribuire a Emulsion Film Lab
 
 ## Prendere in carico una segnalazione
 
@@ -11,12 +11,12 @@ Una reazione 👀 al tuo commento conferma che il comando è stato eseguito.
 
 ## Configurazione per lo sviluppo
 
-NegPy richiede Python 3.13+, `uv` e una toolchain Rust.
+Emulsion Film Lab richiede Python 3.13+, `uv` e una toolchain Rust.
 
 ### 1. Prerequisiti
 Installa [uv](https://docs.astral.sh/uv/getting-started/installation/) e [rustup](https://rustup.rs/). `rustup` legge la versione della toolchain da `negpy_core/rust-toolchain.toml`.
 
-La cartella `negpy_core/` è una libreria Rust con i kernel CPU di NegPy. Il primo `uv sync` la compila. Dopo aver modificato un file Rust, il successivo `uv run` o `make test` la ricompila. `negpy_core` non compila codice C o C++: `cargo-deny` (`negpy_core/deny.toml`) rifiuta una dipendenza che lo faccia. I suoi test si confrontano con opencv, che solo il gruppo `dev` installa; `make install` (`uv sync --all-groups`) lo porta.
+La cartella `negpy_core/` è una libreria Rust con i kernel CPU di Emulsion Film Lab. Il primo `uv sync` la compila. Dopo aver modificato un file Rust, il successivo `uv run` o `make test` la ricompila. `negpy_core` non compila codice C o C++: `cargo-deny` (`negpy_core/deny.toml`) rifiuta una dipendenza che lo faccia. I suoi test si confrontano con opencv, che solo il gruppo `dev` installa; `make install` (`uv sync --all-groups`) lo porta.
 
 Supporto per gli scanner (facoltativo):
 
@@ -51,8 +51,8 @@ make run
 
 #### Una cartella utente separata per lo sviluppo
 
-NegPy tiene i database, le cache, le preimpostazioni, i registri e `override.toml` in un'unica
-cartella utente, `Documents/NegPy` per impostazione predefinita. Se usi NegPy anche per lavoro vero, dai alle
+Emulsion Film Lab tiene i database, le cache, le preimpostazioni, i registri e `override.toml` in un'unica
+cartella utente, `Documents/Emulsion Film Lab` per impostazione predefinita. Se usi Emulsion Film Lab anche per lavoro vero, dai alle
 versioni di sviluppo una cartella propria: imposta `NEGPY_USER_DIR` su un percorso assoluto in un
 file facoltativo `.env.local`, ignorato da git, che il `Makefile` legge:
 

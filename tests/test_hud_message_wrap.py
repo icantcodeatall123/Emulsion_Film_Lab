@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import QWidget
 
 from negpy.desktop.view.canvas.hud import CanvasHud
 
-LONG = "Nikon High Efficiency (HE) raw — NegPy cannot decode this format. Re-shoot as Lossless Compressed, or convert to DNG."
+LONG = "Nikon High Efficiency (HE) raw — Emulsion Film Lab cannot decode this format. Re-shoot as Lossless Compressed, or convert to DNG."
 SHORT = "merging exposures"
 
 

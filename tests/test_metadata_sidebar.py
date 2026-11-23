@@ -91,18 +91,17 @@ class TestGearCombos:
         assert new_id == "cam-custom"
         assert gear_sidebar.camera_combo.line_edit().text() == "New Camera"
 
-    def test_other_pick_add_custom_opens_the_blank_camera_in_my_gear(self, gear_sidebar: MetadataSidebar) -> None:
+    def test_other_pick_add_custom_asks_for_the_blank_camera_in_the_gear_bag(self, gear_sidebar: MetadataSidebar) -> None:
         panel = GearLibraryPanel(gear_sidebar._gear_library)
         gear_sidebar.attach_gear_panel(panel)
+        asked = []
+        gear_sidebar.gear_edit_requested.connect(lambda category, item_id: asked.append((category, item_id)))
         custom = Camera(id="cam-custom", display_name="New Camera")
         with patch.object(metadata_module, "resolve_other_gear_pick", return_value=(custom, True)):
             gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
         QApplication.processEvents()
 
-        assert gear_sidebar.tabs.current_key() == "gear"
-        selected = panel.items._selected_item()
-        assert selected is not None and selected.id == "cam-custom"
-        assert panel.items.display_name_edit.text() == "New Camera"
+        assert asked == [("cameras", "cam-custom")]
 
     def test_other_pick_from_the_catalog_stays_on_the_shot_tab(self, gear_sidebar: MetadataSidebar) -> None:
         gear_sidebar.attach_gear_panel(GearLibraryPanel(gear_sidebar._gear_library))
@@ -321,9 +320,9 @@ def _page(sidebar: MetadataSidebar, key: str):
 
 
 class TestTabs:
-    def test_two_field_tabs_then_the_two_library_tabs_as_icons(self, sidebar: MetadataSidebar) -> None:
-        assert [btn.text() for btn in sidebar.tabs.buttons] == ["Shot", "Process", "Presets", "My Gear"]
-        assert [btn._icon_only for btn in sidebar.tabs.buttons] == [False, False, True, True]
+    def test_two_field_tabs_then_the_presets_tab_as_an_icon(self, sidebar: MetadataSidebar) -> None:
+        assert [btn.text() for btn in sidebar.tabs.buttons] == ["Shot", "Process", "Presets"]
+        assert [btn._icon_only for btn in sidebar.tabs.buttons] == [False, False, True]
 
     def test_each_card_sits_on_its_tab_under_that_tabs_header(self, sidebar: MetadataSidebar) -> None:
         for key, sections in (
@@ -336,7 +335,7 @@ class TestTabs:
     def test_the_header_in_front_follows_the_tab(self, sidebar: MetadataSidebar) -> None:
         sidebar.show_tab("process")
         assert sidebar.active_tab_header() is sidebar.tab_headers["process"]
-        sidebar.show_tab("gear")
+        sidebar.show_tab("presets")
         assert sidebar.active_tab_header() is None
 
     def test_the_tab_is_kept(self, sidebar: MetadataSidebar) -> None:
@@ -346,17 +345,17 @@ class TestTabs:
     def test_a_tab_is_marked_while_a_card_on_it_is_edited(self, sidebar: MetadataSidebar) -> None:
         _set_metadata(sidebar, developer="D-76")
         sidebar.sync_ui()
-        assert [btn.is_marked() for btn in sidebar.tabs.buttons] == [False, True, False, False]
+        assert [btn.is_marked() for btn in sidebar.tabs.buttons] == [False, True, False]
 
     def test_library_tab_tooltips_carry_their_bound_shortcut(self, sidebar: MetadataSidebar, monkeypatch) -> None:
         import negpy.desktop.view.shortcut_registry as registry
 
-        monkeypatch.setattr(registry, "key_for", lambda action_id, bindings=None: "G" if action_id == "tab_gear_items" else "")
+        monkeypatch.setattr(registry, "key_for", lambda action_id, bindings=None: "G" if action_id == "tab_gear_presets" else "")
         sidebar.apply_shortcut_tooltips()
 
         tips = {key: btn.toolTip() for key, btn in zip(sidebar.tabs.keys, sidebar.tabs.buttons)}
-        assert "G" in tips["gear"]
-        assert "G" not in tips["presets"]
+        assert "G" in tips["presets"]
+        assert "G" not in tips["shot"]
 
 
 class TestPreviewPinning:
@@ -570,14 +569,14 @@ def gear(monkeypatch, tmp_path) -> GearLibraryPanel:
 
 
 class TestGearCards:
-    def test_gear_cards_get_their_own_tabs_and_stay_live_under_protect(self, sidebar: MetadataSidebar, gear) -> None:
+    def test_the_presets_card_gets_its_own_tab_and_stays_live_under_protect(self, sidebar: MetadataSidebar, gear) -> None:
         sidebar.attach_gear_panel(gear)
 
         _set_metadata(sidebar, protect_original_metadata=True)
         sidebar.sync_ui()
 
         assert _page(sidebar, "presets").isAncestorOf(gear.sections["presets"])
-        assert _page(sidebar, "gear").isAncestorOf(gear.sections["items"])
+        assert not sidebar.isAncestorOf(gear.sections["items"])
         assert all(section.isEnabled() for section in gear.sections.values())
         assert not gear.presets.apply_btn.isEnabled()
 

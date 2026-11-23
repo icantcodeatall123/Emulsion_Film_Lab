@@ -196,8 +196,8 @@ class ProcessSidebar(BaseSidebar):
         self.analysis_region_btn = clearable_tool_toggle(
             "fa5s.vector-square",
             tr("Draw Region"),
-            tr("Draw a region on the picture for NegPy to measure, then double-click inside it to confirm."),
-            tr("Clear Region: let NegPy pick the area to measure."),
+            tr("Draw a region on the picture for Emulsion Film Lab to measure, then double-click inside it to confirm."),
+            tr("Clear Region: let Emulsion Film Lab pick the area to measure."),
         )
         self.clear_analysis_region_btn = self.analysis_region_btn.clear_btn
         tools_row = QHBoxLayout()

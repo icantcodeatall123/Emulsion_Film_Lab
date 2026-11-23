@@ -237,7 +237,7 @@ class LentoDock:
         self._light_on = True
 
     def set_color_now(self, r: int = 0, g: int = 0, b: int = 0) -> None:
-        """Switch the panel without waiting for the dock's reply, for a light that NegPy times itself.
+        """Switch the panel without waiting for the dock's reply, for a light that Emulsion Film Lab times itself.
         The reply time varies, so a light switched by waited commands stays lit for a varying extra time.
         A call with the hold not yet confirmed confirms it first, so make the first call in the dark."""
         duties = [to_duty(v) for v in (r, g, b)]
@@ -358,7 +358,7 @@ class LentoDock:
         self._keep_awake()
 
     def _keep_awake(self) -> None:
-        """The dock sleeps after 90 s without work, and a sleeping dock answers nothing. NegPy turns
+        """The dock sleeps after 90 s without work, and a sleeping dock answers nothing. Emulsion Film Lab turns
         the auto-sleep off while it holds the dock and puts the saved timeout back on release."""
         try:
             sec = parse_kv(self._command("SLEEP", r"^(SLEEP\b|ERR)")).get("sec", "")
@@ -369,7 +369,7 @@ class LentoDock:
             logger.info("Lento Dock keeps its sleep timeout")
 
     def _set_buttons_to_jog(self) -> None:
-        """The arrow buttons nudge the film while NegPy holds the dock: NegPy moves whole frames
+        """The arrow buttons nudge the film while Emulsion Film Lab holds the dock: Emulsion Film Lab moves whole frames
         itself. Firmware that refuses BTNMODE keeps its buttons as they are."""
         try:
             mode = parse_kv(self._command("BTNMODE", r"^(BTNMODE=|ERR)")).get("BTNMODE", "")
@@ -441,7 +441,7 @@ class LentoDock:
                 heard = "; ".join(seen[-8:]) or "nothing"
                 if time.monotonic() - self._last_rx >= timeout:
                     self._silent = True
-                    logger.warning("Lento Dock went silent; NegPy opens its port again on the next use")
+                    logger.warning("Lento Dock went silent; Emulsion Film Lab opens its port again on the next use")
                 raise TimeoutError(
                     tr("No reply to {value!r} within {value1}s (the dock sent: {value2})", value=cmd, value1=timeout, value2=heard)
                 )
@@ -458,7 +458,7 @@ class LentoDock:
                 return line
 
     def _button_loop(self) -> None:
-        """Ask for the button state while NegPy holds the dock. The reply comes to the reader."""
+        """Ask for the button state while Emulsion Film Lab holds the dock. The reply comes to the reader."""
         while not self._stop.wait(BUTTON_POLL_S):
             # A timed light is switched without waiting; a poll between its writes would shift them.
             timed = time.monotonic() - self._timed_light_at < TIMED_LIGHT_QUIET_S
@@ -518,7 +518,7 @@ class LentoDock:
             self._replies.put(_READER_DIED)
 
     def _wait_out_exposure(self) -> None:
-        """An S press holds the dock in its own exposure (st=EXPOSE), and NegPy's scan starts at
+        """An S press holds the dock in its own exposure (st=EXPOSE), and Emulsion Film Lab's scan starts at
         the press; the film may move only once that exposure ends."""
         deadline = time.monotonic() + EXPOSE_WAIT_S
         while self._state.get("st") == "EXPOSE" and time.monotonic() < deadline:
@@ -548,7 +548,7 @@ class LentoDock:
             self._state = parse_kv(line)
             if self._state.get("st") != was and not self._in_command:
                 logger.info("Lento Dock state %s -> %s", was, self._state.get("st"))
-            # NegPy starts no exposure of the dock's own: one that begins outside a NegPy command is
+            # Emulsion Film Lab starts no exposure of the dock's own: one that begins outside an Emulsion Film Lab command is
             # the S button. The dock accepts light commands during it.
             if self._state.get("st") == "EXPOSE" and was != "EXPOSE" and not self._in_command and not self._btn_seen:
                 self._scan_button()  # firmware with no BTN?: the dock's own exposure is the press

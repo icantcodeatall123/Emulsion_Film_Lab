@@ -1,4 +1,4 @@
-"""Domain models for the metadata library (cameras, lenses, film stocks, processes, scan setups)."""
+"""Domain models for the gear library (cameras, lenses, flashes, filters, accessories, film stocks, processes, scan setups)."""
 
 from __future__ import annotations
 
@@ -160,6 +160,46 @@ class Lens:
             display_name=str(data.get("displayName") or data.get("display_name") or ""),
             focal_length_mm=float(fl) if fl is not None else None,
             max_aperture=float(ap) if ap is not None else None,
+            serial_number=str(data.get("serialNumber") or data.get("serial_number") or ""),
+            notes=str(data.get("notes") or ""),
+        )
+
+
+@dataclass
+class Accessory:
+    """A flash, a filter or another item of the Gear Bag that has no fields of its own."""
+
+    id: str = field(default_factory=_new_id)
+    make: str = ""
+    model: str = ""
+    display_name: str = ""
+    serial_number: str = ""
+    notes: str = ""
+    is_bundled: bool = False
+
+    @property
+    def resolved_display_name(self) -> str:
+        if self.display_name.strip():
+            return self.display_name.strip()
+        return f"{self.make} {self.model}".strip() or tr("Unnamed item")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "make": self.make,
+            "model": self.model,
+            "displayName": self.display_name,
+            "serialNumber": self.serial_number or None,
+            "notes": self.notes or None,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Accessory":
+        return cls(
+            id=str(data.get("id") or _new_id()),
+            make=str(data.get("make") or ""),
+            model=str(data.get("model") or ""),
+            display_name=str(data.get("displayName") or data.get("display_name") or ""),
             serial_number=str(data.get("serialNumber") or data.get("serial_number") or ""),
             notes=str(data.get("notes") or ""),
         )
@@ -401,6 +441,9 @@ class GearLibrary:
     film_stocks: list[FilmStock] = field(default_factory=list)
     processes: list[DevelopmentProcess] = field(default_factory=list)
     scan_setups: list[ScanSetup] = field(default_factory=list)
+    flashes: list[Accessory] = field(default_factory=list)
+    filters: list[Accessory] = field(default_factory=list)
+    accessories: list[Accessory] = field(default_factory=list)
 
     def get_camera(self, camera_id: str) -> Optional[Camera]:
         return next((c for c in self.cameras if c.id == camera_id), None)
@@ -416,3 +459,9 @@ class GearLibrary:
 
     def get_scan_setup(self, scan_setup_id: str) -> Optional[ScanSetup]:
         return next((s for s in self.scan_setups if s.id == scan_setup_id), None)
+
+    def get_flash(self, flash_id: str) -> Optional[Accessory]:
+        return next((f for f in self.flashes if f.id == flash_id), None)
+
+    def get_filter(self, filter_id: str) -> Optional[Accessory]:
+        return next((f for f in self.filters if f.id == filter_id), None)

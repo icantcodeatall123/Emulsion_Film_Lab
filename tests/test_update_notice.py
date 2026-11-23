@@ -12,7 +12,7 @@ def _update(**overrides) -> UpdateInfo:
         version="9.9.9",
         notes="## What's new",
         page_url="https://example.test/release",
-        asset_name="NegPy-9.9.9-x86_64.AppImage",
+        asset_name="EmulsionFilmLab-9.9.9-x86_64.AppImage",
         download_url="https://example.test/asset",
         size=1,
     )

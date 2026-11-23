@@ -124,7 +124,7 @@ RELINK_FOLDER_TAKEN = "folder_taken"
 
 
 def relink_folder_roll(repo: Any, roll_id: str, new_path: str) -> tuple[Optional[str], str]:
-    """Point a folder roll at *new_path*, its folder after a rename or move outside NegPy.
+    """Point a folder roll at *new_path*, its folder after a rename or move outside Emulsion Film Lab.
     Returns (old path, "") or (None, reason). A name still equal to the old folder's default
     name takes the new folder's; a name the user set stays."""
     entry = rolls.roll_for_id(repo, roll_id)

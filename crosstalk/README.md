@@ -1,10 +1,10 @@
 # Crosstalk matrix gallery
 
-Community-contributed channel-unmix matrices for NegPy's **Crosstalk** controls
+Community-contributed channel-unmix matrices for Emulsion Film Lab's **Crosstalk** controls
 (Calibration panel: *Matrix* + *Strength*).
 
-NegPy bundles every `.toml` here and reads it in place, beside the user's own matrices in
-`<Documents>/NegPy/crosstalk/`. They show in the sidebar dropdown from the first launch and
+Emulsion Film Lab bundles every `.toml` here and reads it in place, beside the user's own matrices in
+`<Documents>/Emulsion Film Lab/crosstalk/`. They show in the sidebar dropdown from the first launch and
 update with each release.
 
 A matrix describes a **scanning setup**, not only a film: the dyes, the light source's
@@ -54,5 +54,5 @@ separation control, not a correction. See [`../docs/CROSSTALK.md`](../docs/CROSS
 4. In your PR, say how you derived the matrix (datasheet, test chart, or tuned by eye on
    real scans) and what rig it came from.
 
-Keep the diagonal near `1.0` and the off-diagonal terms small. NegPy row-normalizes the
+Keep the diagonal near `1.0` and the off-diagonal terms small. Emulsion Film Lab row-normalizes the
 matrix, so it only redistributes color *differences* between channels.

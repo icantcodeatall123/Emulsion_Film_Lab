@@ -43,6 +43,8 @@ _CHOICE_LABELS = {
     "Same as Source": mark("Same as Source"),
     "Free": mark("Free"),
     "Greyscale": mark("Grayscale"),
+    # The chemistry kind: "Bleach" alone is a slider of the alternative processes.
+    "Bleach": mark("Bleach Bath"),
 }
 
 

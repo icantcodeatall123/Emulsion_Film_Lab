@@ -541,7 +541,7 @@ class CaptureWorker(QObject):
             self._finish_frame(req, _with_ir(result.paths))
             return True
         except Exception as e:
-            self._cleanup_partial_frame(req)  # keep the folder a clean multiple of 3 for NegPy's grouper
+            self._cleanup_partial_frame(req)  # keep the folder a clean multiple of 3 for Emulsion Film Lab's grouper
             if self._cancel.is_set():
                 # Deliberate cancellation is not a camera failure. The staged capture was
                 # discarded before promotion, so keep the healthy live-view session.
@@ -762,7 +762,7 @@ class CaptureWorker(QObject):
 
     def _cleanup_partial_frame(self, req: CaptureRequest) -> None:
         """After a cancelled/failed capture, delete this frame's exposures so the output
-        folder stays a clean multiple of three. NegPy groups triplets by consecutive
+        folder stays a clean multiple of three. Emulsion Film Lab groups triplets by consecutive
         sort order, so 1–2 leftover exposures would shift every following frame's grouping.
 
         Skipped for white-light captures (a single frame is already complete, not a triplet)

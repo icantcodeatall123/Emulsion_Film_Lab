@@ -1,4 +1,4 @@
-"""JSON-backed metadata library (cameras, lenses, film stocks, processes, scan setups)."""
+"""JSON-backed gear library (cameras, lenses, flashes, filters, accessories, film stocks, processes, scan setups)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import os
 from typing import TypeVar
 
 from negpy.features.metadata.gear_models import (
+    Accessory,
     Camera,
     DevelopmentProcess,
     FilmStock,
@@ -24,6 +25,19 @@ _LENSES_FILE = "lenses.json"
 _FILM_STOCKS_FILE = "film_stocks.json"
 _PROCESSES_FILE = "processes.json"
 _SCAN_SETUPS_FILE = "scan_setups.json"
+_FLASHES_FILE = "flashes.json"
+_FILTERS_FILE = "filters.json"
+_ACCESSORIES_FILE = "accessories.json"
+_FILES = (
+    _CAMERAS_FILE,
+    _LENSES_FILE,
+    _FILM_STOCKS_FILE,
+    _PROCESSES_FILE,
+    _SCAN_SETUPS_FILE,
+    _FLASHES_FILE,
+    _FILTERS_FILE,
+    _ACCESSORIES_FILE,
+)
 
 
 class GearProfiles:
@@ -86,7 +100,7 @@ class GearProfiles:
     def load_library() -> GearLibrary:
         gear_dir = GearProfiles._gear_dir()
         stamp = []
-        for fname in (_CAMERAS_FILE, _LENSES_FILE, _FILM_STOCKS_FILE, _PROCESSES_FILE, _SCAN_SETUPS_FILE):
+        for fname in _FILES:
             try:
                 stamp.append(os.stat(os.path.join(gear_dir, fname)).st_mtime_ns)
             except OSError:
@@ -101,6 +115,9 @@ class GearProfiles:
             film_stocks=GearProfiles._load_merged(_FILM_STOCKS_FILE, FilmStock),
             processes=GearProfiles._load_merged(_PROCESSES_FILE, DevelopmentProcess),
             scan_setups=GearProfiles._load_merged(_SCAN_SETUPS_FILE, ScanSetup),
+            flashes=GearProfiles._load_merged(_FLASHES_FILE, Accessory),
+            filters=GearProfiles._load_merged(_FILTERS_FILE, Accessory),
+            accessories=GearProfiles._load_merged(_ACCESSORIES_FILE, Accessory),
         )
         GearProfiles._library_cache = (key, library)
         return library
@@ -132,6 +149,8 @@ class GearProfiles:
         GearProfiles.save_film_stocks([f for f in library.film_stocks if not f.is_bundled])
         GearProfiles.save_processes([p for p in library.processes if not p.is_bundled])
         GearProfiles.save_scan_setups([s for s in library.scan_setups if not s.is_bundled])
+        for fname, items in ((_FLASHES_FILE, library.flashes), (_FILTERS_FILE, library.filters), (_ACCESSORIES_FILE, library.accessories)):
+            GearProfiles._write_list(os.path.join(GearProfiles._gear_dir(), fname), [item for item in items if not item.is_bundled])
 
     @staticmethod
     def ensure_user_dir() -> None:

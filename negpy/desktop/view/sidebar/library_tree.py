@@ -246,7 +246,7 @@ class LibraryTree(QWidget):
     A folder is only ever an import source, never something browsed live: importing
     recognizes it (or, for a parent full of scan folders, recognizes each folder
     with images under it as its own roll in one pass), and from then on the roll -- not the path
-    -- is what is opened, renamed or deleted. NegPy owns nothing on disk here.
+    -- is what is opened, renamed or deleted. Emulsion Film Lab owns nothing on disk here.
     Refresh finds new roll folders under those parents and marks rolls whose folder is gone.
 
     Click selects, double-click or Enter opens a roll -- opening is the expensive
@@ -394,8 +394,13 @@ class LibraryTree(QWidget):
         many.clicked.connect(self.prompt_import_subfolders)
         drop_hint = hint_label(tr("Or drop a folder here"))
         drop_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # A wrapping label takes the full width: centered as a widget, it is laid out at one line's
+        # height and its second line is cut.
         for widget in (icon, title, hint, first, many, drop_hint):
-            empty_col.addWidget(widget, 0, Qt.AlignmentFlag.AlignHCenter)
+            if widget in (hint, drop_hint):
+                empty_col.addWidget(widget)
+            else:
+                empty_col.addWidget(widget, 0, Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(self.empty_label)
         layout.addStretch(0)
 

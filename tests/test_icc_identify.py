@@ -1,4 +1,4 @@
-"""NegPy recognizes the profiles it embeds in its own exports."""
+"""Emulsion Film Lab recognizes the profiles it embeds in its own exports."""
 
 import pytest
 

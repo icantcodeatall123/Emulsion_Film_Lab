@@ -1,6 +1,6 @@
-# NegPy User Guide
+# Emulsion Film Lab User Guide
 
-NegPy turns scans of film negatives and slides into finished pictures. It works like a darkroom: you pick a paper, then set brightness, contrast and color. Your original files never change; NegPy keeps your edits in its own database.
+Emulsion Film Lab turns scans of film negatives and slides into finished pictures. It works like a darkroom: you pick a paper, then set brightness, contrast and color. Your original files never change; Emulsion Film Lab keeps your edits in its own database.
 
 For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
@@ -15,7 +15,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Virtual roll**: a roll of a fixed list of frames, from any folders. New files never join it.
 *   **Density**: how dark a part of the negative or the print is. A dense negative is dark; on a print, more density is darker.
 *   **Print Density**: how light or dark the print is, like the exposure time under an enlarger.
-*   **Grade**: the contrast of the print, like the contrast grade of darkroom paper. NegPy uses the ISO-R scale, where a lower number gives more contrast.
+*   **Grade**: the contrast of the print, like the contrast grade of darkroom paper. Emulsion Film Lab uses the ISO-R scale, where a lower number gives more contrast.
 *   **Stop**: a doubling of light. +1 stop is twice the light, −1 stop half.
 *   **Print stock**: the paper the picture prints on. Each paper has its own contrast and colors.
 *   **Filtration**: color correction, like the color filters of an enlarger.
@@ -29,7 +29,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
 *   **Toolbar** (bottom): **Photo** holds navigation, zoom, rotate, **Tools** (crop, pickers, masks, retouching), undo, the **Print** menu (Before / After and the peeks), **Roll Average**, **Export** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions. The **⋯** menu holds every action, **Preferences…** included.
-*   **Controls** (right): the tabs **Library**, **Roll**, **Frame**, **Metadata**, **Export** and **Scan**. Only Roll and Frame change the picture. Drag the panel by its top edge to float it.
+*   **Controls** (right): the tabs **Library**, **Roll**, **Frame**, **Metadata**, **Export**, **Scan** and **Inventory**. Only Roll and Frame change the picture. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
 **Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Load Scans…** and **Take the Tour**.
@@ -51,9 +51,10 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 | **Frame › Finish** | Retouch · Finishing |
 | **Frame › Favorites** (star) | Your chosen sliders · Presets |
 | **Frame › History** (clock) | Work prints · Edit history |
-| **Metadata** | Metadata Preview · Shot · Process · Presets · My Gear |
+| **Metadata** | Metadata Preview · Shot · Process · Presets |
 | **Export** | File · Proof · Presets · Alongside Exports |
 | **Scan** | Scanner · the scanner's cards · Output |
+| **Inventory** | Gear Bag · Film Fridge · Chemistry |
 
 ### Using the controls
 
@@ -97,21 +98,21 @@ A new frame gets the roll's film type, and the crop, print stock and Lab setting
 
 ### The tour
 
-**Take the Tour** (⋯ → **Help**) walks through NegPy in short chapters. With nothing open, **Load Demo Negative** opens a sample. `Esc` ends the tour; the next one offers **Resume Where You Left Off**.
+**Take the Tour** (⋯ → **Help**) walks through Emulsion Film Lab in short chapters. With nothing open, **Load Demo Negative** opens a sample. `Esc` ends the tour; the next one offers **Resume Where You Left Off**.
 
 ### macOS and Windows
 
-`Ctrl` in this guide is `⌘` on macOS, where the **NegPy**, **Window** and **Help** menus hold Preferences, window commands, the tour and update checks.
+`Ctrl` in this guide is `⌘` on macOS, where the **Emulsion Film Lab**, **Window** and **Help** menus hold Preferences, window commands, the tour and update checks.
 
-If Windows blocks the default data folder, NegPy suggests `%LOCALAPPDATA%\NegPy\data`. Click the path to pick another, then **Use This Folder**. Nothing is copied. `NEGPY_USER_DIR` overrides the choice.
+If Windows blocks the default data folder, Emulsion Film Lab suggests `%LOCALAPPDATA%\Emulsion Film Lab\data`. Click the path to pick another, then **Use This Folder**. Nothing is copied. `NEGPY_USER_DIR` overrides the choice.
 
 ### Command line and automation
 
-Scripts and other tools can start NegPy from the command line, for example to open a scan for editing or to make previews.
+Scripts and other tools can start Emulsion Film Lab from the command line, for example to open a scan for editing or to make previews.
 
-`NegPy <file> [<file>…]` opens the files and shows the first one. A folder opens all of its images. If NegPy is already open, the files open in that window and the window comes to the front. On Linux, **Open With NegPy** in a file manager also opens the files.
+`Emulsion Film Lab <file> [<file>…]` opens the files and shows the first one. A folder opens all of its images. If Emulsion Film Lab is already open, the files open in that window and the window comes to the front. On Linux, **Open With Emulsion Film Lab** in a file manager also opens the files.
 
-The command can also set how NegPy exports these files, so the next step of the workflow finds the result. The settings apply until you close NegPy, and only to these files:
+The command can also set how Emulsion Film Lab exports these files, so the next step of the workflow finds the result. The settings apply until you close Emulsion Film Lab, and only to these files:
 
 | Flag | Value |
 |------|-------|
@@ -125,18 +126,18 @@ The command can also set how NegPy exports these files, so the next step of the 
 | `--ratio` | The paper ratio, such as `3:2` |
 | `--output-dir <folder>` and `--filename <pattern>` | Where the file goes and its name |
 | `--no-overwrite` | Ask before an export replaces a file. Without it, an export replaces the earlier one. |
-| `--quit-after-export` | After a good export, NegPy closes. If NegPy was already open, its window goes to the taskbar. |
+| `--quit-after-export` | After a good export, Emulsion Film Lab closes. If Emulsion Film Lab was already open, its window goes to the taskbar. |
 
-For such a frame, the Export tab hides the settings that the command set and lists them at the top. Presets are off for the frame. If a flag has a bad value, NegPy does not start and writes the error to `negpy.log`.
+For such a frame, the Export tab hides the settings that the command set and lists them at the top. Presets are off for the frame. If a flag has a bad value, Emulsion Film Lab does not start and writes the error to `negpy.log`.
 
 #### Make previews without a window
 
-`NegPy --render <file or folder>… --format jpeg --long-edge 1600 --output-dir <folder>` writes a positive of each scan and exits. A folder gives all of its scans, without its subfolders. Use the export flags above, except `--intent linear` and `--quit-after-export`.
+`Emulsion Film Lab --render <file or folder>… --format jpeg --long-edge 1600 --output-dir <folder>` writes a positive of each scan and exits. A folder gives all of its scans, without its subfolders. Use the export flags above, except `--intent linear` and `--quit-after-export`.
 
-*   A scan you edited in NegPy uses its edit. Another scan uses the standard settings.
+*   A scan you edited in Emulsion Film Lab uses its edit. Another scan uses the standard settings.
 *   `--auto-crop` crops to the picture a scan that has no crop. Use it for scans that show the holder or the light source.
 *   The exit code is 0 when all files are written, 1 when a file fails and 2 for a bad flag.
-*   This command does not change your NegPy library or edits. It works while NegPy is open.
+*   This command does not change your Emulsion Film Lab library or edits. It works while Emulsion Film Lab is open.
 
 ---
 
@@ -145,14 +146,14 @@ For such a frame, the Export tab hides the settings that the command set and lis
 <!-- panel:library -->
 ### Library
 
-The **Library** tab (`Ctrl+L`) lists your **rolls**. A roll is a named group of frames, usually one film: a **folder roll** or a **virtual roll**. Importing records the folder; NegPy never moves, renames or deletes your files.
+The **Library** tab (`Ctrl+L`) lists your **rolls**. A roll is a named group of frames, usually one film: a **folder roll** or a **virtual roll**. Importing records the folder; your files are never moved, renamed or deleted.
 
 *   **+**: **Import Folder as a Roll…** makes one roll of a folder and opens it. **Import Subfolders as Rolls…** makes a roll of each subfolder that holds images. Dropping folders on the Library imports them too.
 *   **Double-click** a roll (or press Enter) to open it.
 *   **⋮** or right-click a roll: **Open**, **Unload All…** (the open roll), **Roll Analysis**, **Rename…**, **Locate Folder…**, **Remove Missing Frames…**, **Save to Folder Roll**, **Restore Removed Frames…**, **Reset Roll…** (with its frames) and **Delete…**. Restore Removed Frames brings back frames that Remove from Roll took out. Delete keeps the files and shared edits. It loses the roll's settings, baseline, film base, scenes, card locks and own edits, and Refresh does not add a deleted folder roll again.
 *   **Filter rolls…** and **Sort** help you find a roll. **⋮ → Refresh** finds new subfolders and recounts the frames. **⋮ → Discovery Filters…** lists folder names to skip (`export` at first).
 
-A roll whose folder or frames moved outside NegPy shows **folder missing** or **files missing**. **Locate Folder…** finds the new folder. A folder name that matches your gear ("penf" for "Pen F") opens Roll Settings filled in.
+A roll whose folder or frames were moved shows **folder missing** or **files missing**. **Locate Folder…** finds the new folder. A folder name that matches your gear ("penf" for "Pen F") opens Roll Settings filled in.
 
 A folder roll holds only the files in its folder. A file you add from another folder stays for this session only.
 
@@ -235,7 +236,7 @@ Triangles in the top corners warn when shadows go pure black (left) or highlight
 
 The **step wedge** prints 21 gray steps; steps that merge into black or white are lost tones. The **zone strip** shows how much of the frame falls in each zone, from 0 (black) through V (middle gray) to X (white). Double-click it (or press `Shift+Z`) for the **Zone Overlay**, which colors the picture by zone.
 
-Click a zone on the strip, then a spot on the picture, and NegPy sets the print so that spot prints in that zone. One pin sets Print Density; a second also sets ISO-R Grade. **Place Zones** (or Enter) applies the result; `Esc` cancels.
+Click a zone on the strip, then a spot on the picture, and the print is set so that spot prints in that zone. One pin sets Print Density; a second also sets ISO-R Grade. **Place Zones** (or Enter) applies the result; `Esc` cancels.
 
 #### Readouts
 
@@ -263,7 +264,7 @@ Choose the part of the picture to keep, by hand or with Auto Crop.
 
 *   **Draw**: drag a crop on the picture. Drag a corner to resize it, the inside to move it, or outside the box to rotate. `Enter` or **Done** keeps the crop, and `Esc` puts back the crop you had before. The **×** removes a crop you drew. Drawing turns Auto Crop off.
 *   **Auto Crop** (also on the Geometry tab's bar): finds the edges of the picture and crops to them.
-*   **Ratio**: the crop shape, such as `3:2` or `1:1`, turned to fit the frame. **Free** uses the shape NegPy finds, and you can drag one side at a time. **Detect** picks the nearest standard shape.
+*   **Ratio**: the crop shape, such as `3:2` or `1:1`, turned to fit the frame. **Free** uses the shape Emulsion Film Lab finds, and you can drag one side at a time. **Detect** picks the nearest standard shape.
 *   **Guide**: composition lines, such as thirds, while you draw. The rotate button turns them.
 *   **Mode** (Auto Crop Settings fold): **Image only** crops to the picture. **Film edge** keeps the whole film with its border and holes.
 *   **Crop Offset** and **Rebate Trim** (fold under Mode): move the crop inside (positive) or outside (negative) the found edge, and set how far it cuts into the film border (Image only). 0% stops at the film edge and 100% at the picture edge; above 100% cuts into the picture to remove a white border.
@@ -297,7 +298,7 @@ These four cards set the brightness, contrast and color of the print.
 
 Corrects the color of the print, as the color filters of a darkroom enlarger do. **Global / Shadows / Highlights** applies the color controls to the whole picture, or mostly to its dark or bright parts.
 
-*   **Pick WB**: click something in the picture that should be gray, and NegPy corrects the color to make it gray.
+*   **Pick WB**: click something in the picture that should be gray, and Emulsion Film Lab corrects the color to make it gray.
 *   **Temperature**: makes the picture warmer or cooler.
 *   **Cyan / Magenta / Yellow**: shift the color between cyan and red, magenta and green, or yellow and blue.
 *   **Ring-around** (`Shift+F`): shows the picture as a grid of slightly different colors. Click the one that looks right. `Esc` closes it.
@@ -442,7 +443,7 @@ Removes dust, hairs and scratches. Each repair is rebuilt from the clean film ar
 *   **IR Removal** (scans with an infrared channel, also on the Finish tab's bar): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
 *   **Heal**: click a mark to repair it; a click always repairs. Paint over an area to repair only the marks that stand out, so paint generously.
 *   **Scratch**: click points along a scratch or hair, then press Enter.
-*   **Line**: click once on a long straight scratch, and NegPy finds and repairs the whole line. **Line Sensitivity**: lower finds fainter lines.
+*   **Line**: click once on a long straight scratch, and Emulsion Film Lab finds and repairs the whole line. **Line Sensitivity**: lower finds fainter lines.
 *   **Brush Size**: also `Alt`+scroll on the picture.
 *   **Clone**: copies film from another area over a defect Heal cannot fix. The first click (or `Alt`-click) picks the source; then paint. **Set Source** picks a new one. **Match Tone** takes the brightness and color around the defect. **Strength** sets how much it covers, **Feather** how soft its edge is.
 *   **Undo Last** and **Clear All** remove manual repairs; right-click one on the picture to delete it.
@@ -502,20 +503,20 @@ These cards hold what the frames of a roll share: the film, how it was scanned a
 What the film is and how you scanned it. These choices decide which cards and controls show.
 
 *   **Color / B&W / Slide**: color negative (C-41), a black-and-white print, or slide (E-6 and similar). B&W prints any negative in black and white. On a color negative, the Filtration card then gives a contrast Filter.
-*   **Positive** (Slide only): for a file that is already a positive, such as a scanned print or another app's export. NegPy then skips inversion and metering. A Slide that is not a camera RAW, such as a TIFF, JPEG, JXL, scanner DNG or Pakon, Noritsu, Coolscan or Flextight scan, starts Positive. Turn it off to give a faded scan the slide tone curve.
+*   **Positive** (Slide only): for a file that is already a positive, such as a scanned print or another app's export. Inversion and metering are then skipped. A Slide that is not a camera RAW, such as a TIFF, JPEG, JXL, scanner DNG or Pakon, Noritsu, Coolscan or Flextight scan, starts Positive. Turn it off to give a faded scan the slide tone curve.
 *   **B&W Slide** (Slide only): renders the slide in black and white, for B&W reversal film such as Scala. A color slide then gets the Filter.
 *   **Encoding** (Positive TIFF): how the samples encode light. **Auto** reads the file's ICC profile, else takes linear above 8 bits and sRGB at 8 bits. **Linear** is a scanner's linear output, such as Nikon Scan with color management off. **2.2** is a 2.2 gamma in Adobe RGB primaries. Pick Linear or 2.2 to match the scanner software.
-*   **Camera / Film Scanner**: what you scanned with. NegPy reads it from each file (a camera RAW is a camera) until you pick one. Your pick holds for every frame and sets the Scan tab's scanner.
+*   **Camera / Film Scanner**: what you scanned with. It is read from each file (a camera RAW is a camera) until you pick one. Your pick holds for every frame and sets the Scan tab's scanner.
 *   **White Light / Narrowband Light** (not for a B&W negative): the light behind the negative. White light is a lightbox or LED panel. Narrowband is a light with pure red, green and blue, such as a Scanlight.
 
-The scanning choices are one setting for the whole app. The list under them shows what NegPy read from the file and which print stock is used.
+The scanning choices are one setting for the whole app. The list under them shows what was read from the file and which print stock is used.
 
 A camera shows the Raw Decode and Optics cards. A camera with narrowband light also shows Trichrome and Calibration. A change updates every open frame (Ctrl+Z undoes it per frame), but a print stock you picked yourself stays. A camera Scan sets the decode and the print stock for each frame from its own light.
 
 <!-- panel:baseline -->
 ### 10.2 Roll Analysis
 
-Measures the whole roll once and shares the result, so the frames of one film print alike. NegPy measures the roll and each scene as frames arrive, and again after a crop or Metering change. No frame uses a baseline until you turn on an average.
+Measures the whole roll once and shares the result, so the frames of one film print alike. Emulsion Film Lab measures the roll and each scene as frames arrive, and again after a crop or Metering change. No frame uses a baseline until you turn on an average.
 
 *   **Use Average**: right-click any of the three to turn every average on or off. **Luma** uses the roll's black and white points, **Color** the roll's color balance, and **Cast** (color negatives) the roll's gray balance for Cast Removal. With Cast on, a frame shot under a different light keeps some of that light, as on a Frontier print. A magenta cast stays, a warm or green cast stays in part, and a blue cast goes. With Luma and Color on, the roll prints evenly; with both off, each frame is measured on its own.
 *   **Baseline**: says where the baseline came from (roll, scene or frame). It warns when there is none, when it is out of date, or when this frame's color is far from the average.
@@ -528,16 +529,16 @@ Measures the whole roll once and shares the result, so the frames of one film pr
 <!-- panel:process -->
 ### 10.3 Metering: negative → positive
 
-To turn a negative into a positive, NegPy measures its darkest and brightest parts (the black and white points) and the color of the film. These controls set what it measures.
+To turn a negative into a positive, Emulsion Film Lab measures its darkest and brightest parts (the black and white points) and the color of the film. These controls set what it measures.
 
 *   **Measure Alone**: takes this frame, or each selected frame, off the roll or scene average and measures it on its own, from its current crop.
-*   **Draw Region**: draw an area, and NegPy measures only that area. Double-click inside or press `Enter` to confirm, and `Esc` puts back the region you had before. **×** clears it.
+*   **Draw Region**: draw an area, and Emulsion Film Lab measures only that area. Double-click inside or press `Enter` to confirm, and `Esc` puts back the region you had before. **×** clears it.
 *   **Analysis Buffer**: ignores a border around the frame when measuring, so film edges and holders do not count.
 *   **Clipping**: how much of the print is pure black or pure white.
 *   **Lock Bounds**: keeps this frame's black and white points, even when the crop or Roll Analysis changes.
 *   **Luma Range Clip** (fold): how tightly black and white are set. Positive gives more contrast, for dense or foggy negatives. Negative keeps more shadow and highlight detail.
 *   **Color Clip** (fold): how tightly the color balance is set.
-*   **Dmin** / **Dmax** (Pick by Hand fold): for a frame that NegPy measures badly. Click **Dmin**, then the film base or the deepest shadow, to set the black point. Click **Dmax**, then the brightest highlight, to set the white point. Each **×** clears its own point. Both are off while the frame prints on the roll average.
+*   **Dmin** / **Dmax** (Pick by Hand fold): for a frame that Emulsion Film Lab measures badly. Click **Dmin**, then the film base or the deepest shadow, to set the black point. Click **Dmax**, then the brightest highlight, to set the white point. Each **×** clears its own point. Both are off while the frame prints on the roll average.
 *   **White Point** / **Black Point** (fold): move the measured white and black points. A positive white point brightens the print; a positive black point lifts the blacks. **R / G / B** moves one color only.
 
 A **slide** needs no inversion: the tone controls shape the picture directly. Auto Density and Auto Grade start off; turn them on for a faded slide. On a slide, Draw Region sets the area that Estimate, Remove Stain, Cast Removal, Auto Density and Auto Grade measure. Draw it before you click Estimate. In Lightroom terms, Exposure is Print Density (lower is brighter), Contrast is ISO-R Grade, and Shadows and Highlights are Shadows and Highlights Density.
@@ -596,13 +597,13 @@ Corrects color errors that come from your light, camera and film.
 
 **Sensor Crosstalk Profile** (a Single Exposure under narrowband light, Linear RAW): removes the color that leaks between the sensor's channels. Run **Roll Analysis** again after a change.
 
-*   **Profile**: the sensor crosstalk profile. Your own `.toml` profiles go in `<Documents>/NegPy/sensor/`.
+*   **Profile**: the sensor crosstalk profile. Your own `.toml` profiles go in `<Documents>/Emulsion Film Lab/sensor/`.
 *   **Method**: **Two-Scale** (default) removes the leak with no speckle. **Linear** is exact, but strong colors can speckle. **Density** has no speckle, but dulls strong colors a little.
 *   **Calibrate**: makes a profile from three shots of the bare light (red, green, blue), from files or a tethered camera (see CAMERA_SCANNING.md).
 
 **Crosstalk** (color film): film dyes, light and sensor mix the colors a little, and a matrix separates them. Run **Roll Analysis** again after a change.
 
-*   **Matrix**: the matrices for this film type. An *(approx)* matrix comes from a data sheet. Your own `.toml` files go in `<Documents>/NegPy/crosstalk/` (see CROSSTALK.md). The slider button opens the editor; **+** makes a new matrix. No slide matrix comes with NegPy.
+*   **Matrix**: the matrices for this film type. An *(approx)* matrix comes from a data sheet. Your own `.toml` files go in `<Documents>/Emulsion Film Lab/crosstalk/` (see CROSSTALK.md). The slider button opens the editor; **+** makes a new matrix. No slide matrix comes with Emulsion Film Lab.
 *   **Strength**: how strongly the matrix applies.
 *   The swatch button opens **Measure from Chart** (color negatives): it measures a matrix from a ColorChecker 24, SpyderCheckr 24 or DKC-Pro shot on the film. Drag the four dots onto the corner patches.
 
@@ -618,7 +619,7 @@ How files become frames. Each roll keeps its own settings here.
 For a camera with narrowband light that takes three shots of each frame: red, green and blue.
 
 *   **Trichrome Mode**: joins the three shots into one color frame. Shots are grouped by capture time (or file name), so take each frame's three shots one after another. Shots that do not group stay separate.
-*   **Merge Exposures (Trichrome)** (group icon, or right-click): select a frame's three shots to join them. NegPy finds which shot is red, green and blue.
+*   **Merge Exposures (Trichrome)** (group icon, or right-click): select a frame's three shots to join them. Emulsion Film Lab finds which shot is red, green and blue.
 *   **Edit Trichrome…**: pick the three shots of the current frame by hand. **Align Channels** lines them up to remove color fringes. **Split Trichrome** (ungroup icon, or right-click) separates them again.
 *   **Merge Frame to TIFF Negative…** (right-click): saves a triplet or a stitch as one TIFF beside its first source file, with its edit. An option moves the source files to the Trash.
 
@@ -636,15 +637,15 @@ Right-click a half for **Adjust Split for This Frame…** and **Reset Split to R
 
 ## 11. Metadata tab
 
-Details about how you took and developed the picture: camera, lens, film and process. NegPy writes them into every export, so photo apps such as Lightroom show your film gear, not your scanner.
+Details about how you took and developed the picture: camera, lens, film and process. Emulsion Film Lab writes them into every export, so photo apps such as Lightroom show your film gear, not your scanner.
 
-**Metadata Preview** is at the top. Under it, **Shot** holds Analog Gear, Capture and Exposure, and **Process** holds Process and Scanning. The two icon tabs are **Presets** and **My Gear**. These cards apply to the whole roll at first ([§1](#frame-or-roll)); the frame number is always per frame.
+**Metadata Preview** is at the top. Under it, **Shot** holds Analog Gear, Capture and Exposure, and **Process** holds Process and Scanning. The icon tab is **Presets**. Your gear list is the **Gear Bag** on the **Inventory** tab ([§14](#14-inventory-tab)). These cards apply to the whole roll at first ([§1](#frame-or-roll)); the frame number is always per frame.
 
 <!-- panel:metadata_gear -->
 ### Analog Gear
 
-*   **Camera / Lens / Film stock**: pick from your own gear (the **My Gear** tab). **Other…** opens the full built-in catalog.
-*   **Clear**: empties all three.
+*   **Camera / Lens / Flash unit / Filter / Film stock**: pick from your own gear (the **Gear Bag** on the Inventory tab). **Other…** opens the full built-in catalog, or starts a new item where there is none.
+*   **Clear**: empties the card.
 *   **Infer from Folder Name**: fills empty fields (camera, film, ISO, date) from the folder name.
 
 <!-- panel:metadata_capture -->
@@ -658,7 +659,7 @@ Details about how you took and developed the picture: camera, lens, film and pro
 
 How the film was developed.
 
-*   **Saved process**: a recipe from My Gear that fills the fields below. Typing over a field unlinks it.
+*   **Saved process**: a recipe from the Gear Bag that fills the fields below. Typing over a field unlinks it.
 *   **Film format**: the film size, such as `35mm`, `120` or `4×5`.
 *   **Developer** and **Dilution**: for example `D-76` and `1+1`.
 *   **Push / Pull**: from `Push +3` to `Pull -3`.
@@ -668,7 +669,7 @@ How the film was developed.
 <!-- panel:metadata_scanning -->
 ### Scanning
 
-*   **Saved setup**: a scanning setup from My Gear.
+*   **Saved setup**: a scanning setup from the Gear Bag.
 *   **Scanning**: how you scanned, or notes.
 *   **Roll / Frame**: the roll name and frame number. File names can use them (`{{ roll }}`, `{{ frame }}`).
 *   **Sequence…**: numbers the selected frames, or the whole roll, in film order. Set the start, the step and the direction; **Skip Rejected Frames** leaves rejects out.
@@ -684,21 +685,12 @@ The shutter speed, aperture, ISO and the camera's exposure bias (EV) of the orig
 
 Shows what goes into the exported file. The shield button, **Protect Original Metadata**, exports the source file's own metadata unchanged instead. **Description…** picks the fields that make up the image description (camera, lens, film and ISO at first).
 
-Camera, lens and film go into the standard EXIF fields, and your scanner into NegPy's own XMP fields. A star rating set in the camera carries over.
-
-<!-- panel:gear_items -->
-### My Gear
-
-Your gear list, used by every gear picker. **Category** picks **Cameras**, **Lenses**, **Film Stocks**, **Processes** (development recipes) or **Scan Setups**. It is saved in `~/NegPy/gear/`.
-
-*   **+**: copy an item from the built-in catalog, or **Add Custom** to type one in.
-*   **Catalog**: also show the built-in models.
-*   **Copy / Trash**: duplicate or delete the selected item. Built-in items cannot be deleted.
+Camera, lens and film go into the standard EXIF fields, and your scanner into Emulsion Film Lab's own XMP fields. A star rating set in the camera carries over.
 
 <!-- panel:gear_presets -->
 ### Presets
 
-Saved sets of metadata, such as one camera, lens and film. They are saved in `~/NegPy/presets/metadata/`.
+Saved sets of metadata, such as one camera, lens and film. They are saved in `~/Emulsion Film Lab/presets/metadata/`.
 
 *   **Apply to This Frame**: writes the preset's fields onto this frame; other fields stay.
 *   **+**: saves the current frame's metadata under a name.
@@ -716,8 +708,8 @@ The **Export** button is at the bottom of the tab. Above it, **File** holds the 
 ### Output intent
 
 *   **Print** (default): the picture as you see it.
-*   **Flat**: a flat, low-contrast master for editing in another app. It skips the print look and the effects, but keeps a color Print stock's dye color, and writes a 16-bit file. **Preview Flat** shows it on the canvas. In a roll, run **Roll Analysis** first so the masters match. Without a roll, NegPy measures each frame on its own, so the masters can differ.
-*   **Linear**: the raw scan data before NegPy's processing, as a 16-bit TIFF or JPEG XL, for a raw workflow in another app. It reads camera RAW, LinearRaw DNG, Coolscan NEF, Flextight, Noritsu and Pakon files and TIFF scans. Options for infrared, white balance, flat field, sensor and lens correction are off at first. File names get `_linear`, so a source is never overwritten.
+*   **Flat**: a flat, low-contrast master for editing in another app. It skips the print look and the effects, but keeps a color Print stock's dye color, and writes a 16-bit file. **Preview Flat** shows it on the canvas. In a roll, run **Roll Analysis** first so the masters match. Without a roll, Emulsion Film Lab measures each frame on its own, so the masters can differ.
+*   **Linear**: the raw scan data before Emulsion Film Lab's processing, as a 16-bit TIFF or JPEG XL, for a raw workflow in another app. It reads camera RAW, LinearRaw DNG, Coolscan NEF, Flextight, Noritsu and Pakon files and TIFF scans. Options for infrared, white balance, flat field, sensor and lens correction are off at first. File names get `_linear`, so a source is never overwritten.
 
 ### File settings
 
@@ -729,7 +721,7 @@ The **Export** button is at the bottom of the tab. Above it, **File** holds the 
 
 ### Export button
 
-Its arrow picks what to export: this frame (`Ctrl+E`), the selected frames or all visible frames. NegPy asks first when a batch holds unedited frames.
+Its arrow picks what to export: this frame (`Ctrl+E`), the selected frames or all visible frames. Emulsion Film Lab asks first when a batch holds unedited frames.
 
 <!-- panel:export_presets -->
 ### Presets
@@ -782,7 +774,7 @@ The **Proof** tab shows on screen how the picture will look when printed on a gi
 
 ## 13. Scan tab
 
-Scan film straight into NegPy. The **Scanner** card picks the scanner; the tab then shows that scanner's cards, the shared **Output** card and the **Scan** button.
+Scan film straight into Emulsion Film Lab. The **Scanner** card picks the scanner; the tab then shows that scanner's cards, the shared **Output** card and the **Scan** button.
 
 <!-- panel:scan_source -->
 ### Scanner
@@ -794,9 +786,9 @@ Scan film straight into NegPy. The **Scanner** card picks the scanner; the tab t
 
 *   **Backend**: **SANE** (Linux and macOS), **Nikon Coolscan (nkscan)** or **pyOpticfilm (Plustek)**. The controls follow what the scanner reports.
 *   **Device**: the scanner; the arrows refresh the list. The eject menu has **Eject Now** and, on a strip feeder, **Eject When Done**, which returns the strip after a batch.
-*   **Debug log** (Coolscan): writes `nkscan.log` in the NegPy folder. For a bug report, set **Trace**, repeat the problem and attach the file.
+*   **Debug log** (Coolscan): writes `nkscan.log` in the Emulsion Film Lab folder. For a bug report, set **Trace**, repeat the problem and attach the file.
 
-NegPy keeps macOS and Windows awake while it scans. On Linux, turn off automatic suspend before a long roll.
+Emulsion Film Lab keeps macOS and Windows awake while it scans. On Linux, turn off automatic suspend before a long roll.
 
 **Plustek**: the OpticFilm 8200i SE, 8100 V2, 8300i SE, 7600i v1 and 7600i v2 work; for other models, try SANE. On Windows, set up the USB driver first ([PLUSTEK_WINDOWS.md](PLUSTEK_WINDOWS.md)). **Coolscan**: needs no SANE. On Linux, USB needs a udev rule for vendor `04b0`.
 
@@ -824,12 +816,12 @@ NegPy keeps macOS and Windows awake while it scans. On Linux, turn off automatic
 <!-- panel:scan_camera -->
 ### Camera
 
-Scans with a camera on a copy stand, connected over USB in **PC Remote** mode (macOS and Linux; it needs `python-gphoto2`). With a NegPy **Scanlight**, NegPy also controls the light. CAMERA_SCANNING.md explains the setup.
+Scans with a camera on a copy stand, connected over USB in **PC Remote** mode (macOS and Linux; it needs `python-gphoto2`). With an Emulsion Film Lab **Scanlight**, Emulsion Film Lab also controls the light. CAMERA_SCANNING.md explains the setup.
 
 *   **Camera** / **Light**: the connection status. The light turns amber when it runs warm. On Linux, the Scanlight needs your user in the `dialout` group.
 *   **Live View**: a live picture from the camera. Click to place the focus magnifier, and focus until the **Focus meter** reads **at peak**. Set ISO, shutter and aperture here or on the camera. When it closes, the Scanlight goes back to how it was before.
 *   **Histogram** and **Zebras**: the frame's histogram, and stripes on parts that are about to clip, in the clipping colors that Color vision sets.
-*   **Meter**: sets the shutter so the brightest part that must not clip (a negative's clear film, a slide's highlights) lands just under clipping. Meter before the first scan. Without a calibrated preset, a scan uses the exposure set on the camera, and NegPy asks before it scans unmetered.
+*   **Meter**: sets the shutter so the brightest part that must not clip (a negative's clear film, a slide's highlights) lands just under clipping. Meter before the first scan. Without a calibrated preset, a scan uses the exposure set on the camera, and Emulsion Film Lab asks before it scans unmetered.
 *   **Scan** shoots the next frame and imports it; **Retake** (the redo arrow) shoots the last frame again. When a scan clips, the status line tells you how much of the picture clipped. In the Live View window, `Space` or `S` scans and `R` retakes. With a Scanlight, **R**, **G**, **B** and **IR** pick which exposures Retake repeats.
 *   **Capture Delay**: waits before the first exposure, so a shaky table can settle.
 *   **Keep Light On** (the bulb): keeps the Scanlight lit after each scan, so you can frame the next shot.
@@ -843,7 +835,7 @@ Shown while a Scanlight is connected. A preset holds the light levels and the ca
 
 *   **Preset**: the light and exposure for each scan. **+** adds one in three ways:
     *   **Built-in Presets**: ready to use, with no calibration: **White Light**, **White Light + IR**, **Trichrome** and **Trichrome + IR**. They use the camera's exposure, which the meter sets. White Light needs a Scanlight with a white LED (v4, Big Scanlight).
-    *   **Calibrate on the Film Base…**: place the rectangle on clear film and run it. NegPy finds the light levels and the shutter.
+    *   **Calibrate on the Film Base…**: place the rectangle on clear film and run it. Emulsion Film Lab finds the light levels and the shutter.
     *   **Set by Hand**: set the sliders yourself, then save them as a preset. With no camera connected, it saves no exposure, and a scan uses the camera's own.
 *   **Red**, **Green**, **Blue**, **White**: the light levels (0 to 255). **Light On** turns the light on to frame the film, or off.
 *   **Capture mode**: **Trichrome** takes one exposure per color and joins them; **Single Exposure** takes one exposure with all three colors on. **Blend** holds the camera open in Bulb and turns on red, green and blue in turn, for one file. A Trichrome or Blend preset can switch between the two.
@@ -870,20 +862,76 @@ Shared by both scanners.
 Shows the whole strip, to place and pick the frames before the scan. **Apply Framing** keeps the framing and **Scan** scans. **Stop Preview** ends a preview early.
 
 *   **Crop**: drag on a frame. **Clear Crops** removes all crops.
-*   **Offset**: moves every frame along the film to line it up with the pictures. The white box shows the frame NegPy found.
+*   **Offset**: moves every frame along the film to line it up with the pictures. The white box shows the frame Emulsion Film Lab found.
 *   **Drift**: an offset that grows from frame to frame.
 *   The slider under each tile moves that frame alone.
 *   **Size** sets the tile size. **All**, **None** and each frame's toggle pick frames. **Preview frame** scans one frame again.
 
 ---
 
-## 14. Preferences
+## 14. Inventory tab
+
+What you own and what you have in stock: your gear, your unexposed film and your chemistry. The three tabs share one gear list. A camera in the **Gear Bag** is the camera a roll in the **Film Fridge** is loaded in, and the camera the **Metadata** tab offers. Nothing on this tab changes the picture.
+
+<!-- panel:gear_items -->
+### Gear Bag
+
+The gear you own, used by every gear picker. **Category** picks **Cameras**, **Lenses**, **Flashes**, **Filters**, **Accessories** (a light meter, a film back), **Film Stocks**, **Processes** (development recipes) or **Scan Setups**. It is saved in `~/Emulsion Film Lab/gear/`.
+
+*   **+**: copy an item from the built-in catalog, or **Add Custom** to type one in. Flashes, filters and accessories have no catalog.
+*   **Catalog**: also show the built-in models.
+*   **Copy / Trash**: duplicate or delete the selected item. Built-in items cannot be deleted.
+*   **Serial**: the serial number, which tells two copies of one model apart.
+
+A camera, lens, flash or filter in the bag is what **Metadata › Shot** and **Roll Settings** offer for a frame.
+
+<!-- panel:film_fridge -->
+### Film Fridge
+
+The unexposed film you have in stock, one line per film and format.
+
+*   **+ / Copy / Trash**: add, duplicate or remove a line.
+*   **Film stock**: a film stock from your Gear Bag. **Other…** opens the built-in catalog.
+*   **Film format**, **In stock** and **Expires**: the size, how many rolls or sheets are left, and the date on the box as `2027`, `2027-03` or `2027-03-15`. A line shows a warning sign once the film is past that date.
+*   **Stored in**: **Fridge**, **Freezer** or **Shelf**.
+*   **Load Film**: takes one roll off the line and starts its record under **Out of the Fridge**.
+
+**Out of the Fridge** lists the rolls in use.
+
+*   **Status**: **Loaded** (in the camera), **Exposed** (shot, not developed) or **Developed**. Set **Developed** by hand for a roll that a lab developed.
+*   **Camera**: the camera from your Gear Bag that holds the roll. **Loaded on** is the date, and **Push / Pull** the stops you rate the film above or below box speed.
+*   **Develop…**: opens **Log Development** on the Chemistry tab for this roll.
+*   **Return** (the arrow): puts an unused roll back in stock. **Trash** deletes its record.
+*   **Developed**: also lists the developed rolls.
+
+In **Roll Settings**, **Load from a roll out of the Film Fridge…** fills Analog Gear from the record of a roll, and Process once the roll is developed.
+
+<!-- panel:chemistry -->
+### Chemistry
+
+The chemistry you have mixed, one line per batch. A line shows how many rolls the batch has developed, and a warning sign when it is near or past its capacity or its shelf life.
+
+*   **+ / Copy / Trash**: add a batch, mix a fresh one with the same settings, or delete one with its log.
+*   **Kind** and **Process**: what the bath does (developer, fixer, blix) and the process it belongs to (B&W, C-41, E-6).
+*   **Mixed on** and **Shelf life**: start the age of the batch and set the day it expires.
+*   **Capacity**: how many rolls the batch develops, from its data sheet. One roll is a 36-exposure 35mm roll, a 120 roll, one 8×10 sheet or four 4×5 sheets. **One-Shot** is for chemistry you use once and discard.
+*   **Base time** and **Temperature**: the time fresh developer needs, and the temperature you develop at.
+*   **Added time**: how the time grows with use. **Percent** or **Seconds** adds the **Add** amount for every step of **For every** rolls. For a kit that adds 2% per roll, set Percent, `2` and `1`. For one that adds 15 seconds per four rolls, set Seconds, `15` and `4`.
+*   **Next development**: the time the next run needs, with the reason under it.
+*   **Log Development…**: pick the developer and the film, set the number of rolls, and read **Develop for**. **Saved process** fills the base time from a recipe. **Also Used** counts the run on the other baths of the same process. **Save** adds the run to each batch and marks the roll Developed.
+*   **Use Log**: every run on the batch. **Trash** removes a run logged by mistake.
+*   **Retired**: for a batch that is used up or poured out. The **Retired** toggle beside the list shows those batches again.
+
+---
+
+## 15. Preferences
 
 **⋯** menu → **Preferences…** (`Ctrl+,`). Changes apply at once; a row says when it needs a restart.
 
 ### Interface
 
 *   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
+*   **Library**: **Controls Panel** shows the Library as the first tab of the Controls panel. **Left Side** gives it a panel of its own on the left of the window, after a restart. `Ctrl+L` and **Reset Panel Layout** bring that panel back.
 *   **UI scale**: 80% to 120%, after a restart.
 *   **Canvas background**: from black to white. Mid gray is best for judging a print.
 *   **Sticky Zoom**: keeps the zoom when you change frames. **Reverse Scroll Zoom**: scroll up zooms out.
@@ -900,7 +948,7 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 *   **Search by Meaning**: find frames by description (§2).
 *   **Update Thumbnails Automatically**: renders out-of-date thumbnails again in the background, when a roll opens and after a change to many frames. Off (the default), the frames get an amber dot until you use **Update Thumbnails**.
 *   **Preview size**: the canvas resolution. Higher is sharper and uses more memory.
-*   **Preview cache**, **Preview cache limit**, **HQ buffers** and **Rendered frames**: how much memory NegPy uses. Each row shows the recommendation for this computer. You can set a higher value, and the hint then turns amber.
+*   **Preview cache**, **Preview cache limit**, **HQ buffers** and **Rendered frames**: how much memory Emulsion Film Lab uses. Each row shows the recommendation for this computer. You can set a higher value, and the hint then turns amber.
 *   **GPU texture cap**: the largest image the GPU loads at once. At 0, an integrated GPU uses 6144 px and other GPUs have no limit. A value here replaces that limit. Lower it if exports run out of GPU memory.
 *   **Reduce Export Memory Use**: exports in smaller pieces, for a computer where exports run out of GPU memory.
 *   **Show GPU Memory Warning**: tells you when an HQ preview is reduced to fit.
@@ -912,7 +960,7 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 
 ### Startup override (`override.toml`)
 
-If NegPy crashes at launch or draws wrongly, edit `Documents/NegPy/override.toml` (made on first run) and restart. Its values win over Preferences.
+If Emulsion Film Lab crashes at launch or draws wrongly, edit `Documents/Emulsion Film Lab/override.toml` (made on first run) and restart. Its values win over Preferences.
 
 | Setting | Values | Effect |
 |---------|--------|--------|
@@ -920,7 +968,7 @@ If NegPy crashes at launch or draws wrongly, edit `Documents/NegPy/override.toml
 | `display.qt_rhi_backend` | `"auto"`, `"vulkan"`, `"d3d12"`, `"metal"`, `"opengl"`, `"software"` | How the window is drawn. |
 | `display.qt_platform` | `"auto"`, `"xcb"`, `"wayland"` | Window system (Linux only). |
 | `performance.force_hq_preview` | `true` / `false` | Turns HQ Preview on or off. |
-| `logging.level` | `"debug"`, `"info"`, `"warning"`, `"error"` | How much NegPy logs. Use `"debug"` for a bug report. |
+| `logging.level` | `"debug"`, `"info"`, `"warning"`, `"error"` | How much Emulsion Film Lab logs. Use `"debug"` for a bug report. |
 
 The memory rows of Preferences can be set here too (`max_texture_size`, `preview_render_size`, `preview_cache_max_bytes`, `preview_cache_max_entries`, `preview_cache_max_full_res_entries`, `render_memo_max_entries`).
 
@@ -933,13 +981,13 @@ The memory rows of Preferences can be set here too (`max_texture_size`, `preview
 
 ---
 
-## 15. Updating NegPy
+## 16. Updating Emulsion Film Lab
 
-NegPy checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
+Emulsion Film Lab checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
 
-**Install Update** downloads the new version, closes NegPy, installs it and opens it again. On Windows, approve the administrator prompt *before* NegPy closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
+**Install Update** downloads the new version, closes Emulsion Film Lab, installs it and opens it again. On Windows, approve the administrator prompt *before* Emulsion Film Lab closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
 
-When NegPy cannot update itself, for example when it runs from source, the button reads **Open Releases Page**.
+When Emulsion Film Lab cannot update itself, for example when it runs from source, the button reads **Open Releases Page**.
 
 ---
 
@@ -947,5 +995,5 @@ When NegPy cannot update itself, for example when it runs from source, the butto
 
 *   Nikon Z 8 and Z 9 NEFs in **HE** or **HE\*** compression cannot be opened. Shoot **Lossless Compressed**, or convert them with Adobe DNG Converter.
 *   **Edits** are saved in a local database by file content, so files can move or be renamed. **Edit Sidecars** (Export tab) can also write them as `.negpy` files.
-*   NegPy saves an edit when you change frames or export. Closing NegPy before that can lose the last changes.
+*   Emulsion Film Lab saves an edit when you change frames or export. Closing Emulsion Film Lab before that can lose the last changes.
 *   [KEYBOARD.md](KEYBOARD.md) lists every shortcut, [TEMPLATING.md](TEMPLATING.md) explains file name patterns, and [PIPELINE.md](PIPELINE.md) explains the processing in depth.

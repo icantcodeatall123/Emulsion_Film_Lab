@@ -119,7 +119,7 @@ def test_16bit_png_keeps_icc_dpi_and_metadata():
     arr = (np.random.default_rng(0).random((8, 12, 3)) * 65535).astype(np.uint16)
     icc = b"\x00" * 128
     exif = Image.Exif()
-    exif[271] = "NegPy"
+    exif[271] = "Emulsion Film Lab"
     xmp = b'<x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta>'
 
     data = encode_png(arr, icc=icc, resolution=Resolution.from_dpi(300), exif=exif.tobytes(), xmp=xmp)
@@ -128,7 +128,7 @@ def test_16bit_png_keeps_icc_dpi_and_metadata():
     img = Image.open(io.BytesIO(data))
     assert img.info["icc_profile"] == icc
     assert round(img.info["dpi"][0]) == 300
-    assert img.getexif()[271] == "NegPy"
+    assert img.getexif()[271] == "Emulsion Film Lab"
     assert img.info["XML:com.adobe.xmp"].encode() == xmp
 
 
@@ -136,7 +136,7 @@ def test_16bit_png_exif_drops_the_jpeg_app1_prefix():
     """piexif emits an Exif\\x00\\x00 header; an eXIf chunk carrying it is invalid."""
     arr = np.zeros((4, 4, 3), dtype=np.uint16)
     exif = Image.Exif()
-    exif[271] = "NegPy"
+    exif[271] = "Emulsion Film Lab"
     raw = exif.tobytes()
     assert raw.startswith(b"Exif\x00\x00")
 
@@ -151,7 +151,7 @@ def test_png_export_embeds_metadata_at_both_depths(proc, depth):
     """PNG takes its metadata at the first encode instead of a post-hoc rewrite,
     so the 16-bit path has to embed it too or those exports lose it."""
     exif = Image.Exif()
-    exif[271] = "NegPy"
+    exif[271] = "Emulsion Film Lab"
     xmp = b'<x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta>'
     preset = ExportPreset(export_fmt=ExportFormat.PNG, export_bit_depth=depth)
 
@@ -160,7 +160,7 @@ def test_png_export_embeds_metadata_at_both_depths(proc, depth):
     )
 
     img = Image.open(io.BytesIO(data))
-    assert img.getexif()[271] == "NegPy"
+    assert img.getexif()[271] == "Emulsion Film Lab"
     assert img.info["XML:com.adobe.xmp"].encode() == xmp
     assert imagecodecs.png_decode(data).dtype == (np.uint8 if depth == 8 else np.uint16)
 

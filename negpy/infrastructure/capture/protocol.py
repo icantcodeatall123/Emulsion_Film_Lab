@@ -1,7 +1,7 @@
 """Scanlight USB-CDC serial protocol — packet constants and codec helpers.
 
 Vendored from jackw01's Scanlight automation firmware protocol via rohanpandula's
-TriRGB `scanlightctl` (MIT). This is the subset NegPy speaks, byte-for-byte faithful
+TriRGB `scanlightctl` (MIT). This is the subset Emulsion Film Lab speaks, byte-for-byte faithful
 to the firmware; the device offers more (NVM defaults, bus telemetry, the focus line)
 that nothing here needs. The whole Scanlight family (v2, v4, Big Scanlight)
 shares this exact wire protocol — same 0xFE framing, same packet headers, same
@@ -27,7 +27,7 @@ import math
 
 START_BYTE = 0xFE
 
-# Host-to-device headers. The firmware also defines 1 = GET_DEFAULT_RGB, which NegPy never sends.
+# Host-to-device headers. The firmware also defines 1 = GET_DEFAULT_RGB, which Emulsion Film Lab never sends.
 H2D_SET_COLOR = 0
 H2D_GET_FW_VERSION = 2
 H2D_SHUTTER_PULSE = 3
@@ -98,7 +98,7 @@ def decode_fw_version(data: bytes) -> tuple[int, int]:
 
 
 # Known Scanlight hardware IDs, from HW_VERSION_ID in jackw01's firmware (config.h). The
-# family shares this wire protocol, so NegPy drives any of them identically. v4a and v4b
+# family shares this wire protocol, so Emulsion Film Lab drives any of them identically. v4a and v4b
 # are PCB revisions 26a901a and 26a901b of the one v4 body, named as upstream names their
 # firmware binaries (sl4a, sl4b); only v4b has focus support.
 HARDWARE_NAMES = {0: "Big Scanlight", 1: "Scanlight v4a", 2: "Scanlight v2/v3", 3: "Scanlight v4b"}

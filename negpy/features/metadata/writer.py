@@ -150,7 +150,7 @@ _ASCII_SUBSTITUTIONS = str.maketrans(
 
 
 def _exif_ascii(text: str) -> bytes:
-    """EXIF ASCII holds 7-bit only, so transliterate the punctuation NegPy and its
+    """EXIF ASCII holds 7-bit only, so transliterate the punctuation Emulsion Film Lab and its
     users write before the encoder turns it into '?'."""
     return text.translate(_ASCII_SUBSTITUTIONS).encode("ascii", errors="replace")
 
@@ -272,7 +272,7 @@ _RAW_PREVIEW_0TH_TAGS = frozenset(
 
 # Exif-IFD tags that describe the original sensor capture -- a Bayer CFA pattern, a
 # one-chip sensing method, "directly photographed" -- none of which are still true
-# once NegPy has demosaiced, rendered and re-encoded the image. ColorSpace and
+# once Emulsion Film Lab has demosaiced, rendered and re-encoded the image. ColorSpace and
 # MakerNote are dropped for a different reason: see the comments at their use below.
 _RAW_CAPTURE_EXIF_TAGS = frozenset(
     {
@@ -331,7 +331,7 @@ def _sanitize_exif(exif_dict: dict) -> dict:
             if ifd_name == "Exif" and tag == piexif.ExifIFD.ColorSpace:
                 # The source's ColorSpace tag records the camera's own in-body
                 # rendering (Nikon's non-standard "2" for Adobe RGB is common),
-                # not the space NegPy just rendered into. A stale mismatch against
+                # not the space Emulsion Film Lab just rendered into. A stale mismatch against
                 # the file's real color tag (an ICC profile, or JPEG XL's own
                 # enumerated tag) reads as a self-contradicting file to a strict
                 # reader, which drops color management rather than guess.
@@ -437,7 +437,7 @@ def _load_source_exif(source_path: str, source_exif: Optional[dict]) -> Optional
 
 
 def _dump_exif_preserve(exif_dict: dict) -> Optional[bytes]:
-    """Serialize source EXIF for embed without NegPy field injection."""
+    """Serialize source EXIF for embed without Emulsion Film Lab field injection."""
     candidate = _prepare_jpeg_exif(exif_dict)
 
     def _fits(strip_maker_note: bool = False) -> Optional[bytes]:
@@ -462,7 +462,7 @@ def _dump_exif_preserve(exif_dict: dict) -> Optional[bytes]:
 
 
 def _with_resolution(exif_dict: dict, resolution: Optional[Resolution]) -> dict:
-    """EXIF carrying the resolution NegPy decided on, or the dict unchanged when there
+    """EXIF carrying the resolution Emulsion Film Lab decided on, or the dict unchanged when there
     is none. Not used under Protect original metadata, which copies the source
     untouched. Copies rather than mutates: the caller's source EXIF is shared across
     presets."""
@@ -485,7 +485,7 @@ def preserve_source_metadata(
 ) -> bytes:
     """
     Copy EXIF/XMP from the source file onto exported image bytes without
-    adding or altering NegPy metadata fields.
+    adding or altering Emulsion Film Lab metadata fields.
 
     ``resolution`` is the source's own, and is written into IFD0 so it survives
     into formats that keep resolution only there. A source states it in its
@@ -710,7 +710,7 @@ def _dump_exif_within_app1_limit(merged: dict, payload: MetadataPayload) -> byte
     if exif_bytes is not None:
         return exif_bytes
 
-    _log.warning("source EXIF too large for JPEG APP1; keeping only NegPy metadata")
+    _log.warning("source EXIF too large for JPEG APP1; keeping only Emulsion Film Lab metadata")
     candidate = _prepare_jpeg_exif(_build_custom_exif(payload))
     candidate.setdefault("0th", {})[piexif.ImageIFD.Orientation] = 1
     exif_bytes = _fits()

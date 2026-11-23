@@ -1,4 +1,4 @@
-"""How NegPy shot a single-file frame: a Blend or a Single Exposure capture.
+"""How Emulsion Film Lab shot a single-file frame: a Blend or a Single Exposure capture.
 
 Nothing in the RAW records it, so the capture writes it here, one global setting per folder
 (file name -> mode), and the Film Strip reads it back for the frame's mark. A Trichrome frame

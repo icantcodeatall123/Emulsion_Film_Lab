@@ -1085,7 +1085,7 @@ class TestItemsPresetsSplit:
         panel = self._panel(monkeypatch, tmp_path)
 
         categories = [panel.items.category_list.itemData(i) for i in range(panel.items.category_list.count())]
-        assert categories == ["cameras", "lenses", "film_stocks", "processes", "scan_setups"]
+        assert categories == ["cameras", "lenses", "flashes", "filters", "accessories", "film_stocks", "processes", "scan_setups"]
 
     def test_presets_has_no_category_picker_or_catalog_toggle(self, monkeypatch, tmp_path):
         panel = self._panel(monkeypatch, tmp_path)

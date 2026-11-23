@@ -46,7 +46,7 @@ class SensorUnmix(StrEnum):
 
 
 class DemosaicMode(StrEnum):
-    """CFA interpolation, mapped to rawpy in loaders/helpers.py. AUTO keeps NegPy's own
+    """CFA interpolation, mapped to rawpy in loaders/helpers.py. AUTO keeps Emulsion Film Lab's own
     choice per path. Availability is asked of rawpy at runtime, never assumed here."""
 
     AUTO = "Auto"

@@ -73,6 +73,6 @@ def _header(level: str) -> bytes:
 
     stamp = time.strftime("%Y-%m-%d %H:%M:%S")
     return (
-        f"\n--- {stamp} NegPy {__version__}, nkscan {version('nkscan')}, "
+        f"\n--- {stamp} Emulsion Film Lab {__version__}, nkscan {version('nkscan')}, "
         f"{platform.system()} {platform.release()} {platform.machine()}, level {os.environ.get('RUST_LOG', level)}\n"
     ).encode()

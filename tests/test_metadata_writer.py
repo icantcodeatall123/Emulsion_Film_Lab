@@ -1,7 +1,7 @@
 """
 Guards the EXIF embed/preserve paths against stale or oversized source metadata: RAW
 preview-IFD and maker-note pointers that are absolute to the source's own byte layout,
-a ColorSpace tag describing the camera's own rendering rather than NegPy's, and a
+a ColorSpace tag describing the camera's own rendering rather than Emulsion Film Lab's, and a
 64 KB JPEG APP1 overflow from an oversized thumbnail + maker note.
 """
 
@@ -151,7 +151,7 @@ def test_embed_keeps_small_exif_intact() -> None:
 
 def test_embed_strips_stale_colorspace_tag_jpeg() -> None:
     """Nikon's non-standard ColorSpace=2 (Adobe RGB) describes the camera's own JPEG
-    rendering, not NegPy's re-render; carried through unchanged it contradicts the
+    rendering, not Emulsion Film Lab's re-render; carried through unchanged it contradicts the
     file's real color tag and reads as untagged to a strict consumer."""
     source_exif = _raw_like_source_exif()
     source_exif["Exif"][piexif.ExifIFD.ColorSpace] = 2
@@ -207,7 +207,7 @@ def test_embed_strips_raw_preview_ifd_tags_from_jxl() -> None:
 
 def test_embed_strips_raw_capture_tags_from_jxl() -> None:
     """Regression: CFAPattern/SensingMethod/FileSource/SceneType/TIFFEPStandardID
-    describe the original sensor capture, not NegPy's finished render. Carried
+    describe the original sensor capture, not Emulsion Film Lab's finished render. Carried
     through, they told Adobe Bridge the file was TIFF/EP raw-compliant, and it
     tried to route a rendered JPEG XL through Camera Raw instead of previewing it
     directly -- landing on a slow, low-res-only preview with no way to open it."""
@@ -329,7 +329,7 @@ def _exported_zeroth(out: bytes) -> dict:
 @pytest.mark.parametrize("encode", [_jpeg, _jxl, _png, _webp])
 def test_embed_drops_source_xmp_packet_from_exif(encode) -> None:
     """A TIFF-based RAW (Panasonic RW2) keeps its XMP in IFD0 tag 700; the export
-    carries NegPy's XMP only, not a second packet inside EXIF (#1367)."""
+    carries Emulsion Film Lab's XMP only, not a second packet inside EXIF (#1367)."""
     zeroth = _exported_zeroth(embed_metadata(encode(), MetadataConfig(), _with_camera_xmp()))
     assert 700 not in zeroth
     assert zeroth[piexif.ImageIFD.Make] == b"NIKON CORPORATION"

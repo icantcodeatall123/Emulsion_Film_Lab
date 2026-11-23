@@ -343,7 +343,7 @@ class ExportSidebar(BaseSidebar):
         box.addWidget(self.flat_roll_warning)
 
         self.linear_hint_label = hint_label(
-            tr("Exports the raw scan data as a 16-bit file, before NegPy's processing and color management.")
+            tr("Exports the raw scan data as a 16-bit file, before Emulsion Film Lab's processing and color management.")
         )
         box.addWidget(self.linear_hint_label)
 

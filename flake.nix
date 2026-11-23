@@ -1,5 +1,5 @@
 {
-  description = "NegPy — a tool for processing film negatives";
+  description = "Emulsion Film Lab — a tool for processing film negatives";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -127,7 +127,7 @@
     # the package but non-.py, so setuptools drops those too — merge the source
     # tree back in after install. Without the stylesheet, main.py's
     # os.path.exists() guard fails and the app falls back to bare Qt Fusion
-    # styling instead of NegPy's dark theme.
+    # styling instead of Emulsion Film Lab's dark theme.
     dataFixupOverlay = python: final: prev: {
       negpy = prev.negpy.overrideAttrs (old: {
         postInstall =
@@ -217,9 +217,9 @@
               } \
                 --set FONTCONFIG_FILE ${fontsConf}
 
-              install -Dm644 ${./NegPy.desktop} $out/share/applications/NegPy.desktop
-              substituteInPlace $out/share/applications/NegPy.desktop \
-                --replace-fail "Exec=NegPy" "Exec=$out/bin/negpy"
+              install -Dm644 ${./EmulsionFilmLab.desktop} $out/share/applications/EmulsionFilmLab.desktop
+              substituteInPlace $out/share/applications/EmulsionFilmLab.desktop \
+                --replace-fail "Exec=EmulsionFilmLab" "Exec=$out/bin/negpy"
               install -Dm644 ${./media/icons/icon.svg} $out/share/icons/hicolor/scalable/apps/negpy.svg
 
               runHook postInstall
@@ -227,7 +227,7 @@
 
             meta = {
               description = "Tool for processing film negatives with film-physics simulation";
-              homepage = "https://github.com/marcinz606/NegPy";
+              homepage = "https://github.com/icantcodeatall123/Emulsion_Film_Lab";
               license = lib.licenses.gpl3Only;
               mainProgram = "negpy";
               platforms = lib.platforms.linux;

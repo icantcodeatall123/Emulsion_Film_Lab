@@ -302,9 +302,12 @@ REGISTRY: dict[str, ShortcutEntry] = {
     "tab_history": ShortcutEntry("Ctrl+6", tr("History tab"), tr("Tabs")),
     "tab_export": ShortcutEntry("Ctrl+7", tr("Export tab"), tr("Tabs")),
     "tab_metadata": ShortcutEntry("Ctrl+8", tr("Metadata tab"), tr("Tabs")),
-    "tab_gear_items": ShortcutEntry("", tr("Metadata: My Gear tab"), tr("Tabs")),
     "tab_gear_presets": ShortcutEntry("", tr("Metadata: Presets tab"), tr("Tabs")),
     "tab_scan": ShortcutEntry("Ctrl+9", tr("Scan tab"), tr("Tabs")),
+    "tab_inventory": ShortcutEntry("", tr("Inventory tab"), tr("Tabs")),
+    "tab_gear_items": ShortcutEntry("", tr("Inventory: Gear Bag tab"), tr("Tabs")),
+    "tab_film_fridge": ShortcutEntry("", tr("Inventory: Film Fridge tab"), tr("Tabs")),
+    "tab_chemistry": ShortcutEntry("", tr("Inventory: Chemistry tab"), tr("Tabs")),
     "tab_favourites": ShortcutEntry("Ctrl+0", tr("Favorites tab"), tr("Tabs")),
     "fit_view": ShortcutEntry("0", tr("Fit to window"), tr("View")),
     "zoom_100": ShortcutEntry("1", tr("Zoom 100%"), tr("View")),
@@ -364,10 +367,10 @@ REGISTRY: dict[str, ShortcutEntry] = {
     "live_view_capture_blue": ShortcutEntry("", tr("Toggle the blue exposure for Retake"), tr("Camera Live View"), LIVE_VIEW),
     "live_view_capture_ir": ShortcutEntry("", tr("Toggle the infrared exposure for Scan and Retake"), tr("Camera Live View"), LIVE_VIEW),
     "show_shortcuts": ShortcutEntry("?", tr("Show shortcuts"), tr("Help")),
-    "show_tour": ShortcutEntry("", tr("Take the tour: a guided walk through NegPy, one chapter at a time"), tr("Help")),
+    "show_tour": ShortcutEntry("", tr("Take the tour: a guided walk through Emulsion Film Lab, one chapter at a time"), tr("Help")),
     "show_analysis_help": ShortcutEntry("", tr("Analysis panel guide"), tr("Help")),
     "check_for_updates": ShortcutEntry("", tr("Check for updates"), tr("Help")),
-    "show_about": ShortcutEntry("", tr("About NegPy: version and project page"), tr("Help")),
+    "show_about": ShortcutEntry("", tr("About Emulsion Film Lab: version and project page"), tr("Help")),
 }
 
 _CURRENT_BINDINGS: dict[str, str] = {}

@@ -51,6 +51,8 @@ from negpy.features.metadata.gear_logic import metadata_from_gear, metadata_from
 from negpy.features.metadata.gear_models import GearLibrary
 from negpy.features.metadata.models import FORMAT_OPTIONS, MetadataConfig, PUSH_PULL_LABELS, PUSH_PULL_VALUES, format_label, format_value
 from negpy.services.assets.presets import MetadataPresets
+from negpy.services.inventory.metadata import film_summary, has_process, metadata_from_film
+from negpy.services.inventory.store import InventoryStore
 
 _METADATA_ROWS: dict[str, SettingRow] = {row.label: row for title, rows in CATALOG if title == "Metadata" for row in rows}
 _SIMPLE_GROUPS = ("Exposure", "Protect Original Metadata", "Description Fields")
@@ -99,6 +101,9 @@ class RollSettingsDialog(QDialog):
             hint_label(tr("Set values once, then apply the groups that are on to the current frame, a selection or the whole roll."))
         )
         root.addLayout(self._build_preset_row())
+        self._films = InventoryStore.load().films
+        if self._films:
+            root.addLayout(self._build_film_row())
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -182,6 +187,20 @@ class RollSettingsDialog(QDialog):
         self.lens_combo.set_gear_items(self._library.lenses, self._meta.lens_id or "", lambda x: x.resolved_display_name)
         self.lens_combo.selection_changed.connect(lambda _id: self._on_gear_changed("lens_id", self.lens_combo))
         col.addWidget(self.lens_combo)
+
+        col.addWidget(field_label(tr("Flash unit")))
+        self.flash_combo = SearchableGearCombo(placeholder=tr("Search flashes…"))
+        self.flash_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the flash used for the picture.")))
+        self.flash_combo.set_gear_items(self._library.flashes, self._meta.gear_flash_id or "", lambda x: x.resolved_display_name)
+        self.flash_combo.selection_changed.connect(lambda _id: self._on_gear_changed("flash_id", self.flash_combo))
+        col.addWidget(self.flash_combo)
+
+        col.addWidget(field_label(tr("Filter")))
+        self.filter_combo = SearchableGearCombo(placeholder=tr("Search filters…"))
+        self.filter_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the filter that was on the lens.")))
+        self.filter_combo.set_gear_items(self._library.filters, self._meta.gear_filter_id or "", lambda x: x.resolved_display_name)
+        self.filter_combo.selection_changed.connect(lambda _id: self._on_gear_changed("filter_id", self.filter_combo))
+        col.addWidget(self.filter_combo)
 
         col.addWidget(field_label(tr("Film stock")))
         self.film_stock_combo = SearchableGearCombo(placeholder=tr("Search film stocks…"))
@@ -422,6 +441,30 @@ class RollSettingsDialog(QDialog):
         row.addWidget(load_btn)
         return row
 
+    def _build_film_row(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setSpacing(THEME.space_sm)
+        self.film_record_combo = SearchableGearCombo(placeholder=tr("Load from a roll out of the Film Fridge…"))
+        self.film_record_combo.setToolTip(wrap_tooltip(tr("Click and type to search the rolls you took out of the Film Fridge.")))
+        self.film_record_combo.set_labeled_items([(f"{film_summary(film)} · {tr(film.status)}", film.id) for film in self._films], "")
+        row.addWidget(self.film_record_combo, 1)
+        load_btn = labeled_action(
+            "fa5s.download", tr("Load"), tr("Fill Analog Gear from the record of this roll, and Process when it is developed")
+        )
+        load_btn.clicked.connect(self._on_load_film)
+        row.addWidget(load_btn)
+        return row
+
+    def _on_load_film(self) -> None:
+        record = next((film for film in self._films if film.id == self.film_record_combo.selected_id()), None)
+        if record is None:
+            return
+        self._meta = metadata_from_film(self._meta, self._library, record)
+        self._checks["Analog Gear"].setChecked(True)
+        if has_process(record):
+            self._checks["Process"].setChecked(True)
+        self._reload_widgets()
+
     def _on_load_preset(self) -> None:
         name = self.preset_combo.selected_id()
         data = MetadataPresets.load_preset(name) if name else None
@@ -439,6 +482,8 @@ class RollSettingsDialog(QDialog):
         m = self._meta
         self.camera_combo.set_selected_id(m.camera_id or "")
         self.lens_combo.set_selected_id(m.lens_id or "")
+        self.flash_combo.set_selected_id(m.gear_flash_id or "")
+        self.filter_combo.set_selected_id(m.gear_filter_id or "")
         self.film_stock_combo.set_selected_id(m.film_stock_id or "")
         self.format_combo.setCurrentIndex(max(0, self.format_combo.findData(format_label(m.format))))
         self.format_other_edit.setText(m.format_other)

@@ -1,4 +1,4 @@
-"""Fit NegPy paper-profile constants to digitized datasheet characteristic curves.
+"""Fit Emulsion Film Lab paper-profile constants to digitized datasheet characteristic curves.
 
 Dev tool, not shipped. Turns published D-logH curves into `PaperProfile` constants for
 negpy/features/exposure/papers.py.
@@ -123,7 +123,7 @@ def load(path):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Fit NegPy paper-profile constants to digitized datasheet curves.")
+    ap = argparse.ArgumentParser(description="Fit Emulsion Film Lab paper-profile constants to digitized datasheet curves.")
     ap.add_argument("kind", choices=("bw", "ra4", "print"))
     ap.add_argument("csvs", nargs="+", help="bw: one CSV per grade; ra4, print: R, G, B")
     ap.add_argument("--d-max", type=float, help="pin Dmax instead of fitting it")

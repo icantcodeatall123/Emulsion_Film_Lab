@@ -1,18 +1,18 @@
-# NegPy brukerveiledning
+# Emulsion Film Lab brukerveiledning
 
-NegPy gjør skanninger av filmnegativer og dias til ferdige bilder. Originalfilene dine endres aldri. NegPy lagrer redigeringene dine i en lokal database. Velg språk under Innstillinger → Grensesnitt → Språk, og start NegPy på nytt. Systemstandard følger systemspråket og bruker engelsk når NegPy ikke har det språket. Når et panel mangler oversettelse, viser NegPy den engelske teksten.
+Emulsion Film Lab gjør skanninger av filmnegativer og dias til ferdige bilder. Originalfilene dine endres aldri. Emulsion Film Lab lagrer redigeringene dine i en lokal database. Velg språk under Innstillinger → Grensesnitt → Språk, og start Emulsion Film Lab på nytt. Systemstandard følger systemspråket og bruker engelsk når Emulsion Film Lab ikke har det språket. Når et panel mangler oversettelse, viser Emulsion Film Lab den engelske teksten.
 
-<!-- panel:library src:401ca42f -->
+<!-- panel:library src:7355bac8 -->
 ### Bibliotek
 
-Fanen **Bibliotek** (`Ctrl+L`) viser **rullene** dine. En rull er en navngitt gruppe bilder, vanligvis én film: en **mapperull** eller en **virtuell rull**. Importen husker mappen. NegPy flytter, gir nytt navn til eller sletter aldri filene dine.
+Fanen **Bibliotek** (`Ctrl+L`) viser **rullene** dine. En rull er en navngitt gruppe bilder, vanligvis én film: en **mapperull** eller en **virtuell rull**. Importen husker mappen. Emulsion Film Lab flytter, gir nytt navn til eller sletter aldri filene dine.
 
 *   **+**: **Importer mappe som rull…** gjør en mappe til én rull og åpner den. **Importer undermapper som ruller…** gjør hver undermappe med bilder til en rull. Mapper du slipper på Biblioteket, importeres også.
 *   **Dobbeltklikk** en rull (eller trykk Enter) for å åpne den.
 *   **⋮** eller høyreklikk en rull: **Åpne**, **Last ut alle…** (den åpne rullen), **Rullanalyse**, **Gi nytt navn…**, **Finn mappe…**, **Fjern manglende bilder…**, **Lagre i mapperull**, **Gjenopprett fjernede bilder…**, **Tilbakestill rull…** (med bildene i den) og **Slett…**. Gjenopprett fjernede bilder henter tilbake bilder som Fjern fra rull tok ut. Slett beholder filene og de delte redigeringene deres. Rullens innstillinger, grunnlag, filmbase, scener, kortlåser og redigeringene som bare ble gjort i den rullen, går tapt. Oppdater legger ikke til en slettet mapperull igjen.
 *   **Filtrer ruller…** og **Sorter** hjelper deg å finne en rull. **⋮ → Oppdater** finner nye undermapper og teller bildene på nytt. **⋮ → Søkefiltre…** viser mappenavn som hoppes over (først `export`).
 
-En rull der mappen eller bildene er flyttet utenfor NegPy, viser **mappen mangler** eller **filer mangler**. **Finn mappe…** finner den nye mappen. Et mappenavn som samsvarer med utstyret ditt ("penf" for "Pen F"), åpner Rullinnstillinger ferdig utfylt.
+En rull der mappen eller bildene er flyttet utenfor Emulsion Film Lab, viser **mappen mangler** eller **filer mangler**. **Finn mappe…** finner den nye mappen. Et mappenavn som samsvarer med utstyret ditt ("penf" for "Pen F"), åpner Rullinnstillinger ferdig utfylt.
 
 En mapperull inneholder bare filene i sin egen mappe. En fil du legger til fra en annen mappe, blir værende bare i denne økten.
 
@@ -51,7 +51,7 @@ Et vanlig ord samsvarer med filnavnet. `field:value`-uttrykk samsvarer med bilde
 
 Uttrykk kan kombineres: `film:portra iso:>=400 -rejected:`. Metadatauttrykk samsvarer bare med bilder der du har fylt ut metadataene. **Søk etter betydning** (slå det på i Innstillinger → Ytelse) finner bilder etter en beskrivelse, for eksempel "en hund på en strand".
 
-<!-- panel:analysis src:7afa1351 -->
+<!-- panel:analysis src:5b150ea5 -->
 ## 3. Analyseavlesning
 
 Denne avlesningen beskriver det gjeldende bildet mens du redigerer.
@@ -75,7 +75,7 @@ Trekanter i de øvre hjørnene advarer når skygger blir helt svarte (venstre) e
 
 **Gråkilen** kopierer 21 grå trinn; trinn som smelter sammen i svart eller hvitt, er tapte toner. **Sonestripen** viser hvor mye av bildet som havner i hver sone, fra 0 (svart) gjennom V (mellomgrå) til X (hvit). Dobbeltklikk den (eller trykk `Shift+Z`) for **soneoverlegget**, som farger bildet etter sone.
 
-Klikk en sone på stripen, og så et punkt på bildet, så angir NegPy kopien slik at punktet kopieres i den sonen. Én nål angir Kopitetthet; en andre angir også ISO-R-gradering. **Plasser soner** (eller Enter) bruker resultatet; `Esc` avbryter.
+Klikk en sone på stripen, og så et punkt på bildet, så angir Emulsion Film Lab kopien slik at punktet kopieres i den sonen. Én nål angir Kopitetthet; en andre angir også ISO-R-gradering. **Plasser soner** (eller Enter) bruker resultatet; `Esc` avbryter.
 
 #### Avlesninger
 
@@ -90,14 +90,14 @@ Folden **Avlesninger** inneholder tall om skanningen. En gul verdi er en advarse
 *   **Reparer**: andel av bildet som støvfjerningen skrev om.
 *   **Fargeomfang**: andel som prøveskriveren ikke kan gjengi, under prøvetrykk på skjerm.
 
-<!-- panel:autocrop src:3047f00d -->
+<!-- panel:autocrop src:173c4865 -->
 ### 4.1 Beskjæring
 
 Velg den delen av bildet du vil beholde, selv eller med autobeskjæring.
 
 *   **Tegn**: dra en beskjæring på bildet. Dra et hjørne for å endre størrelsen, innsiden for å flytte den, eller utenfor boksen for å rotere. `Enter` eller **Ferdig** beholder beskjæringen, og `Esc` setter tilbake beskjæringen du hadde før. **×** fjerner en beskjæring du har tegnet. Tegning slår av autobeskjæring.
 *   **Autobeskjær** (også på linjen i fanen Geometri): finner kantene i bildet og beskjærer etter dem.
-*   **Forhold**: formen på beskjæringen, for eksempel `3:2` eller `1:1`, dreid for å passe bildet. **Fri** bruker formen NegPy finner, og du kan dra én side om gangen. **Oppdag** velger den nærmeste standardformen.
+*   **Forhold**: formen på beskjæringen, for eksempel `3:2` eller `1:1`, dreid for å passe bildet. **Fri** bruker formen Emulsion Film Lab finner, og du kan dra én side om gangen. **Oppdag** velger den nærmeste standardformen.
 *   **Veiledning**: komposisjonslinjer, for eksempel tredjedeler, mens du tegner. Roterknappen dreier dem.
 *   **Modus** (folden Innstillinger for autobeskjæring): **Bare bildet** beskjærer til bildet. **Filmkant** beholder hele filmen med kanten og hullene.
 *   **Beskjæringsforskyvning** og **Justering av filmkant** (folden under Modus): flytter beskjæringen innenfor (positiv) eller utenfor (negativ) den funne kanten, og angir hvor langt den skjærer inn i filmkanten (Bare bildet). 0 % stopper ved filmkanten og 100 % ved bildekanten; over 100 % skjærer inn i bildet for å fjerne en hvit kant.
@@ -120,12 +120,12 @@ Drei bildet og sett det i vater.
 
 Beskjær før en stor Tilt eller Sving, ellers kan filmkanten komme til syne og gjøre kopien mørkere. Objektivforvrengning rettes i **Optikk** ([§10.6](#106-optics)).
 
-<!-- panel:color src:23d03265 -->
+<!-- panel:color src:27e9edf7 -->
 ### 5.1 Filtrering: fargebalanse
 
 Korrigerer fargen i kopien, slik fargefiltrene i et forstørrelsesapparat i mørkerommet gjør. **Global / Skygger / Høylys** bruker fargekontrollene på hele bildet, eller mest på de mørke eller lyse delene.
 
-*   **Velg WB**: klikk på noe i bildet som skal være grått, så korrigerer NegPy fargen slik at det blir grått.
+*   **Velg WB**: klikk på noe i bildet som skal være grått, så korrigerer Emulsion Film Lab fargen slik at det blir grått.
 *   **Temperatur**: gjør bildet varmere eller kaldere.
 *   **Cyan / Magenta / Gul**: forskyver fargen mellom cyan og rødt, magenta og grønt, eller gult og blått.
 *   **Fargering** (`Shift+F`): viser bildet som et rutenett av litt ulike farger. Klikk den som ser riktig ut. `Esc` lukker den.
@@ -250,7 +250,7 @@ På en lith-kopi virker bare Selen og Gull. På en cyanotypi virker ingen toner.
 
 **Delt toning** (alle kopier): **Skyggestyrke** og **Høylysstyrke** legger farge til skyggene og høylysene. **Skyggetone** og **Høylystone** velger fargen, og vises når styrken er over 0.
 
-<!-- panel:retouch src:85e58a6a -->
+<!-- panel:retouch src:3675873d -->
 ### 7.1 Retusj: støv, hår, riper
 
 Fjerner støv, hår og riper. Hver reparasjon bygges opp fra den rene filmen rundt den.
@@ -260,7 +260,7 @@ Fjerner støv, hår og riper. Hver reparasjon bygges opp fra den rene filmen run
 *   **IR-fjerning** (skanninger med en infrarød kanal, også på linjen i fanen Etterarbeid): finner støv i infrarødt, der bildet ikke vises. **IR-terskel**: lavere finner flere. S/H og Kodachrome hoppes over: bildet vises også i infrarødt. Kanalen kommer fra TIFF- og DNG-skanninger med fire kanaler eller en `_IR.tif`-fil ved siden av skanningen.
 *   **Lege**: klikk på et merke for å reparere det. Et klikk reparerer alltid. Mal over et område for å reparere bare merker som skiller seg ut, så mal romslig.
 *   **Ripe**: klikk punkter langs en ripe eller et hår, og trykk så Enter.
-*   **Linje**: klikk én gang på en lang, rett ripe, så finner og reparerer NegPy hele linjen. **Linjefølsomhet**: lavere finner svakere linjer.
+*   **Linje**: klikk én gang på en lang, rett ripe, så finner og reparerer Emulsion Film Lab hele linjen. **Linjefølsomhet**: lavere finner svakere linjer.
 *   **Penselstørrelse**: også `Alt`+rulling på bildet.
 *   **Klon**: kopierer film fra et annet område over en feil som Lege ikke kan rette. Det første klikket (eller `Alt`-klikk) velger kilden; mal så. **Angi kilde** velger en ny. **Tilpass tone** henter lysheten og fargen rundt feilen. **Styrke** angir hvor mye den dekker, **Mykning** hvor myk kanten er.
 *   **Angre siste** og **Fjern alle** fjerner manuelle reparasjoner; høyreklikk en på bildet for å slette den.
@@ -298,26 +298,26 @@ En **arbeidskopi** er en versjon av dette bildet som du beholder under et navn, 
 
 Hver endring du har gjort, den nyeste øverst (de siste 100). **Nå** markerer den gjeldende tilstanden; etter en angring vises senere trinn som **Angret** til neste redigering. Klikk et trinn for å gå tilbake til det. **⋮** eller høyreklikk → **Eksporter denne versjonen…** eksporterer en tidligere tilstand. **Sammenlign med dette trinnet** åpner **Før / etter** med det trinnet til venstre, på den gjeldende beskjæringen din. Trykk `\` for å lukke den.
 
-<!-- panel:film src:60044f56 -->
+<!-- panel:film src:671df263 -->
 ### 10.1 Oppsett
 
 Hva filmen er, og hvordan du skannet den. Disse valgene bestemmer hvilke kort og kontroller som vises.
 
 *   **Farge / S/H / Dias**: fargenegativ (C-41), en svart-hvitt-kopi, eller dias (E-6 og lignende). S/H kopierer ethvert negativ i svart-hvitt. For et fargenegativ gir kortet Filtrering da et kontrastfilter.
-*   **Positiv** (bare Dias): for en fil som allerede er et positiv, for eksempel en skannet kopi eller en eksport fra en annen app. NegPy hopper da over invertering og lysmåling. Et dias som ikke er en kamera-RAW, for eksempel en TIFF, JPEG, JXL, en skanner-DNG eller en skanning fra Pakon, Noritsu, Coolscan eller Flextight, starter som Positiv. Slå det av for å gi en falmet skanning diasets tonekurve.
+*   **Positiv** (bare Dias): for en fil som allerede er et positiv, for eksempel en skannet kopi eller en eksport fra en annen app. Emulsion Film Lab hopper da over invertering og lysmåling. Et dias som ikke er en kamera-RAW, for eksempel en TIFF, JPEG, JXL, en skanner-DNG eller en skanning fra Pakon, Noritsu, Coolscan eller Flextight, starter som Positiv. Slå det av for å gi en falmet skanning diasets tonekurve.
 *   **S/H-dias** (bare Dias): viser diaset i svart-hvitt, for svart-hvitt reversalfilm som Scala. Et fargedias får da filteret.
 *   **Koding** (positiv TIFF): hvordan verdiene koder lys. **Auto** leser filens ICC-profil, og ellers lineær over 8 bit og sRGB ved 8 bit. **Lineær** er lineære utdata fra en skanner, for eksempel Nikon Scan med fargestyring av. **2.2** er gamma 2,2 i Adobe RGB-primærfarger. Velg Lineær eller 2.2 for å passe skannerprogramvaren.
-*   **Kamera / Filmskanner**: hva du skannet med. NegPy leser det fra hver fil (en kamera-RAW er et kamera) til du velger noe. Valget ditt gjelder for hvert bilde og angir skanneren i fanen Skann.
+*   **Kamera / Filmskanner**: hva du skannet med. Emulsion Film Lab leser det fra hver fil (en kamera-RAW er et kamera) til du velger noe. Valget ditt gjelder for hvert bilde og angir skanneren i fanen Skann.
 *   **Hvitt lys / Smalbåndslys** (ikke for et S/H-negativ): lyset bak negativet. Hvitt lys er en lysboks eller LED-plate. Smalbånd er et lys med rent rødt, grønt og blått, for eksempel en Scanlight.
 
-Skannevalgene er én innstilling for hele appen. Listen under dem viser hva NegPy leste fra filen og hvilket kopipapir som brukes.
+Skannevalgene er én innstilling for hele appen. Listen under dem viser hva Emulsion Film Lab leste fra filen og hvilket kopipapir som brukes.
 
 Et kamera viser kortene RAW-dekoding og Optikk. Et kamera med smalbåndslys viser også Trichrome og Kalibrering. En endring oppdaterer hvert åpent bilde (Ctrl+Z angrer den per bilde), men et kopipapir du har valgt selv, blir stående. En kameraskanning angir dekodingen og kopipapiret for hvert bilde ut fra sitt eget lys.
 
-<!-- panel:baseline src:6773897f -->
+<!-- panel:baseline src:573b227b -->
 ### 10.2 Rullanalyse
 
-Måler hele rullen én gang og deler resultatet, så bildene fra én film kopieres likt. NegPy måler rullen og hver scene etter hvert som bildene kommer inn, og på nytt etter en endring av beskjæring eller lysmåling. Ingen bilder bruker et grunnlag før du slår på et gjennomsnitt.
+Måler hele rullen én gang og deler resultatet, så bildene fra én film kopieres likt. Emulsion Film Lab måler rullen og hver scene etter hvert som bildene kommer inn, og på nytt etter en endring av beskjæring eller lysmåling. Ingen bilder bruker et grunnlag før du slår på et gjennomsnitt.
 
 *   **Bruk gjennomsnitt**: høyreklikk en av de tre for å slå hvert gjennomsnitt på eller av. **Luma** bruker rullens svart- og hvitpunkt, **Farge** rullens fargebalanse, og **Fargestikk** (fargenegativer) rullens gråbalanse for fjerning av fargestikk. Med Fargestikk på beholder et bilde tatt under et annet lys noe av det lyset, som på en Frontier-kopi. Et magentastikk blir værende, et varmt eller grønt stikk blir delvis værende, og et blått stikk forsvinner. Med Luma og Farge på kopieres rullen jevnt; med begge av måles hvert bilde for seg.
 *   **Grunnlag**: viser hvor grunnlaget kom fra (rull, scene eller bilde). Den advarer når det ikke finnes noe, når det er utdatert, eller når fargen i dette bildet er langt fra gjennomsnittet.
@@ -327,19 +327,19 @@ Måler hele rullen én gang og deler resultatet, så bildene fra én film kopier
 *   **Scener**: grupper av bilder med sitt eget grunnlag, for eksempel ett motiv under ett lys ([Scener](#scenes)). **Analyser** måler scenen, **Velg** velger bildene i den og **Slett** fjerner gruppen.
 *   **Oppdag**: finner gruppene av bilder under et annet lys enn rullen, i hvilken som helst bilderekkefølge, og viser dem på lysbordet. Hver gruppe venter under **Funnet**. For å endre en gruppe drar du bilder til en annen gruppe, eller til et bilde uten scene for å utelate dem; høyreklikk › **Scene** gjør det samme. Gi gruppen et navn, og **Godta** den som en scene med eget grunnlag, eller **Forkast** den.
 
-<!-- panel:process src:2c179de9 -->
+<!-- panel:process src:d10c62b6 -->
 ### 10.3 Lysmåling: negativ → positiv
 
-For å gjøre et negativ om til et positiv måler NegPy de mørkeste og lyseste delene (svart- og hvitpunktet) og fargen på filmen. Disse kontrollene angir hva den måler.
+For å gjøre et negativ om til et positiv måler Emulsion Film Lab de mørkeste og lyseste delene (svart- og hvitpunktet) og fargen på filmen. Disse kontrollene angir hva den måler.
 
 *   **Mål alene**: tar dette bildet, eller hvert valgte bilde, ut av gjennomsnittet for rullen eller scenen og måler det for seg, fra den gjeldende beskjæringen.
-*   **Tegn område**: tegn et område, så måler NegPy bare det området. Dobbeltklikk innenfor eller trykk `Enter` for å bekrefte, og `Esc` setter tilbake området du hadde før. **×** fjerner det.
+*   **Tegn område**: tegn et område, så måler Emulsion Film Lab bare det området. Dobbeltklikk innenfor eller trykk `Enter` for å bekrefte, og `Esc` setter tilbake området du hadde før. **×** fjerner det.
 *   **Analysebuffer**: ser bort fra en kant rundt bildet ved måling, så filmkanter og holdere ikke teller med.
 *   **Klipping**: hvor mye av kopien som er helt svart eller helt hvit.
 *   **Lås grenser**: beholder svart- og hvitpunktet for dette bildet, selv når beskjæringen eller rullanalysen endres.
 *   **Luma-områdeklipping** (fold): hvor stramt svart og hvitt settes. Positiv gir mer kontrast, for tette eller tåkete negativer. Negativ beholder flere detaljer i skygger og høylys.
 *   **Fargeklipping** (fold): hvor stramt fargebalansen settes.
-*   **Dmin** / **Dmax** (folden Velg selv): for et bilde som NegPy måler dårlig. Klikk **Dmin**, og så filmbasen eller den dypeste skyggen, for å angi svartpunktet. Klikk **Dmax**, og så det lyseste høylyset, for å angi hvitpunktet. Hver **×** fjerner sitt eget punkt. Begge er av mens bildet kopieres etter rullens gjennomsnitt.
+*   **Dmin** / **Dmax** (folden Velg selv): for et bilde som Emulsion Film Lab måler dårlig. Klikk **Dmin**, og så filmbasen eller den dypeste skyggen, for å angi svartpunktet. Klikk **Dmax**, og så det lyseste høylyset, for å angi hvitpunktet. Hver **×** fjerner sitt eget punkt. Begge er av mens bildet kopieres etter rullens gjennomsnitt.
 *   **Hvitpunkt** / **Svartpunkt** (fold): flytter det målte hvit- og svartpunktet. Et positivt hvitpunkt gjør kopien lysere; et positivt svartpunkt løfter svarttonene. **R / G / B** flytter bare én farge.
 
 Et **dias** trenger ingen invertering: tonekontrollene former bildet direkte. Autotetthet og autogradering starter av; slå dem på for et falmet dias. På et dias angir Tegn område området som Beregn, Fjern flekk, Fjerning av fargestikk, Autotetthet og Autogradering måler. Tegn det før du klikker Beregn. Med Lightroom-begreper er Eksponering lik Kopitetthet (lavere er lysere), Kontrast lik ISO-R-gradering, og Skygger og Høylys lik Skyggetetthet og Høylystetthet.
@@ -391,26 +391,26 @@ Fjerner ujevnt lys, for eksempel mørkere hjørner, med et bilde av den bare lys
 
 Et bilde beholder sin egen profil med mindre det følger rullen, så hvert lys og filmformat kan ha én. Et nytt kamerabilde, eller et kamerabilde der profilen mangler, får den siste profilen du valgte på et kamerabilde. Et nytt bilde fra filmskanneren starter uten Optikk-korreksjoner. Med Filmskanner valgt vises dette kortet bare på et bilde som har en korreksjon.
 
-<!-- panel:sensor src:5722a58e -->
+<!-- panel:sensor src:3b71af8d -->
 ### 10.7 Kalibrering: farger fra skanneoppsettet ditt
 
 Korrigerer fargefeil som kommer fra lyset, kameraet og filmen din.
 
 **Sensorkrysstaleprofil** (én eksponering under smalbåndslys, lineær RAW): fjerner fargen som lekker mellom sensorens kanaler. Kjør **Rullanalyse** på nytt etter en endring.
 
-*   **Profil**: sensorkrysstaleprofilen. Dine egne `.toml`-profiler legges i `<Documents>/NegPy/sensor/`.
+*   **Profil**: sensorkrysstaleprofilen. Dine egne `.toml`-profiler legges i `<Documents>/Emulsion Film Lab/sensor/`.
 *   **Metode**: **To skalaer** (standard) fjerner lekkasjen uten prikker. **Lineær** er nøyaktig, men sterke farger kan bli prikkete. **Tetthet** gir ingen prikker, men gjør sterke farger litt mattere.
 *   **Kalibrer**: lager en profil fra tre bilder av det bare lyset (rødt, grønt, blått), fra filer eller et tilkoblet kamera (se CAMERA_SCANNING.md).
 
 **Krysstale** (fargefilm): fargestoffene i filmen, lyset ditt og sensoren din blander fargene litt, og en matrise skiller dem igjen. Kjør **Rullanalyse** på nytt etter en endring.
 
-*   **Matrise**: matrisene for denne filmtypen. En *(omtrentlig)* matrise kommer fra et datablad. Dine egne `.toml`-filer legges i `<Documents>/NegPy/crosstalk/` (se CROSSTALK.md). Glidebryterknappen åpner redigeringsverktøyet; **+** lager en ny matrise. NegPy har ingen medfølgende matrise for dias.
+*   **Matrise**: matrisene for denne filmtypen. En *(omtrentlig)* matrise kommer fra et datablad. Dine egne `.toml`-filer legges i `<Documents>/Emulsion Film Lab/crosstalk/` (se CROSSTALK.md). Glidebryterknappen åpner redigeringsverktøyet; **+** lager en ny matrise. Emulsion Film Lab har ingen medfølgende matrise for dias.
 *   **Styrke**: hvor mye av matrisen som brukes.
 *   Fargeprøveknappen åpner **Mål fra kart** (fargenegativer): den måler en matrise fra et ColorChecker 24, SpyderCheckr 24 eller DKC-Pro fotografert på filmen. Dra de fire prikkene til hjørnefeltene.
 
 **Justering av fargetone** (kamera med smalbåndslys): dreier alle fargetoner, for et lys som gjør gult oransje eller grønt olivenfarget. Behold 0 for hvitt lys. I motsetning til sensorprofilen virker den også på dias.
 
-<!-- panel:assembly src:96b2e550 -->
+<!-- panel:assembly src:c05ec025 -->
 ### 10.8 Bildesammensetning
 
 Hvordan filer blir til bilder. Hver rull beholder sine egne innstillinger her.
@@ -420,7 +420,7 @@ Hvordan filer blir til bilder. Hver rull beholder sine egne innstillinger her.
 For et kamera med smalbåndslys som tar tre bilder av hvert bilde: rødt, grønt og blått.
 
 *   **Trichrome-modus**: slår de tre opptakene sammen til ett fargebilde. Opptakene grupperes etter opptakstid (eller filnavn), så ta de tre opptakene av hvert bilde rett etter hverandre. Opptak som ikke grupperes, blir værende hver for seg.
-*   **Slå sammen eksponeringer (Trichrome)** (gruppeikonet, eller høyreklikk): velg de tre opptakene av et bilde for å slå dem sammen. NegPy finner hvilket opptak som er rødt, grønt og blått.
+*   **Slå sammen eksponeringer (Trichrome)** (gruppeikonet, eller høyreklikk): velg de tre opptakene av et bilde for å slå dem sammen. Emulsion Film Lab finner hvilket opptak som er rødt, grønt og blått.
 *   **Rediger Trichrome…**: velg de tre opptakene av det gjeldende bildet selv. **Juster kanaler** retter dem inn mot hverandre for å fjerne fargekanter. **Del opp Trichrome** (ikonet for å dele opp gruppen, eller høyreklikk) skiller dem igjen.
 *   **Slå sammen bilde til TIFF-negativ…** (høyreklikk): lagrer en triplett eller en sammensying som én TIFF ved siden av den første kildefilen, med redigeringen. Et alternativ flytter kildefilene til papirkurven.
 
@@ -434,11 +434,11 @@ For et kamera med smalbåndslys som tar tre bilder av hvert bilde: rødt, grønt
 
 Høyreklikk en halvdel for **Juster delingen for dette bildet…** og **Tilbakestill delingen til rullens standard**. Når du slår av halvformat, blir redigerte halvdeler stående side om side som et **diptyk**; slå det på igjen for å redigere dem.
 
-<!-- panel:metadata_gear src:208e1498 -->
+<!-- panel:metadata_gear src:7738d43d -->
 ### Analogt utstyr
 
-*   **Kamera / Objektiv / Filmtype**: velg fra ditt eget utstyr (fanen **Mitt utstyr**). **Annet…** åpner hele den innebygde katalogen.
-*   **Tøm**: tømmer alle tre.
+*   **Kamera / Objektiv / Blits / Filter / Filmtype**: velg fra ditt eget utstyr (**Utstyrsbag** på fanen Beholdning). **Annet…** åpner hele den innebygde katalogen, eller starter et nytt element der det ikke finnes noen.
+*   **Tøm**: tømmer kortet.
 *   **Utled fra mappenavnet**: fyller ut tomme felt (kamera, film, ISO, dato) ut fra mappenavnet.
 
 <!-- panel:metadata_capture src:a84922a9 -->
@@ -447,22 +447,22 @@ Høyreklikk en halvdel for **Juster delingen for dette bildet…** og **Tilbakes
 *   **Dato**: når du tok bildet, som `1998`, `1998-07`, `1998-07-14` eller `1998-07-14 16:30`.
 *   **Sted**: nålknappen åpner et kart. Du kan også lime inn koordinater eller en kartlenke. Kartet bruker OpenStreetMap.
 
-<!-- panel:metadata_process src:9dd71862 -->
+<!-- panel:metadata_process src:acb7714d -->
 ### Prosess
 
 Hvordan filmen ble fremkalt.
 
-*   **Lagret prosess**: en oppskrift fra Mitt utstyr som fyller ut feltene nedenfor. Når du skriver over et felt, kobles det fra.
+*   **Lagret prosess**: en oppskrift fra utstyrsbagen som fyller ut feltene nedenfor. Når du skriver over et felt, kobles det fra.
 *   **Filmformat**: filmstørrelsen, for eksempel `35mm`, `120` eller `4×5`.
 *   **Fremkaller** og **Fortynning**: for eksempel `D-76` og `1+1`.
 *   **Push / Pull**: fra `Push +3` til `Pull -3`.
 *   **Tid** og **Temperatur (°C)**: tid som `9:30` eller i minutter.
 *   **Tøm**: tømmer prosessfeltene.
 
-<!-- panel:metadata_scanning src:eab4bcdf -->
+<!-- panel:metadata_scanning src:07ca5782 -->
 ### Skanning
 
-*   **Lagret oppsett**: et skanneoppsett fra Mitt utstyr.
+*   **Lagret oppsett**: et skanneoppsett fra utstyrsbagen.
 *   **Skanning**: hvordan du skannet, eller notater.
 *   **Rull / Bilde**: rullnavnet og bildenummeret. Filnavn kan bruke dem (`{{ roll }}`, `{{ frame }}`).
 *   **Sekvens…**: nummererer de valgte bildene, eller hele rullen, i filmrekkefølge. Angi start, trinn og retning; **Hopp over forkastede bilder** utelater forkastede.
@@ -473,26 +473,17 @@ Hvordan filmen ble fremkalt.
 
 Lukkertid, blender, ISO og kameraets eksponeringskompensasjon (EV) for det opprinnelige bildet, hvis du vet dem. Klikk låsen for å skrive fritekst som `1/125s f/2.8 ISO 400 -1/3ev`. En kompensasjon er blendertrinn foran `ev`, og summer som `1+2/3ev` legges sammen.
 
-<!-- panel:metadata_preview src:3cf26bec -->
+<!-- panel:metadata_preview src:51e1be68 -->
 ### Forhåndsvisning av metadata
 
 Viser hva som legges i den eksporterte filen. Skjoldknappen, **Beskytt opprinnelige metadata**, eksporterer i stedet kildefilens egne metadata uendret. **Beskrivelse…** velger feltene som utgjør bildebeskrivelsen (kamera, objektiv, film og ISO i starten).
 
-Kamera, objektiv og film legges i de vanlige EXIF-feltene, og skanneren din i NegPys egne XMP-felt. En stjernevurdering angitt i kameraet blir med.
+Kamera, objektiv og film legges i de vanlige EXIF-feltene, og skanneren din i Emulsion Film Labs egne XMP-felt. En stjernevurdering angitt i kameraet blir med.
 
-<!-- panel:gear_items src:1c45c908 -->
-### Mitt utstyr
-
-Utstyrslisten din, som brukes av hver utstyrsvelger. **Kategori** velger **Kameraer**, **Objektiver**, **Filmtyper**, **Prosesser** (fremkallingsoppskrifter) eller **Skanneoppsett**. Den lagres i `~/NegPy/gear/`.
-
-*   **+**: kopier et element fra den innebygde katalogen, eller **Legg til egendefinert** for å skrive inn et selv.
-*   **Katalog**: vis også de innebygde modellene.
-*   **Kopier / Papirkurv**: dupliser eller slett det valgte elementet. Innebygde elementer kan ikke slettes.
-
-<!-- panel:gear_presets src:17a221ff -->
+<!-- panel:gear_presets src:dd3008e5 -->
 ### Forhåndsinnstillinger
 
-Lagrede sett med metadata, for eksempel ett kamera, ett objektiv og én film. De lagres i `~/NegPy/presets/metadata/`.
+Lagrede sett med metadata, for eksempel ett kamera, ett objektiv og én film. De lagres i `~/Emulsion Film Lab/presets/metadata/`.
 
 *   **Bruk på dette bildet**: skriver feltene fra forhåndsinnstillingen til dette bildet; andre felt blir stående.
 *   **+**: lagrer metadataene for det gjeldende bildet under et navn.
@@ -553,14 +544,14 @@ Fanen **Prøve** viser på skjermen hvordan bildet vil se ut når det skrives ut
 
 *   **Skanner**: **Filmskanner** for en egen filmskanner (kortene Enhet, Film og kvalitet og Innramming), eller **Kamera** for et kamera på et reprostativ (kortene Kamera og Forhåndsinnstilling).
 
-<!-- panel:scan_device src:a18b5f39 -->
+<!-- panel:scan_device src:aca80dce -->
 ### Enhet
 
 *   **Motor**: **SANE** (Linux og macOS), **Nikon Coolscan (nkscan)** eller **pyOpticfilm (Plustek)**. Kontrollene følger det skanneren rapporterer.
 *   **Enhet**: skanneren; pilene oppdaterer listen. Utmatingsmenyen har **Mat ut nå** og, på en stripemater, **Mat ut når ferdig**, som returnerer stripen etter en satsvis kjøring.
-*   **Feilsøkingslogg** (Coolscan): skriver `nkscan.log` i NegPy-mappen. For en feilrapport angir du **Trace**, gjentar problemet og legger ved filen.
+*   **Feilsøkingslogg** (Coolscan): skriver `nkscan.log` i Emulsion Film Lab-mappen. For en feilrapport angir du **Trace**, gjentar problemet og legger ved filen.
 
-NegPy holder macOS og Windows våkne mens den skanner. På Linux slår du av automatisk hvilemodus før en lang rull.
+Emulsion Film Lab holder macOS og Windows våkne mens den skanner. På Linux slår du av automatisk hvilemodus før en lang rull.
 
 **Plustek**: OpticFilm 8200i SE, 8100 V2, 8300i SE, 7600i v1 og 7600i v2 virker; for andre modeller kan du prøve SANE. På Windows setter du først opp USB-driveren ([PLUSTEK_WINDOWS.md](PLUSTEK_WINDOWS.md)). **Coolscan**: trenger ikke SANE. På Linux krever USB en udev-regel for leverandøren `04b0`.
 
@@ -585,29 +576,29 @@ NegPy holder macOS og Windows våkne mens den skanner. På Linux slår du av aut
 *   **Mål bilde…** (Coolscan): måler eksponeringen på ett bilde og bruker den for hver senere skanning, så alle bildene i en rull samsvarer. **Lås opp** avslutter det. Mål på nytt for hver rull.
 *   **Forhåndsskann…** (Plustek): en rask forhåndsvisning av hele området. Dra en beskjæring, så leser neste skanning bare det området.
 
-<!-- panel:scan_camera src:0145e5d1 -->
+<!-- panel:scan_camera src:2db86408 -->
 ### Kamera
 
-Skanner med et kamera på et reprostativ, koblet til med USB i **PC Remote**-modus (macOS og Linux; det krever `python-gphoto2`). Med en NegPy **Scanlight** styrer NegPy også lyset. CAMERA_SCANNING.md forklarer oppsettet.
+Skanner med et kamera på et reprostativ, koblet til med USB i **PC Remote**-modus (macOS og Linux; det krever `python-gphoto2`). Med en Emulsion Film Lab **Scanlight** styrer Emulsion Film Lab også lyset. CAMERA_SCANNING.md forklarer oppsettet.
 
 *   **Kamera** / **Lys**: tilkoblingsstatusen. Lyset blir gult når det går varmt. På Linux krever Scanlight at brukeren din er i gruppen `dialout`.
 *   **Direktevisning**: et levende bilde fra kameraet. Klikk for å plassere fokusluppen, og fokuser til **Fokusmåler** viser **på topp**. Angi ISO, lukkertid og blender her eller på kameraet. Når den lukkes, går Scanlight tilbake til slik den var før.
 *   **Histogram** og **Sebraer**: histogrammet for bildet, og striper på deler som er i ferd med å klippes, i klippefargene som Fargesyn angir.
-*   **Måler**: angir lukkertiden slik at den lyseste delen som ikke må klippes (den klare filmen i et negativ, høylysene i et dias), havner like under klipping. Mål før første skanning. Uten en kalibrert forhåndsinnstilling bruker en skanning eksponeringen som er angitt på kameraet, og NegPy spør før den skanner uten lysmåling.
+*   **Måler**: angir lukkertiden slik at den lyseste delen som ikke må klippes (den klare filmen i et negativ, høylysene i et dias), havner like under klipping. Mål før første skanning. Uten en kalibrert forhåndsinnstilling bruker en skanning eksponeringen som er angitt på kameraet, og Emulsion Film Lab spør før den skanner uten lysmåling.
 *   **Skann** tar neste bilde og importerer det; **Ta på nytt** (gjør om-pilen) tar det siste bildet igjen. Når en skanning klipper, forteller statuslinjen hvor mye av bildet som ble klippet. I vinduet Direktevisning skanner `Space` eller `S`, og `R` tar på nytt. Med en Scanlight velger **R**, **G**, **B** og **IR** hvilke eksponeringer Ta på nytt gjentar.
 *   **Opptaksforsinkelse**: venter før den første eksponeringen, så et ustøtt bord rekker å falle til ro.
 *   **La lyset være på** (pæren): lar Scanlight lyse etter hver skanning, så du kan ramme inn neste bilde.
 *   **Film** (med en Lento Dock): hva holderen gjør når du klikker Skann. **Neste bilde** flytter filmen ett bilde etter hver skanning. **Hele stripen** skanner hvert bilde og mater så ut stripen; Stopp avslutter det. Ta på nytt flytter aldri filmen. **Mat ut** flytter stripen ut. S-knappen på holderen virker som Skann.
 *   **Ta flatfelt**: når en hel stripe er matet ut, fotograferes den tomme holderen og lagres som rullens flatfeltprofil.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:1b82d4b4 -->
 ### Forhåndsinnstilling
 
 Vises mens en Scanlight er tilkoblet. En forhåndsinnstilling inneholder lysnivåene og kameraeksponeringen for én type film.
 
 *   **Forhåndsinnstilling**: lyset og eksponeringen for hver skanning. **+** legger til en på tre måter:
     *   **Innebygde forhåndsinnstillinger**: klare til bruk, uten kalibrering: **Hvitt lys**, **Hvitt lys + IR**, **Trichrome** og **Trichrome + IR**. De bruker kameraets eksponering, som måleren angir. Hvitt lys krever en Scanlight med hvit LED (v4, Big Scanlight).
-    *   **Kalibrer på filmbasen…**: plasser rektangelet på klar film og kjør den. NegPy finner lysnivåene og lukkertiden.
+    *   **Kalibrer på filmbasen…**: plasser rektangelet på klar film og kjør den. Emulsion Film Lab finner lysnivåene og lukkertiden.
     *   **Angi selv**: angi glidebryterne selv, og lagre dem så som en forhåndsinnstilling. Uten tilkoblet kamera lagrer den ingen eksponering, og en skanning bruker kameraets egen.
 *   **Rød**, **Grønn**, **Blå**, **Hvit**: lysnivåene (0 til 255). **Lys på** slår på lyset for å ramme inn filmen, eller av.
 *   **Opptaksmodus**: **Trichrome** tar én eksponering per farge og slår dem sammen; **Én eksponering** tar én eksponering med alle tre fargene på. **Blanding** holder kameraet åpent i Bulb og tenner rødt, grønt og blått etter tur, for én fil. En Trichrome- eller Blanding-forhåndsinnstilling kan bytte mellom de to.
@@ -628,13 +619,62 @@ Felles for begge skannerne.
 *   **Mappe som rull**: skanninger legges i selve mappen. Av skriver inn i en undermappe **Rull**, og et nytt rullnavn starter en ny rull. **+** ved siden av Rull går til neste navn (`Roll001` til `Roll002`).
 *   **Format** og **Filnavn** (filmskanner): TIFF, eller TIFF (mono) for S/H, og filnavnmønsteret (`{{ date }}`, `{{ seq }}`).
 
-<!-- panel:scan_strip src:135ca0e1 -->
+<!-- panel:scan_strip src:e8aa1ee9 -->
 ### Stripeforhåndsvisning
 
 Viser hele stripen, for å plassere og velge bildene før skanningen. **Bruk innramming** beholder innrammingen og **Skann** skanner. **Stopp forhåndsvisning** avslutter en forhåndsvisning tidlig.
 
 *   **Beskjær**: dra på et bilde. **Fjern beskjæringer** fjerner alle beskjæringer.
-*   **Forskyvning**: flytter hvert bilde langs filmen for å rette det inn etter bildene. Den hvite boksen viser bildet NegPy fant.
+*   **Forskyvning**: flytter hvert bilde langs filmen for å rette det inn etter bildene. Den hvite boksen viser bildet Emulsion Film Lab fant.
 *   **Avdrift**: en forskyvning som vokser fra bilde til bilde.
 *   Glidebryteren under hver flis flytter bare det bildet.
 *   **Størrelse** angir flisstørrelsen. **Alle**, **Ingen** og bryteren for hvert bilde velger bilder. **Forhåndsvis bilde** skanner ett bilde på nytt.
+
+<!-- panel:gear_items src:fb561468 -->
+### Utstyrsbag
+
+Utstyret du eier, som brukes av hver utstyrsvelger. **Kategori** velger **Kameraer**, **Objektiver**, **Blitser**, **Filtre**, **Tilbehør** (en lysmåler, et filmmagasin), **Filmtyper**, **Prosesser** (fremkallingsoppskrifter) eller **Skanneoppsett**. Det lagres i `~/Emulsion Film Lab/gear/`.
+
+*   **+**: kopier et element fra den innebygde katalogen, eller **Legg til egendefinert** for å skrive inn et selv. Blitser, filtre og tilbehør har ingen katalog.
+*   **Katalog**: vis også de innebygde modellene.
+*   **Kopier / Papirkurv**: dupliser eller slett det valgte elementet. Innebygde elementer kan ikke slettes.
+*   **Serienr.**: skiller to eksemplarer av samme modell fra hverandre.
+
+Et kamera, et objektiv, en blits eller et filter i bagen er det **Metadata › Opptak** og **Rullinnstillinger** tilbyr for et bilde.
+
+<!-- panel:film_fridge src:670568fb -->
+### Filmkjøleskap
+
+Den ueksponerte filmen du har på lager, én linje per film og format.
+
+*   **+ / Kopier / Papirkurv**: legg til, dupliser eller fjern en linje.
+*   **Filmtype**: en filmtype fra utstyrsbagen din. **Annet…** åpner den innebygde katalogen.
+*   **Filmformat**, **På lager** og **Utløper**: størrelsen, hvor mange ruller eller ark som er igjen, og datoen på esken som `2027`, `2027-03` eller `2027-03-15`. En linje viser et varseltegn når filmen har passert den datoen.
+*   **Oppbevaring**: **Kjøleskap**, **Fryser** eller **Hylle**.
+*   **Legg i rull**: tar én rull fra linjen og starter oppføringen for den under **Ute av kjøleskapet**.
+
+**Ute av kjøleskapet** viser rullene i bruk.
+
+*   **Status**: **I kamera**, **Eksponert** (tatt, ikke fremkalt) eller **Fremkalt**. Angi **Fremkalt** selv for en rull som et laboratorium fremkalte.
+*   **Kamera**: kameraet fra utstyrsbagen din som rullen ligger i. **Lagt i kamera** er datoen, og **Push / Pull** blendertrinnene du eksponerer filmen over eller under den nominelle følsomheten.
+*   **Fremkall…**: åpner **Loggfør fremkalling** på fanen Kjemi for denne rullen.
+*   **Legg tilbake** (pilen): legger en ubrukt rull tilbake på lager. **Papirkurv** sletter oppføringen for den.
+*   **Fremkalt**: viser også de fremkalte rullene.
+
+I **Rullinnstillinger** fyller **Last inn fra en rull ute av filmkjøleskapet…** ut Analogt utstyr fra oppføringen for en rull, og Prosess når rullen er fremkalt.
+
+<!-- panel:chemistry src:059efb73 -->
+### Kjemi
+
+Kjemien du har blandet, én linje per sats. En linje viser hvor mange ruller satsen har fremkalt, og et varseltegn når den er nær eller over kapasiteten eller holdbarheten.
+
+*   **+ / Kopier / Papirkurv**: legg til en sats, bland en ny med de samme innstillingene, eller slett en sammen med loggen.
+*   **Type** og **Prosess**: hva badet gjør (fremkaller, fikser, blix) og prosessen det hører til (S/H, C-41, E-6).
+*   **Blandingsdato** og **Holdbarhet**: starter alderen til satsen og angir dagen den utløper.
+*   **Kapasitet**: hvor mange ruller satsen fremkaller, ifølge databladet. Én rull er en 35mm-rull med 36 bilder, en 120-rull, ett 8×10-ark eller fire 4×5-ark. **Engangsbruk** er for kjemi du bruker én gang og kaster.
+*   **Grunntid** og **Temperatur**: tiden fersk fremkaller trenger, og temperaturen du fremkaller ved.
+*   **Tilleggstid**: hvordan tiden øker med bruk. **Prosent** eller **Sekunder** legger til mengden i **Legg til** for hvert trinn på **For hver** ruller. For et sett som legger til 2 % per rull, angi Prosent, `2` og `1`. For et som legger til 15 sekunder per fire ruller, angi Sekunder, `15` og `4`.
+*   **Neste fremkalling**: tiden neste fremkalling trenger, med årsaken under.
+*   **Loggfør fremkalling…**: velg fremkalleren og filmen, angi antall ruller, og les av **Fremkall i**. **Lagret prosess** fyller ut grunntiden fra en oppskrift. **Også brukt** teller fremkallingen på de andre badene i samme prosess. **Lagre** legger fremkallingen til i hver sats og merker rullen som Fremkalt.
+*   **Brukslogg**: hver fremkalling med satsen. **Papirkurv** fjerner en fremkalling som ble loggført ved en feil.
+*   **Kassert**: for en sats som er brukt opp eller helt ut. Bryteren **Kassert** ved siden av listen viser de satsene igjen.

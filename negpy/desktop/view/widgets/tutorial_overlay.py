@@ -384,9 +384,9 @@ class TutorialOverlay(QWidget):
         reveal_in_strip = getattr(self._win, "reveal_strip_widget", None)
         if reveal_in_strip is not None:
             reveal_in_strip(target)
-        drawer = getattr(self._win, "drawer", None)
-        if drawer is not None and drawer.isAncestorOf(target) and not drawer.isVisible():
-            drawer.show()
+        for dock in (getattr(self._win, "drawer", None), getattr(self._win, "library_dock", None)):
+            if dock is not None and dock.isAncestorOf(target) and not dock.isVisible():
+                dock.show()
         parent: Optional[QWidget] = target
         while parent is not None:
             if (

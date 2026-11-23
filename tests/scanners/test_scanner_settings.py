@@ -176,7 +176,7 @@ def test_an_unknown_multi_exposure_mode_falls_back_to_off():
 
 
 def test_fixed_mode_restores_and_keeps_n_passes():
-    """Fixed multi-exposure is a NegPy scan mode again (pyopticfilm 1.3.9): a saved "fixed"
+    """Fixed multi-exposure is an Emulsion Film Lab scan mode again (pyopticfilm 1.3.9): a saved "fixed"
     blob restores as such and leaves the independent n_passes value alone."""
     restored = ScannerSettings.from_dict({"multi_exposure_mode": "fixed", "n_passes": 3})
     assert restored.multi_exposure_mode == "fixed"

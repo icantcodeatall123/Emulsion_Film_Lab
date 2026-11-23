@@ -97,7 +97,7 @@ def test_led_temperature_arrives_unsolicited(light):
 
 
 def test_a_header_the_codec_ignores_is_dropped_quietly(light):
-    # The firmware also sends bus telemetry and NVM defaults; NegPy decodes neither.
+    # The firmware also sends bus telemetry and NVM defaults; Emulsion Film Lab decodes neither.
     light.serial.feed(2, b"\x00\x00\x13\x88")  # D2H_VBUS in the firmware
     light.serial.feed(4, b"\x01\x02\x03")  # D2H_DEFAULT_RGB in the firmware
     time.sleep(0.05)

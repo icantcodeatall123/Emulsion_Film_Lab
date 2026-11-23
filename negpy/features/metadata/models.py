@@ -34,6 +34,8 @@ PUSH_PULL_LABELS = {
 DESCRIPTION_FIELD_ORDER: tuple[str, ...] = (
     "camera",
     "lens",
+    "flash",
+    "filter",
     "film",
     "iso",
     "format",
@@ -44,6 +46,8 @@ DESCRIPTION_FIELD_ORDER: tuple[str, ...] = (
 DESCRIPTION_FIELD_LABELS: dict[str, str] = {
     "camera": "Camera",
     "lens": "Lens",
+    "flash": "Flash unit",
+    "filter": "Filter",
     "film": "Film stock",
     "iso": "Film ISO",
     "format": "Format",
@@ -85,6 +89,10 @@ GEAR_FIELDS: tuple[str, ...] = (
     # for a 120 stock would leave a 35mm frame claiming 35mm while naming the 120 stock.
     "format",
     "format_other",
+    "gear_flash_id",
+    "gear_flash",
+    "gear_filter_id",
+    "gear_filter",
 )
 
 
@@ -134,6 +142,12 @@ class MetadataConfig:
     film_manufacturer: str = ""
     film_color_type: str = ""
 
+    # Flash and lens filter from the Gear Bag: the id links the item, the text is what export writes.
+    gear_flash_id: str = ""
+    gear_flash: str = ""
+    gear_filter_id: str = ""
+    gear_filter: str = ""
+
     film: str = ""
     format: str = ""  # "35mm" | "120" | "4×5" | "8×10" | "110" | "Other" | ""
     format_other: str = ""  # shown when format == "Other"
@@ -162,7 +176,7 @@ class MetadataConfig:
     capture_roll: str = ""
     capture_frame: Optional[int] = None
 
-    # When True, export copies the source EXIF and XMP unchanged and NegPy writes no metadata.
+    # When True, export copies the source EXIF and XMP unchanged and Emulsion Film Lab writes no metadata.
     protect_original_metadata: bool = False
 
     exposure_override: str = ""  # free-text e.g. "1/125s f/2.8 ISO 400"; empty = use source EXIF

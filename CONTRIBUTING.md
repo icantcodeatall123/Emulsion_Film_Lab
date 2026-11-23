@@ -1,4 +1,4 @@
-# Contributing to NegPy
+# Contributing to Emulsion Film Lab
 
 ## Claiming an Issue
 
@@ -11,12 +11,12 @@ A 👀 reaction on your comment confirms that the command ran.
 
 ## Development Setup
 
-NegPy requires Python 3.13+, `uv` and a Rust toolchain.
+Emulsion Film Lab requires Python 3.13+, `uv` and a Rust toolchain.
 
 ### 1. Prerequisites
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [rustup](https://rustup.rs/). `rustup` reads the toolchain version from `negpy_core/rust-toolchain.toml`.
 
-The `negpy_core/` folder is a Rust library with NegPy's CPU kernels. The first `uv sync` compiles it. After you edit a Rust file, the next `uv run` or `make test` compiles it again. `negpy_core` builds no C or C++ code: `cargo-deny` (`negpy_core/deny.toml`) rejects a dependency that does. Its tests compare against opencv, which only the `dev` group installs; `make install` (`uv sync --all-groups`) brings it.
+The `negpy_core/` folder is a Rust library with Emulsion Film Lab's CPU kernels. The first `uv sync` compiles it. After you edit a Rust file, the next `uv run` or `make test` compiles it again. `negpy_core` builds no C or C++ code: `cargo-deny` (`negpy_core/deny.toml`) rejects a dependency that does. Its tests compare against opencv, which only the `dev` group installs; `make install` (`uv sync --all-groups`) brings it.
 
 Scanner support (optional):
 
@@ -51,8 +51,8 @@ make run
 
 #### A separate user directory for development
 
-NegPy keeps its databases, caches, presets, logs and `override.toml` in one user
-directory, `Documents/NegPy` by default. If you also use NegPy for real work, give your
+Emulsion Film Lab keeps its databases, caches, presets, logs and `override.toml` in one user
+directory, `Documents/Emulsion Film Lab` by default. If you also use Emulsion Film Lab for real work, give your
 development builds their own directory: set `NEGPY_USER_DIR` to an absolute path in an
 optional, gitignored `.env.local`, which the `Makefile` reads:
 

@@ -2,7 +2,7 @@
 
 The app finds the release asset that matches how *this* copy was installed,
 downloads it, then hands a small detached script the job of swapping the
-installation while NegPy is closed — a running program cannot overwrite itself.
+installation while Emulsion Film Lab is closed — a running program cannot overwrite itself.
 The script waits for our PID to disappear, installs, and starts the new build.
 """
 
@@ -196,7 +196,7 @@ def download_asset(
 
 
 def _wait_and_run_sh(pid: int, body: str) -> str:
-    """A script that starts once NegPy is gone.
+    """A script that starts once Emulsion Film Lab is gone.
 
     The read on stdin is the death signal: it returns EOF when our end of the pipe
     closes, which happens when the process dies however it dies. Polling the PID
@@ -250,10 +250,10 @@ open {q(bundle.as_posix())}
 
 
 def nsis_script(setup: Path, install_dir: Path, exe: Path, pid: int) -> str:
-    """Run the installer silently over the current install, then restart NegPy.
+    """Run the installer silently over the current install, then restart Emulsion Film Lab.
 
     NSIS wants `/D` last and unquoted even when the path has spaces, which is why
-    this is a batch file rather than an argument list. NegPy is restarted through
+    this is a batch file rather than an argument list. Emulsion Film Lab is restarted through
     Explorer: this script runs elevated, and a child of it would inherit the admin
     token that the app itself must not have.
     """
@@ -318,14 +318,17 @@ def apply_update(downloaded: Path, info: UpdateInfo) -> None:
         target = Path(os.environ["APPIMAGE"]).resolve()
         if not os.access(target.parent, os.W_OK):
             raise UpdateError(
-                tr("{value} is not writable: move NegPy somewhere you own, or install the new AppImage yourself.", value=target.parent)
+                tr(
+                    "{value} is not writable: move Emulsion Film Lab somewhere you own, or install the new AppImage yourself.",
+                    value=target.parent,
+                )
             )
         _spawn_posix(appimage_script(downloaded, target, pid), downloaded.parent)
 
     elif kind == APP_BUNDLE:
         bundle = app_bundle_path()
         if bundle is None:
-            raise UpdateError(tr("NegPy is not running from an application bundle."))
+            raise UpdateError(tr("Emulsion Film Lab is not running from an application bundle."))
         if not os.access(bundle.parent, os.W_OK):
             raise UpdateError(tr("{value} is not writable: install the update from the disk image yourself.", value=bundle.parent))
         work = downloaded.parent
@@ -336,6 +339,6 @@ def apply_update(downloaded: Path, info: UpdateInfo) -> None:
         _spawn_elevated_bat(nsis_script(downloaded, exe.parent, exe, pid), downloaded.parent)
 
     else:
-        raise UpdateError(tr("This copy of NegPy cannot update itself."))
+        raise UpdateError(tr("This copy of Emulsion Film Lab cannot update itself."))
 
     logger.info("Update to %s staged from %s", info.version, downloaded)

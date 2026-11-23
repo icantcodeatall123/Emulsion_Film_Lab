@@ -47,7 +47,9 @@ class UpdateNotice(QObject):
     def _on_manual_check(self, info: Optional[UpdateInfo]) -> None:
         self._checking = False
         if info is None:
-            QMessageBox.information(self._window, tr("Check for Updates"), tr("NegPy {value} is up to date.", value=get_app_version()))
+            QMessageBox.information(
+                self._window, tr("Check for Updates"), tr("Emulsion Film Lab {value} is up to date.", value=get_app_version())
+            )
             return
         self._on_update_checked(info)
         self.show_update_dialog()

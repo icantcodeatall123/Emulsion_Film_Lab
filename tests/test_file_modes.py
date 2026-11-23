@@ -1,4 +1,4 @@
-"""Files NegPy writes through a temporary name take the umask's mode, not tempfile's 0600."""
+"""Files Emulsion Film Lab writes through a temporary name take the umask's mode, not tempfile's 0600."""
 
 import os
 import pathlib

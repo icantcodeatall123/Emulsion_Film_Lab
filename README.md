@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="media/icons/icon.svg" width="96" height="96" alt="NegPy Logo"><h1>NegPy</h1>
+  <img src="media/icons/icon.svg" width="96" height="96" alt="Emulsion Film Lab Logo"><h1>Emulsion Film Lab</h1>
 
-  [![CI](https://github.com/marcinz606/NegPy/actions/workflows/ci.yml/badge.svg)](https://github.com/marcinz606/NegPy/actions/workflows/ci.yml)
-  [![Release](https://img.shields.io/github/v/release/marcinz606/NegPy)](https://github.com/marcinz606/NegPy/releases)
-  [![Downloads](https://img.shields.io/github/downloads/marcinz606/NegPy/total)](https://github.com/marcinz606/NegPy/releases)
+  [![CI](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/icantcodeatall123/Emulsion_Film_Lab)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases)
+  [![Downloads](https://img.shields.io/github/downloads/icantcodeatall123/Emulsion_Film_Lab/total)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases)
   [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)](#getting-started)
@@ -17,22 +17,27 @@
   [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
   [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-  [![Stars](https://img.shields.io/github/stars/marcinz606/NegPy?style=flat&logo=github)](https://github.com/marcinz606/NegPy/stargazers)
-  [![Contributors](https://img.shields.io/github/contributors/marcinz606/NegPy)](https://github.com/marcinz606/NegPy/graphs/contributors)
-  [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/JySNzUWgwy)
+  [![Stars](https://img.shields.io/github/stars/icantcodeatall123/Emulsion_Film_Lab?style=flat&logo=github)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/stargazers)
+  [![Contributors](https://img.shields.io/github/contributors/icantcodeatall123/Emulsion_Film_Lab)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/graphs/contributors)
 </div>
 
-NegPy turns scans of film negatives and slides into finished pictures. I wrote it because I wanted a tool made for film scans that does more than invert them. It models film and photographic paper, and adds the conveniences of a lab scanner. It runs on Linux, macOS and Windows. 
+Emulsion Film Lab turns scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by marcinz606 and contributors, a tool made for film scans that does more than invert them. It models film and photographic paper, and adds the conveniences of a lab scanner. It runs on Linux, macOS and Windows. 
 
-![NegPy main window](docs/media/0680.webp)
+![Emulsion Film Lab main window](docs/media/0680.webp)
 
 The [User Guide](docs/USER_GUIDE.md) covers every panel and control (the ⓘ on each panel opens it in the app). [PIPELINE.md](docs/PIPELINE.md) explains the math.
 
 ## Languages
 
-The desktop interface supports English, Simplified Chinese (简体中文), Japanese (日本語), Korean (한국어), German (Deutsch), Vietnamese (Tiếng Việt), Norwegian Bokmål (Norsk bokmål) and Italian (Italiano). The panel guides are translated into all of them except Vietnamese. Choose a language in **Preferences → Interface → Language**, then restart NegPy. **System Default** follows your system language and uses English for unsupported languages. Missing panel translations fall back to English. Italian also has a [README](README.it.md) and [translated docs](docs/it/). See [CONTRIBUTING.md](CONTRIBUTING.md#translations) to update or add a translation.
+The desktop interface supports English, Simplified Chinese (简体中文), Japanese (日本語), Korean (한국어), German (Deutsch), Vietnamese (Tiếng Việt), Norwegian Bokmål (Norsk bokmål) and Italian (Italiano). The panel guides are translated into all of them except Vietnamese. Choose a language in **Preferences → Interface → Language**, then restart Emulsion Film Lab. **System Default** follows your system language and uses English for unsupported languages. Missing panel translations fall back to English. Italian also has a [README](README.it.md) and [translated docs](docs/it/). See [CONTRIBUTING.md](CONTRIBUTING.md#translations) to update or add a translation.
 
 ## Features
+
+### Inventory
+
+* **Gear Bag**: the cameras, lenses, flash units, filters and accessories you own. Every gear picker reads it.
+* **Film Fridge**: the unexposed film you have in stock, with expiry dates, and each roll from the camera it is loaded in to its development.
+* **Chemistry**: your mixed batches, how many rolls each has developed, and the development time the next roll needs.
 
 ### Conversion
 
@@ -81,9 +86,9 @@ The desktop interface supports English, Simplified Chinese (简体中文), Japan
 
 ## Getting started
 
-The recommended way is to run NegPy from source: you get each fix as soon as it is on `main`, and your system shows no warning for an unsigned app. [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) has the steps: install `uv` and `rustup`, then run `make install` and `make run`.
+The recommended way is to run Emulsion Film Lab from source: you get each fix as soon as it is on `main`, and your system shows no warning for an unsigned app. [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) has the steps: install `uv` and `rustup`, then run `make install` and `make run`.
 
-You can also download the build for your OS from the [Releases page](https://github.com/marcinz606/NegPy/releases). When a new version is out, a dot shows on the ⋯ menu, and **Update to vX.Y.Z…** in its Help menu installs it. The builds are not signed, so expect a warning on first run.
+You can also download the build for your OS from the [Releases page](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases). When a new version is out, a dot shows on the ⋯ menu, and **Update to vX.Y.Z…** in its Help menu installs it. The builds are not signed, so expect a warning on first run.
 
 ### Linux
 
@@ -98,12 +103,12 @@ sudo pacman -S sane libgphoto2  # Arch
 ### Nix
 
 ```bash
-nix run github:marcinz606/NegPy
+nix run github:icantcodeatall123/Emulsion_Film_Lab
 ```
 Or add it as a flake input:
 ```nix
 {
-  inputs.negpy.url = "github:marcinz606/NegPy";
+  inputs.negpy.url = "github:icantcodeatall123/Emulsion_Film_Lab";
   outputs = { self, nixpkgs, negpy, ... }: {
     # negpy.packages.<system>.default
   };
@@ -112,8 +117,8 @@ Or add it as a flake input:
 
 ### macOS
 
-1. Open the `.dmg` and drag NegPy to `/Applications`.
-2. Run `xattr -cr /Applications/NegPy.app` in Terminal.
+1. Open the `.dmg` and drag Emulsion Film Lab to `/Applications`.
+2. Run `xattr -cr /Applications/EmulsionFilmLab.app` in Terminal.
 3. Launch it.
 
 Optional, for SANE and camera scanning ([Homebrew](https://brew.sh/)):
@@ -131,7 +136,7 @@ Plustek OpticFilm scanners need the WinUSB driver, installed with [Zadig](https:
 
 ## Data location
 
-Everything is in `Documents/NegPy`. On Windows, if that folder is blocked, NegPy asks for another and suggests Local AppData. `NEGPY_USER_DIR` overrides both.
+Everything is in `Documents/Emulsion Film Lab`. On Windows, if that folder is blocked, Emulsion Film Lab asks for another and suggests Local AppData. `NEGPY_USER_DIR` overrides both.
 
 * `edits.db`: your edits.
 * `settings.db`: app settings.
@@ -142,7 +147,7 @@ Everything is in `Documents/NegPy`. On Windows, if that folder is blocked, NegPy
 
 ## Troubleshooting
 
-If NegPy crashes on startup or renders wrong, edit `override.toml` (written on first run). Most `[performance]` values are also in Preferences (`Ctrl + ,`), but the file wins.
+If Emulsion Film Lab crashes on startup or renders wrong, edit `override.toml` (written on first run). Most `[performance]` values are also in Preferences (`Ctrl + ,`), but the file wins.
 
 ```toml
 [rendering]
@@ -191,6 +196,6 @@ level = "info"
 
 ## Support
 
-If you like NegPy, buy me a roll of film so I have more test data :)
+If you like Emulsion Film Lab, buy me a roll of film so I have more test data :)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/marcinzawalski)

@@ -1,15 +1,15 @@
 ---
 name: verify
-description: Drive the real NegPy desktop app headlessly and capture rendered evidence — use when verifying pipeline/UI changes end-to-end (not via pytest).
+description: Drive the real Emulsion Film Lab desktop app headlessly and capture rendered evidence — use when verifying pipeline/UI changes end-to-end (not via pytest).
 ---
 
-# Verifying NegPy changes end-to-end
+# Verifying Emulsion Film Lab changes end-to-end
 
 The surface is the PyQt6 GUI; the render pipeline's output is the canvas.
 
 ## Recipe that works
 
-1. **Sandbox app state** so the run never touches `~/Documents/NegPy`:
+1. **Sandbox app state** so the run never touches `~/Documents/Emulsion Film Lab`:
    `NEGPY_USER_DIR=<scratch>/negpy_home` (checked in `get_default_user_dir`).
    Create the subdirs from `_bootstrap_environment` (or call it) before
    `StorageRepository.initialize()`.

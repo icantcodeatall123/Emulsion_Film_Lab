@@ -5,7 +5,7 @@ readme = "README.md"
 license = "GPL-3.0"
 authors = [
     { name = "marcinz606" },
-    { name = "NegPy Contributors" }
+    { name = "Emulsion Film Lab Contributors" }
 ]
 dynamic = ["version"]
 requires-python = ">=3.13"
@@ -77,10 +77,10 @@ nkscan = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/marcinz606/NegPy"
-Documentation = "https://github.com/marcinz606/NegPy/docs"
-Repository = "https://github.com/marcinz606/NegPy.git"
-Issues = "https://github.com/marcinz606/NegPy/issues"
+Homepage = "https://github.com/icantcodeatall123/Emulsion_Film_Lab"
+Documentation = "https://github.com/icantcodeatall123/Emulsion_Film_Lab/docs"
+Repository = "https://github.com/icantcodeatall123/Emulsion_Film_Lab.git"
+Issues = "https://github.com/icantcodeatall123/Emulsion_Film_Lab/issues"
 
 [tool.uv.workspace]
 members = ["negpy_core"]

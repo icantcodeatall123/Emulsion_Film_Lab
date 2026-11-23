@@ -2,8 +2,8 @@
 library is reference data you build up over time, reached exactly as often as Export
 or Metadata, not something opened, changed once and dismissed.
 
-Two sections: My Gear (physical gear) and Presets (saved metadata field sets). They share
-one GearLibrary but otherwise diverge -- My Gear has categories and a bundled/personal
+Two sections: Gear Bag (physical gear) and Presets (saved metadata field sets). They share
+one GearLibrary but otherwise diverge -- Gear Bag has categories and a bundled/personal
 Catalog toggle that a preset has no equivalent for -- so each gets its own widget."""
 
 from __future__ import annotations
@@ -47,6 +47,7 @@ from negpy.desktop.view.confirm import confirm_delete_named
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
 from negpy.desktop.view.styles.templates import (
     field_label,
+    field_row,
     header_actions,
     hint_label,
     icon_button,
@@ -60,6 +61,7 @@ from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_sect
 from negpy.desktop.view.widgets.flat_rows import ICON, RowList, more_rect, paint_fill, paint_more, two_line_rects
 from negpy.desktop.view.widgets.gear_catalog_dialog import GearCatalogDialog, resolve_other_gear_pick
 from negpy.desktop.view.widgets.granular_settings_dialog import GranularSettingsDialog
+from negpy.desktop.view.widgets.inventory_common import fit_list_height
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.models import WorkspaceConfig
 from negpy.features.metadata.gear_logic import (
@@ -76,6 +78,7 @@ from negpy.features.metadata.gear_logic import (
 )
 from negpy.features.metadata.capture import DEV_TIME_HINT, format_dev_time, format_temperature, parse_dev_time, parse_temperature
 from negpy.features.metadata.gear_models import (
+    Accessory,
     Camera,
     DevelopmentProcess,
     FilmColorType,
@@ -93,6 +96,9 @@ from negpy.services.assets.presets import MetadataPresets, is_valid_preset_name,
 _CATEGORIES = [
     ("cameras", tr("Cameras")),
     ("lenses", tr("Lenses")),
+    ("flashes", tr("Flashes")),
+    ("filters", tr("Filters")),
+    ("accessories", tr("Accessories")),
     ("film_stocks", tr("Film Stocks")),
     ("processes", tr("Processes")),
     ("scan_setups", tr("Scan Setups")),
@@ -101,14 +107,20 @@ _CATEGORIES = [
 _CATEGORY_ICONS: dict[str, str] = {
     "cameras": "fa5s.camera",
     "lenses": "mdi6.camera-iris",
+    "flashes": "mdi6.flash",
+    "filters": "mdi6.circle-opacity",
+    "accessories": "mdi6.bag-personal-outline",
     "film_stocks": "fa5s.film",
     "processes": "fa5s.flask",
     "scan_setups": "mdi6.scanner",
 }
 
 _CATEGORY_FIELDS: dict[str, frozenset[str]] = {
-    "cameras": frozenset({"display_name", "make", "model", "notes"}),
-    "lenses": frozenset({"display_name", "make", "lens_model", "focal", "aperture", "notes"}),
+    "cameras": frozenset({"display_name", "make", "model", "serial", "notes"}),
+    "lenses": frozenset({"display_name", "make", "lens_model", "focal", "aperture", "serial", "notes"}),
+    "flashes": frozenset({"display_name", "make", "model", "serial", "notes"}),
+    "filters": frozenset({"display_name", "make", "model", "notes"}),
+    "accessories": frozenset({"display_name", "make", "model", "serial", "notes"}),
     "film_stocks": frozenset({"display_name", "manufacturer", "stock_name", "iso", "format", "color_type", "notes"}),
     "processes": frozenset({"display_name", "developer", "dilution", "push_pull", "dev_time", "dev_temp", "notes"}),
     "scan_setups": frozenset({"display_name", "scanning", "notes"}),
@@ -117,6 +129,9 @@ _CATEGORY_FIELDS: dict[str, frozenset[str]] = {
 _CATEGORY_PLURAL_NOUN = {
     "cameras": tr("cameras"),
     "lenses": tr("lenses"),
+    "flashes": tr("flashes"),
+    "filters": tr("filters"),
+    "accessories": tr("accessories"),
     "film_stocks": tr("film stocks"),
     "processes": tr("processes"),
     "scan_setups": tr("scan setups"),
@@ -125,6 +140,9 @@ _CATEGORY_PLURAL_NOUN = {
 _ADD_TOOLTIPS = {
     "cameras": tr("Add a camera you own: pick one from the built-in list, or enter your own"),
     "lenses": tr("Add a lens you own: pick one from the built-in list, or enter your own"),
+    "flashes": tr("Add a flash you own"),
+    "filters": tr("Add a lens filter you own"),
+    "accessories": tr("Add another item you own, such as a light meter or a film back"),
     "film_stocks": tr("Add a film stock you use: pick one from the built-in list, or enter your own"),
     "processes": tr("Add a development process: pick one from the built-in list, or enter your own"),
     "scan_setups": tr("Add a scan setup: pick one from the built-in list, or enter your own"),
@@ -133,6 +151,9 @@ _ADD_TOOLTIPS = {
 _DELETE_TOOLTIPS = {
     "cameras": tr("Remove this camera from your gear"),
     "lenses": tr("Remove this lens from your gear"),
+    "flashes": tr("Remove this flash from your gear"),
+    "filters": tr("Remove this filter from your gear"),
+    "accessories": tr("Remove this item from your gear"),
     "film_stocks": tr("Remove this film stock from your gear"),
     "processes": tr("Remove this process from your gear"),
     "scan_setups": tr("Remove this scan setup from your gear"),
@@ -141,7 +162,7 @@ _DELETE_BUNDLED_TOOLTIP = tr("Built-in gear cannot be removed, only duplicated")
 
 
 _PRESET_ROW_WIDGETS: dict[str, tuple[str, ...]] = {
-    "metadata.camera_id": ("camera", "lens", "film_stock", "format", "format_other"),
+    "metadata.camera_id": ("camera", "lens", "flash", "filter", "film_stock", "format", "format_other"),
     "metadata.developer": ("process", "developer", "dilution", "push_pull", "dev_time", "dev_temp"),
     "metadata.scanning": ("scan_setup", "scanning"),
     "metadata.capture_roll": ("roll",),
@@ -233,14 +254,13 @@ class GearItemsPanel(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(THEME.space_lg)
 
-        root.addWidget(hint_label(tr("Cameras, lenses, film stocks and processes you own. Catalog shows the full shipped list.")))
+        root.addWidget(hint_label(tr("The gear you own, and the film stocks and processes you use. Catalog shows the full shipped list.")))
 
-        root.addWidget(field_label(tr("Category")))
         self.category_list = StepCombo()
         self.category_list.setToolTip(wrap_tooltip(tr("Which kind of gear this pane lists")))
         for key, label in _CATEGORIES:
             self.category_list.addItem(qta.icon(_CATEGORY_ICONS[key], color=THEME.text_primary), label, key)
-        root.addWidget(self.category_list)
+        root.addLayout(field_row(tr("Category"), self.category_list))
 
         self.item_search = QLineEdit()
         self.item_search.setPlaceholderText(tr("Search cameras…"))
@@ -310,6 +330,7 @@ class GearItemsPanel(QWidget):
         self.dev_temp_edit.setPlaceholderText(tr("e.g. 20"))
         self.scanning_edit = QLineEdit()
         self.scanning_edit.setPlaceholderText(tr("e.g. DSLR copy-stand scan"))
+        self.serial_edit = QLineEdit()
         self.notes_edit = QLineEdit()
 
         for w in (
@@ -324,6 +345,7 @@ class GearItemsPanel(QWidget):
             self.dev_time_edit,
             self.dev_temp_edit,
             self.scanning_edit,
+            self.serial_edit,
             self.notes_edit,
         ):
             w.textChanged.connect(self._on_form_changed)
@@ -341,8 +363,8 @@ class GearItemsPanel(QWidget):
         self._form_rows: dict[str, tuple[QLabel, QWidget]] = {}
         row = self._register_form_row
         row("display_name", tr("Display name"), self.display_name_edit, tooltip=tr("The name this item shows in every gear list"))
-        row("make", tr("Make"), self.make_edit, tooltip=tr("The maker of the camera or lens, written to the photo's metadata"))
-        row("model", tr("Model"), self.model_edit, tooltip=tr("The camera model, written to the photo's metadata"))
+        row("make", tr("Make"), self.make_edit, tooltip=tr("The maker of the item, written to the photo's metadata for a camera or a lens"))
+        row("model", tr("Model"), self.model_edit, tooltip=tr("The model of the item, written to the photo's metadata for a camera"))
         row("lens_model", tr("Lens model"), self.lens_model_edit, tooltip=tr("The lens model, written to the photo's metadata"))
         row("focal", tr("Focal length"), self.focal_spin, tooltip=tr("The focal length of the lens"))
         row("aperture", tr("Max aperture"), self.aperture_spin, tooltip=tr("The widest aperture of the lens"))
@@ -357,6 +379,12 @@ class GearItemsPanel(QWidget):
         row("dev_time", tr("Time"), self.dev_time_edit, tooltip=tr("Development time, as mm:ss or plain minutes"))
         row("dev_temp", tr("Temperature (°C)"), self.dev_temp_edit, tooltip=tr("Developer temperature in degrees Celsius"))
         row("scanning", tr("Scanning"), self.scanning_edit, tooltip=tr("How the film is digitized, for example a DSLR on a copy stand"))
+        row(
+            "serial",
+            tr("Serial"),
+            self.serial_edit,
+            tooltip=tr("The serial number of your copy, which tells two of the same model apart"),
+        )
         row("notes", tr("Notes"), self.notes_edit, tooltip=tr("Your own notes on this item"))
 
         root.addWidget(self.form_panel)
@@ -366,10 +394,9 @@ class GearItemsPanel(QWidget):
 
     def _register_form_row(self, key: str, label_text: str, widget: QWidget, *, tooltip: str) -> None:
         widget.setToolTip(wrap_tooltip(tooltip))
-        label = field_label(label_text)
-        self.form_layout.addWidget(label)
-        self.form_layout.addWidget(widget)
-        self._form_rows[key] = (label, widget)
+        row = field_row(label_text, widget)
+        self.form_layout.addLayout(row)
+        self._form_rows[key] = (row.itemAt(0).widget(), widget)
 
     def _show_form_for_category(self, category: str) -> None:
         visible = _CATEGORY_FIELDS[category]
@@ -448,6 +475,7 @@ class GearItemsPanel(QWidget):
                 row = 0
         self.item_list.setCurrentRow(row)
         self.item_list.blockSignals(False)
+        fit_list_height(self.item_list, _LIST_MAX_HEIGHT)
 
         # An empty personal list reads as "nothing here yet", not a blank box.
         no_personal_gear = not candidates and not query
@@ -512,6 +540,7 @@ class GearItemsPanel(QWidget):
                 self.display_name_edit.setText(item.display_name)
                 self.make_edit.setText(item.make)
                 self.model_edit.setText(item.model)
+                self.serial_edit.setText(item.serial_number)
                 self.notes_edit.setText(item.notes)
             elif isinstance(item, Lens):
                 self.display_name_edit.setText(item.display_name)
@@ -519,6 +548,13 @@ class GearItemsPanel(QWidget):
                 self.lens_model_edit.setText(item.lens_model)
                 self.focal_spin.setValue(item.focal_length_mm or 0)
                 self.aperture_spin.setValue(item.max_aperture or 0)
+                self.serial_edit.setText(item.serial_number)
+                self.notes_edit.setText(item.notes)
+            elif isinstance(item, Accessory):
+                self.display_name_edit.setText(item.display_name)
+                self.make_edit.setText(item.make)
+                self.model_edit.setText(item.model)
+                self.serial_edit.setText(item.serial_number)
                 self.notes_edit.setText(item.notes)
             elif isinstance(item, DevelopmentProcess):
                 self.display_name_edit.setText(item.display_name)
@@ -564,6 +600,7 @@ class GearItemsPanel(QWidget):
                 self.dev_time_edit,
                 self.dev_temp_edit,
                 self.scanning_edit,
+                self.serial_edit,
                 self.notes_edit,
             ):
                 w.clear()
@@ -583,6 +620,7 @@ class GearItemsPanel(QWidget):
             item.display_name = self.display_name_edit.text().strip()
             item.make = self.make_edit.text().strip()
             item.model = self.model_edit.text().strip()
+            item.serial_number = self.serial_edit.text().strip()
             item.notes = self.notes_edit.text().strip()
         elif isinstance(item, Lens):
             item.display_name = self.display_name_edit.text().strip()
@@ -590,6 +628,13 @@ class GearItemsPanel(QWidget):
             item.lens_model = self.lens_model_edit.text().strip()
             item.focal_length_mm = self.focal_spin.value() or None
             item.max_aperture = self.aperture_spin.value() or None
+            item.serial_number = self.serial_edit.text().strip()
+            item.notes = self.notes_edit.text().strip()
+        elif isinstance(item, Accessory):
+            item.display_name = self.display_name_edit.text().strip()
+            item.make = self.make_edit.text().strip()
+            item.model = self.model_edit.text().strip()
+            item.serial_number = self.serial_edit.text().strip()
             item.notes = self.notes_edit.text().strip()
         elif isinstance(item, DevelopmentProcess):
             item.display_name = self.display_name_edit.text().strip()
@@ -701,7 +746,7 @@ class GearPresetsPanel(QWidget):
     library_changed = pyqtSignal()
     presets_changed = pyqtSignal()
     apply_requested = pyqtSignal(str)
-    # (category, item id): a blank item made by Other… needs the My Gear form.
+    # (category, item id): a blank item made by Other… needs the Gear Bag form.
     edit_requested = pyqtSignal(str, str)
 
     def __init__(
@@ -802,6 +847,8 @@ class GearPresetsPanel(QWidget):
     def _build_preset_form(self) -> None:
         self.preset_camera_combo = SearchableGearCombo(placeholder=tr("Search cameras…"))
         self.preset_lens_combo = SearchableGearCombo(placeholder=tr("Search lenses…"))
+        self.preset_flash_combo = SearchableGearCombo(placeholder=tr("Search flashes…"))
+        self.preset_filter_combo = SearchableGearCombo(placeholder=tr("Search filters…"))
         self.preset_film_combo = SearchableGearCombo(placeholder=tr("Search film stocks…"))
         self.preset_process_combo = SearchableGearCombo(placeholder=tr("Search processes…"))
         self.preset_scan_combo = SearchableGearCombo(placeholder=tr("Search scan setups…"))
@@ -829,6 +876,8 @@ class GearPresetsPanel(QWidget):
         for key, label, widget, tip in (
             ("camera", tr("Camera"), self.preset_camera_combo, tr("The camera this preset writes onto a frame")),
             ("lens", tr("Lens"), self.preset_lens_combo, tr("The lens this preset writes onto a frame")),
+            ("flash", tr("Flash unit"), self.preset_flash_combo, tr("The flash this preset writes onto a frame")),
+            ("filter", tr("Filter"), self.preset_filter_combo, tr("The lens filter this preset writes onto a frame")),
             ("film_stock", tr("Film stock"), self.preset_film_combo, tr("The film stock this preset writes onto a frame")),
             ("format", tr("Film format"), self.preset_format_combo, tr("Film format written to the frame's metadata")),
             ("format_other", tr("Other format"), self.preset_format_other_edit, tr("The film format, when the list does not have it")),
@@ -862,6 +911,8 @@ class GearPresetsPanel(QWidget):
         self._preset_combo_category = {
             id(self.preset_camera_combo): "cameras",
             id(self.preset_lens_combo): "lenses",
+            id(self.preset_flash_combo): "flashes",
+            id(self.preset_filter_combo): "filters",
             id(self.preset_film_combo): "film_stocks",
             id(self.preset_process_combo): "processes",
             id(self.preset_scan_combo): "scan_setups",
@@ -869,6 +920,8 @@ class GearPresetsPanel(QWidget):
         self._preset_combo_field = {
             id(self.preset_camera_combo): lambda meta: meta.camera_id,
             id(self.preset_lens_combo): lambda meta: meta.lens_id,
+            id(self.preset_flash_combo): lambda meta: meta.gear_flash_id,
+            id(self.preset_filter_combo): lambda meta: meta.gear_filter_id,
             id(self.preset_film_combo): lambda meta: meta.film_stock_id,
             id(self.preset_process_combo): lambda meta: meta.process_id,
             id(self.preset_scan_combo): lambda meta: meta.scanning_id,
@@ -879,6 +932,8 @@ class GearPresetsPanel(QWidget):
         for combo, handler in (
             (self.preset_camera_combo, self._on_preset_gear_changed),
             (self.preset_lens_combo, self._on_preset_gear_changed),
+            (self.preset_flash_combo, self._on_preset_gear_changed),
+            (self.preset_filter_combo, self._on_preset_gear_changed),
             (self.preset_film_combo, self._on_preset_gear_changed),
             (self.preset_process_combo, self._on_preset_process_picked),
             (self.preset_scan_combo, self._on_preset_scan_picked),
@@ -1031,6 +1086,8 @@ class GearPresetsPanel(QWidget):
             self.preset_notes_edit.setText(preset_notes(data))
             self._set_own_gear_items(self.preset_camera_combo, self._library.cameras, meta.camera_id)
             self._set_own_gear_items(self.preset_lens_combo, self._library.lenses, meta.lens_id)
+            self._set_own_gear_items(self.preset_flash_combo, self._library.flashes, meta.gear_flash_id)
+            self._set_own_gear_items(self.preset_filter_combo, self._library.filters, meta.gear_filter_id)
             self._set_own_gear_items(self.preset_film_combo, self._library.film_stocks, meta.film_stock_id)
             self._set_own_gear_items(self.preset_process_combo, self._library.processes, meta.process_id)
             self._set_own_gear_items(self.preset_scan_combo, self._library.scan_setups, meta.scanning_id)
@@ -1106,7 +1163,13 @@ class GearPresetsPanel(QWidget):
     def _on_preset_gear_changed(self, *_args) -> None:
         # No sender-based dispatch: called directly (no live signal) by callers that
         # just set a combo's id and want the write-through, not just a real pick.
-        for combo in (self.preset_camera_combo, self.preset_lens_combo, self.preset_film_combo):
+        for combo in (
+            self.preset_camera_combo,
+            self.preset_lens_combo,
+            self.preset_flash_combo,
+            self.preset_filter_combo,
+            self.preset_film_combo,
+        ):
             self._resolve_other_preset_pick(combo)
         meta = None if self._updating else self._preset_meta()
         if meta is None:
@@ -1118,6 +1181,8 @@ class GearPresetsPanel(QWidget):
                 camera_id=self.preset_camera_combo.selected_id(),
                 lens_id=self.preset_lens_combo.selected_id(),
                 film_stock_id=self.preset_film_combo.selected_id(),
+                flash_id=self.preset_flash_combo.selected_id(),
+                filter_id=self.preset_filter_combo.selected_id(),
             )
         )
 
@@ -1319,10 +1384,10 @@ class GearPresetsPanel(QWidget):
 
 
 class GearLibraryPanel(QWidget):
-    """My Gear and Presets over one gear library, each a card the Metadata tab gives a tab of
-    its own. My Gear holds physical gear (Cameras, Lenses, Film Stocks, Processes, Scan Setups),
-    with a bundled/personal Catalog toggle; Presets holds saved metadata field sets, which
-    have no bundled counterpart."""
+    """Gear Bag and Presets over one gear library, each a card: the Inventory tab shows the Gear
+    Bag, the Metadata tab the Presets. Gear Bag holds the gear, film stocks, processes and scan
+    setups, with a bundled/personal Catalog toggle; Presets holds saved metadata field sets,
+    which have no bundled counterpart."""
 
     library_changed = pyqtSignal()
     presets_changed = pyqtSignal()
@@ -1348,7 +1413,7 @@ class GearLibraryPanel(QWidget):
         self.presets.edit_requested.connect(self.edit_requested.emit)
 
         self.sections: dict[str, CollapsibleSection] = {
-            "items": make_section(self._repo, tr("My Gear"), "gear_items", self.items, "fa5s.toolbox", collapsible=False),
+            "items": make_section(self._repo, tr("Gear Bag"), "gear_items", self.items, "mdi6.bag-personal-outline", collapsible=False),
             "presets": make_section(self._repo, tr("Presets"), "gear_presets", self.presets, "fa5s.magic", collapsible=False),
         }
         self.apply_shortcut_tooltips()

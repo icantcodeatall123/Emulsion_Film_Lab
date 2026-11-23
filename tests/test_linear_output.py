@@ -187,7 +187,7 @@ class TestExportLinearOutput:
 
         with tifffile.TiffFile(out_path) as tf:
             desc = tf.pages[0].description
-            assert "NegPy Linear Output" in desc
+            assert "Emulsion Film Lab Linear Output" in desc
             assert "no color management" in desc
             assert "WB" not in desc
             assert "Pakon" in desc
@@ -287,7 +287,7 @@ class TestExportLinearOutputJxl:
         data = open(jxl_path, "rb").read()
         zeroth = piexif.load(read_jxl_exif(data))["0th"]
         assert zeroth[piexif.ImageIFD.ImageDescription].decode("ascii") == tiff_description
-        assert zeroth[piexif.ImageIFD.Software] == b"NegPy"
+        assert zeroth[piexif.ImageIFD.Software] == b"Emulsion Film Lab"
         # Both writers emit XMP only for a source that carries camera white balance.
         assert (read_jxl_xmp(data) is not None) == (tiff_xmp is not None)
 
@@ -797,14 +797,14 @@ class TestCameraRawSupport:
             assert tags["Make"].value == "Plustek"
             assert tags["Model"].value == "OpticFilm 8100"
             assert "2025:01:15" in tags["DateTime"].value
-            assert tags["Software"].value == "NegPy"
+            assert tags["Software"].value == "Emulsion Film Lab"
 
     def test_write_tiff_software_always_set(self, tmp_path: str) -> None:
         f32 = np.random.RandomState(0).rand(10, 10, 3).astype(np.float32)
         out = os.path.join(str(tmp_path), "sw.tiff")
         _write_tiff(f32, out, "test.raw")
         with tifffile.TiffFile(out) as tf:
-            assert tf.pages[0].tags["Software"].value == "NegPy"
+            assert tf.pages[0].tags["Software"].value == "Emulsion Film Lab"
 
 
 class TestF335Detection:

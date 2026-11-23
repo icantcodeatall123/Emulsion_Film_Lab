@@ -23,6 +23,8 @@ from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.desktop.view.widgets.semantic_download_dialog import ClipDownloadDialog
+from negpy.desktop.view.sidebar.right_panel import LIBRARY_LEFT, LIBRARY_POSITION_KEY
+from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.types import AppConfig
 from negpy.infrastructure.gpu.device import GPUDevice
@@ -243,7 +245,7 @@ class PreferencesDialog(QDialog):
 
         self.language_combo = StepCombo.of(
             [tr(label) for _, label in LANGUAGES],
-            tr("The language of the interface, applied when NegPy starts again."),
+            tr("The language of the interface, applied when Emulsion Film Lab starts again."),
             [key for key, _ in LANGUAGES],
         )
         saved_language = self.repo.get_global_setting("ui_language", "system")
@@ -251,6 +253,18 @@ class PreferencesDialog(QDialog):
         self.language_combo.currentIndexChanged.connect(self._on_language_changed)
         grid.addWidget(field_label(tr("Language")), row, 0)
         grid.addWidget(self.language_combo, row, 1)
+        row += 1
+
+        grid.addWidget(field_label(tr("Library")), row, 0)
+        self.library_choice = SegmentedChoice(
+            (("mdi6.dock-right", tr("Controls Panel")), ("mdi6.dock-left", tr("Left Side"))),
+            tr("Where the Library shows, as a tab of the Controls panel or in its own panel on the left, after a restart"),
+            data=("controls", LIBRARY_LEFT),
+        )
+        saved_position = self.repo.get_global_setting(LIBRARY_POSITION_KEY, "controls")
+        self.library_choice.setCurrentIndex(max(0, self.library_choice.findData(saved_position)))
+        self.library_choice.currentChanged.connect(self._on_library_position_changed)
+        grid.addWidget(self.library_choice, row, 1)
         row += 1
 
         grid.addWidget(field_label(tr("UI scale")), row, 0)
@@ -361,7 +375,7 @@ class PreferencesDialog(QDialog):
                 )
         else:
             self.gpu_box.setEnabled(False)
-            hint(tr("No GPU available on this hardware. NegPy uses the CPU."))
+            hint(tr("No GPU available on this hardware. Emulsion Film Lab uses the CPU."))
         hint(tr("{value} cores available. Applies at once, no restart.", value=os.cpu_count() or "?"))
 
         self.semantic_box = labeled_toggle(
@@ -459,7 +473,12 @@ class PreferencesDialog(QDialog):
                     tr("Choose which edits carry onto the next file you open"),
                     self._open_sticky_dialog,
                 ),
-                (tr("Manage Database…"), "fa5s.database", tr("See and clear the data that NegPy stores"), self._open_database_dialog),
+                (
+                    tr("Manage Database…"),
+                    "fa5s.database",
+                    tr("See and clear the data that Emulsion Film Lab stores"),
+                    self._open_database_dialog,
+                ),
             )
         )
         self._persistent_settings_button = buttons[0]
@@ -490,7 +509,7 @@ class PreferencesDialog(QDialog):
         return max(spec.minimum, value // spec.scale)
 
     def _mark_restart(self) -> None:
-        self._restart_hint.setText(tr("Restart NegPy to apply the changed startup settings."))
+        self._restart_hint.setText(tr("Restart Emulsion Film Lab to apply the changed startup settings."))
         self._restart_hint.show()
 
     def _machine(self) -> Machine:
@@ -508,7 +527,9 @@ class PreferencesDialog(QDialog):
         above = recommended is not None and self._spins[spec.key].value() > recommended
         if above:
             note += tr(
-                " Above the recommended {value}{unit} for this machine. NegPy may run out of memory.", value=recommended, unit=spec.suffix
+                " Above the recommended {value}{unit} for this machine. Emulsion Film Lab may run out of memory.",
+                value=recommended,
+                unit=spec.suffix,
             )
         elif recommended is not None:
             note += tr(" Recommended up to {value}{unit} on this machine.", value=recommended, unit=spec.suffix)
@@ -527,6 +548,10 @@ class PreferencesDialog(QDialog):
 
     def _on_language_changed(self, index: int) -> None:
         self.repo.save_global_setting("ui_language", self.language_combo.currentData())
+        self._mark_restart()
+
+    def _on_library_position_changed(self, _index: int) -> None:
+        self.repo.save_global_setting(LIBRARY_POSITION_KEY, self.library_choice.currentData())
         self._mark_restart()
 
     def _on_sticky_settings_changed(self, checked: bool) -> None:

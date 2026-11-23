@@ -1,4 +1,4 @@
-"""Measure NegPy's IR dust repair on filament (hair/scratch) defects.
+"""Measure Emulsion Film Lab's IR dust repair on filament (hair/scratch) defects.
 
 Dev tool, not shipped. The IR bake is judged by eye on the canvas, which makes
 filament regressions invisible until they ship; this reproduces the bake outside

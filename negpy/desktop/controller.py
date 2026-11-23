@@ -649,7 +649,7 @@ class AppController(QObject):
     compare_hold_changed = pyqtSignal(bool)
     flat_output_changed = pyqtSignal(bool)
     launch_recipe_changed = pyqtSignal()  # the open frame's command-line export recipe came or went
-    launch_export_done = pyqtSignal(bool)  # --quit-after-export finished; True when that launch started NegPy
+    launch_export_done = pyqtSignal(bool)  # --quit-after-export finished; True when that launch started Emulsion Film Lab
     linear_output_changed = pyqtSignal(bool)
     bake_on_export_changed = pyqtSignal(bool)
     flat_peek_changed = pyqtSignal(bool)
@@ -7313,7 +7313,7 @@ class AppController(QObject):
         self.scan_worker.cancel()
 
     def _on_scan_finished(self, path: str) -> None:
-        """Auto-add scanned file to NegPy file list and select it."""
+        """Auto-add scanned file to Emulsion Film Lab file list and select it."""
         self.scan_finished.emit(path)
         self._discover_scanned([path], path, self._scan_as_roll)
 
@@ -8249,9 +8249,9 @@ class AppController(QObject):
         self.save_flatfield_profile(f"{roll} (Lento Dock)", path, remember=True)
 
     def _on_capture_finished(self, paths: list) -> None:
-        """Feed the captured frame(s) into NegPy. An RGB triplet → RGB-Scan, C-41; a single-capture
+        """Feed the captured frame(s) into Emulsion Film Lab. An RGB triplet → RGB-Scan, C-41; a single-capture
         or Blend RGB frame → a single RAW, C-41; a white-light slide → E-6/positive; a normal camera scan →
-        a single RAW, process left to NegPy."""
+        a single RAW, process left to Emulsion Film Lab."""
         self.capture_finished.emit(paths)
         if not paths:
             return
@@ -8998,7 +8998,7 @@ class AppController(QObject):
         """Put the camera's own preview on the canvas, at the user's geometry.
 
         The JPEG the camera wrote, so it carries that camera's white balance, tone curve and
-        clipping, and none of NegPy's decode. Nothing is measured from it: the analysis chart
+        clipping, and none of Emulsion Film Lab's decode. Nothing is measured from it: the analysis chart
         keeps reading the frame's own metrics.
 
         Geometry runs against the preview's own pixel grid, which is not the raw's.

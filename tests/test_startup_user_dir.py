@@ -1,6 +1,6 @@
 """Startup must survive a user directory it cannot create.
 
-Everything NegPy keeps — databases, caches, presets, logs — lives under one directory,
+Everything Emulsion Film Lab keeps — databases, caches, presets, logs — lives under one directory,
 and it is created before QApplication exists. A path that cannot be made (a Linux-style
 /home/... on macOS, an unlinked OneDrive Documents on Windows, issue #651) used to abort
 the process: the exception hook tried to raise a QMessageBox with no application object,
@@ -25,21 +25,21 @@ class TestBootstrapReportsAnUnusableDirectory(unittest.TestCase):
         return fake
 
     def test_it_names_the_directory_and_the_reason(self):
-        with patch("negpy.desktop.main.BASE_USER_DIR", "/home/nobody/NegPy-dev"):
-            with patch("os.makedirs", self._raise_makedirs(45, "Operation not supported", "/home/nobody/NegPy-dev")):
+        with patch("negpy.desktop.main.BASE_USER_DIR", "/home/nobody/Emulsion Film Lab-dev"):
+            with patch("os.makedirs", self._raise_makedirs(45, "Operation not supported", "/home/nobody/Emulsion Film Lab-dev")):
                 with self.assertRaises(UserDirectoryError) as caught:
                     _bootstrap_environment()
 
         message = str(caught.exception)
-        self.assertEqual(caught.exception.failed_dir, "/home/nobody/NegPy-dev")
-        self.assertIn("/home/nobody/NegPy-dev", message)
+        self.assertEqual(caught.exception.failed_dir, "/home/nobody/Emulsion Film Lab-dev")
+        self.assertIn("/home/nobody/Emulsion Film Lab-dev", message)
         self.assertIn("Operation not supported", message)
         self.assertIn("45", message)
 
     def test_it_points_at_the_override_when_one_is_set(self):
-        with patch.dict(os.environ, {"NEGPY_USER_DIR": "/home/nobody/NegPy-dev"}):
-            with patch("negpy.desktop.main.BASE_USER_DIR", "/home/nobody/NegPy-dev"):
-                with patch("os.makedirs", self._raise_makedirs(45, "Operation not supported", "/home/nobody/NegPy-dev")):
+        with patch.dict(os.environ, {"NEGPY_USER_DIR": "/home/nobody/Emulsion Film Lab-dev"}):
+            with patch("negpy.desktop.main.BASE_USER_DIR", "/home/nobody/Emulsion Film Lab-dev"):
+                with patch("os.makedirs", self._raise_makedirs(45, "Operation not supported", "/home/nobody/Emulsion Film Lab-dev")):
                     with self.assertRaises(UserDirectoryError) as caught:
                         _bootstrap_environment()
 

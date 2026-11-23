@@ -310,7 +310,7 @@ def test_tiff_loader_no_ir_when_rgb_only():
 
 def test_rawpy_loader_dng_thumbnail_subifd_ir():
     """VueScan/Adobe-style DNG: thumbnail IFD0 + SubIFD carrying the 4-sample LinearRaw
-    RGB+IR data (img02.dng's structure) — not NegPy's own single-IFD DNG output."""
+    RGB+IR data (img02.dng's structure) — not Emulsion Film Lab's own single-IFD DNG output."""
     h, w = 8, 10
     thumb = np.zeros((4, 5, 3), dtype=np.uint8)
     full = np.random.randint(0, 65535, (h, w, 4)).astype(np.uint16)

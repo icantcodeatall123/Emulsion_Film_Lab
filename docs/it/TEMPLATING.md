@@ -40,7 +40,7 @@ Le schede **Esporta** e **Scansione** danno il nome ai file con modelli Jinja2.
 | `{{ capture_date }}` | Data di ripresa originale, AAAAMMGG. Una data parziale viene completata con il primo giorno. Vuota se non impostata. | `19980714` |
 | `{{ capture_year }}` | Anno di ripresa originale. Vuota se non impostata. | `1998` |
 
-I valori di attrezzatura e processo provengono dal pannello **Metadati**, oppure dai metadati salvati di ogni file in un lotto. NegPy ne toglie i caratteri non sicuri per un percorso.
+I valori di attrezzatura e processo provengono dal pannello **Metadati**, oppure dai metadati salvati di ogni file in un lotto. Emulsion Film Lab ne toglie i caratteri non sicuri per un percorso.
 
 ### Esempi
 
@@ -74,7 +74,7 @@ Per aggiungere zeri iniziali usa l'operatore `%` di Python: `{{ "%03d" % seq }}`
 
 ### Incremento automatico
 
-La sequenza parte da `1` a ogni sessione di scansione e aumenta finché il nome file non è libero, così NegPy non sovrascrive mai un file.
+La sequenza parte da `1` a ogni sessione di scansione e aumenta finché il nome file non è libero, così Emulsion Film Lab non sovrascrive mai un file.
 
 ## Pulizia del nome file
 

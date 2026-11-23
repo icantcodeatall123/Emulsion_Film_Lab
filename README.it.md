@@ -1,23 +1,23 @@
 <div align="center">
-  <img src="media/icons/icon.svg" width="96" height="96" alt="Logo di NegPy"><h1>NegPy</h1>
+  <img src="media/icons/icon.svg" width="96" height="96" alt="Logo di Emulsion Film Lab"><h1>Emulsion Film Lab</h1>
 
-  [![CI](https://github.com/marcinz606/NegPy/actions/workflows/ci.yml/badge.svg)](https://github.com/marcinz606/NegPy/actions/workflows/ci.yml)
-  [![Versione](https://img.shields.io/github/v/release/marcinz606/NegPy?label=versione)](https://github.com/marcinz606/NegPy/releases)
+  [![CI](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml)
+  [![Versione](https://img.shields.io/github/v/release/icantcodeatall123/Emulsion_Film_Lab?label=versione)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases)
   [![Licenza: GPL-3.0](https://img.shields.io/badge/licenza-GPL--3.0-blue.svg)](LICENSE)
   [![Lingua](https://img.shields.io/badge/lingua-italiano-informational)](negpy/translations/USER_GUIDE.it.md)
 
   **[English](README.md) · Italiano**
 </div>
 
-NegPy trasforma le scansioni di negativi e diapositive in immagini finite. L'autore l'ha scritto perché voleva uno strumento pensato per le scansioni di pellicola che facesse più che invertirle. Modella la pellicola e la carta fotografica, e aggiunge le comodità di uno scanner da laboratorio. Funziona su Linux, macOS e Windows.
+Emulsion Film Lab trasforma le scansioni di negativi e diapositive in immagini finite. È un fork di [NegPy](https://github.com/marcinz606/NegPy) di marcinz606 e collaboratori, uno strumento pensato per le scansioni di pellicola che fa più che invertirle. Modella la pellicola e la carta fotografica, e aggiunge le comodità di uno scanner da laboratorio. Funziona su Linux, macOS e Windows.
 
-![Finestra principale di NegPy](docs/media/0680.webp)
+![Finestra principale di Emulsion Film Lab](docs/media/0680.webp)
 
 La [Guida utente](negpy/translations/USER_GUIDE.it.md) descrive ogni pannello e controllo (la ⓘ di ogni pannello la apre dentro il programma). [PIPELINE.md](docs/it/PIPELINE.md) spiega la matematica.
 
 ## Lingue
 
-L'interfaccia è disponibile in inglese, cinese semplificato (简体中文), giapponese (日本語), coreano (한국어), tedesco (Deutsch), vietnamita (Tiếng Việt), norvegese bokmål (Norsk bokmål) e **italiano**. Le guide dei pannelli sono tradotte in tutte le lingue tranne il vietnamita. Scegli la lingua in **Preferenze → Interfaccia → Lingua**, poi riavvia NegPy. **Predefinita di sistema** segue la lingua del sistema e usa l'inglese per le lingue non supportate. Le guide dei pannelli mancanti ricadono sull'inglese. Vedi [Contribuire](docs/it/CONTRIBUTING.md#traduzioni) per aggiornare o aggiungere una traduzione.
+L'interfaccia è disponibile in inglese, cinese semplificato (简体中文), giapponese (日本語), coreano (한국어), tedesco (Deutsch), vietnamita (Tiếng Việt), norvegese bokmål (Norsk bokmål) e **italiano**. Le guide dei pannelli sono tradotte in tutte le lingue tranne il vietnamita. Scegli la lingua in **Preferenze → Interfaccia → Lingua**, poi riavvia Emulsion Film Lab. **Predefinita di sistema** segue la lingua del sistema e usa l'inglese per le lingue non supportate. Le guide dei pannelli mancanti ricadono sull'inglese. Vedi [Contribuire](docs/it/CONTRIBUTING.md#traduzioni) per aggiornare o aggiungere una traduzione.
 
 La traduzione italiana copre tutta l'interfaccia, i messaggi, la visita guidata, la guida utente e la documentazione in [docs/it](docs/it).
 
@@ -70,9 +70,9 @@ La traduzione italiana copre tutta l'interfaccia, i messaggi, la visita guidata,
 
 ## Per iniziare
 
-Il modo consigliato è eseguire NegPy dal codice sorgente: ricevi ogni correzione appena arriva su `main`, e il sistema non mostra avvisi per un'app non firmata. La guida [Contribuire](docs/it/CONTRIBUTING.md#configurazione-per-lo-sviluppo) contiene i passaggi: installa `uv` e `rustup`, poi esegui `make install` e `make run`.
+Il modo consigliato è eseguire Emulsion Film Lab dal codice sorgente: ricevi ogni correzione appena arriva su `main`, e il sistema non mostra avvisi per un'app non firmata. La guida [Contribuire](docs/it/CONTRIBUTING.md#configurazione-per-lo-sviluppo) contiene i passaggi: installa `uv` e `rustup`, poi esegui `make install` e `make run`.
 
-Puoi anche scaricare la versione per il tuo sistema dalla [pagina delle versioni](https://github.com/marcinz606/NegPy/releases). Quando esce una nuova versione, compare un punto sul menu ⋯, e **Aggiorna alla vX.Y.Z…** nel suo menu Aiuto la installa. Le versioni non sono firmate, quindi aspettati un avviso al primo avvio.
+Puoi anche scaricare la versione per il tuo sistema dalla [pagina delle versioni](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases). Quando esce una nuova versione, compare un punto sul menu ⋯, e **Aggiorna alla vX.Y.Z…** nel suo menu Aiuto la installa. Le versioni non sono firmate, quindi aspettati un avviso al primo avvio.
 
 ### Linux
 
@@ -87,12 +87,12 @@ sudo pacman -S sane libgphoto2  # Arch
 ### Nix
 
 ```bash
-nix run github:marcinz606/NegPy
+nix run github:icantcodeatall123/Emulsion_Film_Lab
 ```
 Oppure aggiungilo come input di un flake:
 ```nix
 {
-  inputs.negpy.url = "github:marcinz606/NegPy";
+  inputs.negpy.url = "github:icantcodeatall123/Emulsion_Film_Lab";
   outputs = { self, nixpkgs, negpy, ... }: {
     # negpy.packages.<system>.default
   };
@@ -101,8 +101,8 @@ Oppure aggiungilo come input di un flake:
 
 ### macOS
 
-1. Apri il `.dmg` e trascina NegPy in `/Applications`.
-2. Esegui `xattr -cr /Applications/NegPy.app` nel Terminale.
+1. Apri il `.dmg` e trascina Emulsion Film Lab in `/Applications`.
+2. Esegui `xattr -cr /Applications/EmulsionFilmLab.app` nel Terminale.
 3. Avvialo.
 
 Facoltativo, per SANE e la scansione con fotocamera ([Homebrew](https://brew.sh/)):
@@ -120,7 +120,7 @@ Gli scanner Plustek OpticFilm richiedono il driver WinUSB, installato con [Zadig
 
 ## Dove stanno i dati
 
-Tutto si trova in `Documents/NegPy`. Su Windows, se quella cartella è bloccata, NegPy ne chiede un'altra e suggerisce Local AppData. `NEGPY_USER_DIR` ha la precedenza su entrambe.
+Tutto si trova in `Documents/Emulsion Film Lab`. Su Windows, se quella cartella è bloccata, Emulsion Film Lab ne chiede un'altra e suggerisce Local AppData. `NEGPY_USER_DIR` ha la precedenza su entrambe.
 
 * `edits.db`: le tue modifiche.
 * `settings.db`: le impostazioni dell'app.
@@ -131,7 +131,7 @@ Tutto si trova in `Documents/NegPy`. Su Windows, se quella cartella è bloccata,
 
 ## Risoluzione dei problemi
 
-Se NegPy si arresta all'avvio o mostra immagini errate, modifica `override.toml` (scritto al primo avvio). La maggior parte dei valori di `[performance]` si trova anche nelle Preferenze (`Ctrl + ,`), ma il file prevale.
+Se Emulsion Film Lab si arresta all'avvio o mostra immagini errate, modifica `override.toml` (scritto al primo avvio). La maggior parte dei valori di `[performance]` si trova anche nelle Preferenze (`Ctrl + ,`), ma il file prevale.
 
 ```toml
 [rendering]
@@ -180,6 +180,6 @@ level = "info"
 
 ## Sostegno
 
-Se NegPy ti piace, offri all'autore un rullino, così ha più dati di prova :)
+Se Emulsion Film Lab ti piace, offri all'autore un rullino, così ha più dati di prova :)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/marcinzawalski)

@@ -1,8 +1,8 @@
-"""Measure how soon the camera's shutter is open after NegPy presses Bulb over USB.
+"""Measure how soon the camera's shutter is open after Emulsion Film Lab presses Bulb over USB.
 
 Shoots red-only Blend exposures with a shorter dark lead each time and compares each red level with the
 longest lead's. A lead shorter than the shutter's lag cuts the start of the red light, and the level drops.
-Close NegPy first: the camera and the light take one program at a time. Leave the film still.
+Close Emulsion Film Lab first: the camera and the light take one program at a time. Leave the film still.
 
     uv run python scripts/bulb_lead_probe.py
 """

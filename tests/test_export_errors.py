@@ -45,6 +45,7 @@ def test_show_library_shows_the_tab_before_the_first_import():
     win = SimpleNamespace(
         controller=SimpleNamespace(has_rolls=lambda: False),
         drawer=SimpleNamespace(isVisible=lambda: True),
+        library_dock=None,
         right_panel=SimpleNamespace(
             show_tab_by_key=calls.append,
             library_tree=SimpleNamespace(prompt_import_folder=lambda: calls.append("import")),
@@ -54,3 +55,18 @@ def test_show_library_shows_the_tab_before_the_first_import():
     MainWindow.show_library(win)
 
     assert calls == ["library", "import"]
+
+
+def test_show_library_raises_the_left_panel_when_the_library_has_one():
+    calls = []
+    dock = SimpleNamespace(raise_=lambda: calls.append("raise"))
+    win = SimpleNamespace(
+        controller=SimpleNamespace(has_rolls=lambda: True),
+        library_dock=dock,
+        _set_library_visible=lambda visible: calls.append(("visible", visible)),
+        right_panel=SimpleNamespace(show_tab_by_key=calls.append),
+    )
+
+    MainWindow.show_library(win)
+
+    assert calls == [("visible", True), "raise"]

@@ -19,6 +19,7 @@ from negpy.desktop.view.sidebar.controls_panel import ControlsPanel
 from negpy.desktop.view.sidebar.export import ExportSidebar
 from negpy.desktop.view.sidebar.favourites import FavouritesSidebar
 from negpy.desktop.view.sidebar.history import HistoryPanel
+from negpy.desktop.view.sidebar.inventory import InventorySidebar
 from negpy.desktop.view.sidebar.library_tree import LibraryTree
 from negpy.desktop.view.sidebar.metadata import MetadataSidebar
 from negpy.desktop.view.styles.color_vision import palette_for
@@ -69,6 +70,7 @@ _TAB_ICONS = {
     "metadata": "mdi6.tag-outline",
     "export": "mdi6.export-variant",
     "scan": "mdi6.scanner",
+    "inventory": "mdi6.archive-outline",
     "geometry": "mdi6.crop",
     "tone": "mdi6.brightness-6",
     "color": "mdi6.palette-outline",
@@ -80,16 +82,20 @@ _TAB_ICONS = {
 # Frame tabs that show only their icon, after the workflow tabs.
 _ICON_TABS = ("favourites", "history")
 
+# Where the Library shows: "controls" (its first tab) or "left" (a panel of its own, which MainWindow docks).
+LIBRARY_POSITION_KEY = "library_position"
+LIBRARY_LEFT = "left"
+
 # A tab saved as an index, in this tab order.
 _INDEXED_GROUPS = ("roll", "frame", "metadata", "gear", "export", "scan")
 
 
 def saved_group_key(saved: object, keys: list[str]) -> str:
-    """The tab to open from the saved setting: a tab key, or an index; Gear is part of Metadata."""
+    """The tab to open from the saved setting: a tab key, or an index; Gear is part of Inventory."""
     if isinstance(saved, int) and not isinstance(saved, bool):
         saved = _INDEXED_GROUPS[saved] if 0 <= saved < len(_INDEXED_GROUPS) else ""
     if saved == "gear":
-        saved = "metadata"
+        saved = "inventory"
     return saved if isinstance(saved, str) and saved in keys else ("roll" if "roll" in keys else keys[0])
 
 
@@ -101,8 +107,8 @@ def default_analysis_split(screen) -> list[int]:
 
 class RightPanel(QWidget):
     """Right sidebar panel: a flat tab switcher across Library / Roll / Frame / Metadata / Export /
-    Scan, in the order an edit moves through them. Analysis is pinned above Roll and Frame. Metadata
-    pins its Preview above its own sub-tabs, and Export pins its Export button below its own."""
+    Scan, in the order an edit moves through them, then Inventory. Analysis is pinned above Roll and
+    Frame. Metadata pins its Preview above its own sub-tabs, and Export pins its Export button below its own."""
 
     analysis_overlay_changed = pyqtSignal()
 
@@ -134,6 +140,10 @@ class RightPanel(QWidget):
         self.metadata_sidebar = MetadataSidebar(self.controller)
         self.gear_panel = GearLibraryPanel(current_config_fn=lambda: self.controller.state.config, repo=self.controller.session.repo)
         self.metadata_sidebar.attach_gear_panel(self.gear_panel)
+        self.inventory_sidebar = InventorySidebar(self.controller.session.repo, self.gear_panel)
+        self.inventory_sidebar.gear_library_saved.connect(self.metadata_sidebar._on_library_changed)
+        self.metadata_sidebar.gear_edit_requested.connect(self.edit_gear_item)
+        self.metadata_sidebar.gear_library_saved.connect(self.inventory_sidebar.fridge.refresh_gear)
 
         from negpy.desktop.view.sidebar.scan import ScanSidebar
         from negpy.desktop.view.sidebar.scan_output import ScanOutputPanel
@@ -147,6 +157,9 @@ class RightPanel(QWidget):
         library_page = make_section(
             self.controller.session.repo, tr("Library"), "library", self.library_tree, "mdi6.bookshelf", collapsible=False
         )
+        self.library_page = library_page
+        # Read once: the tab bar is built from it, so a change applies when the app starts again.
+        self.library_on_left = self.controller.session.repo.get_global_setting(LIBRARY_POSITION_KEY, "controls") == LIBRARY_LEFT
 
         # (key, label, content_widget)
         group_specs = [
@@ -156,7 +169,10 @@ class RightPanel(QWidget):
             ("metadata", tr("Metadata"), self.metadata_sidebar),
             ("export", tr("Export"), self.export_sidebar),
             ("scan", tr("Scan"), self.scan_page),
+            ("inventory", tr("Inventory"), self.inventory_sidebar),
         ]
+        if self.library_on_left:
+            group_specs = [spec for spec in group_specs if spec[0] != "library"]
 
         # Spills into a » menu when the panel is narrowed
         self.group_switcher = OverflowBar(height=58, min_item=PanelTab.min_width([spec[1] for spec in group_specs], stacked=True))
@@ -176,7 +192,7 @@ class RightPanel(QWidget):
             self.group_switcher.add_button(btn, tooltip)
 
             # These pages scroll inside, beside a pinned part; every other page scrolls whole.
-            page = content if key in ("library", "frame", "metadata", "export", "scan") else wrap_scroll(content)
+            page = content if key in ("library", "frame", "metadata", "export", "scan", "inventory") else wrap_scroll(content)
             self.group_stack.addWidget(page)
             self._group_buttons.append(btn)
             self._group_keys.append(key)
@@ -883,8 +899,20 @@ class RightPanel(QWidget):
             self._switch_tab(self._tab_keys.index(key))
 
     def show_gear_section_by_key(self, key: str) -> None:
-        self._switch_group(self._group_keys.index("metadata"))
-        self.metadata_sidebar.show_tab("presets" if key == "presets" else "gear")
+        if key == "presets":
+            self._switch_group(self._group_keys.index("metadata"))
+            self.metadata_sidebar.show_tab("presets")
+        else:
+            self.show_inventory_tab("gear")
+
+    def show_inventory_tab(self, key: str) -> None:
+        self._switch_group(self._group_keys.index("inventory"))
+        self.inventory_sidebar.show_tab(key)
+
+    def edit_gear_item(self, category: str, item_id: str) -> None:
+        """Open the Gear Bag on one item's form, from a picker that just added it."""
+        self.show_inventory_tab("gear")
+        self.gear_panel.items.edit_item(category, item_id)
 
     def _stacks(self) -> tuple:
         """Each tab stack with its switch and its tab names, outermost first."""
@@ -893,7 +921,7 @@ class RightPanel(QWidget):
             (self.stack, self._switch_tab, [btn.text() for btn in self._tab_buttons]),
             *(
                 (tabs.stack, tabs.switch, [btn.text() for btn in tabs.buttons])
-                for tabs in (self.metadata_sidebar.tabs, self.export_sidebar.tabs)
+                for tabs in (self.metadata_sidebar.tabs, self.export_sidebar.tabs, self.inventory_sidebar.tabs)
             ),
         )
 

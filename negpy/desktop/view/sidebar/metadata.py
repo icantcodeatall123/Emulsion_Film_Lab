@@ -108,6 +108,8 @@ class MetadataSidebar(BaseSidebar):
     """Panel for analog gear metadata written to exported files."""
 
     gear_library_saved = pyqtSignal()
+    # (category, item id): the Gear Bag form for this item, which lives on the Inventory tab.
+    gear_edit_requested = pyqtSignal(str, str)
 
     def _init_ui(self) -> None:
         conf = self.state.config.metadata
@@ -128,7 +130,7 @@ class MetadataSidebar(BaseSidebar):
         self._description_fields: tuple[str, ...] = conf.description_fields or DEFAULT_DESCRIPTION_FIELDS
 
         gear_body, gear = self._card_body()
-        gear.addWidget(hint_label(tr("Searches the gear that you declared as your own. Pick Other… for the full catalog.")))
+        gear.addWidget(hint_label(tr("Searches your Gear Bag. Pick Other… for the full catalog.")))
 
         self.camera_combo = SearchableGearCombo(placeholder=tr("Search cameras…"))
         self.camera_combo.setToolTip(tr("Click and type to search for the original film camera body."))
@@ -138,13 +140,21 @@ class MetadataSidebar(BaseSidebar):
         self.lens_combo.setToolTip(tr("Click and type to search for the lens used on the film camera."))
         gear.addLayout(field_row(tr("Lens"), self.lens_combo))
 
+        self.flash_combo = SearchableGearCombo(placeholder=tr("Search flashes…"))
+        self.flash_combo.setToolTip(tr("Click and type to search for the flash used for the picture."))
+        gear.addLayout(field_row(tr("Flash unit"), self.flash_combo))
+
+        self.filter_combo = SearchableGearCombo(placeholder=tr("Search filters…"))
+        self.filter_combo.setToolTip(tr("Click and type to search for the filter that was on the lens."))
+        gear.addLayout(field_row(tr("Filter"), self.filter_combo))
+
         self.film_stock_combo = SearchableGearCombo(placeholder=tr("Search film stocks…"))
         self.film_stock_combo.setToolTip(tr("Click and type to search for the film stock of the original capture."))
         gear.addLayout(field_row(tr("Film stock"), self.film_stock_combo))
 
         gear_actions_row = QHBoxLayout()
         gear_actions_row.setSpacing(THEME.space_sm)
-        self.gear_clear_btn = self._labeled_action("", tr("Clear"), tr("Empty camera, lens and film stock"))
+        self.gear_clear_btn = self._labeled_action("", tr("Clear"), tr("Empty every gear field of this card"))
         gear_actions_row.addWidget(self.gear_clear_btn)
         self.gear_infer_btn = self._labeled_action(
             "fa5s.magic",
@@ -271,6 +281,8 @@ class MetadataSidebar(BaseSidebar):
         self._gear_combo_category = {
             id(self.camera_combo): "cameras",
             id(self.lens_combo): "lenses",
+            id(self.flash_combo): "flashes",
+            id(self.filter_combo): "filters",
             id(self.film_stock_combo): "film_stocks",
             id(self.process_combo): "processes",
             id(self.scan_setup_combo): "scan_setups",
@@ -334,13 +346,13 @@ class MetadataSidebar(BaseSidebar):
             self.tab_headers[key] = header
             pages.append((key, title, _TAB_ICONS[key], tab_page(header, *sections)))
         self._gear_pages: dict[str, QVBoxLayout] = {}
-        for key, title in (("presets", tr("Presets")), ("gear", tr("My Gear"))):
+        for key, title in (("presets", tr("Presets")),):
             page = tab_page()
             self._gear_pages[key] = page.layout()
             pages.append((key, title, _TAB_ICONS[key], page))
         self._gear_panel = None
         repo = self.controller.session.repo
-        self.tabs = SubTabs(repo, "metadata_tab", pages, icon_only=("presets", "gear"))
+        self.tabs = SubTabs(repo, "metadata_tab", pages, icon_only=("presets",))
         self.tabs.current_changed.connect(self._on_tab_changed)
         # One line naming every card this frame has taken off the roll, the same answer
         # roll_override_summary gives on the Roll tab.
@@ -564,6 +576,8 @@ class MetadataSidebar(BaseSidebar):
         self.frame_sequence_btn.clicked.connect(self._open_sequence_dialog)
         self.camera_combo.selection_changed.connect(self._on_gear_changed)
         self.lens_combo.selection_changed.connect(self._on_gear_changed)
+        self.flash_combo.selection_changed.connect(self._on_gear_changed)
+        self.filter_combo.selection_changed.connect(self._on_gear_changed)
         self.film_stock_combo.selection_changed.connect(self._on_gear_changed)
 
         self.capture_date_edit.textChanged.connect(self._on_capture_date_changed)
@@ -628,6 +642,8 @@ class MetadataSidebar(BaseSidebar):
         combos = (
             (self.camera_combo, library.cameras, conf.camera_id or ""),
             (self.lens_combo, library.lenses, conf.lens_id or ""),
+            (self.flash_combo, library.flashes, conf.gear_flash_id or ""),
+            (self.filter_combo, library.filters, conf.gear_filter_id or ""),
             (self.film_stock_combo, library.film_stocks, conf.film_stock_id or ""),
             (self.process_combo, library.processes, conf.process_id or ""),
             (self.scan_setup_combo, library.scan_setups, conf.scanning_id or ""),
@@ -639,7 +655,10 @@ class MetadataSidebar(BaseSidebar):
     def _set_own_gear_items(self, combo: SearchableGearCombo, items, selected_id: str) -> None:
         """Personal gear only, plus the currently selected item even if it is a bundled
         catalog pick made before this filter existed. Other… is the escape hatch back to
-        the full catalog, so the default search never returns gear the user doesn't own."""
+        the full catalog, so the default search never returns gear the user doesn't own.
+        A link the library no longer holds shows as no pick, so the picker has nothing to clear when
+        the focus leaves it."""
+        selected_id = selected_id if any(item.id == selected_id for item in items) else ""
         entries, search_text = own_gear_entries(items, selected_id)
         combo.set_labeled_items(
             entries,
@@ -651,6 +670,8 @@ class MetadataSidebar(BaseSidebar):
         return {
             id(self.camera_combo): conf.camera_id,
             id(self.lens_combo): conf.lens_id,
+            id(self.flash_combo): conf.gear_flash_id,
+            id(self.filter_combo): conf.gear_filter_id,
             id(self.film_stock_combo): conf.film_stock_id,
             id(self.process_combo): conf.process_id,
             id(self.scan_setup_combo): conf.scanning_id,
@@ -746,6 +767,10 @@ class MetadataSidebar(BaseSidebar):
             film_manufacturer="",
             film_color_type="",
             film="",
+            gear_flash_id="",
+            gear_flash="",
+            gear_filter_id="",
+            gear_filter="",
         )
         self._apply_metadata_config(cleared)
 
@@ -802,6 +827,10 @@ class MetadataSidebar(BaseSidebar):
             combo, field = self.camera_combo, "camera_id"
         elif sender is self.lens_combo:
             combo, field = self.lens_combo, "lens_id"
+        elif sender is self.flash_combo:
+            combo, field = self.flash_combo, "flash_id"
+        elif sender is self.filter_combo:
+            combo, field = self.filter_combo, "filter_id"
         elif sender is self.film_stock_combo:
             combo, field = self.film_stock_combo, "film_stock_id"
         else:
@@ -835,7 +864,7 @@ class MetadataSidebar(BaseSidebar):
         """Re-read the binding: tooltips are built before saved overrides load, and again
         whenever the shortcut editor writes a new one."""
         for btn, key in zip(self.tabs.buttons, self.tabs.keys):
-            tab_action = {"presets": "tab_gear_presets", "gear": "tab_gear_items"}.get(key, "")
+            tab_action = {"presets": "tab_gear_presets"}.get(key, "")
             btn.setToolTip(tooltip_with_shortcut(btn.text(), tab_action) if tab_action else btn.text())
         self.frame_sequence_btn.setToolTip(tooltip_with_shortcut(_SEQUENCE_TOOLTIP, "assign_sequential_frame"))
         for attr, (text, action_id) in _CLEAR_TOOLTIPS.items():
@@ -985,6 +1014,8 @@ class MetadataSidebar(BaseSidebar):
             capture_date=capture_date,
             camera_id=self.camera_combo.selected_id(),
             lens_id=self.lens_combo.selected_id(),
+            gear_flash_id=self.flash_combo.selected_id(),
+            gear_filter_id=self.filter_combo.selected_id(),
             film_stock_id=self.film_stock_combo.selected_id(),
             format=fmt,
             format_other=self.format_other_edit.text().strip() if fmt == "Other" else "",
@@ -1110,6 +1141,8 @@ class MetadataSidebar(BaseSidebar):
             capture_date=parsed_date.xmp_text() if parsed_date else "",
             camera_id=self.camera_combo.selected_id(),
             lens_id=self.lens_combo.selected_id(),
+            gear_flash_id=self.flash_combo.selected_id(),
+            gear_filter_id=self.filter_combo.selected_id(),
             film_stock_id=self.film_stock_combo.selected_id(),
             format=fmt,
             format_other=self.format_other_edit.text().strip() if fmt == "Other" else "",
@@ -1168,10 +1201,9 @@ class MetadataSidebar(BaseSidebar):
             lbl.setFixedWidth(width)
 
     def attach_gear_panel(self, panel) -> None:
-        """My Gear and Presets as the last two tabs, and their library and preset signals."""
+        """Presets as the last tab, and the gear library and preset signals. The Gear Bag card is on the Inventory tab."""
         self._gear_panel = panel
-        for key, section_key in (("presets", "presets"), ("gear", "items")):
-            self._gear_pages[key].insertWidget(0, panel.sections[section_key])
+        self._gear_pages["presets"].insertWidget(0, panel.sections["presets"])
         panel.library_changed.connect(self._on_library_changed)
         panel.presets.apply_requested.connect(self._apply_preset)
         panel.edit_requested.connect(self._edit_gear_item)
@@ -1179,10 +1211,7 @@ class MetadataSidebar(BaseSidebar):
         panel.presets.set_apply_allowed(not self.state.config.metadata.protect_original_metadata)
 
     def _edit_gear_item(self, category: str, item_id: str) -> None:
-        if self._gear_panel is None:
-            return
-        self.tabs.show_tab("gear")
-        self._gear_panel.items.edit_item(category, item_id)
+        self.gear_edit_requested.emit(category, item_id)
 
     def block_signals(self, blocked: bool) -> None:
         gear = tuple(self._gear_panel.sections.values()) if self._gear_panel is not None else ()

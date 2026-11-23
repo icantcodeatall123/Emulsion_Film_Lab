@@ -47,7 +47,7 @@ MERGES_FILE = "merges.txt"
 # (published path, local filename)
 _ASSETS = ((f"onnx/{VISION_FILE}", VISION_FILE), (f"onnx/{TEXT_FILE}", TEXT_FILE), (MERGES_FILE, MERGES_FILE))
 
-_USER_AGENT = f"NegPy/{get_app_version()} (+https://github.com/marcinz606/NegPy)"
+_USER_AGENT = f"EmulsionFilmLab/{get_app_version()}"
 _CHUNK = 256 * 1024
 
 # preprocessor_config.json: shortest-edge resize to this, then a centre crop of the

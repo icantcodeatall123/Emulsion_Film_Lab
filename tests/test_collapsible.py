@@ -191,7 +191,7 @@ class TestScopeButtons:
 
     def test_the_scope_does_not_touch_the_title_or_its_modified_count(self) -> None:
         """title_label's "· count" is set_modified's own, unrelated fact (how far
-        from NegPy's defaults) -- the scope pair must never chain onto it."""
+        from Emulsion Film Lab's defaults) -- the scope pair must never chain onto it."""
         section = CollapsibleSection("Calibration")
         section.set_modified(2)
         section.set_scope_buttons(visible=True, scope="frame")

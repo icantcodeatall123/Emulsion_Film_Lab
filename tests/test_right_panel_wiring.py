@@ -56,7 +56,7 @@ def test_a_peek_refreshes_over_a_stale_interactive_print() -> None:
     panel._update_histograms.assert_called_once_with(metrics)
 
 
-GROUP_KEYS = ["roll", "frame", "metadata", "export", "scan"]
+GROUP_KEYS = ["roll", "frame", "metadata", "export", "scan", "inventory"]
 
 
 def _group_panel_stub(*, active_group: int = 0) -> MagicMock:
@@ -321,9 +321,9 @@ def test_roll_tab_apply_gives_the_roll_every_card_of_the_visible_sections():
     [
         ("export", "export"),
         (1, "frame"),
-        (3, "metadata"),
+        (3, "inventory"),
         (4, "export"),
-        ("gear", "metadata"),
+        ("gear", "inventory"),
         (99, "roll"),
         ("bogus", "roll"),
         (True, "roll"),

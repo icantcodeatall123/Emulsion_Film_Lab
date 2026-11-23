@@ -1,6 +1,6 @@
 ---
 name: update-translations
-description: Update NegPy's registered UI translations and localized panel guides after UI text changes, upstream merges or releases.
+description: Update Emulsion Film Lab's registered UI translations and localized panel guides after UI text changes, upstream merges or releases.
 ---
 
 # Update translations

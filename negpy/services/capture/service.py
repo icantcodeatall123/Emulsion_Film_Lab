@@ -1,7 +1,7 @@
 """Trichromatic R/G/B triplet capture orchestration.
 
 Sets the Scanlight to one narrowband channel, fires the camera, repeats for red,
-green, blue — then turns the light off. The three RAWs are handed to NegPy's
+green, blue — then turns the light off. The three RAWs are handed to Emulsion Film Lab's
 RGB-Scan mode, which aligns/merges/inverts them. A Blend capture lights the same
 three channels in turn inside one Bulb exposure, into one RAW. Hardware is injected,
 so the whole flow is unit-testable with fakes.
@@ -170,7 +170,7 @@ def capture_single(
 ) -> str:
     """One camera exposure with NO light control — for normal white-light scanning without the
     Scanlight (the operator's own high-CRI light stays on). One file, no R/G/B split; imported
-    into NegPy as an ordinary single RAW (no triplet merge)."""
+    into Emulsion Film Lab as an ordinary single RAW (no triplet merge)."""
     os.makedirs(output_folder, exist_ok=True)
     stem = os.path.join(output_folder, f"{roll_name}_Frame{frame_number:03d}")
     logger.info("capturing single (white-light) frame → %s", stem)

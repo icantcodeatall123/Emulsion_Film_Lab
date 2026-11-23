@@ -82,7 +82,7 @@ class LaunchRecipe:
     overwrite: bool = True
     quit_after_export: bool = False
     auto_crop: bool = False  # --render only: arm Auto Crop on a frame with no crop of its own
-    # Set by the window when this recipe came with the launch that started NegPy.
+    # Set by the window when this recipe came with the launch that started Emulsion Film Lab.
     started_app: bool = False
 
 

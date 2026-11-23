@@ -1,7 +1,7 @@
 """Behaviours every ScannerBackend must have, independent of transport.
 
 ScannerService and the Scan sidebar are written against these, not against SANE.
-A backend that lives outside NegPy (a direct-USB Coolscan driver, say) can import
+A backend that lives outside Emulsion Film Lab (a direct-USB Coolscan driver, say) can import
 this module, append its own entry to BACKENDS, and run the suite against itself.
 
 The harness contract is `_Factory`: given a scenario, hand back a backend and the

@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=NegPy
-Exec=NegPy %F
+Name=Emulsion Film Lab
+Exec=EmulsionFilmLab %F
 Icon=negpy
-StartupWMClass=NegPy
+StartupWMClass=Emulsion Film Lab
 Type=Application
 Categories=Graphics;Photography;
 Comment=Film Negative Editor

@@ -798,7 +798,7 @@ class ActionToolbar(QWidget):
         shortcuts_action.setToolTip(tr("Show the full keyboard shortcuts reference"))
         self._help_menu.addSeparator()
         self._update_action = self._help_menu.addAction(_icon("fa5s.sync-alt"), tr("Check for Updates…"), self._check_for_updates)
-        about_action = self._help_menu.addAction(_icon("fa5s.info-circle"), tr("About NegPy…"), self._show_about)
+        about_action = self._help_menu.addAction(_icon("fa5s.info-circle"), tr("About Emulsion Film Lab…"), self._show_about)
         about_action.setToolTip(tr("Version and project page"))
         self.btn_overflow.setMenu(overflow_menu)
 

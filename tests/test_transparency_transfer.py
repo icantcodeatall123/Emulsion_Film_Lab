@@ -103,7 +103,7 @@ class TestModeSelection(unittest.TestCase):
         self.assertIs(path(ProcessMode.BW), RenderPath.PRINT)
 
     def test_positive_source_is_slide_only(self):
-        """A file already positivized before NegPy saw it has nothing left to meter or
+        """A file already positivized before Emulsion Film Lab saw it has nothing left to meter or
         invert, and only Slide can carry that: a config built in any other mode drops
         the flag, so the negative path is never reached with it set."""
         for mode in (ProcessMode.C41, ProcessMode.BW):

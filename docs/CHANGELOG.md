@@ -100,7 +100,7 @@
 - New: **Tab header helpers** — Auto beside Pick Better on Exposure, Auto Crop and Square to Film on Geometry, Optical and IR Removal on Finish.
 - New: **Contact sheet** — Name order by default, and a Label text field for the roll label.
 - Change: **Cast Removal** is a per-frame Filtration control.
-- Change: **IR Removal** — NegPy is the only method, improved and much faster; the OpenICE method is removed.
+- Change: **IR Removal** — Emulsion Film Lab is the only method, improved and much faster; the OpenICE method is removed.
 - Fix: **Flat export** keeps the print stock's dye colors and the capture date. @thetalkingdrum @MbappeWU
 - Fix: **Edits** — each edit is its own undo step, Optics-pinned frames keep their flat-field profile, and Print Density Target acts only under Auto Density. @Warth2033 @MbappeWU
 - Fix: **Library and thumbnails** — collapsed folders are remembered, and thumbnails update on roll load. @kurtwindisch
@@ -146,7 +146,7 @@
 - Fix: **Flat Field and peeks** — the gain follows each frame's orientation, half frames take their own half, Auto Crop and Roll Analysis read the flat-fielded source, and an edit, frame change or rotation closes every peek. @thetalkingdrum
 - Fix: **GPU and CPU match** — border color, tiled paper white, warped-crop metering, Hue Trim on slides, split-toning masks, Chroma Denoise tiles and slide Shadow Reach on export; Dodge & Burn grays out on slides.
 - Fix: **Scanning** — Coolscan single-frame adapters, Output folder and file-pattern checks, a busy scanner on Meter Frame, typed Resolution without Enter, and film re-measured after a format change.
-- Fix: **File loading** — palette, MinIsWhite, CMYK, planar and two-sample gray TIFFs, LogLuv, CR3/RAF orientation, oversized TIFF and Nikon Scan thumbnails, and NegPy's own ICC profiles on reload.
+- Fix: **File loading** — palette, MinIsWhite, CMYK, planar and two-sample gray TIFFs, LogLuv, CR3/RAF orientation, oversized TIFF and Nikon Scan thumbnails, and Emulsion Film Lab's own ICC profiles on reload.
 - Fix: **Editing** — brush and mask sizes against the whole frame, off-frame mask points kept, crop resets as undo steps, Crop Offset clamped, and forked frames and renamed roll folders keep their edits.
 - Fix: **Library and canvas** — brush size kept from frame to frame, a sharp canvas after a screen change, roll counts show photos, dot-prefixed files are skipped, and Cast Removal holds on a mixed neutral set. @s6stkurz @jondestoppeleire @seanharding @perryd01
 - Fix: **Stability and speed** — quitting cancels running batches and exits cleanly, and library search, roll switching and GPU renders are faster.
@@ -229,7 +229,7 @@
 ## 0.59.0
 
 - New: **Per-frame registration in the Coolscan strip preview** — every frame tile gets its own offset slider on top of the roll-wide Offset and Drift, for a splice or a mis-fired advance; tiles gain a size slider, the detected boundary is outlined in the accent color, a measured strip finds its frames as the dialog opens, and a moved offset re-cuts the tile. Needs nkscan 0.11.0, which also fixes tile pitch and low-DPI scans on the LS-5000.
-- New: **TIFF (mono) scan format** — one 16-bit gray plane for single-record film, a third the size; NegPy reads its own mono scans back.
+- New: **TIFF (mono) scan format** — one 16-bit gray plane for single-record film, a third the size; Emulsion Film Lab reads its own mono scans back.
 - New: **Positive** — a Process toggle beside Normalize for a source that is already a finished positive: it decodes the file's own profile and skips the as-captured lift and highlight roll-off. @PabloRuizCuevas
 - New: **Per-frame half-frame splits** — a scan can use its own detected gutter or a hand-set one, applied to the current, selected or all frames; heal strokes, spots, lines and masks re-anchor across a split or crop change. @PabloRuizCuevas
 - New: **Peek Embedded Preview** — the camera's own JPEG of the capture, as an outside reference for the decode; every peek now badges the canvas, checks in the menu, and leaves with Esc. @seanharding
@@ -285,7 +285,7 @@
 
 ## 0.56.0
 
-- New: **One Export profile control** — color spaces and imported ICC profiles in a single combo, so the ICC can no longer silently override a live-looking color-space choice; Import ICC copies a profile into `~/NegPy/icc` with no restart, Same as Source names the space it resolves to, and Soft Proof with its warning moves beside the profile it describes.
+- New: **One Export profile control** — color spaces and imported ICC profiles in a single combo, so the ICC can no longer silently override a live-looking color-space choice; Import ICC copies a profile into `~/Emulsion Film Lab/icc` with no restart, Same as Source names the space it resolves to, and Soft Proof with its warning moves beside the profile it describes.
 - New: **TIFF, PNG and JPEG export options** — Bit Depth (8/16, for TIFF, PNG and JXL), TIFF Compression (Uncompressed/LZW/ZIP), PNG Compression (0-9) and JPEG Progressive; JPEG optimize is always on. RGB PNG now exports 16-bit by default.
 - Change: **Plustek backend updated to pyOpticfilm 1.3.** @jboneng
 - Fix: **Flatbed scanners switch to their transparency source before scanning** — a flatbed+TPU device ran every film scan in reflective mode with the lamp off, and probed its geometry against the flatbed area, so crops and requested DPI landed wrong. @dtrtuser
@@ -328,7 +328,7 @@
 
 - New: **Capture date and place** — a Metadata panel card for when and where a frame was shot, with a map picker; searchable as `shot:` and `place:`.
 - New: **Peek Negative** — view the negative as loaded, un-inverted and un-toned, to judge exposure or color cast before any edits; color-managed so the orange mask reads correctly, and the density histogram splits into R/G/B and luminance while peeking. @seanharding @thetalkingdrum
-- New: **NegPy gets a macOS menu bar** — Window (minimize, zoom, close, window list) and Help (tour, shortcuts, guide, update check, report an issue). @seanharding
+- New: **Emulsion Film Lab gets a macOS menu bar** — Window (minimize, zoom, close, window list) and Help (tour, shortcuts, guide, update check, report an issue). @seanharding
 - New: **Choose what sits on the toolbar** — drag to reorder the toolbar and the Favourites pickers, plus an Edit Toolbar… entry.
 - New: **Mask tint steps aside while you adjust it** — Burn, Feather and Grade sliders are no longer judged through the tint overlay; overlapping masks fade too. @Icodextrin
 - New: **Preview resolution is configurable** — `preview_render_size` under `[performance]` in `override.toml` sets the interactive preview's long edge, between the 1600 px default and a full HQ decode.
@@ -342,7 +342,7 @@
 - Fix: **Matrix/TRC ICC input profiles no longer double-apply their tone curve** — the bypass gate never fired, and the primaries transform is now built and applied correctly for D50-, D60- and D65-native profiles alike. @thetalkingdrum
 - Fix: **ETTR clipping no longer trusts a generic sensor white level** — camera-scan calibration used a camera's published ADC ceiling instead of its calibrated one, letting a saturated channel read as clean. @light-sntchr
 - Fix: **A stitch or an HDR merge survives a folder switch** — composite membership is now stored independently of the open-file list. @seanharding
-- Fix: **Metadata is carried into every export format** — JPEG XL and WebP previously dropped every field; punctuation NegPy writes now survives EXIF's 7-bit limit, and a JPEG XL source's own metadata is read correctly. @Icodextrin
+- Fix: **Metadata is carried into every export format** — JPEG XL and WebP previously dropped every field; punctuation Emulsion Film Lab writes now survives EXIF's 7-bit limit, and a JPEG XL source's own metadata is read correctly. @Icodextrin
 - Fix: **Linear Output's triplet merge is clamped before it can overshoot** — ringing from the alignment warp could push values past 1.0 uncaught in the float32 decode path.
 - Fix: **Linux app icon resolves correctly** — follows the AppImage icon-theme spec, and fixes the taskbar icon under Wayland compositors. @kinnajowa
 - Fix: **EXIF parsing no longer runs inside a `finally` block** — a malformed block silently returned empty metadata instead of surfacing the real error. @MohammedAlkindi
@@ -354,7 +354,7 @@
 - New: **Tilt and Swing** — perspective correction as the enlarger's easel movements; tilt straightens converging verticals, swing converging horizontals. Nothing before this moved a converging line.
 - New: **Unsplit diptych** — right-click a split half-frame scan in the filmstrip to get one plain frame back. Destructive and behind a confirm; both halves' edits, undo history and work prints go.
 - New: **Manual update check** — a button beside the version number runs the release check on demand, instead of once per launch behind an unbound shortcut.
-- New: **Nix flake** — build and run NegPy with Nix. @activexray
+- New: **Nix flake** — build and run Emulsion Film Lab with Nix. @activexray
 - Fix: **Auto Crop exports the crop you saw** — detection ran inside every render, so a preview and a full-resolution export could find different edges. The rect is now detected once and stored, the crop tool opens on it, and dragging it takes ownership. @seanharding
 - Fix: **A composite frame is never a diptych** — an RGB Scan triplet, a stitch or an HDR merge could render split down the middle and half width if its file had been worked on as two halves earlier. Turning Half Frame on and off also left an untouched frame stuck that way. @seanharding
 - Fix: **Only a scan you split comes back split** — a stale `#1`/`#2` settings row was enough to declare any whole scan a diptych, at half width with a dead controls panel. Existing pairs render whole again and keep their edits.
@@ -370,7 +370,7 @@
 - Fix: **A render that lands after you leave its frame is dropped** — a late render repainted the canvas with the wrong picture on CPU, blacked it out on GPU, and left the histogram, densitometer and UV grid describing the frame you had left. @seanharding
 - Fix: **RGB triplet mode no longer opens solid red** — an assembled triplet inherited the red exposure's saved normalization bounds, measured when green and blue held only sensor leak, so those two channels inverted to black. @seanharding
 - Fix: **File pickers open in a folder related to the work** — an empty row of the Edit RGB Triplet dialog, the flat-field reference picker and the three sensor calibration bands started at the root of the disk; they now start beside their siblings or at the last opened folder. @seanharding
-- Fix: **An unusable user directory is reported, not a Qt abort** — a path NegPy cannot create killed the process with "Must construct a QApplication before a QWidget". It now names the directory, the errno and what to change. A leading `~` in `NEGPY_USER_DIR` is expanded. @seanharding
+- Fix: **An unusable user directory is reported, not a Qt abort** — a path Emulsion Film Lab cannot create killed the process with "Must construct a QApplication before a QWidget". It now names the directory, the errno and what to change. A leading `~` in `NEGPY_USER_DIR` is expanded. @seanharding
 - Fix: **Cancel or X in the half-frame dialog reverts the toggle** — the switch stayed on after you dismissed the dialog. @emre155
 
 ## 0.51.0
@@ -389,7 +389,7 @@
 - Fix: **A damaged thumbnail no longer stops the app** — a truncated cache entry (a kill or a full disk during the write is enough) passed the header check, then broke on the UI thread on that frame and on every launch after. It is now decoded before it is served, so a bad entry is a miss that regenerates. @seanharding
 - Fix: **ICC color management is back on Flat and Print exports** — 16-bit TIFF/JXL exports shipped unmanaged on macOS arm64, silently, taking any custom Input/Output profile with them. @thetalkingdrum
 - Fix: **A crop handle can be grabbed wherever the cursor says it can** — the hover cursor hit-tests by distance, but the press had to land inside the image, so a handle on the frame edge looked live and would not move. With a print border on, no handle of a full-frame crop could be grabbed at all. @seanharding
-- Fix: **Camera scanning reads shutter labels that carry their unit** — a Nikon's own ladder was dropped, and NegPy no longer writes a shutter speed the body has not published. @light-sntchr
+- Fix: **Camera scanning reads shutter labels that carry their unit** — a Nikon's own ladder was dropped, and Emulsion Film Lab no longer writes a shutter speed the body has not published. @light-sntchr
 - Fix: **Resource paths on Windows** — generated install scripts carried backslash paths and resource lookups mixed separators. @MohammedAlkindi
 
 ## 0.50.0
@@ -398,7 +398,7 @@
 - New: **Transparencies render as captured** — Normalize now defaults to off, so a slide opens looking the way it does in Photoshop, Preview or Darktable, and a bracketed set stays a bracket: the camera's own color matrix is applied and the exposure window is fixed to the decoder's white level, with no metering at all. Print controls give way to a plain transfer curve — Density, Grade, Toe, Shoulder, plus Shadows and Highlights Density, the only mid-sparing tone controls on that path — which is exactly the identity at its defaults. Coming from Lightroom: Exposure is Print Density, Contrast is ISO-R Grade, and the other two are Shadows and Highlights, in darkroom sign, so negative Shadows Density opens the shadows. Normalize is unchanged and one click away: it meters a per-frame stretch, which is right on faded film but reads washed out on a slide exposed as intended. Saved edits keep whatever they were saved with. @seanharding
 - New: **Alternative Processes panel** — with a None / Lith / Cyanotype selector, B&W only and off by default. Lith over-exposes the paper and snatches the print part-way through infectious development: Exposure, Snatch Point and Abruptness. Its color has no slider — it comes from the paper, so Fomatone liths warm and colorful and Ilford Multigrade barely liths. A cyanotype prints on Exposure Scale, the negative density range the sensitiser prints, so a longer scale prints softer; Sensitiser (Classic or New) picks the Dmax and the color path, and bleach plus tannin gives the split blue-brown. Selenium and gold behave the way they do on real lith silver; on a cyanotype there is no silver at all, so the silver toners are skipped and greyed out.
 - New: **Transport Line tool** — one click traces a long transport scratch and repairs it. Such a scratch is far too faint at any single point to separate from grain, so the evidence is integrated along the line and the line's own slope is fitted rather than assumed. Only the stretches where the ridge persists are repaired, and Line Sensitivity trades reach against picking up the film either side, on lines already placed as well as new ones.
-- New: **Install an update from inside the app** — the Update Available notice now opens a window with the release notes, the download size and one button: NegPy fetches the build matching how this copy was installed, closes, installs over the old version and reopens on the new one. Where it cannot swap itself — a source checkout, a platform with no build — the button opens the releases page. @Aa0rR
+- New: **Install an update from inside the app** — the Update Available notice now opens a window with the release notes, the download size and one button: Emulsion Film Lab fetches the build matching how this copy was installed, closes, installs over the old version and reopens on the new one. Where it cannot swap itself — a source checkout, a platform with no build — the button opens the releases page. @Aa0rR
 - New: **Reflecta and Pacific Image scanners without SANE** — a native pieusb backend drives them directly, with autofocus, auto or manual exposure and per-phase progress. It ships on Windows too. @davide-b
 - New: **Composite badges on the film strip** — a stitch, a merged bracket, an RGB triplet and a half-frame split each carry a corner glyph and a tooltip naming the frame count, so the contact sheet says what a frame is built from without the right-click menu.
 - New: **Multi-core CPU rendering is now togglable** (canvas toolbar → **»**) — previously it was on for Linux and Windows but disabled on macOS due to stability issues. Now it's opt-in on macOS. @seanharding
@@ -411,8 +411,8 @@
 - Fix: **Heal and Scratch repairs keep the film around them** — healed specks came back as dark crescents and scratch strokes left wide dark bands. Every repair — IR, detected specks, painted strokes — now takes the same score-weighted fill on the linear source, so a dark defect is no longer vetoed by a gate meant for bright dust, and clean film under a generous brush comes back byte-identical.
 - Fix: **Linear Output no longer freezes the app, and reads a DNG's own calibration tags** — it looped on the GUI thread with no progress, no abort and no cursor, and runs on the export worker now, with a batch of failed sidecar writes no longer reported as a success. The 3-channel LinearRaw decode also divided by the container's bit depth and ignored BlackLevel, WhiteLevel and LinearizationTable, so a DNG whose real white point sits well below the container max exported about 20x too dark. @thetalkingdrum
 - Fix: **Export follows the panel and the whole frame** — batch export took sizing, quality and the filename pattern from whatever export block each frame carried when it was last saved, so a frame saved while the panel was on Pixels/2000 exported at 2000 px however the panel was set, and the two "all visible" scopes collapse into one. Exporting the current file built a bare asset entry, so a narrowband triplet exported as its primary exposure alone instead of the merged RGB. @thetalkingdrum
-- Fix: **DNG 1.7 JPEG-XL linear RAW files import** — DxO PhotoLab, PureRAW and Lightroom Enhance write files libraw's published wheels cannot unpack, which crashed the import. NegPy now decodes the LinearRaw SubIFD itself, and steps aside if a future rawpy build can do it natively. @cymbal221
-- Fix: **A Nikon High Efficiency NEF says why it cannot be opened** — HE and HE* files keep the `.NEF` extension and parse cleanly, then failed at the pixels as "Unsupported file format or not RAW file", which reads as a corrupt file. NegPy now names the format and suggests re-shooting in Lossless Compressed or converting to DNG; decoding them is not possible without the licensed codec. @seanharding
+- Fix: **DNG 1.7 JPEG-XL linear RAW files import** — DxO PhotoLab, PureRAW and Lightroom Enhance write files libraw's published wheels cannot unpack, which crashed the import. Emulsion Film Lab now decodes the LinearRaw SubIFD itself, and steps aside if a future rawpy build can do it natively. @cymbal221
+- Fix: **A Nikon High Efficiency NEF says why it cannot be opened** — HE and HE* files keep the `.NEF` extension and parse cleanly, then failed at the pixels as "Unsupported file format or not RAW file", which reads as a corrupt file. Emulsion Film Lab now names the format and suggests re-shooting in Lossless Compressed or converting to DNG; decoding them is not possible without the licensed codec. @seanharding
 - Fix: **Counts read as English** — fifteen messages used the "(s)" shortcut, from the session-restore prompt to batch export and scan progress, so a single item read as unfinished. They now say "1 file" or "3 files", with the verb agreeing. @seanharding
 - Fix: **The import popup stays quiet while Hot Folder polls** — each new frame started its own hashing and thumbnail batch, so a tethered session got a popup over the canvas on every shutter release. Quick imports report in the status line instead; abortable batches still show it. @MarinChen99097
 - Fix: **Interface gaps closed** — a long status message wraps instead of running off the canvas, and the session toolbar measures its own contents, so buttons no longer go into the overflow menu sooner than the width requires; macOS dialog buttons stop underlining a letter that does nothing, Alt+letter unchanged on Windows and Linux (@seanharding). Slider keyboard shortcuts post their value to the HUD, and Show Slider Values pins every box open. Calibration and Flat Field join the modified-count sync, so their headers count, their reset buttons appear and their tabs light. Deleting a work print, roll or flat-field profile asks first, a blank rename is ignored, and the Scan panel gets the combo wheel guard it never had; scrolling over one changed scanner settings.
@@ -441,7 +441,7 @@
 - New: **Hue Trim** — a ±30° rotation of the print's colors about the neutral axis, for a narrowband-ish or odd-phosphor light that rotates hues instead of casting them, where white balance has no grey to correct. Sticky across frames, since the light is a rig property.
 - New: **Scanner formats as Linear Output sources** — Coolscan NEF, Flextight FFF (including LogLuv-encoded), Noritsu RAW and generic TIFF, the last with an Input gamma selector for files whose encoding is tagged wrong. @thetalkingdrum
 - New: **Composites and correction toggles in Linear Output** — RGB-scan triplets merge into one TIFF and stitch composites assemble per part; optional WB, flat-field and sensor-correction checkboxes bake those into camera RAW exports, all off by default. @thetalkingdrum
-- New: **IR dust removal in Linear Output** — bakes the frame's IR correction (NegPy or OpenICE) into the written file; shown only when the source carries an IR channel. @thetalkingdrum
+- New: **IR dust removal in Linear Output** — bakes the frame's IR correction (Emulsion Film Lab or OpenICE) into the written file; shown only when the source carries an IR channel. @thetalkingdrum
 - New: **Half-frame rectangle editor** — turning on Half Frame opens an editor on the current scan: a crop box, a draggable split line and a Cut thickness slider for the black separator band. The setting is saved and reused for every half-frame split; Adjust Half Frame reopens it. @diegotonetti99
 - Fix: **Linear Output batch export uses each file's own settings** — the current frame's RGB-scan, stitch, flat-field and process config was applied to every file; the XMP also gains dc:title so Bridge shows the description, and drops the RAW-WB gains when WB is baked in. @thetalkingdrum
 - Fix: **OpenICE repairs keep the film's grain** — solid dust leaves nothing to rebuild from, so the patch came back glassy against the film around it; ICE's own dither is back, drawn from pixel coordinates so a banded pass matches a whole-frame one.
@@ -555,7 +555,7 @@
 - Change: **Copy/paste and Apply-to-roll are now per-setting** — instead of a handful of broad section checkboxes, pasting settings and **Apply settings…** open a picker that lists exactly the settings you changed on the source frame, grouped in collapsible sections (Tone, Color, Lab, Toning, Finish, Crop, Process, Retouch, Metadata, Export) with each value shown. Tick only what you want, hit Apply. Paste now pops the same picker (Ctrl+V) rather than replacing everything at once; per-frame things like dust spots, heal strokes and crop bounds are never overwritten.
 - New: **Contact sheet labels and colors** — per-frame labels plus background/label color, saved as templates. @jboneng
 - Change: **Bottom toolbar streamlined** — zoom slider removed, GPU/CPU toggle moved to the overflow menu, tooltips on every item; Before/After and Peak Flat are now mutually exclusive and survive rotate/flip. @linkmodo
-- Change: **pieusb scans use NegPy's IR dust removal** — RGBI scan routed through NegPy's own dust removal instead of the scanner's. @hullrich
+- Change: **pieusb scans use Emulsion Film Lab's IR dust removal** — RGBI scan routed through Emulsion Film Lab's own dust removal instead of the scanner's. @hullrich
 - Fix/Change: **Linear RAW now controls TIFF decoding** — TIFFs are no longer always degamma'd to linear when the sRGB tag is wrong.
 - Fix: **RGB preset scans expose correctly** — framing light dimmed 3 stops, preset exposure asserted when the scan window opens, Scan gated until the writes land. @light-sntchr
 - Fix: **Correct color profiles on every export format** — greyscale JPEG/WebP now tagged, ACES/XYZ fall back to the tagged working space, contact-sheet JPEGs embed sRGB. @linkmodo
@@ -625,12 +625,12 @@
 
 ## 0.37.1
 
-- Fix: **export no longer crashes on non-ASCII film metadata** — a film format like `4x5` (with a `×`) or other non-Latin characters NegPy writes into the EXIF no longer aborts a JPG, TIFF or PNG export; they're safely substituted. @RP2
+- Fix: **export no longer crashes on non-ASCII film metadata** — a film format like `4x5` (with a `×`) or other non-Latin characters Emulsion Film Lab writes into the EXIF no longer aborts a JPG, TIFF or PNG export; they're safely substituted. @RP2
 - Fix: **spot densitometer no longer crashes on file switch** — hovering the image to read densities while switching frames could abort the app; the readout now goes quiet during the transition instead. @linkmodo
 
 ## 0.37.0
 
-- New: **Crosstalk matrix editor** — a Manage button beside the Process → Crosstalk dropdown opens an editor: browse the bundled matrices (read-only), make an editable copy, adjust the channel-mixing terms with live preview, and save your own profiles as `.toml` files in the NegPy/crosstalk folder.
+- New: **Crosstalk matrix editor** — a Manage button beside the Process → Crosstalk dropdown opens an editor: browse the bundled matrices (read-only), make an editable copy, adjust the channel-mixing terms with live preview, and save your own profiles as `.toml` files in the Emulsion Film Lab/crosstalk folder.
 - New: **Editable Dodge & Burn masks** — the panel lists every mask you've drawn; pick one to select it, then reshape it right on the canvas (drag a point to move it, click an edge to add a point, right-click a point to remove it) and tune its sliders — no need to redraw from scratch.
 - New: **Straighten tool** — draw a reference line on the image (ruler button under Geometry → Alignment, key `L`) and the frame rotates to match: lines near horizontal level the horizon, lines near vertical plumb an edge. Composes with Fine Rotation and the crop rotation handles. @linkmodo
 - New: **Iron Blue, Copper and Vanadium Green toners** on the Toning page (B&W only) — navy shadows, pink-to-brick red with weakened blacks, and green mids over black shadows.
@@ -653,7 +653,7 @@
 - Fix: presets no longer embed the source frame's heal strokes, and Apply settings no longer overwrites other frames' heals.
 - Fix: **numpad keys bind separately** — the shortcut editor no longer collapses `Num+9` onto plain `9`, so numpad and number-row keys can hold different shortcuts. @jboneng
 - Fix: **no more 'surround' warning on load** — edits saved before the old surround control was removed no longer log an unknown-key warning every time you open a file. @linkmodo
-- Fix: **edits survive EXIF changes** — editing a file's EXIF metadata (e.g. tags) changes its content hash, which previously orphaned its saved edits; NegPy now falls back to matching by file path and re-homes the edits under the new hash. @RP2
+- Fix: **edits survive EXIF changes** — editing a file's EXIF metadata (e.g. tags) changes its content hash, which previously orphaned its saved edits; Emulsion Film Lab now falls back to matching by file path and re-homes the edits under the new hash. @RP2
 - Fix: **B&W renders match between CPU and GPU** — black-and-white previews and exports no longer come out darker or subtly tinted on the CPU path, and the Analysis histogram is smooth instead of combed.
 - Fix: **batch export honours the current destination** — exporting saved or selected frames now writes them to the destination you've set for the session (e.g. same-as-source) instead of the stale path each frame was last saved with. @RP2
 
@@ -695,7 +695,7 @@
 - Fix: **locked/disabled controls now are greyed-out** — sliders, buttons and fields under an active lock (e.g. Analysis Buffer under Roll Average, Flat-Field k1 with no reference profile) now show a grey disabled state instead of looking identical to normal ones.
 - Fix: **Next/Prev buttons now follow the sorted/filtered order** shown in the filmstrip instead of raw load order — fixes them greying out mid-roll or staying stuck (but unresponsive) at the end of a roll not loaded alphabetically.
 - Fix: **large (tiled) exports no longer drift from the preview** when Separation is on or a freehand analysis region is drawn — the tiled export path was metering exposure off the raw image instead of the same unmixed, region-restricted one the preview uses.
-- New: **Protect original metadata** toggle in the Metadata tab — exports keep the source file's EXIF/XMP untouched instead of NegPy rewriting it. @jboneng
+- New: **Protect original metadata** toggle in the Metadata tab — exports keep the source file's EXIF/XMP untouched instead of Emulsion Film Lab rewriting it. @jboneng
 - Perf: **CPU rendering is now multithreaded**, ~3.5x faster on a full-res render. @linkmodo
 - Fix: HQ preview toggle no longer shows a stale render; zoom % now reflects true pixel zoom (with Fit/1:1 buttons); tooltip shortcut chips and the Crosstalk tooltip no longer overflow; Batch Analysis warning now leads with the crop count. @linkmodo
 
@@ -721,7 +721,7 @@
 - Change: **Lock Bounds** is now a labeled button beside Linear RAW in the Process panel, instead of a small icon squeezed next to the process dropdown that many likely missed.
 - New: **Expanded tutorial** — the walkthrough now explains the physics behind the pipeline (log density, the H&D print, orange-mask metering) and why a tight crop or the Analysis Buffer matters for clean black/white points. New steps for the Analysis Buffer, Crosstalk dye unmixing, roll consistency, Cast Removal and the Finish panel.
 - Fix: the **GPU histogram** was binning scene-linear values since the scene-linear pipeline rework (0.30.0), reading darker than the CPU one — both now bin the display-encoded image.
-- Fix: the bundled **RGBScan input ICC profile** used an sRGB TRC instead of the gamma 2.2 curve NegPy's pipeline expects at that stage, lifting the toe and giving a washed-out look — rebuilt to match, same color transform. @thetalkingdrum
+- Fix: the bundled **RGBScan input ICC profile** used an sRGB TRC instead of the gamma 2.2 curve Emulsion Film Lab's pipeline expects at that stage, lifting the toe and giving a washed-out look — rebuilt to match, same color transform. @thetalkingdrum
 - Fix: a **roll's Batch Analysis baseline no longer leaks onto other rolls** — the roll-wide bounds and color balance were being remembered globally and quietly applied to every freshly opened file, so a different film stock (e.g. mask-less Phoenix II) came up with a heavy cast until you hit Reset. The baseline now stays with the roll it was measured on; open a new roll and it meters per frame again.
 
 ## 0.32.1
@@ -816,7 +816,7 @@
 ## 0.28.0
 
 - **Dodge & Burn (new)** — local lighten/darken with freehand **polygon masks**, darkroom-style. Click to drop vertices, double-click (or snap-to-start) to close, and click inside a mask to reselect it; each mask carries its own EV strength and feather radius. Masks are stored in raw-image space and re-projected through the geometry transform, so they survive rotation, flip and crop. The stage runs on the **GPU with bit-for-bit CPU parity**, with a **Show Masks** toggle in the new Local sidebar section. (#274, #275) @reederphill
-- **Session restore** — NegPy now remembers the files you had open and offers to reopen them on the next launch. Moved or deleted files drop out automatically and your per-file edits come back. (#276)
+- **Session restore** — Emulsion Film Lab now remembers the files you had open and offers to reopen them on the next launch. Moved or deleted files drop out automatically and your per-file edits come back. (#276)
 - **Rule-of-thirds grid while straightening** — a 3×3 alignment grid appears on the canvas while you drag the Fine Rotation slider, giving horizontal/vertical references to level horizons and buildings; it fades shortly after you release. (#258, #271)
 - **Cross-platform monitor profile detection** — the preview's display-profile auto-detection now works beyond Windows: **colord** on Linux (Wayland + X11), **ColorSync** on macOS, and PIL on Windows. macOS falls back to **Display P3** (not sRGB) when the OS reports no profile, matching modern Mac panels. When no profile can be detected (e.g. wlroots compositors like Hyprland/Sway, which don't register a display with colord), the **Display** selector in Export turns red, prompting you to pick your monitor's color space manually. (#277)
 - Fix: **all export presets are visible again** — the Presets list no longer clips its last entry on short screens; the nested scroll area that collapsed and swallowed wheel scrolling has been removed. (#270, #273)
@@ -868,7 +868,7 @@
 - **Contrast Lift** (new, off by default) — a gentle contrast lift about paper white based on preferred tone reproduction (Bartleson-Breneman): prints viewed in a normal room want slightly more midtone contrast than a 1:1 reproduction, so this darkens midtones a touch and adds snap.
 - **Flare** (new, off by default) — a darkroom-style veiling-glare floor that gently lifts the deepest blacks and softens the toe for a more film-like look, while leaving paper white fixed.
 - **Autocrop rework**: more robust film-edge detection, with a new **Autocrop Mode** selector in the Geometry sidebar — *Image only* crops to the exposed image area (default), *Film edge* crops to the full film extent, keeping the rebate/sprockets. Detection should be more reliable across stocks and border types.
-- **Custom crosstalk matrices**: the Lab **Crosstalk** control (renamed from *Separation*) now has a profile dropdown. Drop your own `.toml` calibration matrices in the `NegPy/crosstalk` folder (a starter set is seeded on first run) and pick them per film stock or scanner; the built-in matrix stays available as *Default*. See `docs/CROSSTALK.md` for the format and how to contribute matrices to the bundled gallery.
+- **Custom crosstalk matrices**: the Lab **Crosstalk** control (renamed from *Separation*) now has a profile dropdown. Drop your own `.toml` calibration matrices in the `Emulsion Film Lab/crosstalk` folder (a starter set is seeded on first run) and pick them per film stock or scanner; the built-in matrix stays available as *Default*. See `docs/CROSSTALK.md` for the format and how to contribute matrices to the bundled gallery.
 - Fix: **ICC color management now apply correctly on export** — The on-screen preview is now color-managed through a working-space → sRGB display LUT, so what you see matches the exported file.
 - **ICC moved into Export panel**: a dedicated **ICC** section holds explicit **Input** and **Output** selectors. The Output selector lists target color spaces and custom ICC profiles (bundled profiles that duplicate a color-space entry are hidden). The Output selection drives both the preview and the exported file (WYSIWYG — no separate apply toggle): the preview shows the output space directly, matching the file as seen in a non-color-managed viewer, and the export converts to and embeds the same profile. Input ICC corrects the source. The standalone ICC section in the right Controls panel has been removed.
 - **Hideable side panels**: the left Session panel and right Controls panel can now be collapsed for a focused, canvas-only view. New toggle buttons sit at the outer edges of the bottom toolbar (and `Ctrl+[` / `Ctrl+]` shortcuts) — the button reflects each panel's current state and hidden/shown state is remembered across restarts.
@@ -924,7 +924,7 @@
 
 - **Tool-aware cursor**: mouse pointer changes shape to reflect the active tool — pointing hand for WB Pick, crosshair for Manual Crop, open/closed hand for Move Crop, hidden cursor (brush circle) for Heal.
 - Added **IR Dust Removal**: uses the infrared channel from IR-capable scanners (Nikon Coolscan, Epson flatbeds with SilverFast iSRD, VueScan 4-channel output) to detect and inpaint dust and scratches with near-zero false positives. Toggle and threshold slider in the Retouch panel — controls are disabled automatically when no IR channel is present in the loaded file.
-- IR channel is read from: 4-channel TIFFs with ExtraSamples (VueScan, NegPy's own scanner output), multi-page TIFFs with a grayscale IR page (SilverFast iSRD), and `_IR.tif` sidecar files.
+- IR channel is read from: 4-channel TIFFs with ExtraSamples (VueScan, Emulsion Film Lab's own scanner output), multi-page TIFFs with a grayscale IR page (SilverFast iSRD), and `_IR.tif` sidecar files.
 - **Tooltips**: added detailed tooltips to every sidebar control — sliders, buttons, dropdowns, and checkboxes. Controls with keyboard shortcuts show dynamic shortcut chips that update when bindings are customised.
 - **Optimizations**: optimizations to preview loading speed. @reederphill
 
@@ -1031,7 +1031,7 @@
 
 ## 0.14.1
 
-- Added **`override.toml`**: a config file in `Documents/NegPy/` (created on first run) for forcing GPU backend, Qt rendering, texture size cap, and more — without touching the app. See [Troubleshooting](../README.md#-troubleshooting) for details.
+- Added **`override.toml`**: a config file in `Documents/Emulsion Film Lab/` (created on first run) for forcing GPU backend, Qt rendering, texture size cap, and more — without touching the app. See [Troubleshooting](../README.md#-troubleshooting) for details.
 - Fix: **D-Range Clip** slider now uses a logarithmic scale for much finer control at low values.
 - Fix: **Autocrop Offset** maximum raised to 100, allowing larger offsets on wide-border scans.
 - Fix: 16-bit color TIFF exports now use a proper 16-bit ICC color transform.
@@ -1122,7 +1122,7 @@
 - Packaged some additional requirements in Linux appimage for easier (I hope) running on debian-derived distros.
 - **Fixed(?) UI rendering issues on Windows**
 
-NOTE: due to some backend changes in storing the edits you might get weird colors on your previously edited photos. Reset should get rid of that. Nuclear option is deleting `edits.db` and `settings.db` from NegPy folder in your Documents.
+NOTE: due to some backend changes in storing the edits you might get weird colors on your previously edited photos. Reset should get rid of that. Nuclear option is deleting `edits.db` and `settings.db` from Emulsion Film Lab folder in your Documents.
 
 
 ## 0.9.16

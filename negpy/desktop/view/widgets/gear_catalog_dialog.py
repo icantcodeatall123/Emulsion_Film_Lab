@@ -86,7 +86,7 @@ def resolve_other_gear_pick(parent, category: str, library: GearLibrary, *, repo
     """The Other… row's flow, shared by every gear combo that defaults to personal gear:
     search the shipped catalog for this category, clone a pick into a personal item, or
     start a blank custom one. Returns the item to add to the library and whether it is
-    blank, or None if cancelled. The caller saves it and opens a blank one in My Gear."""
+    blank, or None if cancelled. The caller saves it and opens a blank one in Gear Bag."""
     items = getattr(library, category)
     catalog = [item for item in items if item.is_bundled]
     if not catalog:

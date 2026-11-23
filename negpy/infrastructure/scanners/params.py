@@ -56,7 +56,7 @@ class ScanParams:
     # requested and the device has no frame option, the scan fails rather than reading
     # whatever frame is under the sensor.
     frame: int | None = None
-    # Hardware auto-exposure (SANE `ae`), distinct from NegPy's rendering auto-exposure. An
+    # Hardware auto-exposure (SANE `ae`), distinct from Emulsion Film Lab's rendering auto-exposure. An
     # explicit request fails if the option is unavailable.
     auto_exposure: bool = False
     # Hardware scan exposure time in microseconds (SANE `scan-exposure-time`). None lets the

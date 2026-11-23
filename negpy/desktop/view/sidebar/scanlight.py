@@ -2,7 +2,7 @@
 
 Live R/G/B light sliders + per-channel shutter, one-button triplet capture,
 film-stock presets, and a live-view preview for framing/focus. Captured
-exposures land in the hot folder and are handed to NegPy's RGB-Scan mode, which
+exposures land in the hot folder and are handed to Emulsion Film Lab's RGB-Scan mode, which
 aligns + merges + inverts them.
 """
 
@@ -370,7 +370,7 @@ class ScanlightSidebar(QWidget):
         )
         cam.addWidget(self._setup_hint)
         self._setup_hint.setVisible(not self._gphoto_available())
-        self._conn_hint = hint_label(tr("Connect the camera by USB, in PC Remote mode. NegPy finds it by itself."))
+        self._conn_hint = hint_label(tr("Connect the camera by USB, in PC Remote mode. Emulsion Film Lab finds it by itself."))
         cam.addWidget(self._conn_hint)
         status_row = QHBoxLayout()
         status_row.setSpacing(THEME.space_lg)
@@ -2243,13 +2243,13 @@ class ScanlightSidebar(QWidget):
         frame = paths[0].split("_Frame")[-1][:3] if paths else ""
         if self._strip_running:  # the strip goes on: Scan stays Stop until the strip ends
             self.lv_window.flash_captured(frame)
-            self._set_status(tr("Captured frame {frame}. Inverting in NegPy…", frame=frame))
+            self._set_status(tr("Captured frame {frame}. Inverting in Emulsion Film Lab…", frame=frame))
             return
         self.set_scanning(False)
         self.lv_window.flash_captured(frame)
         whole = not shot or shot[:3] == ("R", "G", "B")
         self._set_status(
-            tr("Captured frame {frame}. Inverting in NegPy…", frame=frame)
+            tr("Captured frame {frame}. Inverting in Emulsion Film Lab…", frame=frame)
             if whole
             else tr("Captured the {channels} exposure of frame {frame}", channels=" + ".join(shot), frame=frame)
         )
@@ -2423,13 +2423,13 @@ class ScanlightSidebar(QWidget):
                 tr(
                     "Another program is using the camera. On macOS a background app that watches for cameras, "
                     "a cloud sync client for example, holds it through the system camera daemon. Quit that app or "
-                    "unplug the cable. NegPy reconnects by itself."
+                    "unplug the cable. Emulsion Film Lab reconnects by itself."
                 )
             )
             set_hint_kind(self._conn_hint, "warning")
             self._conn_hint.setVisible(True)
             return
-        self._conn_hint.setText(tr("Connect the camera by USB, in PC Remote mode. NegPy finds it by itself."))
+        self._conn_hint.setText(tr("Connect the camera by USB, in PC Remote mode. Emulsion Film Lab finds it by itself."))
         set_hint_kind(self._conn_hint, "muted")
         short = tr("Camera (USB)") if ok else tr("Camera")
         if ok:
@@ -2509,7 +2509,9 @@ class ScanlightSidebar(QWidget):
             wrap_tooltip(
                 tr("This camera has no live view, which calibration needs to aim at the film base")
                 if not self._camera_has_preview and self._camera_verified
-                else tr("NegPy meters the clear base and solves the LED levels and the shutter for this stock, then saves the preset")
+                else tr(
+                    "Emulsion Film Lab meters the clear base and solves the LED levels and the shutter for this stock, then saves the preset"
+                )
             )
         )
         self.lv_window.scan_btn.setEnabled(can_scan)

@@ -458,7 +458,7 @@ class TestResolveTransparencySource:
 
 
 class TestResolveFilmType:
-    """`_resolve_film_type`: which SANE `film_type` value matches NegPy's own
+    """`_resolve_film_type`: which SANE `film_type` value matches Emulsion Film Lab's own
     negative/positive concept (film_reads_positive), for devices that separate the two."""
 
     def test_negative_stock_matches_negative_film(self) -> None:

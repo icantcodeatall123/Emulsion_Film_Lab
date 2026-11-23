@@ -411,7 +411,7 @@ def test_run_scan_holds_a_power_assertion_for_the_whole_scan(monkeypatch: pytest
 
     worker.run_scan(_scan_request())
 
-    assert events == ["acquire:NegPy film scan", "scan", "release"]
+    assert events == ["acquire:Emulsion Film Lab film scan", "scan", "release"]
 
 
 def test_run_scan_releases_the_power_assertion_after_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -422,7 +422,7 @@ def test_run_scan_releases_the_power_assertion_after_an_error(monkeypatch: pytes
 
     worker.run_scan(_scan_request())
 
-    assert events == ["acquire:NegPy film scan", "scan", "release"]
+    assert events == ["acquire:Emulsion Film Lab film scan", "scan", "release"]
 
 
 def test_run_batch_holds_a_power_assertion_for_the_whole_batch(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -433,7 +433,7 @@ def test_run_batch_holds_a_power_assertion_for_the_whole_batch(monkeypatch: pyte
 
     worker.run_batch(_batch_request((2, 3)))
 
-    assert events == ["acquire:NegPy film scan batch", "scan", "scan", "release"]
+    assert events == ["acquire:Emulsion Film Lab film scan batch", "scan", "scan", "release"]
 
 
 def test_run_batch_scans_each_frame_and_reports_paths() -> None:

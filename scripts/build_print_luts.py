@@ -1,4 +1,4 @@
-"""Bake NegPy's print-stock LUTs into negpy/features/exposure/print_luts/<key>.npz.
+"""Bake Emulsion Film Lab's print-stock LUTs into negpy/features/exposure/print_luts/<key>.npz.
 
 Dev tool, not shipped. A LUT maps the three dye densities above base (C, M, Y = the print kernel's
 R, G, B density) to the print's color in linear Adobe RGB, media-relative. Every LUT keeps the curve's
@@ -10,7 +10,7 @@ Sources:
                amounts, T(λ) = 10^-(Σ amount·dye(λ)), CIE 1931 2° under D50 (paper) or the Kinoton
                75P xenon projector (print film), Bradford to D65. The END weights make density 1.0
                a visual neutral; one shaper on all three dyes holds the gray axis luminance.
-    icc look   an RGB look profile applied to Digital's print as NegPy applies an Input ICC, baked
+    icc look   an RGB look profile applied to Digital's print as Emulsion Film Lab applies an Input ICC, baked
                so that the kernel with its default black point compensation reproduces it.
     frontier   an RGB printer profile of a minilab that exposes each layer with its own laser, such as
                Fujifilm's Frontier-PD profiles. Each device channel drives one dye, so the profile's
@@ -237,7 +237,7 @@ def header(icc):
 
 
 def profile_on_adobe(rgb, icc):
-    """An RGB profile applied to linear Adobe RGB as NegPy applies an Input ICC: a matrix/TRC profile by
+    """An RGB profile applied to linear Adobe RGB as Emulsion Film Lab applies an Input ICC: a matrix/TRC profile by
     its primaries in linear light, any other through lcms at 16 bit, relative colorimetric with BPC."""
     enc = np.clip(rgb, 0, 1) ** (1 / GAMMA)
     src_to_xyz = extract_primaries_matrix(icc) if is_matrix_trc_profile(icc) else None
@@ -559,7 +559,7 @@ def flat_report(key, table, e_max, m):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Bake NegPy print-stock LUTs.")
+    ap = argparse.ArgumentParser(description="Bake Emulsion Film Lab print-stock LUTs.")
     ap.add_argument("--key", nargs="+", default=list(SHIPPED), help="LUT keys to build (default: every shipped one)")
     ap.add_argument("--icc", type=pathlib.Path, help="an RGB profile to bake")
     ap.add_argument("--as", dest="as_key", help="the LUT key for --icc")

@@ -37,7 +37,7 @@ def qapp():
 @pytest.fixture(autouse=True)
 def _own_camera_files(monkeypatch, tmp_path):
     """The camera driver publishes its live frame and settings into the system temp folder, where a
-    running NegPy session reads them; a test writes its own copies instead."""
+    running Emulsion Film Lab session reads them; a test writes its own copies instead."""
     import negpy.desktop.view.sidebar.scanlight as scanlight
     import negpy.infrastructure.capture.gphoto as gphoto
 

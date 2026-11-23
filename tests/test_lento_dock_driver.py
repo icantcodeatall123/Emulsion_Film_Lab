@@ -269,7 +269,7 @@ def test_the_s_button_calls_the_scan_handler(sim):
     with LentoDock(serial_obj=sim) as dock:
         dock.on_scan_button = lambda: pressed.append(1)
         dock.advance_frame()
-        assert pressed == []  # NegPy's own commands are never a press
+        assert pressed == []  # Emulsion Film Lab's own commands are never a press
         sim.press_scan(hold_s=0.5)
         for _ in range(30):
             if pressed:
@@ -422,7 +422,7 @@ def test_a_tap_of_s_read_through_btn_works_as_scan(sim):
     pressed = []
     with LentoDock(serial_obj=sim) as dock:
         dock.on_scan_button = lambda: pressed.append(1)
-        dock.set_color(200, 110, 40)  # NegPy holds the dock: the buttons are read
+        dock.set_color(200, 110, 40)  # Emulsion Film Lab holds the dock: the buttons are read
         _wait_for(lambda: "BTN?" in sim.lines)
         sim.shutter = 1
         time.sleep(0.3)

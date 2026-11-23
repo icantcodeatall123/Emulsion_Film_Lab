@@ -95,7 +95,7 @@ def test_windows_blocks_idle_system_sleep_and_clears_it_once() -> None:
     kernel32 = _Kernel32()
 
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="win32",
         _foundation_loader=lambda: pytest.fail("Windows must not load Foundation"),
         _kernel32_loader=lambda: kernel32,
@@ -111,7 +111,7 @@ def test_windows_blocks_idle_system_sleep_and_clears_it_once() -> None:
 def test_windows_refused_request_degrades_to_noop() -> None:
     kernel32 = _Kernel32(result=0)
 
-    assertion = acquire_unattended_power_assertion("NegPy scan batch", _platform="win32", _kernel32_loader=lambda: kernel32)
+    assertion = acquire_unattended_power_assertion("Emulsion Film Lab scan batch", _platform="win32", _kernel32_loader=lambda: kernel32)
 
     assertion.release()
     assert kernel32.calls == [0x80000001]
@@ -119,7 +119,7 @@ def test_windows_refused_request_degrades_to_noop() -> None:
 
 def test_windows_backend_failures_degrade_to_noop() -> None:
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="win32",
         _kernel32_loader=lambda: (_ for _ in ()).throw(OSError("no kernel32")),
     )
@@ -129,7 +129,7 @@ def test_windows_backend_failures_degrade_to_noop() -> None:
 
 def test_windows_release_failure_is_swallowed() -> None:
     kernel32 = _Kernel32(clear_fails=True)
-    assertion = acquire_unattended_power_assertion("NegPy scan batch", _platform="win32", _kernel32_loader=lambda: kernel32)
+    assertion = acquire_unattended_power_assertion("Emulsion Film Lab scan batch", _platform="win32", _kernel32_loader=lambda: kernel32)
 
     assertion.release()
     assertion.release()
@@ -141,13 +141,13 @@ def test_macos_prefers_nsprocessinfo_and_releases_once() -> None:
     process_info = _ProcessInfo()
 
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="darwin",
         _foundation_loader=lambda: _foundation(process_info),
         _process_factory=lambda *_args, **_kwargs: pytest.fail("Foundation success must not run caffeinate"),
     )
 
-    assert process_info.begin_calls == [(0x05, "NegPy scan batch")]
+    assert process_info.begin_calls == [(0x05, "Emulsion Film Lab scan batch")]
     assertion.release()
     assertion.release()
     assert process_info.end_calls == [process_info.token]
@@ -162,7 +162,7 @@ def test_macos_falls_back_to_parent_bound_caffeinate() -> None:
         return process
 
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="darwin",
         _foundation_loader=lambda: (_ for _ in ()).throw(ImportError("no PyObjC")),
         _process_factory=spawn,
@@ -191,7 +191,7 @@ def test_macos_falls_back_to_parent_bound_caffeinate() -> None:
 def test_caffeinate_release_kills_a_helper_that_ignores_terminate() -> None:
     process = _CaffeinateProcess(wait_times_out=True)
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="darwin",
         _foundation_loader=lambda: (_ for _ in ()).throw(ImportError("no PyObjC")),
         _process_factory=lambda *_args, **_kwargs: process,
@@ -207,7 +207,7 @@ def test_caffeinate_release_kills_a_helper_that_ignores_terminate() -> None:
 
 def test_macos_backend_failures_degrade_to_noop() -> None:
     assertion = acquire_unattended_power_assertion(
-        "NegPy scan batch",
+        "Emulsion Film Lab scan batch",
         _platform="darwin",
         _foundation_loader=lambda: (_ for _ in ()).throw(ImportError("no PyObjC")),
         _process_factory=lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("caffeinate unavailable")),

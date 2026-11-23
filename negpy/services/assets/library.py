@@ -1,7 +1,7 @@
 """The library is the filesystem: roots are folders on disk, and a search is a walk.
 
 There is no index database. An index would have to be kept true against a tree the
-user reorganizes outside NegPy, and it would buy less than it looks: the metadata
+user reorganizes outside Emulsion Film Lab, and it would buy less than it looks: the metadata
 worth searching lives in the edits (joined by path, see
 ``StorageRepository.load_settings_by_path``), not in the files, so a walk only has to
 supply name, path and date — which ``os.stat`` already gives it. A walk cannot go

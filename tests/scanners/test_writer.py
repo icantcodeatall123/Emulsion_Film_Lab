@@ -147,7 +147,7 @@ class TestMonoTiff:
 
 
 def test_the_profile_and_the_resolution_are_in_the_file(tmp_path) -> None:
-    """Other programs show the scan as the nkscan CLI file shows, and NegPy reads it as before."""
+    """Other programs show the scan as the nkscan CLI file shows, and Emulsion Film Lab reads it as before."""
     import tifffile
 
     rgb = np.zeros((4, 6, 3), dtype=np.uint16)

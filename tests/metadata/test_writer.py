@@ -46,7 +46,7 @@ class TestSanitizeExif:
 
     def test_drops_printim_tag(self) -> None:
         """PrintImageMatching (0xC4A5) is a printer color-correction table tied to
-        the source sensor image and meaningless after NegPy re-renders the frame.
+        the source sensor image and meaningless after Emulsion Film Lab re-renders the frame.
         It also has to go for a structural reason: see test_no_0th_tag_survives_past_gpstag."""
         raw = {
             "0th": {0xC4A5: b"PrintIM\x000300" + b"\x00" * 8},
@@ -78,7 +78,7 @@ class TestSanitizeExif:
 
     def test_printim_no_longer_corrupts_piexif_dump(self) -> None:
         """Regression test for the Capture One "won't even list the file" bug:
-        reproduced by dumping a NegPy-shaped 0th/Exif/GPS dict that still carries
+        reproduced by dumping an Emulsion Film Lab-shaped 0th/Exif/GPS dict that still carries
         a source PrintIM tag through piexif 1.1.3 and finding IFD0 entries out of
         ascending tag order, with ExposureTime/GPSLatitude's external rational
         data landing back inside their own IFD's entry table. Sanitizing first
@@ -197,7 +197,7 @@ class TestEmbedMetadata:
             assert chroma is not None and chroma.count == 6
 
     def test_normalizes_orientation_tag_jpeg(self) -> None:
-        """NegPy bakes orientation into pixels, so the exported file must declare
+        """Emulsion Film Lab bakes orientation into pixels, so the exported file must declare
         Orientation=1 — otherwise viewers re-rotate the already-upright image (#218)."""
         arr = np.random.randint(0, 255, (16, 16, 3), dtype=np.uint8)
         jpeg = io.BytesIO()
@@ -531,7 +531,7 @@ class TestJxlMetadata:
         payload = next(out[start:end] for btype, start, end in jxl_boxes(out) if btype == b"Exif")
         assert payload[:4] == b"\x00\x00\x00\x00"
         assert payload[4:6] in (b"MM", b"II")
-        assert piexif.load(payload[4:])["0th"][piexif.ImageIFD.Software] == b"NegPy"
+        assert piexif.load(payload[4:])["0th"][piexif.ImageIFD.Software] == b"Emulsion Film Lab"
 
     def test_pixels_survive_the_rewrite(self) -> None:
         image_bytes = _jxl_bytes()
@@ -675,7 +675,7 @@ class TestTiffSoftware:
         out = embed_metadata(_make_tiff_bytes(), MetadataConfig(film="Portra 400"), None)
 
         with tifffile.TiffFile(io.BytesIO(out)) as tf:
-            assert tf.pages[0].tags["Software"].value == "NegPy"
+            assert tf.pages[0].tags["Software"].value == "Emulsion Film Lab"
 
     def test_passthrough_keeps_the_scanner_software(self) -> None:
         source_exif = {

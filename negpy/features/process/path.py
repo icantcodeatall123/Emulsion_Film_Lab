@@ -13,7 +13,7 @@ def render_path(process: ProcessConfig) -> RenderPath:
     cannot disagree.
 
     PRINT is the negative's print curve. TRANSFER is a Slide as captured. POSITIVE is a Slide
-    marked Positive: a file already positivized before NegPy saw it, decoded on its own profile
+    marked Positive: a file already positivized before Emulsion Film Lab saw it, decoded on its own profile
     and shown with no display rendering. Only a Slide config carries Positive
     (ProcessConfig.__post_init__). A Flat master takes the same base as its print.
     """

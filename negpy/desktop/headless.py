@@ -1,7 +1,7 @@
-"""``NegPy --render``: write positives of scanned negatives with no window, then exit.
+"""``Emulsion Film Lab --render``: write positives of scanned negatives with no window, then exit.
 
-Each scan renders with its saved NegPy edit, or with the standard settings and the film check a
-first open runs. The command reads NegPy's databases and never writes them."""
+Each scan renders with its saved Emulsion Film Lab edit, or with the standard settings and the film check a
+first open runs. The command reads Emulsion Film Lab's databases and never writes them."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ EXIT_FAILED = 1
 
 class _ReadOnlyEdits:
     """Saved edits and export presets, read from the databases only when they exist: opening a
-    missing SQLite file creates it, and this command never writes NegPy's data."""
+    missing SQLite file creates it, and this command never writes Emulsion Film Lab's data."""
 
     def __init__(self) -> None:
         self._repo = None
@@ -123,7 +123,7 @@ def run_render(request: LaunchRequest, emit: Callable[[str], None] = lambda m: p
     if recipe.preset:
         preset = edits.preset(recipe.preset)
         if preset is None:
-            emit(f"NegPy: export preset not found: {recipe.preset}")
+            emit(f"Emulsion Film Lab: export preset not found: {recipe.preset}")
             return EXIT_FAILED
     flat = recipe_intent(recipe, preset) == "flat"
     delivery = apply_recipe(ExportConfig(), recipe, preset)
@@ -152,14 +152,14 @@ def run_render(request: LaunchRequest, emit: Callable[[str], None] = lambda m: p
     if tasks:
         worker = ExportWorker()
         worker.error.connect(failures.append)
-        worker.warning.connect(lambda message: emit(f"NegPy: {message}"))
+        worker.warning.connect(lambda message: emit(f"Emulsion Film Lab: {message}"))
         worker.run_batch(tasks)
 
     for failure in failures:
         logger.error("Render failed: %s", failure)
-        emit(f"NegPy: {failure}")
+        emit(f"Emulsion Film Lab: {failure}")
     if not scans and not missing:
-        emit("NegPy: no supported scans found")
+        emit("Emulsion Film Lab: no supported scans found")
         return EXIT_FAILED
     logger.info("Render finished: %d scans, %d failures", len(scans), len(failures))
     return EXIT_FAILED if failures else EXIT_OK

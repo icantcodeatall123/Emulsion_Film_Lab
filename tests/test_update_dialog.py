@@ -14,7 +14,7 @@ def _info(**overrides) -> UpdateInfo:
         version="9.9.9",
         notes="## What's new\n\n- A thing",
         page_url="https://example.test/release",
-        asset_name="NegPy-9.9.9-x86_64.AppImage",
+        asset_name="EmulsionFilmLab-9.9.9-x86_64.AppImage",
         download_url="https://example.test/asset",
         size=2 * 1_048_576,
     )
@@ -64,9 +64,9 @@ def test_a_downloaded_asset_is_handed_to_the_installer_and_the_app_closes(qapp, 
     monkeypatch.setattr(dialog_module.QApplication, "quit", lambda *a: quit_calls.append("quit"))
     dlg = UpdateDialog(_info())
 
-    dlg._on_ready(tmp_path / "NegPy-9.9.9-x86_64.AppImage")
+    dlg._on_ready(tmp_path / "EmulsionFilmLab-9.9.9-x86_64.AppImage")
 
-    assert applied == [(tmp_path / "NegPy-9.9.9-x86_64.AppImage", "9.9.9")]
+    assert applied == [(tmp_path / "EmulsionFilmLab-9.9.9-x86_64.AppImage", "9.9.9")]
     assert quit_calls == ["close", "quit"]
 
 
@@ -80,7 +80,7 @@ def test_a_refused_installer_leaves_the_app_running(qapp, installable, monkeypat
     monkeypatch.setattr(dialog_module.QApplication, "quit", lambda *a: quit_calls.append("quit"))
     dlg = UpdateDialog(_info())
 
-    dlg._on_ready(Path("/tmp/NegPy.AppImage"))
+    dlg._on_ready(Path("/tmp/EmulsionFilmLab.AppImage"))
 
     assert not quit_calls
     assert "refused" in dlg.status.text()

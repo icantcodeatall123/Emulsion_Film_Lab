@@ -165,7 +165,7 @@ class ScanWorker(QObject):
             self._request_prepared = False
             self._scanning = True
 
-        assertion = acquire_unattended_power_assertion("NegPy film scan")
+        assertion = acquire_unattended_power_assertion("Emulsion Film Lab film scan")
         outcome: tuple[str, str | None] | None = None
         returned: StripReturned | None = None
         try:
@@ -242,7 +242,7 @@ class ScanWorker(QObject):
             self._request_prepared = False
             self._scanning = True
 
-        assertion = acquire_unattended_power_assertion("NegPy film scan batch")
+        assertion = acquire_unattended_power_assertion("Emulsion Film Lab film scan batch")
         paths: list[str] = []
         outcome: tuple[str, str | None] = ("finished", None)
         returned: StripReturned | None = None

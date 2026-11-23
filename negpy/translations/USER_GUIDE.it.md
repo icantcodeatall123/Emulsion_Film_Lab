@@ -1,6 +1,6 @@
-# Guida utente di NegPy
+# Guida utente di Emulsion Film Lab
 
-NegPy trasforma le scansioni di negativi e diapositive in immagini finite. Funziona come una camera oscura: scegli una carta, poi imposti luminosità, contrasto e colore. I tuoi file originali non cambiano mai; NegPy conserva le tue modifiche in un proprio database.
+Emulsion Film Lab trasforma le scansioni di negativi e diapositive in immagini finite. Funziona come una camera oscura: scegli una carta, poi imposti luminosità, contrasto e colore. I tuoi file originali non cambiano mai; Emulsion Film Lab conserva le tue modifiche in un proprio database.
 
 Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
@@ -15,7 +15,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 *   **Rullino virtuale**: un rullino formato da un elenco fisso di fotogrammi, da qualsiasi cartella. I nuovi file non vi entrano mai.
 *   **Densità**: quanto è scura una parte del negativo o della stampa. Un negativo denso è scuro; su una stampa, più densità significa più scuro.
 *   **Densità di stampa**: quanto è chiara o scura la stampa, come il tempo di esposizione sotto l'ingranditore.
-*   **Gradazione**: il contrasto della stampa, come la gradazione di contrasto della carta da camera oscura. NegPy usa la scala ISO-R, in cui un numero più basso dà più contrasto.
+*   **Gradazione**: il contrasto della stampa, come la gradazione di contrasto della carta da camera oscura. Emulsion Film Lab usa la scala ISO-R, in cui un numero più basso dà più contrasto.
 *   **Stop**: un raddoppio della luce. +1 stop è il doppio della luce, −1 stop la metà.
 *   **Supporto di stampa**: la carta su cui viene stampata l'immagine. Ogni carta ha il proprio contrasto e i propri colori.
 *   **Filtratura**: correzione del colore, come i filtri colorati di un ingranditore.
@@ -29,7 +29,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 *   **Area di lavoro** (al centro): l'immagine. Scorri o pizzica per lo zoom, trascina per spostarti e fai doppio clic per passare da adatta a 100%. Il clic destro offre opzioni di visualizzazione, copia e incolla delle impostazioni, reimpostazioni e **Chiudi**.
 *   **Striscia pellicola** (sotto l'area di lavoro): i fotogrammi aperti in una riga. Trascinane il bordo superiore per ridimensionarla; `Ctrl+[` la ripiega.
 *   **Barra degli strumenti** (in basso): **Foto** contiene navigazione, zoom, rotazione, **Strumenti** (ritaglio, prelievi, maschere, ritocco), annulla, il menu **Stampa** (Prima / Dopo e le sbirciate), **Media del rullino**, **Esporta** e **Sovrapposizioni**. **Esporta** fa ciò che fa il pulsante del pannello Esporta, e la sua freccia sceglie i fotogrammi. **Rullino** contiene importazione, filtro, ordinamento e azioni del rullino della Striscia pellicola. Il menu **⋯** contiene tutte le azioni, comprese le **Preferenze…**.
-*   **Controlli** (a destra): le schede **Libreria**, **Rullino**, **Fotogramma**, **Metadati**, **Esporta** e **Scansione**. Solo Rullino e Fotogramma cambiano l'immagine. Trascina il pannello dal bordo superiore per renderlo mobile.
+*   **Controlli** (a destra): le schede **Libreria**, **Rullino**, **Fotogramma**, **Metadati**, **Esporta**, **Scansione** e **Inventario**. Solo Rullino e Fotogramma cambiano l'immagine. Trascina il pannello dal bordo superiore per renderlo mobile.
 *   **Info fotogramma** (`I`): la striscia sopra l'area di lavoro. Mostra a sinistra nome file, pellicola e dimensioni, a destra la ricetta di stampa e al centro i messaggi. Un'operazione in corso riempie la barra lungo il bordo inferiore, un segmento per fotogramma per un lotto breve; **Interrompi** la ferma.
 
 **Maiusc+H** nasconde i pannelli, e **Reimposta la disposizione dei pannelli** (Preferenze → Interfaccia, oppure `Ctrl+Maiusc+L`) li ripristina. Quando non è aperto nulla, l'area di lavoro offre **Carica scansioni…** e **Fai la visita guidata**.
@@ -51,9 +51,10 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 | **Fotogramma › Finitura** | Ritocco · Rifinitura |
 | **Fotogramma › Preferiti** (stella) | I cursori che hai scelto · Preimpostazioni |
 | **Fotogramma › Cronologia** (orologio) | Stampe di lavoro · Cronologia delle modifiche |
-| **Metadati** | Anteprima dei metadati · Scatto · Processo · Preimpostazioni · La mia attrezzatura |
+| **Metadati** | Anteprima dei metadati · Scatto · Processo · Preimpostazioni |
 | **Esporta** | File · Prova · Preimpostazioni · Accanto alle esportazioni |
 | **Scansione** | Scanner · i riquadri dello scanner · Uscita |
+| **Inventario** | Borsa fotografica · Frigo pellicole · Chimici |
 
 ### Usare i controlli
 
@@ -97,21 +98,21 @@ Un nuovo fotogramma riceve il tipo di pellicola del rullino, e il ritaglio, il s
 
 ### La visita guidata
 
-**Fai la visita guidata** (⋯ → **Aiuto**) percorre NegPy in brevi capitoli. Quando non è aperto nulla, **Carica negativo dimostrativo** apre un esempio. `Esc` termina la visita; la successiva offre **Riprendi da dove avevi lasciato**.
+**Fai la visita guidata** (⋯ → **Aiuto**) percorre Emulsion Film Lab in brevi capitoli. Quando non è aperto nulla, **Carica negativo dimostrativo** apre un esempio. `Esc` termina la visita; la successiva offre **Riprendi da dove avevi lasciato**.
 
 ### macOS e Windows
 
-`Ctrl` in questa guida corrisponde a `⌘` su macOS, dove i menu **NegPy**, **Finestra** e **Aiuto** contengono Preferenze, comandi delle finestre, la visita guidata e il controllo degli aggiornamenti.
+`Ctrl` in questa guida corrisponde a `⌘` su macOS, dove i menu **Emulsion Film Lab**, **Finestra** e **Aiuto** contengono Preferenze, comandi delle finestre, la visita guidata e il controllo degli aggiornamenti.
 
-Se Windows blocca la cartella dei dati predefinita, NegPy suggerisce `%LOCALAPPDATA%\NegPy\data`. Fai clic sul percorso per sceglierne un altro, poi su **Usa questa cartella**. Non viene copiato nulla. `NEGPY_USER_DIR` ha la precedenza sulla scelta.
+Se Windows blocca la cartella dei dati predefinita, Emulsion Film Lab suggerisce `%LOCALAPPDATA%\Emulsion Film Lab\data`. Fai clic sul percorso per sceglierne un altro, poi su **Usa questa cartella**. Non viene copiato nulla. `NEGPY_USER_DIR` ha la precedenza sulla scelta.
 
 ### Riga di comando e automazione
 
-Script e altri strumenti possono avviare NegPy dalla riga di comando, per esempio per aprire una scansione da modificare o per creare anteprime.
+Script e altri strumenti possono avviare Emulsion Film Lab dalla riga di comando, per esempio per aprire una scansione da modificare o per creare anteprime.
 
-`NegPy <file> [<file>…]` apre i file e mostra il primo. Una cartella apre tutte le sue immagini. Se NegPy è già aperto, i file si aprono in quella finestra e la finestra passa in primo piano. Su Linux, **Apri con NegPy** in un gestore di file apre anch'esso i file.
+`Emulsion Film Lab <file> [<file>…]` apre i file e mostra il primo. Una cartella apre tutte le sue immagini. Se Emulsion Film Lab è già aperto, i file si aprono in quella finestra e la finestra passa in primo piano. Su Linux, **Apri con Emulsion Film Lab** in un gestore di file apre anch'esso i file.
 
-Il comando può anche stabilire come NegPy esporta questi file, così il passaggio successivo del flusso di lavoro trova il risultato. Le impostazioni valgono finché non chiudi NegPy, e solo per questi file:
+Il comando può anche stabilire come Emulsion Film Lab esporta questi file, così il passaggio successivo del flusso di lavoro trova il risultato. Le impostazioni valgono finché non chiudi Emulsion Film Lab, e solo per questi file:
 
 | Opzione | Valore |
 |------|-------|
@@ -125,34 +126,34 @@ Il comando può anche stabilire come NegPy esporta questi file, così il passagg
 | `--ratio` | Le proporzioni della carta, come `3:2` |
 | `--output-dir <folder>` e `--filename <pattern>` | Dove va il file e il suo nome |
 | `--no-overwrite` | Chiede prima che un'esportazione sostituisca un file. Senza questa opzione, un'esportazione sostituisce quella precedente. |
-| `--quit-after-export` | Dopo un'esportazione riuscita, NegPy si chiude. Se NegPy era già aperto, la sua finestra viene ridotta nella barra delle applicazioni. |
+| `--quit-after-export` | Dopo un'esportazione riuscita, Emulsion Film Lab si chiude. Se Emulsion Film Lab era già aperto, la sua finestra viene ridotta nella barra delle applicazioni. |
 
-Per un fotogramma di questo tipo, la scheda Esporta nasconde le impostazioni fissate dal comando e le elenca in alto. Le preimpostazioni sono disattivate per il fotogramma. Se un'opzione ha un valore errato, NegPy non si avvia e scrive l'errore in `negpy.log`.
+Per un fotogramma di questo tipo, la scheda Esporta nasconde le impostazioni fissate dal comando e le elenca in alto. Le preimpostazioni sono disattivate per il fotogramma. Se un'opzione ha un valore errato, Emulsion Film Lab non si avvia e scrive l'errore in `negpy.log`.
 
 #### Creare anteprime senza finestra
 
-`NegPy --render <file or folder>… --format jpeg --long-edge 1600 --output-dir <folder>` scrive un positivo di ogni scansione ed esce. Una cartella fornisce tutte le sue scansioni, escluse le sottocartelle. Usa le opzioni di esportazione indicate sopra, tranne `--intent linear` e `--quit-after-export`.
+`Emulsion Film Lab --render <file or folder>… --format jpeg --long-edge 1600 --output-dir <folder>` scrive un positivo di ogni scansione ed esce. Una cartella fornisce tutte le sue scansioni, escluse le sottocartelle. Usa le opzioni di esportazione indicate sopra, tranne `--intent linear` e `--quit-after-export`.
 
-*   Una scansione che hai modificato in NegPy usa la sua modifica. Le altre scansioni usano le impostazioni standard.
+*   Una scansione che hai modificato in Emulsion Film Lab usa la sua modifica. Le altre scansioni usano le impostazioni standard.
 *   `--auto-crop` ritaglia sull'immagine una scansione che non ha un ritaglio. Usalo per le scansioni che mostrano il supporto o la sorgente luminosa.
 *   Il codice di uscita è 0 quando tutti i file vengono scritti, 1 quando un file non riesce e 2 per un'opzione errata.
-*   Questo comando non cambia la tua libreria NegPy né le tue modifiche. Funziona anche mentre NegPy è aperto.
+*   Questo comando non cambia la tua libreria Emulsion Film Lab né le tue modifiche. Funziona anche mentre Emulsion Film Lab è aperto.
 
 ---
 
 ## 2. Libreria e Striscia pellicola
 
-<!-- panel:library src:401ca42f -->
+<!-- panel:library src:7355bac8 -->
 ### Libreria
 
-La scheda **Libreria** (`Ctrl+L`) elenca i tuoi **rullini**. Un rullino è un gruppo di fotogrammi con un nome, di solito una pellicola: un **rullino-cartella** o un **rullino virtuale**. L'importazione registra la cartella; NegPy non sposta, rinomina né elimina mai i tuoi file.
+La scheda **Libreria** (`Ctrl+L`) elenca i tuoi **rullini**. Un rullino è un gruppo di fotogrammi con un nome, di solito una pellicola: un **rullino-cartella** o un **rullino virtuale**. L'importazione registra la cartella; Emulsion Film Lab non sposta, rinomina né elimina mai i tuoi file.
 
 *   **+**: **Importa cartella come rullino…** crea un rullino da una cartella e lo apre. **Importa sottocartelle come rullini…** crea un rullino da ogni sottocartella che contiene immagini. Anche trascinare delle cartelle sulla Libreria le importa.
 *   **Fai doppio clic** su un rullino (o premi Invio) per aprirlo.
 *   **⋮** o clic destro su un rullino: **Apri**, **Chiudi tutti…** (il rullino aperto), **Analisi del rullino**, **Rinomina…**, **Individua cartella…**, **Rimuovi fotogrammi mancanti…**, **Salva nel rullino-cartella**, **Ripristina fotogrammi rimossi…**, **Reimposta rullino…** (con i suoi fotogrammi) ed **Elimina…**. Ripristina fotogrammi rimossi riporta i fotogrammi che Rimuovi dal rullino ha tolto. Elimina conserva i file e le modifiche condivise. Perde le impostazioni del rullino, il riferimento, la base della pellicola, le scene, i blocchi dei riquadri e le modifiche proprie, e Aggiorna non aggiunge di nuovo un rullino-cartella eliminato.
 *   **Filtra i rullini…** e **Ordina** ti aiutano a trovare un rullino. **⋮ → Aggiorna** trova nuove sottocartelle e riconta i fotogrammi. **⋮ → Filtri di ricerca…** elenca i nomi di cartella da saltare (inizialmente `export`).
 
-Un rullino la cui cartella o i cui fotogrammi sono stati spostati fuori da NegPy mostra **cartella mancante** o **file mancanti**. **Individua cartella…** trova la nuova cartella. Un nome di cartella che corrisponde alla tua attrezzatura ("penf" per "Pen F") apre le Impostazioni del rullino già compilate.
+Un rullino la cui cartella o i cui fotogrammi sono stati spostati fuori da Emulsion Film Lab mostra **cartella mancante** o **file mancanti**. **Individua cartella…** trova la nuova cartella. Un nome di cartella che corrisponde alla tua attrezzatura ("penf" per "Pen F") apre le Impostazioni del rullino già compilate.
 
 Un rullino-cartella contiene solo i file della propria cartella. Un file che aggiungi da un'altra cartella resta solo per questa sessione.
 
@@ -211,7 +212,7 @@ Una scena è un gruppo di fotogrammi scattati con la stessa luce. Ha un proprio 
 
 ---
 
-<!-- panel:analysis src:7afa1351 -->
+<!-- panel:analysis src:5b150ea5 -->
 ## 3. Lettura dell'analisi
 
 Questa lettura descrive il fotogramma corrente mentre lo modifichi.
@@ -235,7 +236,7 @@ I triangoli negli angoli superiori avvisano quando le ombre diventano nero puro 
 
 La **scala di grigi a gradini** stampa 21 gradini di grigio; i gradini che si fondono nel nero o nel bianco sono toni persi. La **striscia delle zone** mostra quanta parte del fotogramma cade in ogni zona, da 0 (nero) passando per V (grigio medio) fino a X (bianco). Fai doppio clic su di essa (o premi `Maiusc+Z`) per la **Sovrapposizione delle zone**, che colora l'immagine per zona.
 
-Fai clic su una zona della striscia, poi su un punto dell'immagine, e NegPy imposta la stampa in modo che quel punto stampi in quella zona. Un segnaposto imposta la Densità di stampa; un secondo imposta anche la Gradazione ISO-R. **Colloca le zone** (o Invio) applica il risultato; `Esc` annulla.
+Fai clic su una zona della striscia, poi su un punto dell'immagine, e Emulsion Film Lab imposta la stampa in modo che quel punto stampi in quella zona. Un segnaposto imposta la Densità di stampa; un secondo imposta anche la Gradazione ISO-R. **Colloca le zone** (o Invio) applica il risultato; `Esc` annulla.
 
 #### Letture
 
@@ -256,14 +257,14 @@ La sezione **Letture** contiene numeri sulla scansione. Un valore ambra è un av
 
 Due riquadri: **Ritaglio** stabilisce la parte dell'immagine che conservi, e **Raddrizza** la ruota e la livella. Entrambi contengono i valori propri di questo fotogramma. Il loro pulsante **Applica ai fotogrammi** li copia sulla selezione o sull'intero rullino ([§1](#fotogramma-o-rullino)).
 
-<!-- panel:autocrop src:3047f00d -->
+<!-- panel:autocrop src:173c4865 -->
 ### 4.1 Ritaglio
 
 Scegli la parte dell'immagine da conservare, a mano o con il Ritaglio automatico.
 
 *   **Disegna**: trascina un ritaglio sull'immagine. Trascina un angolo per ridimensionarlo, l'interno per spostarlo o fuori dal riquadro per ruotarlo. `Invio` o **Fatto** conserva il ritaglio, e `Esc` ripristina il ritaglio precedente. La **×** rimuove un ritaglio che hai disegnato. Disegnare disattiva il Ritaglio automatico.
 *   **Ritaglio automatico** (anche sulla barra della scheda Geometria): trova i bordi dell'immagine e ritaglia su di essi.
-*   **Proporzioni**: la forma del ritaglio, come `3:2` o `1:1`, ruotata per adattarsi al fotogramma. **Libero** usa la forma che trova NegPy, e puoi trascinare un lato alla volta. **Rileva** sceglie la forma standard più vicina.
+*   **Proporzioni**: la forma del ritaglio, come `3:2` o `1:1`, ruotata per adattarsi al fotogramma. **Libero** usa la forma che trova Emulsion Film Lab, e puoi trascinare un lato alla volta. **Rileva** sceglie la forma standard più vicina.
 *   **Guida**: linee di composizione, come i terzi, mentre disegni. Il pulsante di rotazione le ruota.
 *   **Modalità** (sezione Impostazioni del ritaglio automatico): **Solo immagine** ritaglia sull'immagine. **Bordo della pellicola** conserva l'intera pellicola con il suo bordo e le perforazioni.
 *   **Scostamento del ritaglio** e **Rifinitura del bordo pellicola** (sezione sotto Modalità): spostano il ritaglio all'interno (positivo) o all'esterno (negativo) del bordo trovato, e stabiliscono quanto entra nel bordo della pellicola (Solo immagine). 0% si ferma al bordo della pellicola e 100% al bordo dell'immagine; oltre il 100% entra nell'immagine per eliminare un bordo bianco.
@@ -292,12 +293,12 @@ Ritaglia prima di un Basculaggio o Brandeggio ampio, altrimenti il bordo della p
 
 Questi quattro riquadri impostano luminosità, contrasto e colore della stampa.
 
-<!-- panel:color src:23d03265 -->
+<!-- panel:color src:27e9edf7 -->
 ### 5.1 Filtratura: bilanciamento del colore
 
 Corregge il colore della stampa, come fanno i filtri colorati di un ingranditore da camera oscura. **Globale / Ombre / Alte luci** applica i controlli del colore all'intera immagine, oppure soprattutto alle sue parti scure o chiare.
 
-*   **Prelievo BB**: fai clic su qualcosa nell'immagine che dovrebbe essere grigio, e NegPy corregge il colore per renderlo grigio.
+*   **Prelievo BB**: fai clic su qualcosa nell'immagine che dovrebbe essere grigio, e Emulsion Film Lab corregge il colore per renderlo grigio.
 *   **Temperatura**: rende l'immagine più calda o più fredda.
 *   **Ciano / Magenta / Giallo**: spostano il colore tra ciano e rosso, magenta e verde, oppure giallo e blu.
 *   **Ventaglio di prove** (`Maiusc+F`): mostra l'immagine come una griglia di colori leggermente diversi. Fai clic su quello che sembra giusto. `Esc` lo chiude.
@@ -432,7 +433,7 @@ Su una stampa lith funzionano solo Selenio e Oro. Su una cianotipia non funziona
 
 ## 7. Scheda Finitura
 
-<!-- panel:retouch src:85e58a6a -->
+<!-- panel:retouch src:3675873d -->
 ### 7.1 Ritocco: polvere, peli, graffi
 
 Rimuove polvere, peli e graffi. Ogni riparazione viene ricostruita dalla pellicola pulita circostante.
@@ -442,7 +443,7 @@ Rimuove polvere, peli e graffi. Ogni riparazione viene ricostruita dalla pellico
 *   **Rimozione IR** (scansioni con un canale infrarosso, anche sulla barra della scheda Finitura): trova la polvere nell'infrarosso, dove l'immagine non compare. **Soglia IR**: più basso ne trova di più. B/N e Kodachrome vengono saltate: la loro immagine compare anche nell'infrarosso. Il canale proviene da scansioni TIFF e DNG a 4 canali oppure da un file `_IR.tif` accanto alla scansione.
 *   **Correttivo**: fai clic su un segno per ripararlo; un clic ripara sempre. Dipingi sopra un'area per riparare solo i segni che risaltano, quindi dipingi con generosità.
 *   **Graffio**: fai clic su alcuni punti lungo un graffio o un pelo, poi premi Invio.
-*   **Linea**: fai clic una volta su un graffio lungo e dritto, e NegPy trova e ripara l'intera linea. **Sensibilità della linea**: più basso trova linee più deboli.
+*   **Linea**: fai clic una volta su un graffio lungo e dritto, e Emulsion Film Lab trova e ripara l'intera linea. **Sensibilità della linea**: più basso trova linee più deboli.
 *   **Dimensione pennello**: anche `Alt`+rotellina sull'immagine.
 *   **Clona**: copia la pellicola da un'altra area sopra un difetto che il Correttivo non può riparare. Il primo clic (o `Alt`+clic) sceglie la sorgente; poi dipingi. **Imposta sorgente** ne sceglie una nuova. **Adegua il tono** prende la luminosità e il colore attorno al difetto. **Intensità** stabilisce quanto copre, **Sfumatura** quanto è morbido il suo bordo.
 *   **Annulla l'ultimo** e **Cancella tutto** rimuovono le riparazioni manuali; fai clic destro su una di esse sull'immagine per eliminarla.
@@ -496,26 +497,26 @@ Ogni modifica che hai fatto, la più recente in alto (le ultime 100). **Ora** in
 
 Questi riquadri contengono ciò che i fotogrammi di un rullino condividono: la pellicola, come è stata scansionata e le misurazioni del rullino. Ogni riquadro ha la coppia Fotogramma / Rullino ([§1](#fotogramma-o-rullino)). La riga sopra i riquadri elenca i riquadri che questo fotogramma modifica per conto proprio.
 
-<!-- panel:film src:60044f56 -->
+<!-- panel:film src:671df263 -->
 ### 10.1 Configurazione
 
 Che pellicola è e come l'hai scansionata. Queste scelte decidono quali riquadri e controlli compaiono.
 
 *   **Colore / B/N / Diapositiva**: negativo a colori (C-41), una stampa in bianco e nero, oppure diapositiva (E-6 e simili). B/N stampa qualsiasi negativo in bianco e nero. Su un negativo a colori, il riquadro Filtratura offre allora un Filtro di contrasto.
-*   **Positivo** (solo Diapositiva): per un file che è già un positivo, come una stampa scansionata o l'esportazione di un'altra app. NegPy salta allora inversione e misurazione. Una diapositiva che non è un RAW di fotocamera, come una scansione TIFF, JPEG, JXL, DNG di scanner o Pakon, Noritsu, Coolscan o Flextight, parte come Positivo. Disattivalo per dare a una scansione sbiadita la curva tonale delle diapositive.
+*   **Positivo** (solo Diapositiva): per un file che è già un positivo, come una stampa scansionata o l'esportazione di un'altra app. Emulsion Film Lab salta allora inversione e misurazione. Una diapositiva che non è un RAW di fotocamera, come una scansione TIFF, JPEG, JXL, DNG di scanner o Pakon, Noritsu, Coolscan o Flextight, parte come Positivo. Disattivalo per dare a una scansione sbiadita la curva tonale delle diapositive.
 *   **Diapositiva B/N** (solo Diapositiva): rende la diapositiva in bianco e nero, per pellicole invertibili B/N come la Scala. Una diapositiva a colori riceve allora il Filtro.
 *   **Codifica** (TIFF positivo): come i campioni codificano la luce. **Auto** legge il profilo ICC del file, altrimenti presuppone lineare sopra gli 8 bit e sRGB a 8 bit. **Lineare** è l'uscita lineare di uno scanner, come Nikon Scan con la gestione del colore disattivata. **2,2** è una gamma 2,2 con primari Adobe RGB. Scegli Lineare o 2,2 in base al software dello scanner.
-*   **Fotocamera / Scanner per pellicola**: con cosa hai eseguito la scansione. NegPy lo legge da ogni file (un RAW di fotocamera è una fotocamera) finché non ne scegli uno. La tua scelta vale per ogni fotogramma e imposta lo scanner della scheda Scansione.
+*   **Fotocamera / Scanner per pellicola**: con cosa hai eseguito la scansione. Emulsion Film Lab lo legge da ogni file (un RAW di fotocamera è una fotocamera) finché non ne scegli uno. La tua scelta vale per ogni fotogramma e imposta lo scanner della scheda Scansione.
 *   **Luce bianca / Luce a banda stretta** (non per un negativo B/N): la luce dietro il negativo. La luce bianca è un visore luminoso o un pannello LED. La banda stretta è una luce con rosso, verde e blu puri, come uno Scanlight.
 
-Le scelte di scansione sono un'unica impostazione per tutta l'app. L'elenco sotto di esse mostra che cosa NegPy ha letto dal file e quale supporto di stampa viene usato.
+Le scelte di scansione sono un'unica impostazione per tutta l'app. L'elenco sotto di esse mostra che cosa Emulsion Film Lab ha letto dal file e quale supporto di stampa viene usato.
 
 Una fotocamera mostra i riquadri Decodifica RAW e Ottica. Una fotocamera con luce a banda stretta mostra anche Tricromia e Calibrazione. Una modifica aggiorna ogni fotogramma aperto (Ctrl+Z la annulla fotogramma per fotogramma), ma un supporto di stampa che hai scelto tu resta. Una Scansione con fotocamera imposta la decodifica e il supporto di stampa di ogni fotogramma in base alla propria luce.
 
-<!-- panel:baseline src:6773897f -->
+<!-- panel:baseline src:573b227b -->
 ### 10.2 Analisi del rullino
 
-Misura l'intero rullino una volta e condivide il risultato, così i fotogrammi di una pellicola stampano in modo simile. NegPy misura il rullino e ogni scena man mano che arrivano i fotogrammi, e di nuovo dopo una modifica del ritaglio o della Misurazione. Nessun fotogramma usa un riferimento finché non attivi una media.
+Misura l'intero rullino una volta e condivide il risultato, così i fotogrammi di una pellicola stampano in modo simile. Emulsion Film Lab misura il rullino e ogni scena man mano che arrivano i fotogrammi, e di nuovo dopo una modifica del ritaglio o della Misurazione. Nessun fotogramma usa un riferimento finché non attivi una media.
 
 *   **Usa la media**: fai clic destro su uno qualsiasi dei tre per attivare o disattivare tutte le medie. **Luma** usa i punti del nero e del bianco del rullino, **Colore** il bilanciamento del colore del rullino, e **Dominante** (negativi a colori) il bilanciamento del grigio del rullino per la Rimozione della dominante. Con Dominante attiva, un fotogramma scattato sotto una luce diversa conserva un po' di quella luce, come su una stampa Frontier. Una dominante magenta resta, una dominante calda o verde resta in parte, e una dominante blu scompare. Con Luma e Colore attivi, il rullino stampa in modo uniforme; con entrambi disattivati, ogni fotogramma viene misurato da solo.
 *   **Riferimento**: indica da dove proviene il riferimento (rullino, scena o fotogramma). Avvisa quando non ce n'è uno, quando non è aggiornato, o quando il colore di questo fotogramma è lontano dalla media.
@@ -525,19 +526,19 @@ Misura l'intero rullino una volta e condivide il risultato, così i fotogrammi d
 *   **Scene**: gruppi di fotogrammi con un riferimento proprio, come un soggetto sotto una certa luce ([Scene](#scene)). **Analizza** misura la scena, **Seleziona** ne seleziona i fotogrammi ed **Elimina** rimuove il gruppo.
 *   **Rileva**: trova i gruppi di fotogrammi sotto una luce diversa da quella del rullino, in qualsiasi ordine di fotogrammi, e li mostra sul Tavolo luminoso. Ogni gruppo resta in attesa sotto **Trovati**. Per cambiare un gruppo, trascina i fotogrammi su un altro gruppo, oppure su un fotogramma senza scena per escluderli; clic destro › **Scena** fa lo stesso. Dagli un nome, poi **Accettalo** come scena con un riferimento proprio, oppure **Scartalo**.
 
-<!-- panel:process src:2c179de9 -->
+<!-- panel:process src:d10c62b6 -->
 ### 10.3 Misurazione: negativo → positivo
 
-Per trasformare un negativo in un positivo, NegPy ne misura le parti più scure e più chiare (i punti del nero e del bianco) e il colore della pellicola. Questi controlli stabiliscono cosa misura.
+Per trasformare un negativo in un positivo, Emulsion Film Lab ne misura le parti più scure e più chiare (i punti del nero e del bianco) e il colore della pellicola. Questi controlli stabiliscono cosa misura.
 
 *   **Misura da solo**: toglie questo fotogramma, o ogni fotogramma selezionato, dalla media del rullino o della scena e lo misura da solo, dal suo ritaglio attuale.
-*   **Disegna regione**: disegna un'area, e NegPy misura solo quell'area. Fai doppio clic al suo interno o premi `Invio` per confermare, e `Esc` ripristina la regione precedente. **×** la cancella.
+*   **Disegna regione**: disegna un'area, e Emulsion Film Lab misura solo quell'area. Fai doppio clic al suo interno o premi `Invio` per confermare, e `Esc` ripristina la regione precedente. **×** la cancella.
 *   **Margine di analisi**: ignora un bordo attorno al fotogramma durante la misurazione, così i bordi della pellicola e i supporti non contano.
 *   **Tosatura**: quanta parte della stampa è nero puro o bianco puro.
 *   **Blocca limiti**: mantiene i punti del nero e del bianco di questo fotogramma, anche quando cambiano il ritaglio o l'Analisi del rullino.
 *   **Tosatura della gamma di luma** (sezione ripiegabile): quanto strettamente vengono impostati il nero e il bianco. Positivo dà più contrasto, per negativi densi o velati. Negativo conserva più dettaglio nelle ombre e nelle alte luci.
 *   **Tosatura colore** (sezione ripiegabile): quanto strettamente viene impostato il bilanciamento del colore.
-*   **Dmin** / **Dmax** (sezione Scegli a mano): per un fotogramma che NegPy misura male. Fai clic su **Dmin**, poi sulla base della pellicola o sull'ombra più profonda, per impostare il punto del nero. Fai clic su **Dmax**, poi sull'alta luce più brillante, per impostare il punto del bianco. Ogni **×** cancella il proprio punto. Entrambi sono disattivati mentre il fotogramma stampa sulla media del rullino.
+*   **Dmin** / **Dmax** (sezione Scegli a mano): per un fotogramma che Emulsion Film Lab misura male. Fai clic su **Dmin**, poi sulla base della pellicola o sull'ombra più profonda, per impostare il punto del nero. Fai clic su **Dmax**, poi sull'alta luce più brillante, per impostare il punto del bianco. Ogni **×** cancella il proprio punto. Entrambi sono disattivati mentre il fotogramma stampa sulla media del rullino.
 *   **Punto del bianco** / **Punto del nero** (sezione ripiegabile): spostano i punti del bianco e del nero misurati. Un punto del bianco positivo schiarisce la stampa; un punto del nero positivo solleva i neri. **R / G / B** sposta un solo colore.
 
 Una **diapositiva** non richiede inversione: i controlli tonali modellano direttamente l'immagine. Densità automatica e Gradazione automatica partono disattivate; attivale per una diapositiva sbiadita. Su una diapositiva, Disegna regione stabilisce l'area misurata da Stima, Rimuovi macchia, Rimozione della dominante, Densità automatica e Gradazione automatica. Disegnala prima di fare clic su Stima. Nei termini di Lightroom, Esposizione è la Densità di stampa (più basso è più chiaro), Contrasto è la Gradazione ISO-R, e Ombre e Luci sono la Densità delle ombre e delle alte luci.
@@ -589,26 +590,26 @@ Rimuove la luce non uniforme, come gli angoli più scuri, con uno scatto della s
 
 Un fotogramma mantiene il proprio profilo a meno che non segua il suo rullino, così ogni luce e ogni formato di pellicola può averne uno. Un nuovo fotogramma da fotocamera, o un fotogramma da fotocamera il cui profilo manca, prende l'ultimo profilo che hai scelto su un fotogramma da fotocamera. Un nuovo fotogramma da scanner per pellicola parte senza correzioni di Ottica. Con Scanner per pellicola impostato, questo riquadro compare solo su un fotogramma che ne ha una.
 
-<!-- panel:sensor src:5722a58e -->
+<!-- panel:sensor src:3b71af8d -->
 ### 10.7 Calibrazione: i colori della tua configurazione di scansione
 
 Corregge gli errori di colore dovuti alla luce, alla fotocamera e alla pellicola.
 
 **Profilo di diafonia del sensore** (un'Esposizione singola sotto luce a banda stretta, RAW lineare): rimuove il colore che si disperde tra i canali del sensore. Esegui di nuovo l'**Analisi del rullino** dopo una modifica.
 
-*   **Profilo**: il profilo di diafonia del sensore. I tuoi profili `.toml` vanno in `<Documents>/NegPy/sensor/`.
+*   **Profilo**: il profilo di diafonia del sensore. I tuoi profili `.toml` vanno in `<Documents>/Emulsion Film Lab/sensor/`.
 *   **Metodo**: **A due scale** (predefinito) rimuove la dispersione senza puntinatura. **Lineare** è esatto, ma i colori intensi possono puntinarsi. **Densità** non ha puntinatura, ma spegne un poco i colori intensi.
 *   **Calibra**: crea un profilo da tre scatti della sola luce (rossa, verde, blu), da file o da una fotocamera collegata (vedi CAMERA_SCANNING.md).
 
 **Diafonia** (pellicola a colori): i coloranti della pellicola, la luce e il sensore mescolano un poco i colori, e una matrice li separa. Esegui di nuovo l'**Analisi del rullino** dopo una modifica.
 
-*   **Matrice**: le matrici per questo tipo di pellicola. Una matrice *(approssimativa)* proviene da una scheda tecnica. I tuoi file `.toml` vanno in `<Documents>/NegPy/crosstalk/` (vedi CROSSTALK.md). Il pulsante con i cursori apre l'editor; **+** crea una nuova matrice. NegPy non fornisce alcuna matrice per diapositive.
+*   **Matrice**: le matrici per questo tipo di pellicola. Una matrice *(approssimativa)* proviene da una scheda tecnica. I tuoi file `.toml` vanno in `<Documents>/Emulsion Film Lab/crosstalk/` (vedi CROSSTALK.md). Il pulsante con i cursori apre l'editor; **+** crea una nuova matrice. Emulsion Film Lab non fornisce alcuna matrice per diapositive.
 *   **Intensità**: quanto intensamente si applica la matrice.
 *   Il pulsante con il campione di colore apre **Misura dalla tabella** (negativi a colori): misura una matrice da una ColorChecker 24, una SpyderCheckr 24 o una DKC-Pro fotografata sulla pellicola. Trascina i quattro punti sulle tacche d'angolo.
 
 **Rifinitura della tinta** (fotocamera con luce a banda stretta): ruota tutte le tinte, per una luce che rende arancioni i gialli o oliva i verdi. Lascia 0 per la luce bianca. A differenza del profilo del sensore, funziona anche sulle diapositive.
 
-<!-- panel:assembly src:96b2e550 -->
+<!-- panel:assembly src:c05ec025 -->
 ### 10.8 Composizione del fotogramma
 
 Come i file diventano fotogrammi. Ogni rullino conserva qui le proprie impostazioni.
@@ -618,7 +619,7 @@ Come i file diventano fotogrammi. Ogni rullino conserva qui le proprie impostazi
 Per una fotocamera con luce a banda stretta che scatta tre foto di ogni fotogramma: rossa, verde e blu.
 
 *   **Modalità tricromia**: unisce i tre scatti in un unico fotogramma a colori. Gli scatti vengono raggruppati per ora di ripresa (o per nome file), quindi scatta i tre scatti di ogni fotogramma uno dopo l'altro. Gli scatti che non si raggruppano restano separati.
-*   **Fondi esposizioni (tricromia)** (icona di gruppo, o clic destro): seleziona i tre scatti di un fotogramma per unirli. NegPy capisce quale scatto è rosso, verde e blu.
+*   **Fondi esposizioni (tricromia)** (icona di gruppo, o clic destro): seleziona i tre scatti di un fotogramma per unirli. Emulsion Film Lab capisce quale scatto è rosso, verde e blu.
 *   **Modifica tricromia…**: scegli a mano i tre scatti del fotogramma corrente. **Allinea canali** li allinea per rimuovere le frange di colore. **Separa tricromia** (icona di separazione, o clic destro) li separa di nuovo.
 *   **Fondi fotogramma in negativo TIFF…** (clic destro): salva una terna o un'unione come un unico TIFF accanto al primo file sorgente, con la sua modifica. Un'opzione sposta i file sorgente nel Cestino.
 
@@ -636,15 +637,15 @@ Fai clic destro su una metà per **Regola la divisione per questo fotogramma…*
 
 ## 11. Scheda Metadati
 
-I dettagli su come hai scattato e sviluppato l'immagine: fotocamera, obiettivo, pellicola e processo. NegPy li scrive in ogni esportazione, così le app di fotografia come Lightroom mostrano la tua attrezzatura analogica, non il tuo scanner.
+I dettagli su come hai scattato e sviluppato l'immagine: fotocamera, obiettivo, pellicola e processo. Emulsion Film Lab li scrive in ogni esportazione, così le app di fotografia come Lightroom mostrano la tua attrezzatura analogica, non il tuo scanner.
 
-**Anteprima dei metadati** è in alto. Sotto, **Scatto** contiene Attrezzatura analogica, Ripresa ed Esposizione, e **Processo** contiene Processo e Scansione. Le due schede a icona sono **Preimpostazioni** e **La mia attrezzatura**. Questi riquadri si applicano inizialmente all'intero rullino ([§1](#fotogramma-o-rullino)); il numero di fotogramma è sempre per fotogramma.
+**Anteprima dei metadati** è in alto. Sotto, **Scatto** contiene Attrezzatura analogica, Ripresa ed Esposizione, e **Processo** contiene Processo e Scansione. La scheda a icona è **Preimpostazioni**. Il tuo elenco dell'attrezzatura è la **Borsa fotografica** nella scheda **Inventario** ([§14](#14-scheda-inventario)). Questi riquadri si applicano inizialmente all'intero rullino ([§1](#fotogramma-o-rullino)); il numero di fotogramma è sempre per fotogramma.
 
-<!-- panel:metadata_gear src:208e1498 -->
+<!-- panel:metadata_gear src:7738d43d -->
 ### Attrezzatura analogica
 
-*   **Fotocamera / Obiettivo / Pellicola**: scegli dalla tua attrezzatura (la scheda **La mia attrezzatura**). **Altro…** apre il catalogo integrato completo.
-*   **Cancella**: svuota tutti e tre.
+*   **Fotocamera / Obiettivo / Flash / Filtro / Pellicola**: scegli dalla tua attrezzatura (la **Borsa fotografica** nella scheda Inventario). **Altro…** apre il catalogo integrato completo, oppure avvia un nuovo elemento dove non c'è un catalogo.
+*   **Cancella**: svuota il riquadro.
 *   **Deduci dal nome della cartella**: compila i campi vuoti (fotocamera, pellicola, ISO, data) dal nome della cartella.
 
 <!-- panel:metadata_capture src:a84922a9 -->
@@ -653,22 +654,22 @@ I dettagli su come hai scattato e sviluppato l'immagine: fotocamera, obiettivo, 
 *   **Data**: quando hai scattato l'immagine, come `1998`, `1998-07`, `1998-07-14` o `1998-07-14 16:30`.
 *   **Luogo**: il pulsante del segnaposto apre una mappa. Puoi anche incollare coordinate o un link di mappa. La mappa usa OpenStreetMap.
 
-<!-- panel:metadata_process src:9dd71862 -->
+<!-- panel:metadata_process src:acb7714d -->
 ### Processo
 
 Come è stata sviluppata la pellicola.
 
-*   **Processo salvato**: una ricetta de La mia attrezzatura che compila i campi sottostanti. Scrivere sopra un campo lo scollega.
+*   **Processo salvato**: una ricetta della Borsa fotografica che compila i campi sottostanti. Scrivere sopra un campo lo scollega.
 *   **Formato della pellicola**: le dimensioni della pellicola, come `35mm`, `120` o `4×5`.
 *   **Rivelatore** e **Diluizione**: per esempio `D-76` e `1+1`.
 *   **Sovra/Sottosviluppo**: da `Sovrasviluppo +3` a `Sottosviluppo -3`.
 *   **Tempo** e **Temperatura (°C)**: il tempo come `9:30` o in minuti.
 *   **Cancella**: svuota i campi del processo.
 
-<!-- panel:metadata_scanning src:eab4bcdf -->
+<!-- panel:metadata_scanning src:07ca5782 -->
 ### Scansione
 
-*   **Configurazione salvata**: una configurazione di scansione de La mia attrezzatura.
+*   **Configurazione salvata**: una configurazione di scansione della Borsa fotografica.
 *   **Scansione**: come hai eseguito la scansione, oppure delle note.
 *   **Rullino / Fotogramma**: il nome del rullino e il numero di fotogramma. I nomi dei file possono usarli (`{{ roll }}`, `{{ frame }}`).
 *   **Sequenza…**: numera i fotogrammi selezionati, o l'intero rullino, nell'ordine della pellicola. Imposta il numero iniziale, il passo e la direzione; **Salta i fotogrammi scartati** esclude gli scartati.
@@ -679,26 +680,17 @@ Come è stata sviluppata la pellicola.
 
 Il tempo di otturazione, il diaframma, l'ISO e la compensazione dell'esposizione della fotocamera (EV) dello scatto originale, se li conosci. Fai clic sul lucchetto per digitare testo libero come `1/125s f/2.8 ISO 400 -1/3ev`. Una compensazione è il numero di stop prima di `ev`, e somme come `1+2/3ev` vengono sommate.
 
-<!-- panel:metadata_preview src:3cf26bec -->
+<!-- panel:metadata_preview src:51e1be68 -->
 ### Anteprima dei metadati
 
 Mostra ciò che entra nel file esportato. Il pulsante con lo scudo, **Proteggi i metadati originali**, esporta invece invariati i metadati propri del file sorgente. **Descrizione…** sceglie i campi che compongono la descrizione dell'immagine (inizialmente fotocamera, obiettivo, pellicola e ISO).
 
-Fotocamera, obiettivo e pellicola entrano nei campi EXIF standard, e il tuo scanner nei campi XMP propri di NegPy. Una valutazione a stelle impostata nella fotocamera viene mantenuta.
+Fotocamera, obiettivo e pellicola entrano nei campi EXIF standard, e il tuo scanner nei campi XMP propri di Emulsion Film Lab. Una valutazione a stelle impostata nella fotocamera viene mantenuta.
 
-<!-- panel:gear_items src:1c45c908 -->
-### La mia attrezzatura
-
-Il tuo elenco dell'attrezzatura, usato da ogni selettore di attrezzatura. **Categoria** sceglie **Fotocamere**, **Obiettivi**, **Pellicole**, **Processi** (ricette di sviluppo) o **Configurazioni di scansione**. Viene salvato in `~/NegPy/gear/`.
-
-*   **+**: copia un elemento dal catalogo integrato, oppure **Aggiungi personalizzato** per inserirne uno.
-*   **Catalogo**: mostra anche i modelli integrati.
-*   **Copia / Cestino**: duplica o elimina l'elemento selezionato. Gli elementi integrati non possono essere eliminati.
-
-<!-- panel:gear_presets src:17a221ff -->
+<!-- panel:gear_presets src:dd3008e5 -->
 ### Preimpostazioni
 
-Insiemi salvati di metadati, come una fotocamera, un obiettivo e una pellicola. Vengono salvati in `~/NegPy/presets/metadata/`.
+Insiemi salvati di metadati, come una fotocamera, un obiettivo e una pellicola. Vengono salvati in `~/Emulsion Film Lab/presets/metadata/`.
 
 *   **Applica a questo fotogramma**: scrive i campi della preimpostazione su questo fotogramma; gli altri campi restano.
 *   **+**: salva con un nome i metadati del fotogramma corrente.
@@ -716,8 +708,8 @@ Il pulsante **Esporta** è in fondo alla scheda. Sopra di esso, **File** contien
 ### Intento di uscita
 
 *   **Stampa** (predefinito): l'immagine come la vedi.
-*   **Piatto**: un master piatto a basso contrasto da modificare in un'altra app. Salta l'aspetto di stampa e gli effetti, ma conserva il colore dei coloranti di un supporto di stampa a colori, e scrive un file a 16 bit. **Anteprima piatta** lo mostra nell'area di lavoro. In un rullino, esegui prima l'**Analisi del rullino** così i master corrispondono. Senza un rullino, NegPy misura ogni fotogramma da solo, quindi i master possono differire.
-*   **Lineare**: i dati grezzi della scansione prima dell'elaborazione di NegPy, come TIFF a 16 bit o JPEG XL, per un flusso di lavoro grezzo in un'altra app. Legge RAW di fotocamera, DNG LinearRaw, NEF di Coolscan, file Flextight, Noritsu e Pakon e scansioni TIFF. Le opzioni per infrarosso, bilanciamento del bianco, campo piatto, correzione del sensore e dell'obiettivo sono inizialmente disattivate. I nomi dei file ricevono `_linear`, così una sorgente non viene mai sovrascritta.
+*   **Piatto**: un master piatto a basso contrasto da modificare in un'altra app. Salta l'aspetto di stampa e gli effetti, ma conserva il colore dei coloranti di un supporto di stampa a colori, e scrive un file a 16 bit. **Anteprima piatta** lo mostra nell'area di lavoro. In un rullino, esegui prima l'**Analisi del rullino** così i master corrispondono. Senza un rullino, Emulsion Film Lab misura ogni fotogramma da solo, quindi i master possono differire.
+*   **Lineare**: i dati grezzi della scansione prima dell'elaborazione di Emulsion Film Lab, come TIFF a 16 bit o JPEG XL, per un flusso di lavoro grezzo in un'altra app. Legge RAW di fotocamera, DNG LinearRaw, NEF di Coolscan, file Flextight, Noritsu e Pakon e scansioni TIFF. Le opzioni per infrarosso, bilanciamento del bianco, campo piatto, correzione del sensore e dell'obiettivo sono inizialmente disattivate. I nomi dei file ricevono `_linear`, così una sorgente non viene mai sovrascritta.
 
 ### Impostazioni del file
 
@@ -729,7 +721,7 @@ Il pulsante **Esporta** è in fondo alla scheda. Sopra di esso, **File** contien
 
 ### Pulsante Esporta
 
-La sua freccia sceglie cosa esportare: questo fotogramma (`Ctrl+E`), i fotogrammi selezionati o tutti i fotogrammi visibili. NegPy chiede prima quando un lotto contiene fotogrammi non modificati.
+La sua freccia sceglie cosa esportare: questo fotogramma (`Ctrl+E`), i fotogrammi selezionati o tutti i fotogrammi visibili. Emulsion Film Lab chiede prima quando un lotto contiene fotogrammi non modificati.
 
 <!-- panel:export_presets src:b7511145 -->
 ### Preimpostazioni
@@ -782,21 +774,21 @@ La scheda **Prova** mostra sullo schermo come apparirà l'immagine stampata su u
 
 ## 13. Scheda Scansione
 
-Esegui la scansione della pellicola direttamente in NegPy. Il riquadro **Scanner** sceglie lo scanner; la scheda mostra poi i riquadri di quello scanner, il riquadro condiviso **Uscita** e il pulsante **Scansiona**.
+Esegui la scansione della pellicola direttamente in Emulsion Film Lab. Il riquadro **Scanner** sceglie lo scanner; la scheda mostra poi i riquadri di quello scanner, il riquadro condiviso **Uscita** e il pulsante **Scansiona**.
 
 <!-- panel:scan_source src:939ed7bb -->
 ### Scanner
 
 *   **Scanner**: **Scanner per pellicola** per uno scanner dedicato alle pellicole (i riquadri Dispositivo, Pellicola e qualità e Inquadratura), oppure **Fotocamera** per una fotocamera su uno stativo di riproduzione (i riquadri Fotocamera e Preimpostazione).
 
-<!-- panel:scan_device src:a18b5f39 -->
+<!-- panel:scan_device src:aca80dce -->
 ### Dispositivo
 
 *   **Backend**: **SANE** (Linux e macOS), **Nikon Coolscan (nkscan)** o **pyOpticfilm (Plustek)**. I controlli seguono ciò che lo scanner riporta.
 *   **Dispositivo**: lo scanner; le frecce aggiornano l'elenco. Il menu di espulsione ha **Espelli ora** e, su un alimentatore di strisce, **Espelli al termine**, che restituisce la striscia dopo un lotto.
-*   **Registro di debug** (Coolscan): scrive `nkscan.log` nella cartella di NegPy. Per una segnalazione di bug, imposta **Trace**, ripeti il problema e allega il file.
+*   **Registro di debug** (Coolscan): scrive `nkscan.log` nella cartella di Emulsion Film Lab. Per una segnalazione di bug, imposta **Trace**, ripeti il problema e allega il file.
 
-NegPy tiene svegli macOS e Windows durante la scansione. Su Linux, disattiva la sospensione automatica prima di un rullino lungo.
+Emulsion Film Lab tiene svegli macOS e Windows durante la scansione. Su Linux, disattiva la sospensione automatica prima di un rullino lungo.
 
 **Plustek**: funzionano OpticFilm 8200i SE, 8100 V2, 8300i SE, 7600i v1 e 7600i v2; per altri modelli, prova SANE. Su Windows, installa prima il driver USB ([PLUSTEK_WINDOWS.md](PLUSTEK_WINDOWS.md)). **Coolscan**: non richiede SANE. Su Linux, l'USB richiede una regola udev per il produttore `04b0`.
 
@@ -821,29 +813,29 @@ NegPy tiene svegli macOS e Windows durante la scansione. Su Linux, disattiva la 
 *   **Misura fotogramma…** (Coolscan): misura l'esposizione su un fotogramma e la usa per ogni scansione successiva, così tutti i fotogrammi di un rullino corrispondono. **Sblocca** la termina. Misura di nuovo per ogni rullino.
 *   **Prescansione…** (Plustek): una rapida anteprima completa. Trascina un ritaglio, e la scansione successiva legge solo quell'area.
 
-<!-- panel:scan_camera src:0145e5d1 -->
+<!-- panel:scan_camera src:2db86408 -->
 ### Fotocamera
 
-Esegue la scansione con una fotocamera su uno stativo di riproduzione, collegata via USB in modalità **PC Remote** (macOS e Linux; richiede `python-gphoto2`). Con uno **Scanlight** di NegPy, NegPy controlla anche la luce. CAMERA_SCANNING.md spiega la configurazione.
+Esegue la scansione con una fotocamera su uno stativo di riproduzione, collegata via USB in modalità **PC Remote** (macOS e Linux; richiede `python-gphoto2`). Con uno **Scanlight** di Emulsion Film Lab, Emulsion Film Lab controlla anche la luce. CAMERA_SCANNING.md spiega la configurazione.
 
 *   **Fotocamera** / **Luce**: lo stato della connessione. La luce diventa ambra quando si scalda. Su Linux, lo Scanlight richiede che il tuo utente sia nel gruppo `dialout`.
 *   **Live View**: un'immagine dal vivo dalla fotocamera. Fai clic per collocare la lente di messa a fuoco, e metti a fuoco finché l'**Indicatore di fuoco** non segna **al massimo**. Imposta ISO, otturatore e diaframma qui o sulla fotocamera. Quando si chiude, lo Scanlight torna com'era prima.
 *   **Istogramma** e **Zebre**: l'istogramma del fotogramma, e strisce sulle parti che stanno per essere tosate, nei colori di tosatura impostati da Visione dei colori.
-*   **Esposimetro**: imposta l'otturatore in modo che la parte più luminosa che non deve essere tosata (la pellicola trasparente di un negativo, le alte luci di una diapositiva) cada appena sotto la tosatura. Misura prima della prima scansione. Senza una preimpostazione calibrata, una scansione usa l'esposizione impostata sulla fotocamera, e NegPy chiede conferma prima di eseguire una scansione non misurata.
+*   **Esposimetro**: imposta l'otturatore in modo che la parte più luminosa che non deve essere tosata (la pellicola trasparente di un negativo, le alte luci di una diapositiva) cada appena sotto la tosatura. Misura prima della prima scansione. Senza una preimpostazione calibrata, una scansione usa l'esposizione impostata sulla fotocamera, e Emulsion Film Lab chiede conferma prima di eseguire una scansione non misurata.
 *   **Scansiona** scatta il fotogramma successivo e lo importa; **Riprendi** (la freccia di ripetizione) scatta di nuovo l'ultimo fotogramma. Quando una scansione viene tosata, la riga di stato indica quanta parte dell'immagine è tosata. Nella finestra del Live View, `Spazio` o `S` esegue la scansione e `R` riprende. Con uno Scanlight, **R**, **G**, **B** e **IR** scelgono quali esposizioni Riprendi ripete.
 *   **Ritardo di acquisizione**: attende prima della prima esposizione, così un tavolo traballante può assestarsi.
 *   **Luce sempre accesa** (la lampadina): tiene acceso lo Scanlight dopo ogni scansione, così puoi inquadrare lo scatto successivo.
 *   **Pellicola** (con un Lento Dock): cosa fa il caricatore quando fai clic su Scansiona. **Fotogramma successivo** fa avanzare la pellicola di un fotogramma dopo ogni scansione. **Intera striscia** scansiona ogni fotogramma, poi espelle la striscia; Ferma la termina. Riprendi non sposta mai la pellicola. **Espelli** fa uscire la striscia. Il pulsante S del caricatore funziona come Scansiona.
 *   **Scatta Campo piatto**: dopo l'espulsione di un'intera striscia, fotografa il caricatore vuoto e lo salva come profilo di Campo piatto del rullino.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:1b82d4b4 -->
 ### Preimpostazione
 
 Compare mentre è collegato uno Scanlight. Una preimpostazione contiene i livelli della luce e l'esposizione della fotocamera per un tipo di pellicola.
 
 *   **Preimpostazione**: la luce e l'esposizione per ogni scansione. **+** ne aggiunge una in tre modi:
     *   **Preimpostazioni integrate**: pronte all'uso, senza calibrazione: **Luce bianca**, **Luce bianca + IR**, **Tricromia** e **Tricromia + IR**. Usano l'esposizione della fotocamera, impostata dall'esposimetro. Luce bianca richiede uno Scanlight con LED bianco (v4, Big Scanlight).
-    *   **Calibra sulla base della pellicola…**: posiziona il rettangolo su pellicola trasparente ed eseguila. NegPy trova i livelli della luce e l'otturatore.
+    *   **Calibra sulla base della pellicola…**: posiziona il rettangolo su pellicola trasparente ed eseguila. Emulsion Film Lab trova i livelli della luce e l'otturatore.
     *   **Imposta a mano**: imposta tu i cursori, poi salvali come preimpostazione. Senza fotocamera collegata, non salva alcuna esposizione, e una scansione usa quella della fotocamera.
 *   **Rosso**, **Verde**, **Blu**, **Bianco**: i livelli della luce (da 0 a 255). **Luce accesa** accende la luce per inquadrare la pellicola, o la spegne.
 *   **Modalità di acquisizione**: **Tricromia** esegue un'esposizione per colore e le unisce; **Esposizione singola** esegue un'esposizione con tutti e tre i colori accesi. **Miscela** tiene aperta la fotocamera in posa B e accende a turno rosso, verde e blu, per un unico file. Una preimpostazione Tricromia o Miscela può passare dall'una all'altra.
@@ -864,26 +856,82 @@ Condiviso da entrambi gli scanner.
 *   **Cartella come rullino**: le scansioni vanno nella cartella stessa. Se disattivato, scrive in una sottocartella **Rullino**, e un nuovo nome di Rullino avvia un nuovo rullino. **+** accanto a Rullino passa al nome successivo (da `Roll001` a `Roll002`).
 *   **Formato** e **Nome file** (scanner per pellicola): TIFF, oppure TIFF (mono) per il B/N, e il modello del nome file (`{{ date }}`, `{{ seq }}`).
 
-<!-- panel:scan_strip src:135ca0e1 -->
+<!-- panel:scan_strip src:e8aa1ee9 -->
 ### Anteprima della striscia
 
 Mostra l'intera striscia, per posizionare e scegliere i fotogrammi prima della scansione. **Applica inquadratura** conserva l'inquadratura e **Scansiona** esegue la scansione. **Ferma anteprima** termina in anticipo un'anteprima.
 
 *   **Ritaglio**: trascina su un fotogramma. **Cancella ritagli** rimuove tutti i ritagli.
-*   **Scostamento**: sposta ogni fotogramma lungo la pellicola per allinearlo alle immagini. Il riquadro bianco mostra il fotogramma trovato da NegPy.
+*   **Scostamento**: sposta ogni fotogramma lungo la pellicola per allinearlo alle immagini. Il riquadro bianco mostra il fotogramma trovato da Emulsion Film Lab.
 *   **Deriva**: uno scostamento che cresce da un fotogramma all'altro.
 *   Il cursore sotto ogni tessera sposta solo quel fotogramma.
 *   **Dimensioni** imposta la dimensione delle tessere. **Tutti**, **Nessuno** e l'interruttore di ogni fotogramma scelgono i fotogrammi. **Anteprima del fotogramma** scansiona di nuovo un fotogramma.
 
 ---
 
-## 14. Preferenze
+## 14. Scheda Inventario
+
+Ciò che possiedi e ciò che hai in scorta: la tua attrezzatura, la tua pellicola non esposta e i tuoi chimici. Le tre schede condividono un unico elenco dell'attrezzatura. Una fotocamera nella **Borsa fotografica** è la fotocamera in cui è caricato un rullino del **Frigo pellicole**, e la fotocamera che la scheda **Metadati** propone. Nulla in questa scheda cambia l'immagine.
+
+<!-- panel:gear_items src:fb561468 -->
+### Borsa fotografica
+
+L'attrezzatura che possiedi, usata da ogni selettore di attrezzatura. **Categoria** sceglie **Fotocamere**, **Obiettivi**, **Flash**, **Filtri**, **Accessori** (un esposimetro, un dorso per pellicola), **Pellicole**, **Processi** (ricette di sviluppo) o **Configurazioni di scansione**. Viene salvata in `~/Emulsion Film Lab/gear/`.
+
+*   **+**: copia un elemento dal catalogo integrato, oppure **Aggiungi personalizzato** per inserirne uno. Flash, filtri e accessori non hanno un catalogo.
+*   **Catalogo**: mostra anche i modelli integrati.
+*   **Copia / Cestino**: duplica o elimina l'elemento selezionato. Gli elementi integrati non possono essere eliminati.
+*   **N. di serie**: distingue due esemplari dello stesso modello.
+
+Una fotocamera, un obiettivo, un flash o un filtro nella borsa è ciò che **Metadati › Scatto** e **Impostazioni del rullino** propongono per un fotogramma.
+
+<!-- panel:film_fridge src:670568fb -->
+### Frigo pellicole
+
+La pellicola non esposta che hai in scorta, una riga per pellicola e formato.
+
+*   **+ / Copia / Cestino**: aggiunge, duplica o rimuove una riga.
+*   **Pellicola**: una pellicola della tua Borsa fotografica. **Altro…** apre il catalogo integrato.
+*   **Formato della pellicola**, **In scorta** e **Scadenza**: il formato, quanti rullini o fogli restano, e la data sulla confezione come `2027`, `2027-03` o `2027-03-15`. Una riga mostra un segnale di avviso quando la pellicola ha superato quella data.
+*   **Conservata in**: **Frigo**, **Congelatore** o **Scaffale**.
+*   **Carica rullino**: toglie un rullino dalla riga e ne avvia la registrazione sotto **Fuori dal frigo**.
+
+**Fuori dal frigo** elenca i rullini in uso.
+
+*   **Stato**: **Caricato** (nella fotocamera), **Esposto** (scattato, non sviluppato) o **Sviluppato**. Imposta **Sviluppato** a mano per un rullino sviluppato da un laboratorio.
+*   **Fotocamera**: la fotocamera della tua Borsa fotografica che contiene il rullino. **Caricato il** è la data, e **Sovra/Sottosviluppo** gli stop con cui esponi la pellicola sopra o sotto la sensibilità nominale.
+*   **Sviluppa…**: apre **Registra sviluppo** nella scheda Chimici per questo rullino.
+*   **Rimetti in frigo** (la freccia): rimette in scorta un rullino non usato. **Cestino** ne elimina la registrazione.
+*   **Sviluppato**: elenca anche i rullini sviluppati.
+
+In **Impostazioni del rullino**, **Carica da un rullino fuori dal Frigo pellicole…** compila Attrezzatura analogica dalla registrazione di un rullino, e Processo una volta che il rullino è sviluppato.
+
+<!-- panel:chemistry src:059efb73 -->
+### Chimici
+
+I chimici che hai preparato, una riga per lotto. Una riga mostra quanti rullini ha sviluppato il lotto, e un segnale di avviso quando è vicino o oltre la sua capacità o la sua durata di conservazione.
+
+*   **+ / Copia / Cestino**: aggiunge un lotto, ne prepara uno nuovo con le stesse impostazioni, oppure ne elimina uno con il suo registro.
+*   **Tipo** e **Processo**: la funzione del bagno (rivelatore, fissaggio, blix) e il processo a cui appartiene (B/N, C-41, E-6).
+*   **Preparato il** e **Durata di conservazione**: avviano l'età del lotto e fissano il giorno in cui scade.
+*   **Capacità**: quanti rullini sviluppa il lotto, secondo la sua scheda tecnica. Un rullino equivale a un rullino 35mm da 36 pose, un rullino 120, un foglio 8×10 o quattro fogli 4×5. **A perdere** è per i chimici che usi una volta e poi getti.
+*   **Tempo base** e **Temperatura**: il tempo necessario al rivelatore fresco, e la temperatura a cui sviluppi.
+*   **Tempo aggiunto**: come cresce il tempo con l'uso. **Percentuale** o **Secondi** aggiunge la quantità **Aggiungi** per ogni passo di **Ogni** rullini. Per un kit che aggiunge il 2% per rullino, imposta Percentuale, `2` e `1`. Per uno che aggiunge 15 secondi ogni quattro rullini, imposta Secondi, `15` e `4`.
+*   **Prossimo sviluppo**: il tempo necessario per il prossimo sviluppo, con il motivo sotto.
+*   **Registra sviluppo…**: scegli il rivelatore e la pellicola, imposta il numero di rullini e leggi **Sviluppa per**. **Processo salvato** compila il tempo base da una ricetta. **Usati anche** conta lo sviluppo sugli altri bagni dello stesso processo. **Salva** aggiunge lo sviluppo a ogni lotto e segna il rullino come Sviluppato.
+*   **Registro d'uso**: ogni sviluppo fatto con il lotto. **Cestino** rimuove uno sviluppo registrato per errore.
+*   **Dismesso**: per un lotto esaurito o gettato via. L'interruttore **Dismesso** accanto all'elenco mostra di nuovo quei lotti.
+
+---
+
+## 15. Preferenze
 
 Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito; una riga indica quando serve un riavvio.
 
 ### Interfaccia
 
 *   **Lingua**: inglese, cinese semplificato, giapponese, coreano, tedesco, vietnamita, norvegese bokmål o italiano, dopo un riavvio.
+*   **Libreria**: **Pannello Controlli** mostra la Libreria come prima scheda del pannello Controlli. **Lato sinistro** le dà un pannello proprio a sinistra della finestra, dopo un riavvio. `Ctrl+L` e **Reimposta la disposizione dei pannelli** riportano in vista quel pannello.
 *   **Scala dell'interfaccia**: dall'80% al 120%, dopo un riavvio.
 *   **Sfondo dell'area di lavoro**: dal nero al bianco. Il grigio medio è il migliore per valutare una stampa.
 *   **Zoom persistente**: mantiene lo zoom quando cambi fotogramma. **Zoom con rotellina invertito**: la rotellina in su riduce lo zoom.
@@ -900,7 +948,7 @@ Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito;
 *   **Ricerca per significato**: trova i fotogrammi tramite una descrizione (§2).
 *   **Aggiorna automaticamente le miniature**: rigenera in background le miniature non aggiornate, quando si apre un rullino e dopo una modifica a molti fotogrammi. Se disattivato (predefinito), i fotogrammi ricevono un punto ambra finché non usi **Aggiorna miniature**.
 *   **Dimensioni dell'anteprima**: la risoluzione dell'area di lavoro. Più alta è più nitida e usa più memoria.
-*   **Cache delle anteprime**, **Limite della cache delle anteprime**, **Buffer HQ** e **Fotogrammi resi**: quanta memoria usa NegPy. Ogni riga mostra la raccomandazione per questo computer. Puoi impostare un valore più alto, e il suggerimento diventa allora ambra.
+*   **Cache delle anteprime**, **Limite della cache delle anteprime**, **Buffer HQ** e **Fotogrammi resi**: quanta memoria usa Emulsion Film Lab. Ogni riga mostra la raccomandazione per questo computer. Puoi impostare un valore più alto, e il suggerimento diventa allora ambra.
 *   **Limite delle texture GPU**: l'immagine più grande che la GPU carica in una volta. A 0, una GPU integrata usa 6144 px e le altre GPU non hanno limite. Un valore qui sostituisce quel limite. Abbassalo se le esportazioni esauriscono la memoria della GPU.
 *   **Riduci l'uso di memoria in esportazione**: esporta in porzioni più piccole, per un computer in cui le esportazioni esauriscono la memoria della GPU.
 *   **Mostra avviso di memoria GPU**: ti avvisa quando un'anteprima HQ viene ridotta per rientrare.
@@ -912,7 +960,7 @@ Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito;
 
 ### Sostituzione all'avvio (`override.toml`)
 
-Se NegPy si arresta all'avvio o disegna in modo errato, modifica `Documents/NegPy/override.toml` (creato al primo avvio) e riavvia. I suoi valori prevalgono sulle Preferenze.
+Se Emulsion Film Lab si arresta all'avvio o disegna in modo errato, modifica `Documents/Emulsion Film Lab/override.toml` (creato al primo avvio) e riavvia. I suoi valori prevalgono sulle Preferenze.
 
 | Impostazione | Valori | Effetto |
 |---------|--------|--------|
@@ -920,7 +968,7 @@ Se NegPy si arresta all'avvio o disegna in modo errato, modifica `Documents/NegP
 | `display.qt_rhi_backend` | `"auto"`, `"vulkan"`, `"d3d12"`, `"metal"`, `"opengl"`, `"software"` | Come viene disegnata la finestra. |
 | `display.qt_platform` | `"auto"`, `"xcb"`, `"wayland"` | Sistema di finestre (solo Linux). |
 | `performance.force_hq_preview` | `true` / `false` | Attiva o disattiva l'Anteprima HQ. |
-| `logging.level` | `"debug"`, `"info"`, `"warning"`, `"error"` | Quanto registra NegPy. Usa `"debug"` per una segnalazione di bug. |
+| `logging.level` | `"debug"`, `"info"`, `"warning"`, `"error"` | Quanto registra Emulsion Film Lab. Usa `"debug"` per una segnalazione di bug. |
 
 Anche le righe sulla memoria delle Preferenze si possono impostare qui (`max_texture_size`, `preview_render_size`, `preview_cache_max_bytes`, `preview_cache_max_entries`, `preview_cache_max_full_res_entries`, `render_memo_max_entries`).
 
@@ -933,13 +981,13 @@ Anche le righe sulla memoria delle Preferenze si possono impostare qui (`max_tex
 
 ---
 
-## 15. Aggiornare NegPy
+## 16. Aggiornare Emulsion Film Lab
 
-NegPy controlla all'avvio se c'è una nuova versione. Una nuova versione mette un punto verde su **⋯** e aggiunge **Aggiorna alla vX.Y.Z…** al suo menu **Aiuto**. **Controlla aggiornamenti…** controlla manualmente.
+Emulsion Film Lab controlla all'avvio se c'è una nuova versione. Una nuova versione mette un punto verde su **⋯** e aggiunge **Aggiorna alla vX.Y.Z…** al suo menu **Aiuto**. **Controlla aggiornamenti…** controlla manualmente.
 
-**Installa aggiornamento** scarica la nuova versione, chiude NegPy, la installa e lo riapre. Su Windows, approva la richiesta di amministratore *prima* che NegPy si chiuda. Se l'aggiornamento non riesce, la tua installazione resta com'era. Le tue modifiche, preimpostazioni e impostazioni non vengono toccate.
+**Installa aggiornamento** scarica la nuova versione, chiude Emulsion Film Lab, la installa e lo riapre. Su Windows, approva la richiesta di amministratore *prima* che Emulsion Film Lab si chiuda. Se l'aggiornamento non riesce, la tua installazione resta com'era. Le tue modifiche, preimpostazioni e impostazioni non vengono toccate.
 
-Quando NegPy non può aggiornarsi da solo, per esempio quando viene eseguito dal codice sorgente, il pulsante indica **Apri la pagina delle versioni**.
+Quando Emulsion Film Lab non può aggiornarsi da solo, per esempio quando viene eseguito dal codice sorgente, il pulsante indica **Apri la pagina delle versioni**.
 
 ---
 
@@ -947,5 +995,5 @@ Quando NegPy non può aggiornarsi da solo, per esempio quando viene eseguito dal
 
 *   I NEF di Nikon Z 8 e Z 9 con compressione **HE** o **HE\*** non possono essere aperti. Scatta in **Compressione senza perdita**, oppure convertili con Adobe DNG Converter.
 *   Le **modifiche** sono salvate in un database locale in base al contenuto del file, quindi i file possono essere spostati o rinominati. **File collaterali di modifica** (scheda Esporta) può anche scriverle come file `.negpy`.
-*   NegPy salva una modifica quando cambi fotogramma o esporti. Chiudere NegPy prima di allora può far perdere le ultime modifiche.
+*   Emulsion Film Lab salva una modifica quando cambi fotogramma o esporti. Chiudere Emulsion Film Lab prima di allora può far perdere le ultime modifiche.
 *   [KEYBOARD.md](KEYBOARD.md) elenca tutte le scorciatoie, [TEMPLATING.md](TEMPLATING.md) spiega i modelli dei nomi file e [PIPELINE.md](PIPELINE.md) spiega in dettaglio l'elaborazione.

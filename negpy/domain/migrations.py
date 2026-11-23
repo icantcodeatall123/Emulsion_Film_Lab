@@ -133,7 +133,7 @@ def migrate_export_fmt(fmt: str) -> str:
 
 
 def migrate_flat_config(data: Dict[str, Any]) -> Dict[str, Any]:
-    """Rewrite a flat config dict from any older NegPy version in place, and return it.
+    """Rewrite a flat config dict from any older Emulsion Film Lab version in place, and return it.
 
     Value rewrites run before DROPPED_KEYS is popped — several of them read a key
     on their way to deleting it.

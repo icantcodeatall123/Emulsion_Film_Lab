@@ -123,8 +123,12 @@ def needs_camera_matrix(params: WorkspaceConfig) -> bool:
     return render_path(params.process) in (RenderPath.TRANSFER, RenderPath.POSITIVE)
 
 
+# The second prefix is the description a file written under the app's former name carries.
+_LINEAR_OUTPUT_PREFIXES = ("Emulsion Film Lab Linear Output", "NegPy Linear Output")
+
+
 def is_merged_source(path: str) -> bool:
-    """Whether *path* is a TIFF NegPy wrote from an assembled frame."""
+    """Whether *path* is a TIFF Emulsion Film Lab wrote from an assembled frame."""
     if not path.lower().endswith((".tif", ".tiff")):
         return False
     try:
@@ -132,7 +136,7 @@ def is_merged_source(path: str) -> bool:
             description = tif.pages[0].description or ""
     except Exception:
         return False
-    return description.startswith("NegPy Linear Output") and is_merge_description(description)
+    return description.startswith(_LINEAR_OUTPUT_PREFIXES) and is_merge_description(description)
 
 
 def _digest(u16: np.ndarray) -> str:

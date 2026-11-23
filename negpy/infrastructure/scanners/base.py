@@ -131,7 +131,7 @@ class ScannerSession(Protocol):
 
 
 class ScannerBackend(Protocol):
-    """One scanner transport. Implementations live outside NegPy where the device warrants it.
+    """One scanner transport. Implementations live outside Emulsion Film Lab where the device warrants it.
 
     Obligations beyond the signatures:
 

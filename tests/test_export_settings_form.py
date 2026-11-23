@@ -152,7 +152,7 @@ def test_export_profile_falls_back_when_the_icc_is_gone(qapp):
 
 
 def test_same_as_source_names_the_space_it_resolves_to(qapp):
-    """'Same as Source' showing nothing is what read as 'NegPy ignored my profile'."""
+    """'Same as Source' showing nothing is what read as 'Emulsion Film Lab ignored my profile'."""
     form = ExportSettingsForm()
     form.load(_values(export_color_space=ColorSpace.SAME_AS_SOURCE.value))
     form.set_source_space("Adobe RGB")

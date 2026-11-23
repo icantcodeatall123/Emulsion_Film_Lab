@@ -1,6 +1,6 @@
 ---
 name: crosstalk-from-datasheet
-description: "Use when the user supplies a film-stock spec sheet, datasheet, or spectral data (PDF / URL / numbers) and wants a NegPy spectral-crosstalk .toml matrix for the Process panel's Crosstalk control, or asks to calibrate / derive channel-unmixing for a specific film or scanner. Keywords: crosstalk, datasheet, spec sheet, film stock, dye density, spectral, separation, unmixing, toml."
+description: "Use when the user supplies a film-stock spec sheet, datasheet, or spectral data (PDF / URL / numbers) and wants an Emulsion Film Lab spectral-crosstalk .toml matrix for the Process panel's Crosstalk control, or asks to calibrate / derive channel-unmixing for a specific film or scanner. Keywords: crosstalk, datasheet, spec sheet, film stock, dye density, spectral, separation, unmixing, toml."
 ---
 
 # Crosstalk from datasheet
@@ -8,7 +8,7 @@ description: "Use when the user supplies a film-stock spec sheet, datasheet, or 
 ## Overview
 
 A color negative's three dye layers each leak density into channels they shouldn't
-("unwanted absorption"), muddying color. NegPy's **Crosstalk** control (Process panel)
+("unwanted absorption"), muddying color. Emulsion Film Lab's **Crosstalk** control (Process panel)
 unmixes them with a 3×3 matrix applied to the raw negative densities. This skill turns a
 film's published **spectral dye-density** curves into that matrix: read the unwanted
 absorptions, invert them, write a `.toml`.
@@ -17,8 +17,8 @@ absorptions, invert them, write a `.toml`.
 values off curves and judge data quality — `derive_matrix.py` does the arithmetic.
 
 Read `docs/CROSSTALK.md` and `crosstalk/README.md` once for the file format and the
-density-domain math NegPy applies (`d=-log10(rgb_negative)`, `d_out=M·d`, pre-normalization);
-NegPy **row-normalizes** `M` and blends with identity by the Crosstalk strength (0–1), so
+density-domain math Emulsion Film Lab applies (`d=-log10(rgb_negative)`, `d_out=M·d`, pre-normalization);
+Emulsion Film Lab **row-normalizes** `M` and blends with identity by the Crosstalk strength (0–1), so
 only the off-diagonal/diagonal *ratios* matter — absolute row scale is irrelevant.
 
 ## Workflow
@@ -71,7 +71,7 @@ only the off-diagonal/diagonal *ratios* matter — absolute row scale is irrelev
      absorptions that the dyes alone have. The estimate assumes the film's masking matches
      Vision3's, which fits Kodak films best. Name it `"… (approx)"`.
    - **Tier 3:** stop. State that the datasheet lacks dye-density data. Optionally emit a
-     conservative starter close to NegPy's Default, named `"… (approx, starter)"`, and suggest
+     conservative starter close to Emulsion Film Lab's Default, named `"… (approx, starter)"`, and suggest
      chart-based calibration instead. Never invent precision.
 
 4. **Run the deriver:**
@@ -98,7 +98,7 @@ only the off-diagonal/diagonal *ratios* matter — absolute row scale is irrelev
 
 6. **Write the file** — pick the destination by intent:
    - **Contribute / bundle** → repo gallery `crosstalk/<film>.toml`.
-   - **Personal use now** → `<Documents>/NegPy/crosstalk/<film>.toml` (resolve the Documents
+   - **Personal use now** → `<Documents>/Emulsion Film Lab/crosstalk/<film>.toml` (resolve the Documents
      path via `get_default_user_dir()` in `negpy/kernel/system/paths.py`).
 
 ## Quick reference

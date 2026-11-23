@@ -1,11 +1,11 @@
 ---
 name: edge-print-from-photo
-description: "Use when a user supplies a photo or scan of film negatives or slides that shows the rebate (the film edge with perforations, frame numbers, maker name, DX barcode or KEYKODE) and wants NegPy's contact sheet edge print for that stock to match, offers a stock's edge codes or DX number, or reports that a stock's edge print looks wrong. Keywords: edge print, rebate, edge markings, frame numbers, DX code, KEYKODE, respool, film_stocks.json, contact sheet, crowdsource."
+description: "Use when a user supplies a photo or scan of film negatives or slides that shows the rebate (the film edge with perforations, frame numbers, maker name, DX barcode or KEYKODE) and wants Emulsion Film Lab's contact sheet edge print for that stock to match, offers a stock's edge codes or DX number, or reports that a stock's edge print looks wrong. Keywords: edge print, rebate, edge markings, frame numbers, DX code, KEYKODE, respool, film_stocks.json, contact sheet, crowdsource."
 ---
 
 # Edge print from a photo
 
-NegPy draws a film's edge print from two places:
+Emulsion Film Lab draws a film's edge print from two places:
 
 | What | Where | Changed by |
 |---|---|---|
@@ -14,7 +14,7 @@ NegPy draws a film's edge print from two places:
 
 Most photos need data only. A layout changes when the photo shows a structure no existing layout has.
 
-## 1. Find the stock and what NegPy prints now
+## 1. Find the stock and what Emulsion Film Lab prints now
 
     grep -n '"stockName"' gear/film_stocks.json | grep -i <name>
     uv run python .claude/skills/edge-print-from-photo/render_edge.py <stock-id> --out /tmp/before.png
@@ -48,7 +48,7 @@ Read the photo at full size; crop and enlarge the rebates if text is small. Reco
   put the frame is not part of the edge print.
 - Capital height and distance from the film edge only for a new mark or a clear mismatch.
 - A phone photo is good to about ±0.3 mm. Change an existing value only when it is off by more than 1 mm.
-- Text width and word spacing follow from NegPy's one edge font; match cap height and position, not width.
+- Text width and word spacing follow from Emulsion Film Lab's one edge font; match cap height and position, not width.
 
 ## 4. Decide the change
 

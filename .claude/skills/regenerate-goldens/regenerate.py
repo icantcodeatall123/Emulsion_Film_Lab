@@ -1,4 +1,4 @@
-"""Recompute NegPy's rendered characterization goldens after an INTENTIONAL look change.
+"""Recompute Emulsion Film Lab's rendered characterization goldens after an INTENTIONAL look change.
 
 Prints ready-to-paste values for the two snapshot tests that pin full-engine /
 print-curve output. It imports the tests' own image/points/curve helpers, so those

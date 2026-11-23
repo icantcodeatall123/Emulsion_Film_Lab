@@ -216,7 +216,7 @@ class ScanSidebar(QWidget):
         # Drop backends that no longer ship on this platform (e.g. saved "sane" on Windows).
         if settings.backend not in {bid for bid, _ in backend_choices()}:
             settings = replace(settings, backend=DEFAULT_BACKEND_ID)
-        # Frame picks belong to the loaded strip; the unit can return it while NegPy is closed.
+        # Frame picks belong to the loaded strip; the unit can return it while Emulsion Film Lab is closed.
         return replace(settings, selected_frames=(), frame_windows={}, frame_offsets={})
 
     def _save_settings(self) -> None:
@@ -288,7 +288,7 @@ class ScanSidebar(QWidget):
 
         self.debug_log_btn = StepCombo.of(
             [tr("Off") if level == "off" else level.title() for level in nkscan_log.LEVELS],
-            tr("Write a diagnostics log (nkscan.log) in the NegPy folder, with Trace for a bug report."),
+            tr("Write a diagnostics log (nkscan.log) in the Emulsion Film Lab folder, with Trace for a bug report."),
         )
         level = self._settings.nkscan_log_level
         self.debug_log_btn.setCurrentIndex(nkscan_log.LEVELS.index(level) if level in nkscan_log.LEVELS else 0)
@@ -739,7 +739,9 @@ class ScanSidebar(QWidget):
 
         # If no film sources, show banner
         if not caps.sources:
-            self.status_strip.set_message(tr("This scanner reports no film/transparency sources. NegPy v1 supports film scanning only."))
+            self.status_strip.set_message(
+                tr("This scanner reports no film/transparency sources. Emulsion Film Lab v1 supports film scanning only.")
+            )
             self.scan_btn.setEnabled(False)
         else:
             self.status_strip.set_message("")

@@ -1,9 +1,9 @@
-"""Decode DX and KEYKODE (Code 128) barcodes in a photo, scan or NegPy render of a film edge.
+"""Decode DX and KEYKODE (Code 128) barcodes in a photo, scan or Emulsion Film Lab render of a film edge.
 
     uv run --no-project --with zxing-cpp --with pillow python -I .claude/skills/edge-print-from-photo/decode_barcodes.py IMAGE
 
-zxing-cpp is not a NegPy dependency, hence --no-project. Each barcode is tried as is (a negative on a light table:
-dark bars) and inverted (a NegPy render: light bars), at 1x to 4x, because phone photos often decode only enlarged.
+zxing-cpp is not an Emulsion Film Lab dependency, hence --no-project. Each barcode is tried as is (a negative on a light table:
+dark bars) and inverted (an Emulsion Film Lab render: light bars), at 1x to 4x, because phone photos often decode only enlarged.
 """
 
 import sys

@@ -624,7 +624,7 @@ def test_embed_jpeg_analog_exif_and_scan_xmp():
 
     assert loaded["Exif"][piexif.ExifIFD.ISOSpeedRatings] == 400
 
-    assert loaded["0th"][piexif.ImageIFD.Software] == b"NegPy"
+    assert loaded["0th"][piexif.ImageIFD.Software] == b"Emulsion Film Lab"
 
 
 def test_embed_keeps_scan_exif_when_capture_not_set():

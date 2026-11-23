@@ -1,6 +1,6 @@
 """Linear sensor-RGB demosaic for calibration metering.
 
-Follows NegPy's canonical RAW decode (`ImageProcessor._decode_sensor_rgb`): sensor-native
+Follows Emulsion Film Lab's canonical RAW decode (`ImageProcessor._decode_sensor_rgb`): sensor-native
 `output_color=raw`, no white balance, linear gamma, 16-bit — so calibration meters the film base
 the same way the RGB-Scan merge later reads the channels. rawpy is imported lazily so the module
 stays import-safe.

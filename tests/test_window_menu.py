@@ -10,7 +10,7 @@ from negpy.desktop.view.window_menu import MENU_KEYS, WindowMenu, listed_windows
 @pytest.fixture
 def window(qapp):
     win = QMainWindow()
-    win.setWindowTitle("NegPy")
+    win.setWindowTitle("Emulsion Film Lab")
     yield win
     win.close()
     win.deleteLater()
@@ -28,7 +28,7 @@ def test_standard_items_and_keys(window):
 def test_every_item_keeps_its_place_in_the_menu_bar(window):
     # Qt's macOS heuristic moves "about"/"settings"/"quit"-looking items into the app menu,
     # and window titles carry the open file's name.
-    window.setWindowTitle("NegPy — about_settings_quit.tif")
+    window.setWindowTitle("Emulsion Film Lab — about_settings_quit.tif")
     menu = WindowMenu(window)
     menu.refresh()
 
@@ -79,7 +79,7 @@ def test_window_list_names_visible_titled_windows(window, qapp):
         listed = [a.text() for a in menu.actions() if a.isCheckable()]
 
         assert "Live View" in listed
-        assert "NegPy" in listed
+        assert "Emulsion Film Lab" in listed
         assert "" not in listed
         assert listed == sorted(listed)
         assert all(w.windowTitle() for w in listed_windows())

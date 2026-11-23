@@ -1,4 +1,4 @@
-"""Scanner device layer — no Qt, no NegPy file model."""
+"""Scanner device layer — no Qt, no Emulsion Film Lab file model."""
 
 from negpy.infrastructure.scanners.base import (
     ScannerBackend,

@@ -1,4 +1,4 @@
-"""Explain a raw NegPy cannot decode, when the reason is knowable.
+"""Explain a raw Emulsion Film Lab cannot decode, when the reason is knowable.
 
 Nikon's High Efficiency raw (Z 8 / Z 9) is intoPIX TicoRAW, but its TIFF Compression tag
 reads 34713 — the same value a lossless NEF uses. So the tags say "ordinary NEF", libraw

@@ -1,7 +1,7 @@
 [project]
 name = "negpy-core"
 version = "0.1.0"
-description = "NegPy's native CPU and I/O kernels."
+description = "Emulsion Film Lab's native CPU and I/O kernels."
 license = "GPL-3.0"
 requires-python = ">=3.13"
 dependencies = ["numpy"]

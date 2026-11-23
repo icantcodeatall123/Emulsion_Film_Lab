@@ -1,7 +1,7 @@
 """The macOS menu bar: Window and Help.
 
 Only macOS gets one. Qt hands it to the global bar there, at no cost in window space;
-Windows and Linux draw a QMenuBar inside the window, and NegPy has no use for a strip of
+Windows and Linux draw a QMenuBar inside the window, and Emulsion Film Lab has no use for a strip of
 chrome above the canvas. Nothing here is new functionality — every item runs something a
 button, a window control or a keyboard shortcut already runs.
 
@@ -103,8 +103,8 @@ class MacMenuBar(QMenuBar):
     def _build_app(self) -> QMenu:
         """About and Preferences, which macOS moves into the application menu. Their roles are
         the exception to the NoRole rule above."""
-        menu = self._menu(tr("NegPy"))
-        self._add(menu, tr("About NegPy"), action_id="show_about", role=QAction.MenuRole.AboutRole)
+        menu = self._menu(tr("Emulsion Film Lab"))
+        self._add(menu, tr("About Emulsion Film Lab"), action_id="show_about", role=QAction.MenuRole.AboutRole)
         self._add(menu, tr("Preferences…"), action_id="open_preferences", role=QAction.MenuRole.PreferencesRole)
         return menu
 

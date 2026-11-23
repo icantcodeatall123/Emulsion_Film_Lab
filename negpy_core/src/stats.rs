@@ -289,7 +289,7 @@ pub fn np_quantile(values: &[f32], q: f64) -> Option<f32> {
 }
 
 /// `np.percentile` itself, which is NaN for every q when any value is NaN; `percentiles`
-/// matches NegPy's partition helper, which callers feed only finite values.
+/// matches Emulsion Film Lab's partition helper, which callers feed only finite values.
 pub fn np_percentiles(values: &[f32], qs: &[f64]) -> Option<Vec<f32>> {
     let out = percentiles(values, qs)?;
     if values.iter().any(|v| v.is_nan()) {

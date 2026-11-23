@@ -117,7 +117,7 @@ def highlight_reconstruction_bakes_wb(process: ProcessConfig) -> bool:
     Libraw's own reconstruction reads its decode's per-channel multipliers (`pre_mul`) to
     decide what counts as clipped. On a neutral decode those are all `1.0`, so its clip
     threshold sits at the raw ADC ceiling and essentially never fires — the clipping
-    reconstruction targets only exists after NegPy's own camera-matrix white-balance fold
+    reconstruction targets only exists after Emulsion Film Lab's own camera-matrix white-balance fold
     runs, downstream of where libraw already decided there was nothing to do. Baking the
     real white balance in at decode time is the only way reconstruction sees what actually
     clips.

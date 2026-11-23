@@ -1,7 +1,7 @@
 # Camera Scanning
 
 The **Scan** tab, with **Scanner** set to **Camera**, captures negatives with a tethered camera and imports them
-into NegPy. It has two modes and picks one from the hardware it finds.
+into Emulsion Film Lab. It has two modes and picks one from the hardware it finds.
 
 ## What it does
 
@@ -10,7 +10,7 @@ ordinary RAW. This needs only a supported camera.
 
 **Trichrome scanning.** With a [Scanlight](https://github.com/jackw01/scanlight)
 connected, the light flashes red, then green, then blue, and the camera takes one exposure
-per channel. NegPy's **Trichrome** merge sub-pixel-aligns the three RAWs into one frame
+per channel. Emulsion Film Lab's **Trichrome** merge sub-pixel-aligns the three RAWs into one frame
 before inversion. One narrow band at a time removes the crosstalk between dye layers, and
 each channel gets the full dynamic range of the sensor.
 
@@ -36,7 +36,7 @@ Exposure frame does. Each LED still reaches every sensor channel, so Blend needs
 | **Lento Dock** *(optional)* | Used in place of a Scanlight. See [Lento Dock](#lento-dock). |
 
 Without python-gphoto2, the Scan tab's Camera scanner shows a one-line setup hint and the rest
-of NegPy works as usual.
+of Emulsion Film Lab works as usual.
 
 > **macOS and Linux only.** libgphoto2 has no Windows build, so there are no Windows
 > wheels and the tab cannot connect there.
@@ -51,10 +51,10 @@ libgphoto2 ships inside the wheel. If you package the app yourself, run the same
 before `make build` to bundle libgphoto2's camera drivers; without it, the packaged app
 shows the setup hint.
 
-Put the camera in **PC Remote** mode and plug it in over USB. NegPy detects it.
+Put the camera in **PC Remote** mode and plug it in over USB. Emulsion Film Lab detects it.
 
 > On macOS the system camera daemon claims a free PTP camera and keeps it for minutes, so
-> NegPy claims the body as soon as the Scan tab's Camera scanner sees it. While that scanner is
+> Emulsion Film Lab claims the body as soon as the Scan tab's Camera scanner sees it. While that scanner is
 > open, Preview, Photos, Image Capture and other tethering software cannot use the camera.
 > Unplug the cable to release it. If the camera reads as in use with nothing visible
 > running, see [Troubleshooting](#troubleshooting).
@@ -174,15 +174,15 @@ opens **Calibrate Sensor**, where **Capture from Camera…** makes a profile fro
 
 **Shutter release** sets what holds the shutter open:
 
-- **USB.** NegPy sets the shutter to Bulb and presses the camera's bulb control over the
+- **USB.** Emulsion Film Lab sets the shutter to Bulb and presses the camera's bulb control over the
   USB cable: `eosremoterelease` on Canon, the `bulb` toggle on Nikon and Sony. A body
   that has neither cannot use USB.
 - **Cable.** A release cable goes from the Scanlight's 3.5mm jack to the camera. The light
-  holds the shutter line for the whole exposure, which the firmware limits to 2.55 s. NegPy
+  holds the shutter line for the whole exposure, which the firmware limits to 2.55 s. Emulsion Film Lab
   sets Bulb over USB if the body lists it. Otherwise, set Bulb on the camera. The camera
   stays on USB, because the file still comes in over USB.
 
-Each channel stays lit for the preset's shutter time at the preset's level. NegPy times
+Each channel stays lit for the preset's shutter time at the preset's level. Emulsion Film Lab times
 the channels, so a channel shorter than 0.2 s is dimmed and lit longer, with the same
 light. All three levels change by one factor, so the channels keep their balance. A level
 never goes below 40, the calibration's floor. With Cable, a long exposure is brightened to
@@ -220,44 +220,44 @@ dyes; a paper or print film in **Print stock** prints them through that stock's 
 ### Lento Dock
 
 A Lento Dock can be the light in place of a Scanlight.
-NegPy drives the dock's continuous light, so the camera's shutter sets each exposure, as with
+Emulsion Film Lab drives the dock's continuous light, so the camera's shutter sets each exposure, as with
 a Scanlight. Live View, Meter, Calibrate, presets, Trichrome and Single Exposure work as
 described above.
 
 - Close Dock Connect before you open the Scan tab. Only one program can use the dock's port.
-- NegPy uses a Scanlight first. To scan with the dock, disconnect the Scanlight.
-- The dock has no white LED and no infrared light. NegPy still offers the white-light presets
+- Emulsion Film Lab uses a Scanlight first. To scan with the dock, disconnect the Scanlight.
+- The dock has no white LED and no infrared light. Emulsion Film Lab still offers the white-light presets
   and lights red, green and blue together at the same level for them.
 - **Film** sets what the dock does when you click Scan:
   - **Off**: the film stays where it is.
   - **Next Frame**: after each scan, the dock moves the film to the next frame.
   - **Whole Strip**: one click scans every frame on the strip. **Stop** ends the strip.
-    NegPy keeps the frames already scanned and drops the frame in progress.
+    Emulsion Film Lab keeps the frames already scanned and drops the frame in progress.
 
   Retake never moves the film. At the end of the strip, the dock ejects the strip. The last
   frame stops in the window, short of the exit, so the dock pushes it out. **Eject** (beside
   Film) moves the strip out at any time.
-- **Shoot Flat Field**, with **Whole Strip**: after the strip ejects, NegPy shoots the empty
+- **Shoot Flat Field**, with **Whole Strip**: after the strip ejects, Emulsion Film Lab shoots the empty
   dock at the preset's LED levels. It starts three stops faster than the scan shutter and
-  shoots again if the brightest channel is clipped or dim. NegPy saves the shot as the roll's
+  shoots again if the brightest channel is clipped or dim. Emulsion Film Lab saves the shot as the roll's
   Flat Field profile, named after the roll, and applies it to the roll's frames. The shot
   stays in the `flatfield/references` folder, outside the roll. A strip that stops before its
   end gets no flat. The flat never comes first: after the dock moves the film out of the
   window and back, it does not advance.
 - Put the strip in the dock's entrance. Firmware 1.0.238 and later align it to the first frame
   on their own. With **Next Frame** or **Whole Strip**, Scan feeds a strip that still waits at
-  the entrance (`INSERT`), such as one that was in the dock when NegPy opened its port, because
+  the entrance (`INSERT`), such as one that was in the dock when Emulsion Film Lab opened its port, because
   opening the port resets the dock.
-- While NegPy uses the dock:
-  - A tap of S works as Scan: it starts a scan, or stops one. NegPy reads the button (`BTN?`)
+- While Emulsion Film Lab uses the dock:
+  - A tap of S works as Scan: it starts a scan, or stops one. Emulsion Film Lab reads the button (`BTN?`)
     and acts when you let go. With a frame in the window, the dock also makes a short exposure
     of its own, and the film moves only after it ends. With a strip at the entrance, a tap lines
     the strip up first. A hold of S is left to the dock, which ejects the strip on firmware 1.0.238.
   - An arrow button nudges the film on a tap and moves it while you hold it (`BTNMODE JOG`),
     because Next Frame and Whole Strip move whole frames.
   - The dock's auto-sleep is off (`SLEEP 0`), because a sleeping dock answers nothing. If the
-    dock goes silent anyway, NegPy opens its port again on the next use.
-- When NegPy releases the dock, it puts back the dock's saved light mode, control mode, button
+    dock goes silent anyway, Emulsion Film Lab opens its port again on the next use.
+- When Emulsion Film Lab releases the dock, it puts back the dock's saved light mode, control mode, button
   mode and sleep timeout.
 
 The dock's own pulsed light stays with Dock Connect.
@@ -275,17 +275,17 @@ Three ways to build a profile give near-identical corrections (see
 - **With a preset.** A Single Exposure preset calibrated with **Create Sensor Crosstalk Profile** on
   saves a profile measured through the film base (workflow A).
 - **Capture from Camera…** With the camera tethered, a Scanlight connected and no film in
-  the holder, NegPy lights each LED in turn, sets the shutter and saves the profile. It
+  the holder, Emulsion Film Lab lights each LED in turn, sets the shutter and saves the profile. It
   uses the camera's ISO and aperture and needs no live view. One profile serves every film
   stock and every preset (workflow B, step 1).
 - **From files.** Three RAW captures of the bare light (red only, green only, blue only),
-  for a light NegPy cannot control (workflow D, step 1).
+  for a light Emulsion Film Lab cannot control (workflow D, step 1).
 
 Film-base and bare-light profiles differ slightly, and neither is more accurate. One
 profile per sensor and light pair is enough.
 
 The profile unmixes every scan with a 3×3 matrix in the linear domain, before inversion.
-Profiles are TOML files in the `NegPy/sensor` folder. Re-run **Roll Analysis** after you
+Profiles are TOML files in the `Emulsion Film Lab/sensor` folder. Re-run **Roll Analysis** after you
 change the profile.
 
 ### Sensor Crosstalk Profile workflows
@@ -299,7 +299,7 @@ assigns it on every scan. You assign a Calibration-panel profile yourself, once 
 | Tethered camera and Scanlight, calibrated preset | [A](#a-the-preset-makes-the-profile) | Preset calibration | The preset |
 | Tethered camera and Scanlight, calibrated preset, one profile for every preset | [B](#b-a-calibrated-preset-and-a-separate-profile) | Calibration panel | You |
 | Tethered camera and Scanlight, manual preset | [C](#c-a-manual-preset) | Calibration panel | You |
-| Files shot without NegPy | [D](#d-files-not-scanned-with-negpy) | Calibration panel | You |
+| Files shot without Emulsion Film Lab | [D](#d-files-not-scanned-with-negpy) | Calibration panel | You |
 
 All four apply to Single Exposure and Blend frames only. A Trichrome scan needs no profile. A
 calibrated Blend preset makes its own profile, as in workflow A.
@@ -324,7 +324,7 @@ For every roll of that stock:
 Notes:
 
 - Calibrate again only when the camera, the lens, the light or the film stock changes.
-- The preset holds the profile's name; the profile is a file in the `NegPy/sensor` folder.
+- The preset holds the profile's name; the profile is a file in the `Emulsion Film Lab/sensor` folder.
   If that file is deleted, the preset still scans and the roll gets no correction.
 - Every scan makes the preset's profile the roll's own and turns Linear RAW on, replacing a
   profile you picked by hand for that roll.
@@ -373,12 +373,12 @@ with it has no correction until you pick one.
 The notes for workflow B apply. The profile does not depend on the LED levels or the
 shutter, so one profile serves a manual preset at any levels.
 
-#### D. Files not scanned with NegPy
+#### D. Files not scanned with Emulsion Film Lab
 
-For single-exposure RAW files shot to the card, with other tethering software, or under a narrowband light NegPy cannot control.
+For single-exposure RAW files shot to the card, with other tethering software, or under a narrowband light Emulsion Film Lab cannot control.
 
 1. Build the profile for the camera and light that shot the files. If that rig is a
-   camera NegPy can tether and a Scanlight, use **Capture from Camera…** as in workflow B.
+   camera Emulsion Film Lab can tether and a Scanlight, use **Capture from Camera…** as in workflow B.
    If not, photograph the bare light three times with no film in the holder: red only,
    green only, blue only, as RAW, exposed just below clipping. In the **Calibration**
    panel, turn **Linear RAW** on, press the calibrate button, pick the three files, name
@@ -396,7 +396,7 @@ Notes:
 
 ### When no profile applies
 
-Trichrome scans have no sensor crosstalk, and NegPy skips the correction for
+Trichrome scans have no sensor crosstalk, and Emulsion Film Lab skips the correction for
 triplet assets. A dedicated film scanner has none either (a Coolscan's mono CCD reads one
 LED at a time). Its remaining color error is film-dye crosstalk, which the density-domain
 **Crosstalk** matrix corrects (see [CROSSTALK.md](CROSSTALK.md)).
@@ -405,18 +405,18 @@ LED at a time). Its remaining color error is film-dye crosstalk, which the densi
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The camera dot shows **"in use"** (amber hint) | Another program holds the body. On macOS it is the system camera daemon, woken by any app that watches for cameras, often a background sync client with no window (Google Drive as a login item, Dropbox). | Quit the background app, or remove it from **System Settings → General → Login Items**. Reconnecting the cable frees the camera until that app asks again. An open Preview, Photos or Image Capture does the same. NegPy reconnects when the camera is free. |
+| The camera dot shows **"in use"** (amber hint) | Another program holds the body. On macOS it is the system camera daemon, woken by any app that watches for cameras, often a background sync client with no window (Google Drive as a login item, Dropbox). | Quit the background app, or remove it from **System Settings → General → Login Items**. Reconnecting the cable frees the camera until that app asks again. An open Preview, Photos or Image Capture does the same. Emulsion Film Lab reconnects when the camera is free. |
 | No camera found, and nothing else is running | The body is not in PC Remote mode, or it is a mass-storage/MTP connection. | Set the camera's USB connection mode to **PC Remote**. |
-| `[-10] Timeout reading from or writing to the port`, and no other program holds it | A program crashed while connected, and the *camera* still holds the old session. NegPy retries timeouts that clear by themselves, so this one did not. | Power-cycle the camera, or unplug and replug the cable. Nothing on the computer fixes it. |
+| `[-10] Timeout reading from or writing to the port`, and no other program holds it | A program crashed while connected, and the *camera* still holds the old session. Emulsion Film Lab retries timeouts that clear by themselves, so this one did not. | Power-cycle the camera, or unplug and replug the cable. Nothing on the computer fixes it. |
 | Live view is black | The body dropped out of PC Remote, or the lens cap is on. | Power-cycle the camera. |
 | The scan window opens with **"no live view"** instead of a preview | libgphoto2's entry for this body has no preview capability (Sony a6000), or it is connected in MTP mode, where no body has it. | If the message names MTP, set the USB mode to **PC Remote** and reconnect. If not, scanning works, but you set framing and focus on the camera, and calibration is not available. |
 | Capture says the camera returned JPEG instead of RAW | The image-quality setting is JPEG, or RAW+JPEG selected the processed file. | Set image quality to **RAW only**, then retry. |
 | A Blend scan says the camera did not go to Bulb | The drive mode is continuous (a Sony body refuses Bulb in any burst mode), or the mode dial is not on M. | Set the drive mode to single shooting and the mode dial to M, then scan again. |
 | A Blend scan says the camera sent no RAW file | The body is not in Bulb, it is set to JPEG, or the release cable does not reach it. | Set Bulb and RAW only. With **Cable**, check that the cable is in the Scanlight's 3.5mm jack and that the shutter fires from the light. |
-| A Blend scan exposes a little differently from the Trichrome scan of the same preset | NegPy dimmed or brightened the LEDs to time the channels, and the LEDs are not fully linear. | Set a shutter time of 0.2 s or more per channel. With **Cable**, keep the three channels inside the 2.55 s pulse. |
-| A Blend scan loses the start of the red light | The body opens its shutter more than 0.35 s after the Bulb press. | Close NegPy, leave a frame in the light and run `uv run python scripts/bulb_lead_probe.py`. It prints the shortest safe lead for your body. |
+| A Blend scan exposes a little differently from the Trichrome scan of the same preset | Emulsion Film Lab dimmed or brightened the LEDs to time the channels, and the LEDs are not fully linear. | Set a shutter time of 0.2 s or more per channel. With **Cable**, keep the three channels inside the 2.55 s pulse. |
+| A Blend scan loses the start of the red light | The body opens its shutter more than 0.35 s after the Bulb press. | Close Emulsion Film Lab, leave a frame in the light and run `uv run python scripts/bulb_lead_probe.py`. It prints the shortest safe lead for your body. |
 | The aperture stepper is grayed out | The lens has no electronic diaphragm. | Set the aperture on the lens. |
-| A setting snaps back to its old value | Property writes are asynchronous. | NegPy polls until the value lands and logs a warning if it never does. Then the setting is not writable in the body's current mode. Try **M**. |
+| A setting snaps back to its old value | Property writes are asynchronous. | Emulsion Film Lab polls until the value lands and logs a warning if it never does. Then the setting is not writable in the body's current mode. Try **M**. |
 | The Scanlight is not detected | Wrong USB-C port. | Only one of the two ports carries data; the other is power only. Use the data port. |
 | The Lento Dock is not detected | Dock Connect holds the dock's port, or a Scanlight is connected. | Quit Dock Connect. Disconnect the Scanlight. |
 | The Scanlight is not detected on Linux, and the data port is right | Your user cannot open the serial port (most distributions give it to the `dialout` group). | `sudo usermod -aG dialout $USER`, then log out and back in. |
@@ -426,7 +426,7 @@ LED at a time). Its remaining color error is film-dye crosstalk, which the densi
 - **USB only.** libgphoto2 can reach some cameras over the network, but not Sony bodies.
 - **Blend is untested on a real body.** The USB bulb controls follow libgphoto2's names for
   Canon, Nikon and Sony, and the simulated rig covers both releases.
-- **Only Sony bodies are tested.** NegPy looks up every control and assumes no vendor.
+- **Only Sony bodies are tested.** Emulsion Film Lab looks up every control and assumes no vendor.
   `iso` and `shutterspeed` have the same names everywhere. The aperture is `f-number` on
   Sony and Panasonic, and `aperture` on Canon, Nikon, Fujifilm, Olympus and Sigma. The RAW
   suffix comes from the camera, and the still goes into memory, not onto a card. Canon and

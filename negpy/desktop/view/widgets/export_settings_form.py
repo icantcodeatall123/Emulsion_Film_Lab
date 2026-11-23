@@ -389,7 +389,7 @@ class ExportSettingsForm(QWidget):
 
     def set_source_space(self, color_space: str) -> None:
         """Name the space `Same as Source` resolves to, so it does not read as
-        'NegPy ignored my profile'. Item lookups go by payload, not text."""
+        'Emulsion Film Lab ignored my profile'. Item lookups go by payload, not text."""
         idx = self.export_profile_combo.findData(ColorSpace.SAME_AS_SOURCE.value)
         if idx >= 0:
             label = choice_label(ColorSpace.SAME_AS_SOURCE.value)
@@ -414,7 +414,7 @@ class ExportSettingsForm(QWidget):
                 self,
                 tr("Replace Built-in Space"),
                 tr(
-                    "A profile named '{stem}' replaces NegPy's own {value} profile everywhere, instead of appearing as a separate choice. Import anyway?",
+                    "A profile named '{stem}' replaces Emulsion Film Lab's own {value} profile everywhere, instead of appearing as a separate choice. Import anyway?",
                     stem=stem,
                     value=stem,
                 ),

@@ -7,15 +7,18 @@ import uuid
 from dataclasses import replace
 from typing import Optional, Sequence, Union
 
-from negpy.features.metadata.gear_models import Camera, DevelopmentProcess, FilmStock, GearLibrary, Lens, ScanSetup
+from negpy.features.metadata.gear_models import Accessory, Camera, DevelopmentProcess, FilmStock, GearLibrary, Lens, ScanSetup
 from negpy.features.metadata.models import PUSH_PULL_LABELS, MetadataConfig
-from negpy.kernel.system.i18n import mark
+from negpy.kernel.system.i18n import mark, tr
 
-GearItem = Union[Camera, Lens, FilmStock, DevelopmentProcess, ScanSetup]
+GearItem = Union[Camera, Lens, Accessory, FilmStock, DevelopmentProcess, ScanSetup]
 
 CATEGORY_SINGULAR: dict[str, str] = {
     "cameras": mark("Camera"),
     "lenses": mark("Lens"),
+    "flashes": mark("Flash Unit"),
+    "filters": mark("Filter"),
+    "accessories": mark("Accessory"),
     "film_stocks": mark("Film Stock"),
     "processes": mark("Process"),
     "scan_setups": mark("Scan Setup"),
@@ -24,6 +27,9 @@ CATEGORY_SINGULAR: dict[str, str] = {
 CATEGORY_SEARCH_PLACEHOLDER: dict[str, str] = {
     "cameras": mark("Search cameras…"),
     "lenses": mark("Search lenses…"),
+    "flashes": mark("Search flashes…"),
+    "filters": mark("Search filters…"),
+    "accessories": mark("Search accessories…"),
     "film_stocks": mark("Search film stocks…"),
     "processes": mark("Search processes…"),
     "scan_setups": mark("Search scan setups…"),
@@ -32,7 +38,7 @@ CATEGORY_SEARCH_PLACEHOLDER: dict[str, str] = {
 # Sentinel row appended by own_gear_entries(): picking it means "not in my own gear",
 # so the caller should offer the full shipped catalog instead of searching it by default.
 OTHER_ID = "__other__"
-OTHER_LABEL = "Other…"
+OTHER_LABEL = mark("Other…")
 
 
 def own_gear_entries(items: Sequence[GearItem], selected_id: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
@@ -48,7 +54,7 @@ def own_gear_entries(items: Sequence[GearItem], selected_id: str) -> tuple[list[
             own = [*own, legacy]
     search_text = {item.id: gear_search_text(item) for item in own}
     entries = [(item.resolved_display_name, item.id) for item in own]
-    entries.append((OTHER_LABEL, OTHER_ID))
+    entries.append((tr(OTHER_LABEL), OTHER_ID))
     return entries, search_text
 
 
@@ -62,6 +68,8 @@ def blank_gear_item(category: str) -> GearItem:
         return Camera(display_name=placeholder)
     if category == "lenses":
         return Lens(display_name=placeholder)
+    if category in ("flashes", "filters", "accessories"):
+        return Accessory(display_name=placeholder)
     if category == "processes":
         return DevelopmentProcess(display_name=placeholder)
     if category == "scan_setups":
@@ -90,6 +98,8 @@ def gear_search_text(item: GearItem) -> str:
             parts.append(f"{item.focal_length_mm:g}")
         if item.max_aperture is not None:
             parts.append(f"{item.max_aperture:g}")
+    elif isinstance(item, Accessory):
+        parts = [item.display_name, item.make, item.model, item.notes]
     elif isinstance(item, FilmStock):
         parts = [
             item.display_name,
@@ -122,17 +132,28 @@ def metadata_from_gear(
     camera_id: Optional[str] = None,
     lens_id: Optional[str] = None,
     film_stock_id: Optional[str] = None,
+    flash_id: Optional[str] = None,
+    filter_id: Optional[str] = None,
 ) -> MetadataConfig:
     """Build updated MetadataConfig from gear library selections.
 
     Pass ``None`` (default) to leave an id unchanged; pass ``""`` to clear it.
     """
+    flash_id_val = config.gear_flash_id if flash_id is None else flash_id
+    filter_id_val = config.gear_filter_id if filter_id is None else filter_id
+    flash = library.get_flash(flash_id_val) if flash_id_val else None
+    lens_filter = library.get_filter(filter_id_val) if filter_id_val else None
+    # A link the library no longer holds keeps the name it wrote; a cleared pick clears the name.
+    flash_name = flash.resolved_display_name if flash else (config.gear_flash if flash_id is None else "")
+    filter_name = lens_filter.resolved_display_name if lens_filter else (config.gear_filter if filter_id is None else "")
     cam_id = config.camera_id if camera_id is None else camera_id
     lens_id_val = config.lens_id if lens_id is None else lens_id
     film_id = config.film_stock_id if film_stock_id is None else film_stock_id
 
-    camera_make = ""
-    camera_model = ""
+    # A camera kept as text has no id: a pick of other gear leaves it as it is.
+    keep_camera = camera_id is None and not cam_id
+    camera_make = config.camera_make if keep_camera else ""
+    camera_model = config.camera_model if keep_camera else ""
     lens_make = ""
     lens_model = ""
     focal_length: Optional[float] = None
@@ -182,6 +203,10 @@ def metadata_from_gear(
         film_iso=film_iso,
         format=film_format if film_id else config.format,
         film_color_type=film_color_type,
+        gear_flash_id=flash_id_val,
+        gear_flash=flash_name,
+        gear_filter_id=filter_id_val,
+        gear_filter=filter_name,
     )
 
 

@@ -666,7 +666,7 @@ class NonStandardFileWrapper:
         self._full_output_hw: Optional[Tuple[int, int]] = full_output_hw
         # As-shot (R, G, B) white balance gains, applied by postprocess() when the caller asks
         # for camera WB and read through camera_whitebalance like a camera's. None means the source
-        # has no WB to offer, as with NegPy's own scanner DNGs, which are always neutral.
+        # has no WB to offer, as with Emulsion Film Lab's own scanner DNGs, which are always neutral.
         self.wb_gains: Optional[Tuple[float, float, float]] = wb_gains
         # XYZ->camera, read by camera_xyz_matrix like a camera's: a Positive source's own primaries
         # (source_cam_xyz), or the ColorMatrix of a LinearRaw camera DNG libraw cannot unpack.
@@ -918,7 +918,7 @@ def unsupported_raw_reason(file_path: str) -> Optional[str]:
                     f.seek(int(offset))
                     if _TICORAW_MARKER in f.read(64):
                         return tr(
-                            "Nikon High Efficiency (HE) raw — NegPy cannot decode this format. "
+                            "Nikon High Efficiency (HE) raw — Emulsion Film Lab cannot decode this format. "
                             "Re-shoot as Lossless Compressed, or convert to DNG."
                         )
     except Exception:

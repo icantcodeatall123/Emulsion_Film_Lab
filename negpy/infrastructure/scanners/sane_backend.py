@@ -568,7 +568,7 @@ def _resolve_transparency_source(opt) -> str | None:
 
 
 def _resolve_film_type(opt, film_type: str) -> str | None:
-    """Return the device's `film_type` constraint value matching NegPy's negative/positive
+    """Return the device's `film_type` constraint value matching Emulsion Film Lab's negative/positive
     concept, via the same reversal-stock logic used for exposure math (film_reads_positive).
     None when the device has no `film_type` option or no matching choice.
     """
@@ -862,7 +862,7 @@ def _reinterpret_channels(arr: np.ndarray, width: int, lines: int) -> np.ndarray
 
 def _snap_progress_callback(progress: Callable[[float], None] | None) -> Callable[[int, int], None]:
     """Adapt python-sane's `arr_snap(progress=(current, total))` per-line callback
-    to NegPy's fractional `progress(float)` callable, so the UI progress bar moves
+    to Emulsion Film Lab's fractional `progress(float)` callable, so the UI progress bar moves
     during the blocking read instead of only jumping 0% -> 100%.
 
     Forwarding only — does NOT raise to abort the read early. python-sane 2.9.2's
@@ -1028,7 +1028,7 @@ class SaneBackend:
     def refresh_devices(self) -> list[ScannerDevice]:
         """Clear cache and rescan.
 
-        Enough to pick up film loaded after NegPy started, despite coolscan3(5)
+        Enough to pick up film loaded after Emulsion Film Lab started, despite coolscan3(5)
         BUGS claiming the --frame option is fixed at backend init: coolscan3
         senses the adapter in cs3_full_inquiry(), which sane_open() calls, so
         the re-open below rebuilds the frame option from the live strip. Do not

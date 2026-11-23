@@ -1,7 +1,7 @@
 """Regression test for the capture→import seam (AppController._on_capture_finished).
 
 A finished capture must set the `rgbscan_mode` global correctly — on for an R/G/B
-triplet (so NegPy merges it), off for a single frame — and hand the paths to asset
+triplet (so Emulsion Film Lab merges it), off for a single frame — and hand the paths to asset
 discovery. This guards that seam against an upstream rename of `rgbscan_mode` /
 `request_asset_discovery`: it fails in a fast unit test instead of only showing up
 as a gray frame at a real hardware scan.

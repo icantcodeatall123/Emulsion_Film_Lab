@@ -31,7 +31,7 @@ from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.sliders import CompactSlider, align_slider_columns, clone_slider
 from negpy.desktop.view.widgets.tab_header import TabHeader
 
-# Another editor's word for a job, and the NegPy names that do it, closest first.
+# Another editor's word for a job, and the Emulsion Film Lab names that do it, closest first.
 SYNONYMS: dict[str, tuple[str, ...]] = {
     "对比度": ("ISO-R Grade", "Contrast Mask"),
     "亮度": ("Print Density",),

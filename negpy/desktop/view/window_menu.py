@@ -1,10 +1,10 @@
 """The macOS Window menu.
 
 Without a menu bar, the key equivalents AppKit takes from the standard Window menu — Cmd+M,
-Cmd+W — do nothing. That is why NegPy has a bar at all; this is one of the menus
+Cmd+W — do nothing. That is why Emulsion Film Lab has a bar at all; this is one of the menus
 ``mac_menu_bar`` assembles.
 
-These keys stay out of ``shortcut_registry``. They are platform window commands, not NegPy
+These keys stay out of ``shortcut_registry``. They are platform window commands, not Emulsion Film Lab
 actions, and a native menu key equivalent silently outranks a QShortcut — so a rebindable
 copy could only ever disagree with the menu. ``MENU_KEYS`` is here so a test can prove no
 registry default collides with one.

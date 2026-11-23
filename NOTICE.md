@@ -1,3 +1,7 @@
+Emulsion Film Lab is a fork of NegPy, Copyright (c) marcinz606 and the NegPy contributors,
+GNU General Public License v3.0. The fork keeps that license.
+https://github.com/marcinz606/NegPy
+
 The IR dust reconstruction in negpy/features/retouch/logic.py ports algorithm
 concepts (continuous defect score, score-weighted multiscale reconstruction,
 original-floor writer rule, interior-radius routing with feathered compositing)
@@ -9,11 +13,11 @@ The crossover table of Fade Restoration (`measure_crossover`, `crossover_offsets
 in negpy_core/src/fade.rs) ports the per-band neutral lean, the mean-shift cluster,
 the cast/crossover split and the Fritsch-Carlson table from NegativeConverter's
 expired-film rescue (negative2positive/src/pipeline/expiredRescue.js), Copyright (c)
-2025 lex, MIT License. Modified by NegPy: it measures and applies the table in log
+2025 lex, MIT License. Modified by Emulsion Film Lab: it measures and applies the table in log
 density after the fade matrix, not on the display-encoded positive.
 https://github.com/lexluthor0304/NegativeConverter
 
-The Plustek USB driver lives in the separate [pyopticfilm](https://github.com/jboneng/pyopticfilm) package. NegPy integrates it via `negpy/infrastructure/scanners/plustek_backend.py`. That driver includes
+The Plustek USB driver lives in the separate [pyopticfilm](https://github.com/jboneng/pyopticfilm) package. Emulsion Film Lab integrates it via `negpy/infrastructure/scanners/plustek_backend.py`. That driver includes
 material derived from or informed by the SANE Project genesys backend
 (Scanner Access Now Easy), GNU GPL:
 
@@ -22,7 +26,7 @@ material derived from or informed by the SANE Project genesys backend
 Relevant upstream areas include (non-exhaustive): backend/genesys USB protocol,
 register tables, motor/sensor/frontend tables, and image pipeline helpers.
 Plustek, OpticFilm, and related names are trademarks of their respective owners;
-NegPy is not affiliated with or endorsed by Plustek Inc.
+Emulsion Film Lab is not affiliated with or endorsed by Plustek Inc.
 
 The spectral dye density curves in scripts/print_dyes/kodak_ra4_e4021.csv (Kodak
 E-4021, 2009) and scripts/print_dyes/kodak_2393_h1_2393.csv (Kodak H-1-2393t,
@@ -38,30 +42,30 @@ Portra Endura and Supra Endura, E-4070 for Endura Premier) and the Status A
 responsivities in scripts/print_dyes/status_a.csv are derived from spektrafilm's
 traces under the same license, resampled to a shared grid; d_max_drop in papers.py
 is solved from them (scripts/fit_d_max_drop.py). The curves for Ultra Endura and
-Ektacolor Edge are read by NegPy from Kodak's own sheets (E-4020, 2008, and
+Ektacolor Edge are read by Emulsion Film Lab from Kodak's own sheets (E-4020, 2008, and
 E-7020, 2019; scripts/digitize_datasheet_curves.py).
 
-Modified by NegPy: the CSVs keep each profile's channel_density on its 5 nm grid
+Modified by Emulsion Film Lab: the CSVs keep each profile's channel_density on its 5 nm grid
 where all three dyes are defined; print_luts/kodak_e4021.npz and kodak_2393.npz
-are baked from them, and papers.py holds the tone constants fitted to that data. NegPy distributes them under the GPL v3, which
+are baked from them, and papers.py holds the tone constants fitted to that data. Emulsion Film Lab distributes them under the GPL v3, which
 Creative Commons lists as a BY-SA compatible license.
 
 The print LUTs negpy/features/exposure/print_luts/fuji_ca_dpii.npz and
 fuji_ca_hd.npz, and the paper white, base tint and Dmax of the Fujicolor
 Crystal Archive stocks in papers.py, are derived from Fujifilm's Frontier-PD
 printer profiles for Crystal Archive DPII and HD paper (FUJIFILM, made with Argyll CMS). The profiles are not distributed with
-NegPy.
+Emulsion Film Lab.
 
 The print LUT negpy/features/exposure/print_luts/frontier.npz is derived from the
 color reproduction tables (ColorData.dat) of the Fujifilm Frontier
-350/370 A1 system software v7.6. The tables are not distributed with NegPy.
+350/370 A1 system software v7.6. The tables are not distributed with Emulsion Film Lab.
 
 The print LUT negpy/features/exposure/print_luts/nikon_scan.npz and the curve of
 the Digital (Nikon Scan) stock in papers.py are derived from the color
 management tables (CML4) and the LS-5000 tone curve of Nikon Scan 4, as
 documented by the cool-colors project (Rohan Pandula,
 https://github.com/rohanpandula/cool-colors). The tables are not distributed
-with NegPy.
+with Emulsion Film Lab.
 
 scripts/crosstalk_dyes/kodak_vision3_dyes.csv is the mean of spektrafilm's
 traces of the Kodak VISION3 50D, 200T, 250D and 500T dye curves (H-1-5203,
@@ -79,8 +83,8 @@ without warranties:
   https://thebigfilmdatabase.merinorus.com/
   https://creativecommons.org/licenses/by-sa/4.0/
 
-Modified by NegPy: each four-digit DX number is split into the part 1 and part 2
-of the film edge barcode. NegPy distributes them under the GPL v3, which
+Modified by Emulsion Film Lab: each four-digit DX number is split into the part 1 and part 2
+of the film edge barcode. Emulsion Film Lab distributes them under the GPL v3, which
 Creative Commons lists as a BY-SA compatible license.
 
 The negpy_core extension module links these Rust crates: PyO3 and rust-numpy

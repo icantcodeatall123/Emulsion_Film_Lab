@@ -1,18 +1,18 @@
-# NegPy-Benutzerhandbuch
+# Emulsion-Film-Lab-Benutzerhandbuch
 
-NegPy ist eine virtuelle Dunkelkammer, die Filmscans zu fertigen Bildern macht. Deine Originaldateien bleiben unverändert. NegPy speichert deine Bearbeitungen in einer lokalen Datenbank. Wähle die Sprache unter Einstellungen → Oberfläche → Sprache und starte NegPy neu. Die Option „Systemstandard“ folgt der Systemsprache und nutzt Englisch, wenn NegPy diese Sprache nicht kennt. Fehlt eine Übersetzung für einen Bereich, zeigt NegPy den englischen Text.
+Emulsion Film Lab ist eine virtuelle Dunkelkammer, die Filmscans zu fertigen Bildern macht. Deine Originaldateien bleiben unverändert. Emulsion Film Lab speichert deine Bearbeitungen in einer lokalen Datenbank. Wähle die Sprache unter Einstellungen → Oberfläche → Sprache und starte Emulsion Film Lab neu. Die Option „Systemstandard“ folgt der Systemsprache und nutzt Englisch, wenn Emulsion Film Lab diese Sprache nicht kennt. Fehlt eine Übersetzung für einen Bereich, zeigt Emulsion Film Lab den englischen Text.
 
-<!-- panel:library src:401ca42f -->
+<!-- panel:library src:7355bac8 -->
 ### Bibliothek
 
-Der Tab **Bibliothek** (`Ctrl+L`) listet deine **Rollen**. Eine Rolle ist eine benannte Gruppe von Bildern, meist ein Film: eine **Ordnerrolle** oder eine **virtuelle Rolle**. Beim Import merkt sich NegPy den Ordner. NegPy verschiebt, benennt oder löscht deine Dateien nie.
+Der Tab **Bibliothek** (`Ctrl+L`) listet deine **Rollen**. Eine Rolle ist eine benannte Gruppe von Bildern, meist ein Film: eine **Ordnerrolle** oder eine **virtuelle Rolle**. Beim Import merkt sich Emulsion Film Lab den Ordner. Emulsion Film Lab verschiebt, benennt oder löscht deine Dateien nie.
 
 *   **+**: **Ordner als Rolle importieren…** macht aus einem Ordner eine Rolle und öffnet sie. **Unterordner als Rollen importieren…** macht aus jedem Unterordner mit Bildern eine Rolle. Auf die Bibliothek gezogene Ordner werden ebenfalls importiert.
 *   **Doppelklicke** auf eine Rolle (oder drücke Enter), um sie zu öffnen.
 *   **⋮** oder Rechtsklick auf eine Rolle: **Öffnen**, **Alle entladen…** (die geöffnete Rolle), **Rollenanalyse**, **Umbenennen…**, **Ordner suchen…**, **Fehlende Bilder entfernen…**, **In Ordnerrolle speichern**, **Entfernte Bilder wiederherstellen…**, **Rolle zurücksetzen…** (mit ihren Bildern) und **Löschen…**. Entfernte Bilder wiederherstellen holt Bilder zurück, die Aus Rolle entfernen herausgenommen hat. Löschen behält die Dateien und ihre gemeinsamen Bearbeitungen. Es verliert die Einstellungen, die Basislinie, die Filmbasis, die Szenen, die Kartensperren und die nur in dieser Rolle gemachten Bearbeitungen der Rolle. Aktualisieren fügt eine gelöschte Ordnerrolle nicht wieder hinzu.
 *   **Rollen filtern…** und **Sortieren** helfen dir beim Finden einer Rolle. **⋮ → Aktualisieren** findet neue Unterordner und zählt die Bilder neu. **⋮ → Suchfilter…** listet Ordnernamen, die übersprungen werden (zuerst `export`).
 
-Eine Rolle, deren Ordner oder Bilder außerhalb von NegPy verschoben wurden, zeigt **Ordner fehlt** oder **Dateien fehlen**. **Ordner suchen…** findet den neuen Ordner. Passt ein Ordnername zu deiner Ausrüstung ("penf" für "Pen F"), öffnen sich die Rolleneinstellungen schon ausgefüllt.
+Eine Rolle, deren Ordner oder Bilder außerhalb von Emulsion Film Lab verschoben wurden, zeigt **Ordner fehlt** oder **Dateien fehlen**. **Ordner suchen…** findet den neuen Ordner. Passt ein Ordnername zu deiner Ausrüstung ("penf" für "Pen F"), öffnen sich die Rolleneinstellungen schon ausgefüllt.
 
 Eine Ordnerrolle enthält nur die Dateien ihres Ordners. Eine Datei, die du aus einem anderen Ordner hinzufügst, bleibt nur für diese Sitzung.
 
@@ -51,7 +51,7 @@ Ein einfaches Wort passt auf den Dateinamen. Begriffe der Form `field:value` pas
 
 Begriffe lassen sich kombinieren: `film:portra iso:>=400 -rejected:`. Metadaten-Begriffe passen nur auf Bilder, deren Metadaten du ausgefüllt hast. **Suche nach Bedeutung** (aktiviere sie unter Einstellungen → Leistung) findet Bilder über eine Beschreibung, zum Beispiel "ein Hund am Strand".
 
-<!-- panel:analysis src:7afa1351 -->
+<!-- panel:analysis src:5b150ea5 -->
 ## 3. Analyse-Anzeige
 
 Diese Anzeige beschreibt das aktuelle Bild, während du bearbeitest.
@@ -75,7 +75,7 @@ Dreiecke in den oberen Ecken warnen, wenn Schatten reines Schwarz (links) oder L
 
 Der **Stufenkeil** druckt 21 Graustufen. Stufen, die in Schwarz oder Weiß verschmelzen, sind verlorene Tonwerte. Der **Zonenstreifen** zeigt, wie viel vom Bild in jede Zone fällt, von 0 (Schwarz) über V (mittleres Grau) bis X (Weiß). Doppelklicke darauf (oder drücke `Shift+Z`) für die **Zonen-Überlagerung**, die das Bild nach Zonen einfärbt.
 
-Klicke auf eine Zone im Streifen, dann auf eine Stelle im Bild. NegPy stellt den Abzug so ein, dass diese Stelle in dieser Zone abgezogen wird. Ein Pin setzt die Abzugsdichte, ein zweiter auch die ISO-R-Gradation. **Zonen platzieren** (oder Enter) übernimmt das Ergebnis, `Esc` bricht ab.
+Klicke auf eine Zone im Streifen, dann auf eine Stelle im Bild. Emulsion Film Lab stellt den Abzug so ein, dass diese Stelle in dieser Zone abgezogen wird. Ein Pin setzt die Abzugsdichte, ein zweiter auch die ISO-R-Gradation. **Zonen platzieren** (oder Enter) übernimmt das Ergebnis, `Esc` bricht ab.
 
 #### Messwerte
 
@@ -90,14 +90,14 @@ Die Falte **Messwerte** enthält Zahlen zum Scan. Ein bernsteinfarbener Wert ist
 *   **Reparatur**: Anteil des Bildes, den die Staubentfernung neu geschrieben hat.
 *   **Gamut**: Anteil, den der Proof-Drucker nicht drucken kann, solange du einen Softproof nutzt.
 
-<!-- panel:autocrop src:3047f00d -->
+<!-- panel:autocrop src:173c4865 -->
 ### 4.1 Zuschnitt
 
 Wähle den Teil des Bildes, der bleibt, von Hand oder mit dem Auto-Zuschnitt.
 
 *   **Zeichnen**: Ziehe einen Zuschnitt auf das Bild. Ziehe an einer Ecke, um die Größe zu ändern, im Inneren, um ihn zu verschieben, oder außerhalb des Rahmens, um ihn zu drehen. `Enter` oder **Fertig** behält den Zuschnitt, `Esc` stellt den vorherigen Zuschnitt wieder her. Das **×** entfernt einen gezeichneten Zuschnitt. Beim Zeichnen wird der Auto-Zuschnitt ausgeschaltet.
 *   **Auto-Zuschnitt** (auch in der Leiste des Tabs Geometrie): findet die Ränder des Bildes und schneidet darauf zu.
-*   **Verhältnis**: die Form des Zuschnitts, zum Beispiel `3:2` oder `1:1`, passend zum Bild gedreht. **Frei** nutzt die Form, die NegPy findet, und du kannst jeweils eine Seite ziehen. **Erkennen** wählt die nächste Standardform.
+*   **Verhältnis**: die Form des Zuschnitts, zum Beispiel `3:2` oder `1:1`, passend zum Bild gedreht. **Frei** nutzt die Form, die Emulsion Film Lab findet, und du kannst jeweils eine Seite ziehen. **Erkennen** wählt die nächste Standardform.
 *   **Hilfslinien**: Kompositionslinien, zum Beispiel Drittel, während du zeichnest. Die Dreh-Schaltfläche dreht sie.
 *   **Modus** (Falte Auto-Zuschnitt-Einstellungen): **Nur Bild** schneidet auf das Bild zu. **Filmrand** behält den ganzen Film mit Rand und Perforation.
 *   **Zuschnitt-Versatz** und **Randbeschnitt** (Falte unter Modus): verschieben den Zuschnitt nach innen (positiv) oder außen (negativ) gegenüber dem gefundenen Rand und legen fest, wie weit er in den Filmrand schneidet (Nur Bild). 0% hält am Filmrand an, 100% am Bildrand. Über 100% schneidet ins Bild, um einen weißen Rand zu entfernen.
@@ -120,12 +120,12 @@ Drehe das Bild und richte es gerade aus.
 
 Schneide vor einer starken Neigung oder Schwenkung zu. Sonst kann der Filmrand ins Bild kommen und den Abzug abdunkeln. Objektivverzeichnung korrigierst du unter **Optik** ([§10.6](#106-optics)).
 
-<!-- panel:color src:23d03265 -->
+<!-- panel:color src:27e9edf7 -->
 ### 5.1 Filterung: Farbabgleich
 
 Korrigiert die Farbe des Abzugs, wie die Farbfilter eines Vergrößerers in der Dunkelkammer. **Global / Schatten / Lichter** wendet die Farbregler auf das ganze Bild an oder vor allem auf seine dunklen oder hellen Teile.
 
-*   **WB wählen**: Klicke im Bild auf etwas, das grau sein soll. NegPy korrigiert die Farbe so, dass es grau wird.
+*   **WB wählen**: Klicke im Bild auf etwas, das grau sein soll. Emulsion Film Lab korrigiert die Farbe so, dass es grau wird.
 *   **Temperatur**: macht das Bild wärmer oder kühler.
 *   **Cyan / Magenta / Gelb**: verschieben die Farbe zwischen Cyan und Rot, Magenta und Grün oder Gelb und Blau.
 *   **Ring-around** (`Shift+F`): zeigt das Bild als Raster leicht unterschiedlicher Farben. Klicke auf die Version, die richtig aussieht. `Esc` schließt es.
@@ -250,7 +250,7 @@ Auf einem Lith-Abzug wirken nur Selen und Gold. Auf einer Cyanotypie wirkt kein 
 
 **Splittonung** (alle Abzüge): **Schattenstärke** und **Lichterstärke** geben den Schatten und den Lichtern Farbe. **Schattenfarbton** und **Lichterfarbton** wählen die Farbe und erscheinen, sobald die Stärke über 0 liegt.
 
-<!-- panel:retouch src:85e58a6a -->
+<!-- panel:retouch src:3675873d -->
 ### 7.1 Retusche: Staub, Haare, Kratzer
 
 Entfernt Staub, Haare und Kratzer. Jede Reparatur wird aus dem sauberen Film darum herum aufgebaut.
@@ -260,7 +260,7 @@ Entfernt Staub, Haare und Kratzer. Jede Reparatur wird aus dem sauberen Film dar
 *   **IR-Entfernung** (Scans mit Infrarotkanal, auch in der Leiste des Tabs Finish): findet Staub im Infrarot, wo ihn das Bild nicht zeigt. **IR-Schwelle**: niedriger findet mehr. S/W und Kodachrome werden übersprungen, weil ihr Bild auch im Infrarot sichtbar ist. Der Kanal stammt aus 4-Kanal-TIFF- und DNG-Scans oder aus einer `_IR.tif`-Datei neben dem Scan.
 *   **Heilen**: klicke auf eine Markierung, um sie zu reparieren. Ein Klick repariert immer. Male über einen Bereich, um nur auffällige Markierungen zu reparieren, also male großzügig.
 *   **Kratzer**: klicke Punkte entlang eines Kratzers oder Haars und drücke dann `Enter`.
-*   **Linie**: klicke einmal auf einen langen, geraden Kratzer. NegPy findet und repariert dann die ganze Linie. **Linienempfindlichkeit**: niedriger findet schwächere Linien.
+*   **Linie**: klicke einmal auf einen langen, geraden Kratzer. Emulsion Film Lab findet und repariert dann die ganze Linie. **Linienempfindlichkeit**: niedriger findet schwächere Linien.
 *   **Pinselgröße**: auch mit `Alt`+Scrollen auf dem Bild.
 *   **Klonen**: kopiert Film aus einem anderen Bereich über einen Defekt, den Heilen nicht beheben kann. Der erste Klick (oder `Alt`-Klick) wählt die Quelle, danach malst du. **Quelle setzen** wählt eine neue. **Ton anpassen** übernimmt Helligkeit und Farbe um den Defekt. **Stärke** legt fest, wie stark er deckt, **Kantenweichheit**, wie weich seine Kante ist.
 *   **Letzte rückgängig** und **Alle entfernen** entfernen manuelle Reparaturen. Klicke mit der rechten Maustaste auf eine im Bild, um sie zu löschen.
@@ -298,26 +298,26 @@ Ein **Arbeitsabzug** ist eine Version dieses Bildes, die du unter einem Namen be
 
 Jede Änderung, die du gemacht hast, die neueste oben (die letzten 100). **Jetzt** markiert den aktuellen Stand. Nach einem Rückgängig erscheinen spätere Schritte als **Rückgängig gemacht**, bis zu deiner nächsten Bearbeitung. Klicke auf einen Schritt, um dorthin zurückzugehen. **⋮** oder Rechtsklick → **Diese Version exportieren…** exportiert einen früheren Stand. **Mit diesem Schritt vergleichen** öffnet **Vorher / Nachher** mit diesem Schritt links, auf deinem aktuellen Zuschnitt. Drücke `\`, um den Vergleich zu schließen.
 
-<!-- panel:film src:60044f56 -->
+<!-- panel:film src:671df263 -->
 ### 10.1 Einrichtung
 
 Was der Film ist und wie du ihn gescannt hast. Diese Angaben bestimmen, welche Karten und Regler erscheinen.
 
 *   **Farbe / S/W / Dia**: Farbnegativ (C-41), ein Schwarzweißabzug oder Dia (E-6 und ähnlich). S/W druckt jedes Negativ in Schwarzweiß. Bei einem Farbnegativ bietet die Karte Filterung dann einen Kontrast-Filter.
-*   **Positiv** (nur Dia): für eine Datei, die schon ein Positiv ist, etwa ein gescannter Abzug oder der Export einer anderen App. NegPy überspringt dann Inversion und Messung. Ein Dia, das keine Kamera-RAW ist, etwa ein TIFF, JPEG, JXL, ein Scanner-DNG oder ein Pakon-, Noritsu-, Coolscan- oder Flextight-Scan, startet als Positiv. Schalte es aus, um einem verblassten Scan die Dia-Tonkurve zu geben.
+*   **Positiv** (nur Dia): für eine Datei, die schon ein Positiv ist, etwa ein gescannter Abzug oder der Export einer anderen App. Emulsion Film Lab überspringt dann Inversion und Messung. Ein Dia, das keine Kamera-RAW ist, etwa ein TIFF, JPEG, JXL, ein Scanner-DNG oder ein Pakon-, Noritsu-, Coolscan- oder Flextight-Scan, startet als Positiv. Schalte es aus, um einem verblassten Scan die Dia-Tonkurve zu geben.
 *   **S/W-Dia** (nur Dia): zeigt das Dia in Schwarzweiß, für S/W-Umkehrfilm wie Scala. Ein Farbdia bekommt dann den Filter.
 *   **Kodierung** (Positiv, TIFF): wie die Werte das Licht kodieren. **Auto** liest das ICC-Profil der Datei, sonst gilt linear über 8 Bit und sRGB bei 8 Bit. **Linear** ist die lineare Ausgabe eines Scanners, etwa Nikon Scan mit ausgeschaltetem Farbmanagement. **2.2** ist ein Gamma von 2,2 in Adobe-RGB-Primärfarben. Wähle Linear oder 2.2 passend zur Scansoftware.
-*   **Kamera / Filmscanner**: womit du gescannt hast. NegPy liest das aus jeder Datei (eine Kamera-RAW-Datei ist eine Kamera), bis du eine Wahl triffst. Deine Wahl gilt für jedes Bild und legt den Scanner im Scan-Reiter fest.
+*   **Kamera / Filmscanner**: womit du gescannt hast. Emulsion Film Lab liest das aus jeder Datei (eine Kamera-RAW-Datei ist eine Kamera), bis du eine Wahl triffst. Deine Wahl gilt für jedes Bild und legt den Scanner im Scan-Reiter fest.
 *   **Weißlicht / Schmalbandlicht** (nicht für ein S/W-Negativ): das Licht hinter dem Negativ. Weißlicht ist ein Leuchtkasten oder LED-Panel. Schmalband ist ein Licht mit reinem Rot, Grün und Blau, etwa ein Scanlight.
 
-Die Scan-Angaben sind eine Einstellung für die ganze App. Die Liste darunter zeigt, was NegPy aus der Datei gelesen hat und welches Papier verwendet wird.
+Die Scan-Angaben sind eine Einstellung für die ganze App. Die Liste darunter zeigt, was Emulsion Film Lab aus der Datei gelesen hat und welches Papier verwendet wird.
 
 Eine Kamera zeigt die Karten Raw-Dekodierung und Optik. Eine Kamera mit Schmalbandlicht zeigt auch Trichrom und Kalibrierung. Eine Änderung aktualisiert jedes geöffnete Bild (Ctrl+Z macht sie pro Bild rückgängig), aber ein Papier, das du selbst gewählt hast, bleibt. Ein Kamera-Scan legt Dekodierung und Papier für jedes Bild aus seinem eigenen Licht fest.
 
-<!-- panel:baseline src:6773897f -->
+<!-- panel:baseline src:573b227b -->
 ### 10.2 Rollenanalyse
 
-Misst die ganze Rolle einmal und teilt das Ergebnis, damit die Bilder eines Films gleich abgezogen werden. NegPy misst die Rolle und jede Szene selbst, sobald Bilder dazukommen, und erneut, wenn sich ein Zuschnitt oder eine Messeinstellung ändert. Kein Bild nutzt eine Basislinie, bis du einen Mittelwert einschaltest.
+Misst die ganze Rolle einmal und teilt das Ergebnis, damit die Bilder eines Films gleich abgezogen werden. Emulsion Film Lab misst die Rolle und jede Szene selbst, sobald Bilder dazukommen, und erneut, wenn sich ein Zuschnitt oder eine Messeinstellung ändert. Kein Bild nutzt eine Basislinie, bis du einen Mittelwert einschaltest.
 
 *   **Mittelwert verwenden**: Ein Rechtsklick auf einen der drei schaltet alle Mittelwerte ein oder aus. **Luma** nutzt Schwarz- und Weißpunkt der Rolle, **Farbe** die Farbbalance der Rolle und **Farbstich** (Farbnegative) die Graubalance der Rolle für die Farbstichentfernung. Bei aktivem Farbstich behält ein Bild unter anderem Licht etwas von diesem Licht, wie bei einem Frontier-Abzug. Ein Magenta-Stich bleibt, ein warmer oder grüner Stich bleibt teilweise, und ein blauer Stich verschwindet. Mit Luma und Farbe wird die Rolle gleichmäßig abgezogen. Sind beide aus, wird jedes Bild einzeln gemessen.
 *   **Basislinie**: zeigt, woher die Basislinie stammt (Rolle, Szene oder Bild). Sie warnt, wenn keine vorhanden ist, wenn sie veraltet ist oder wenn die Farbe dieses Bildes stark vom Durchschnitt abweicht.
@@ -327,19 +327,19 @@ Misst die ganze Rolle einmal und teilt das Ergebnis, damit die Bilder eines Film
 *   **Szenen**: Gruppen von Bildern mit eigener Basislinie, zum Beispiel ein Motiv unter einem Licht ([Szenen](#scenes)). **Analysieren** misst die Szene, **Auswählen** wählt ihre Bilder aus und **Löschen** entfernt die Gruppe.
 *   **Erkennen**: findet die Gruppen von Bildern unter anderem Licht als die Rolle, in beliebiger Bildreihenfolge, und zeigt sie auf dem Leuchttisch. Jede Gruppe wartet unter **Gefunden**. Um eine Gruppe zu ändern, ziehe Bilder auf eine andere Gruppe oder auf ein Bild ohne Szene, um sie auszuschließen. Rechtsklick › **Szene** macht dasselbe. Gib ihr einen Namen und **Übernehme** sie als Szene mit eigener Basislinie, oder **Verwirf** sie.
 
-<!-- panel:process src:2c179de9 -->
+<!-- panel:process src:d10c62b6 -->
 ### 10.3 Messung: Negativ → Positiv
 
-Um ein Negativ in ein Positiv umzuwandeln, misst NegPy die dunkelsten und hellsten Stellen (Schwarz- und Weißpunkt) und die Farbe des Films. Diese Regler bestimmen, was NegPy misst.
+Um ein Negativ in ein Positiv umzuwandeln, misst Emulsion Film Lab die dunkelsten und hellsten Stellen (Schwarz- und Weißpunkt) und die Farbe des Films. Diese Regler bestimmen, was Emulsion Film Lab misst.
 
 *   **Allein messen**: nimmt dieses Bild oder jedes ausgewählte Bild vom Mittelwert der Rolle oder Szene und misst es allein, aus seinem aktuellen Zuschnitt.
-*   **Region zeichnen**: Zeichne einen Bereich, dann misst NegPy nur diesen Bereich. Doppelklicke hinein oder drücke `Enter` zum Bestätigen. `Esc` stellt die vorherige Region wieder her. **×** löscht sie.
+*   **Region zeichnen**: Zeichne einen Bereich, dann misst Emulsion Film Lab nur diesen Bereich. Doppelklicke hinein oder drücke `Enter` zum Bestätigen. `Esc` stellt die vorherige Region wieder her. **×** löscht sie.
 *   **Analysepuffer**: ignoriert beim Messen einen Rand um das Bild, damit Filmkanten und Halter nicht zählen.
 *   **Beschneidung**: wie viel des Abzugs reines Schwarz oder reines Weiß ist.
 *   **Grenzen sperren**: behält Schwarz- und Weißpunkt dieses Bildes, auch wenn sich der Zuschnitt oder die Rollenanalyse ändert.
 *   **Luma-Bereichsbeschnitt** (Klappbereich): wie eng Schwarz und Weiß gesetzt werden. Positive Werte geben mehr Kontrast, für dichte oder verschleierte Negative. Negative Werte erhalten mehr Details in Schatten und Lichtern.
 *   **Farbbeschnitt** (Klappbereich): wie eng die Farbbalance gesetzt wird.
-*   **Dmin** / **Dmax** (Klappbereich Von Hand wählen): für ein Bild, das NegPy schlecht misst. Klicke **Dmin**, dann die Filmbasis oder den tiefsten Schatten, um den Schwarzpunkt zu setzen. Klicke **Dmax**, dann das hellste Licht, um den Weißpunkt zu setzen. Jedes **×** löscht seinen eigenen Punkt. Beide sind aus, solange das Bild auf dem Rollenmittelwert druckt.
+*   **Dmin** / **Dmax** (Klappbereich Von Hand wählen): für ein Bild, das Emulsion Film Lab schlecht misst. Klicke **Dmin**, dann die Filmbasis oder den tiefsten Schatten, um den Schwarzpunkt zu setzen. Klicke **Dmax**, dann das hellste Licht, um den Weißpunkt zu setzen. Jedes **×** löscht seinen eigenen Punkt. Beide sind aus, solange das Bild auf dem Rollenmittelwert druckt.
 *   **Weißpunkt** / **Schwarzpunkt** (Klappbereich): verschieben den gemessenen Weiß- und Schwarzpunkt. Ein positiver Weißpunkt hellt den Abzug auf. Ein positiver Schwarzpunkt hebt die Schwarztöne an. **R / G / B** verschiebt nur eine Farbe.
 
 Ein **Dia** braucht keine Umkehrung: Die Tonwertregler formen das Bild direkt. Auto-Dichte und Auto-Gradation sind aus. Schalte sie für ein verblasstes Dia ein. Auf einem Dia legt Bereich zeichnen die Fläche fest, die Schätzen, Schleier entfernen, Farbstichentfernung, Auto-Dichte und Auto-Gradation messen. Zeichne ihn, bevor du auf Schätzen klickst. In Lightroom-Begriffen ist Belichtung die Abzugsdichte (niedriger ist heller), Kontrast die ISO-R-Gradation, und Schatten und Lichter sind die Dichte von Schatten und Lichtern.
@@ -391,26 +391,26 @@ Entfernt ungleichmäßiges Licht, zum Beispiel dunklere Ecken, mit einer Aufnahm
 
 Ein Bild behält sein eigenes Profil, solange es nicht seiner Rolle folgt. So kann jedes Licht und jedes Filmformat eines haben. Ein neues Kamerabild oder ein Kamerabild mit fehlendem Profil nimmt das Profil, das du zuletzt bei einem Kamerabild gewählt hast. Ein neues Bild vom Filmscanner beginnt ohne Optik-Korrekturen. Mit der Einstellung Filmscanner erscheint diese Karte nur bei einem Bild, das eine Korrektur hat.
 
-<!-- panel:sensor src:5722a58e -->
+<!-- panel:sensor src:3b71af8d -->
 ### 10.7 Kalibrierung: Farben deines Scan-Aufbaus
 
 Korrigiert Farbfehler, die von Lichtquelle, Kamera und Film kommen.
 
 **Sensor-Farbvermischungsprofil** (eine Einzelbelichtung bei schmalbandigem Licht, Lineares RAW): entfernt die Farbvermischung zwischen den Kanälen des Sensors. Führe nach einer Änderung die **Rollenanalyse** erneut aus.
 
-*   **Profil**: das Sensor-Farbvermischungsprofil. Eigene `.toml`-Profile gehören in `<Documents>/NegPy/sensor/`.
+*   **Profil**: das Sensor-Farbvermischungsprofil. Eigene `.toml`-Profile gehören in `<Documents>/Emulsion Film Lab/sensor/`.
 *   **Methode**: **Zweiskalig** (Standard) entfernt den Mischanteil und verhindert Sprenkel bei sehr starken Farben. **Linear** ist exakt, aber starke Farben können sprenkeln. **Dichte** sprenkelt nicht, starke Farben sind aber etwas matter.
 *   **Kalibrieren**: erstellt ein Profil aus drei Aufnahmen der freien Lichtquelle (Rot, Grün, Blau), aus Dateien oder von einer angeschlossenen Kamera (siehe CAMERA_SCANNING.md).
 
 **Farbvermischung** (Farbfilm): Filmfarbstoffe, deine Lichtquelle und dein Sensor mischen die Farben leicht. Eine Matrix trennt sie wieder. Führe nach einer Änderung die **Rollenanalyse** erneut aus.
 
-*   **Matrix**: die Matrizen für diesen Filmtyp. Eine Matrix mit *(approx)* stammt aus einem Datenblatt. Eigene `.toml`-Dateien gehören in `<Documents>/NegPy/crosstalk/` (siehe CROSSTALK.md). Die Regler-Schaltfläche öffnet den Editor. **+** erstellt eine neue Matrix. NegPy enthält keine Dia-Matrix.
+*   **Matrix**: die Matrizen für diesen Filmtyp. Eine Matrix mit *(approx)* stammt aus einem Datenblatt. Eigene `.toml`-Dateien gehören in `<Documents>/Emulsion Film Lab/crosstalk/` (siehe CROSSTALK.md). Die Regler-Schaltfläche öffnet den Editor. **+** erstellt eine neue Matrix. Emulsion Film Lab enthält keine Dia-Matrix.
 *   **Stärke**: wie stark die Matrix wirkt.
 *   Die Farbfeld-Schaltfläche öffnet **Aus Testtafel messen** (Farbnegative): Sie misst eine Matrix aus einer Aufnahme eines ColorChecker 24, SpyderCheckr 24 oder DKC-Pro auf dem Film. Ziehe die vier Punkte auf die Eckfelder.
 
 **Farbton-Trimmung** (Kamera mit schmalbandigem Licht): dreht alle Farben auf dem Farbkreis, für ein Licht, das Gelb orange oder Grün oliv färbt. Lass den Wert bei weißem Licht auf 0. Sie wirkt auch bei Dias, wo das Sensor-Farbvermischungsprofil nicht wirkt.
 
-<!-- panel:assembly src:96b2e550 -->
+<!-- panel:assembly src:c05ec025 -->
 ### 10.8 Bildzusammenstellung
 
 Wie aus Dateien Bilder werden. Jede Rolle behält hier ihre eigenen Einstellungen.
@@ -420,7 +420,7 @@ Wie aus Dateien Bilder werden. Jede Rolle behält hier ihre eigenen Einstellunge
 Für eine Kamera mit Schmalbandlicht, die von jedem Bild drei Aufnahmen macht: Rot, Grün und Blau.
 
 *   **Trichrom-Modus**: fügt die drei Aufnahmen zu einem Farbbild zusammen. Aufnahmen werden nach Aufnahmezeit (oder Dateiname) gruppiert, also mache die drei Aufnahmen jedes Bildes direkt nacheinander. Aufnahmen, die sich nicht gruppieren lassen, bleiben einzeln.
-*   **Belichtungen zusammenführen (Trichrome)** (Gruppensymbol oder Rechtsklick): wähle die drei Aufnahmen eines Bildes, um sie zusammenzuführen. NegPy erkennt, welche Aufnahme Rot, Grün und Blau ist.
+*   **Belichtungen zusammenführen (Trichrome)** (Gruppensymbol oder Rechtsklick): wähle die drei Aufnahmen eines Bildes, um sie zusammenzuführen. Emulsion Film Lab erkennt, welche Aufnahme Rot, Grün und Blau ist.
 *   **Trichrome bearbeiten…**: wähle die drei Aufnahmen des aktuellen Bildes von Hand. **Kanäle ausrichten** richtet sie aus, um Farbsäume zu entfernen. **Trichrome aufteilen** (Symbol zum Aufheben der Gruppe oder Rechtsklick) trennt sie wieder.
 *   **Bild als TIFF-Negativ zusammenführen…** (Rechtsklick): speichert ein Tripel oder einen Stitch als ein TIFF neben seiner ersten Quelldatei, mit seiner Bearbeitung. Eine Option verschiebt die Quelldateien in den Papierkorb.
 
@@ -434,11 +434,11 @@ Für eine Kamera mit Schmalbandlicht, die von jedem Bild drei Aufnahmen macht: R
 
 Klicke mit der rechten Maustaste auf eine Hälfte für **Teilung für dieses Bild anpassen…** und **Teilung auf Rollenstandard zurücksetzen**. Wenn du Halbformat ausschaltest, bleiben bearbeitete Hälften als **Diptychon** nebeneinander. Schalte es wieder ein, um sie zu bearbeiten.
 
-<!-- panel:metadata_gear src:208e1498 -->
+<!-- panel:metadata_gear src:7738d43d -->
 ### Analoge Ausrüstung
 
-*   **Kamera / Objektiv / Filmsorte**: wähle aus deiner eigenen Ausrüstung (Reiter **Meine Ausrüstung**). **Andere…** öffnet den vollständigen eingebauten Katalog.
-*   **Leeren**: leert alle drei.
+*   **Kamera / Objektiv / Blitzgerät / Filter / Filmsorte**: wähle aus deiner eigenen Ausrüstung (die **Fototasche** auf dem Tab Inventar). **Andere…** öffnet den vollständigen eingebauten Katalog oder legt einen neuen Eintrag an, wo es keinen Katalog gibt.
+*   **Leeren**: leert die Karte.
 *   **Aus Ordnernamen ableiten**: füllt leere Felder (Kamera, Film, ISO, Datum) aus dem Ordnernamen.
 
 <!-- panel:metadata_capture src:a84922a9 -->
@@ -447,22 +447,22 @@ Klicke mit der rechten Maustaste auf eine Hälfte für **Teilung für dieses Bil
 *   **Datum**: wann du das Bild aufgenommen hast, als `1998`, `1998-07`, `1998-07-14` oder `1998-07-14 16:30`.
 *   **Ort**: die Pin-Schaltfläche öffnet eine Karte. Du kannst auch Koordinaten oder einen Kartenlink einfügen. Die Karte nutzt OpenStreetMap.
 
-<!-- panel:metadata_process src:9dd71862 -->
+<!-- panel:metadata_process src:acb7714d -->
 ### Entwicklung
 
 Wie der Film entwickelt wurde.
 
-*   **Gespeicherte Entwicklung**: ein Rezept aus Meine Ausrüstung, das die Felder darunter füllt. Wenn du in ein Feld tippst, wird es getrennt.
+*   **Gespeicherte Entwicklung**: ein Rezept aus der Fototasche, das die Felder darunter füllt. Wenn du in ein Feld tippst, wird es getrennt.
 *   **Filmformat**: die Filmgröße, zum Beispiel `35mm`, `120` oder `4×5`.
 *   **Entwickler** und **Verdünnung**: zum Beispiel `D-76` und `1+1`.
 *   **Push / Pull**: von `Push +3` bis `Pull -3`.
 *   **Zeit** und **Temperatur (°C)**: die Zeit als `9:30` oder in Minuten.
 *   **Leeren**: leert die Entwicklungsfelder.
 
-<!-- panel:metadata_scanning src:eab4bcdf -->
+<!-- panel:metadata_scanning src:07ca5782 -->
 ### Scannen
 
-*   **Gespeicherter Aufbau**: ein Scan-Aufbau aus Meine Ausrüstung.
+*   **Gespeicherter Aufbau**: ein Scan-Aufbau aus der Fototasche.
 *   **Scannen**: wie du gescannt hast, oder Notizen.
 *   **Rolle / Bild**: der Rollenname und die Bildnummer. Dateinamen können sie nutzen (`{{ roll }}`, `{{ frame }}`).
 *   **Nummerieren…**: nummeriert die gewählten Bilder oder die ganze Rolle in Filmreihenfolge. Lege Start, Schrittweite und Richtung fest. **Verworfene Bilder überspringen** lässt verworfene Bilder aus.
@@ -473,26 +473,17 @@ Wie der Film entwickelt wurde.
 
 Verschlusszeit, Blende, ISO und Belichtungskorrektur der Kamera (EV) der Originalaufnahme, falls du sie kennst. Klicke auf das Schloss, um freien Text wie `1/125s f/2.8 ISO 400 -1/3ev` einzugeben. Eine Korrektur steht in Blendenstufen vor `ev`, und Summen wie `1+2/3ev` werden addiert.
 
-<!-- panel:metadata_preview src:3cf26bec -->
+<!-- panel:metadata_preview src:51e1be68 -->
 ### Metadaten-Vorschau
 
 Zeigt, was in die exportierte Datei geschrieben wird. Die Schild-Schaltfläche **Originalmetadaten schützen** exportiert stattdessen die unveränderten Metadaten der Quelldatei. **Beschreibung…** wählt die Felder, aus denen die Bildbeschreibung besteht (zunächst Kamera, Objektiv, Film und ISO).
 
-Kamera, Objektiv und Film kommen in die Standard-EXIF-Felder, dein Scanner in die eigenen XMP-Felder von NegPy. Eine in der Kamera vergebene Sternebewertung wird übernommen.
+Kamera, Objektiv und Film kommen in die Standard-EXIF-Felder, dein Scanner in die eigenen XMP-Felder von Emulsion Film Lab. Eine in der Kamera vergebene Sternebewertung wird übernommen.
 
-<!-- panel:gear_items src:1c45c908 -->
-### Meine Ausrüstung
-
-Deine Ausrüstungsliste, die jede Ausrüstungsauswahl nutzt. **Kategorie** wählt **Kameras**, **Objektive**, **Filmsorten**, **Entwicklungen** (Entwicklungsrezepte) oder **Scan-Aufbauten**. Sie wird in `~/NegPy/gear/` gespeichert.
-
-*   **+**: kopiert einen Eintrag aus dem eingebauten Katalog, oder **Eigenes hinzufügen**, um einen einzutippen.
-*   **Katalog**: zeigt zusätzlich die eingebauten Modelle.
-*   **Kopieren / Papierkorb**: dupliziert oder löscht den gewählten Eintrag. Eingebaute Einträge lassen sich nicht löschen.
-
-<!-- panel:gear_presets src:17a221ff -->
+<!-- panel:gear_presets src:dd3008e5 -->
 ### Vorgaben
 
-Gespeicherte Metadatensätze, zum Beispiel eine Kamera mit Objektiv und Film. Sie werden in `~/NegPy/presets/metadata/` gespeichert.
+Gespeicherte Metadatensätze, zum Beispiel eine Kamera mit Objektiv und Film. Sie werden in `~/Emulsion Film Lab/presets/metadata/` gespeichert.
 
 *   **Auf dieses Bild anwenden**: schreibt die Felder der Vorgabe auf dieses Bild. Andere Felder bleiben.
 *   **+**: speichert die Metadaten des aktuellen Bildes unter einem Namen.
@@ -553,14 +544,14 @@ Der Tab **Proof** zeigt am Bildschirm, wie das Bild auf einem bestimmten Drucker
 
 *   **Scanner**: **Filmscanner** für einen eigenen Filmscanner (die Karten Gerät, Film & Qualität und Bildausschnitt), oder **Kamera** für eine Kamera auf einem Reprostativ (die Karten Kamera und Vorgabe).
 
-<!-- panel:scan_device src:a18b5f39 -->
+<!-- panel:scan_device src:aca80dce -->
 ### Gerät
 
 *   **Backend**: **SANE** (Linux und macOS), **Nikon Coolscan (nkscan)** oder **pyOpticfilm (Plustek)**. Die Regler richten sich nach den Angaben des Scanners.
 *   **Gerät**: der Scanner. Mit den Pfeilen aktualisierst du die Liste. Das Auswurfmenü hat **Jetzt auswerfen** und bei einem Streifeneinzug **Auswerfen, wenn fertig**. Das gibt den Streifen nach einem Stapel zurück.
-*   **Debug-Protokoll** (Coolscan): schreibt `nkscan.log` in den NegPy-Ordner. Für einen Fehlerbericht wähle **Trace**, wiederhole das Problem und hänge die Datei an.
+*   **Debug-Protokoll** (Coolscan): schreibt `nkscan.log` in den Emulsion-Film-Lab-Ordner. Für einen Fehlerbericht wähle **Trace**, wiederhole das Problem und hänge die Datei an.
 
-NegPy hält macOS und Windows während des Scans wach. Schalte unter Linux vor einer langen Rolle den automatischen Ruhezustand aus.
+Emulsion Film Lab hält macOS und Windows während des Scans wach. Schalte unter Linux vor einer langen Rolle den automatischen Ruhezustand aus.
 
 **Plustek**: Der OpticFilm 8200i SE, 8100 V2, 8300i SE, 7600i v1 und 7600i v2 funktionieren. Probiere bei anderen Modellen SANE. Richte unter Windows zuerst den USB-Treiber ein ([PLUSTEK_WINDOWS.md](PLUSTEK_WINDOWS.md)). **Coolscan**: braucht kein SANE. Unter Linux braucht USB eine udev-Regel für den Hersteller `04b0`.
 
@@ -585,29 +576,29 @@ NegPy hält macOS und Windows während des Scans wach. Schalte unter Linux vor e
 *   **Bild messen…** (Coolscan): misst die Belichtung an einem Bild und nutzt sie für jeden späteren Scan, damit alle Bilder einer Rolle zusammenpassen. **Entsperren** beendet das. Miss für jede Rolle neu.
 *   **Prescan…** (Plustek): eine schnelle Vorschau des ganzen Bereichs. Ziehe einen Zuschnitt auf, dann liest der nächste Scan nur diesen Bereich.
 
-<!-- panel:scan_camera src:0145e5d1 -->
+<!-- panel:scan_camera src:2db86408 -->
 ### Kamera
 
-Scannt mit einer Kamera auf einem Reprostativ, per USB im Modus **PC Remote** verbunden (macOS und Linux; sie braucht `python-gphoto2`). Mit einem NegPy-**Scanlight** steuert NegPy auch das Licht. CAMERA_SCANNING.md beschreibt die Einrichtung.
+Scannt mit einer Kamera auf einem Reprostativ, per USB im Modus **PC Remote** verbunden (macOS und Linux; sie braucht `python-gphoto2`). Mit einem EmulsionFilmLab-**Scanlight** steuert Emulsion Film Lab auch das Licht. CAMERA_SCANNING.md beschreibt die Einrichtung.
 
 *   **Kamera** / **Licht**: der Verbindungsstatus. Das Licht wird bernsteinfarben, wenn es warm läuft. Unter Linux muss dein Benutzer für das Scanlight in der Gruppe `dialout` sein.
 *   **Live-Ansicht**: ein Livebild der Kamera. Klicke, um die Fokuslupe zu setzen, und fokussiere, bis die **Fokusanzeige** **am Maximum** zeigt. Stelle ISO, Verschlusszeit und Blende hier oder an der Kamera ein. Beim Schließen kehrt das Scanlight in den vorherigen Zustand zurück.
 *   **Histogramm** und **Zebras**: das Histogramm des Bildes und Streifen auf Bereichen kurz vor der Beschneidung, in den Beschneidungsfarben, die Farbsehen festlegt.
-*   **Messen**: stellt die Verschlusszeit so ein, dass der hellste Bereich, der nicht beschnitten werden darf (der klare Film eines Negativs, die Lichter eines Dias), knapp unter der Beschneidung liegt. Miss vor dem ersten Scan. Ohne kalibrierte Vorgabe nutzt ein Scan die Belichtung, die an der Kamera eingestellt ist, und NegPy fragt nach, bevor es ungemessen scannt.
+*   **Messen**: stellt die Verschlusszeit so ein, dass der hellste Bereich, der nicht beschnitten werden darf (der klare Film eines Negativs, die Lichter eines Dias), knapp unter der Beschneidung liegt. Miss vor dem ersten Scan. Ohne kalibrierte Vorgabe nutzt ein Scan die Belichtung, die an der Kamera eingestellt ist, und Emulsion Film Lab fragt nach, bevor es ungemessen scannt.
 *   **Scan** nimmt das nächste Bild auf und importiert es. **Neu aufnehmen** (der Wiederholungspfeil) nimmt das letzte Bild erneut auf. Wenn ein Scan beschneidet, zeigt die Statuszeile, wie viel vom Bild beschnitten wurde. Im Fenster der Live-Ansicht scannt `Space` oder `S` und `R` nimmt neu auf. Mit einem Scanlight wählen **R**, **G**, **B** und **IR**, welche Belichtungen Neu aufnehmen wiederholt.
 *   **Aufnahmeverzögerung**: wartet vor der ersten Belichtung, damit sich ein wackliger Tisch beruhigt.
 *   **Licht eingeschaltet lassen** (die Glühbirne): hält das Scanlight nach jedem Scan an, damit du das nächste Bild einrichten kannst.
 *   **Film** (mit einem Lento Dock): was das Dock beim Klick auf Scan tut. **Nächstes Bild** transportiert den Film nach jedem Scan um ein Bild. **Ganzer Streifen** scannt jedes Bild und wirft den Streifen dann aus; Stopp beendet den Lauf. Neu aufnehmen bewegt den Film nie. **Auswerfen** transportiert den Streifen heraus. Die Taste S des Docks wirkt wie Scan.
 *   **Flat Field aufnehmen**: nimmt nach dem Auswerfen eines ganzen Streifens das leere Dock auf und speichert es als Flat-Field-Profil der Rolle.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:1b82d4b4 -->
 ### Vorgabe
 
 Sichtbar, solange ein Scanlight verbunden ist. Eine Vorgabe enthält die Lichtwerte und die Kamerabelichtung für eine Filmart.
 
 *   **Vorgabe**: Licht und Belichtung für jeden Scan. Mit **+** fügst du eine auf drei Arten hinzu:
     *   **Integrierte Vorgaben**: sofort nutzbar, ohne Kalibrierung: **Weißlicht**, **Weißlicht + IR**, **Trichrom** und **Trichrom + IR**. Sie nutzen die Belichtung der Kamera, die der Belichtungsmesser einstellt. Weißlicht braucht ein Scanlight mit weißer LED (v4, Big Scanlight).
-    *   **Auf der Filmbasis kalibrieren…**: Setze das Rechteck auf klaren Film und starte die Kalibrierung. NegPy ermittelt die Lichtwerte und die Verschlusszeit.
+    *   **Auf der Filmbasis kalibrieren…**: Setze das Rechteck auf klaren Film und starte die Kalibrierung. Emulsion Film Lab ermittelt die Lichtwerte und die Verschlusszeit.
     *   **Von Hand einstellen**: Stelle die Regler selbst ein und speichere sie als Vorgabe. Ohne verbundene Kamera speichert sie keine Belichtung, und ein Scan nutzt die eigene der Kamera.
 *   **Rot**, **Grün**, **Blau**, **Weiß**: die Lichtwerte (0 bis 255). **Licht an** schaltet das Licht ein, um den Film einzurichten, oder aus.
 *   **Aufnahmemodus**: **Trichrom** macht eine Belichtung pro Farbe und fügt sie zusammen. **Einzelbelichtung** macht eine Belichtung mit allen drei Farben an. **Mischen** hält die Kamera in Bulb offen und schaltet Rot, Grün und Blau nacheinander ein, für eine Datei. Ein Trichrom- oder Misch-Preset kann zwischen beiden wechseln.
@@ -628,13 +619,62 @@ Gilt für beide Scanner.
 *   **Ordner als Rolle**: Scans landen im Ordner selbst. Aus schreibt in einen Unterordner **Rolle**, und ein neuer Rollenname beginnt eine neue Rolle. **+** neben Rolle springt zum nächsten Namen (`Roll001` zu `Roll002`).
 *   **Format** und **Dateiname** (Filmscanner): TIFF oder TIFF (mono) für S/W, und das Muster für den Dateinamen (`{{ date }}`, `{{ seq }}`).
 
-<!-- panel:scan_strip src:135ca0e1 -->
+<!-- panel:scan_strip src:e8aa1ee9 -->
 ### Streifenvorschau
 
 Zeigt den ganzen Streifen, um die Bilder vor dem Scan zu platzieren und zu wählen. **Bildausschnitt anwenden** behält den Bildausschnitt, und **Scan** scannt. **Vorschau stoppen** beendet eine Vorschau vorzeitig.
 
 *   **Zuschnitt**: Ziehe auf einem Bild. **Zuschnitte leeren** entfernt alle Zuschnitte.
-*   **Versatz**: verschiebt jedes Bild entlang des Films, damit es zu den Bildern passt. Der weiße Rahmen zeigt das Bild, das NegPy gefunden hat.
+*   **Versatz**: verschiebt jedes Bild entlang des Films, damit es zu den Bildern passt. Der weiße Rahmen zeigt das Bild, das Emulsion Film Lab gefunden hat.
 *   **Drift**: ein Versatz, der von Bild zu Bild wächst.
 *   Der Regler unter jeder Kachel verschiebt nur dieses Bild.
 *   **Größe** legt die Kachelgröße fest. **Alle**, **Keine** und der Schalter jedes Bildes wählen Bilder. **Vorschau-Bild** scannt ein Bild erneut.
+
+<!-- panel:gear_items src:fb561468 -->
+### Fototasche
+
+Die Ausrüstung, die du besitzt und die jede Ausrüstungsauswahl nutzt. **Kategorie** wählt **Kameras**, **Objektive**, **Blitzgeräte**, **Filter**, **Zubehör** (ein Belichtungsmesser, ein Filmmagazin), **Filmsorten**, **Verfahren** (Entwicklungsrezepte) oder **Scan-Setups**. Sie wird in `~/Emulsion Film Lab/gear/` gespeichert.
+
+*   **+**: kopiert einen Eintrag aus dem eingebauten Katalog, oder **Eigenes hinzufügen**, um einen einzutippen. Blitzgeräte, Filter und Zubehör haben keinen Katalog.
+*   **Katalog**: zeigt zusätzlich die eingebauten Modelle.
+*   **Kopieren / Papierkorb**: dupliziert oder löscht den gewählten Eintrag. Eingebaute Einträge lassen sich nicht löschen.
+*   **Seriennr.**: unterscheidet zwei Exemplare eines Modells.
+
+Eine Kamera, ein Objektiv, ein Blitzgerät oder ein Filter in der Tasche ist das, was **Metadaten › Aufnahme** und die **Rolleneinstellungen** für ein Bild anbieten.
+
+<!-- panel:film_fridge src:670568fb -->
+### Filmkühlschrank
+
+Der unbelichtete Film, den du vorrätig hast, eine Zeile pro Film und Format.
+
+*   **+ / Kopieren / Papierkorb**: fügt eine Zeile hinzu, dupliziert oder entfernt sie.
+*   **Filmsorte**: eine Filmsorte aus deiner Fototasche. **Andere…** öffnet den eingebauten Katalog.
+*   **Filmformat**, **Vorrat** und **Haltbar bis**: die Größe, wie viele Rollen oder Blätter übrig sind, und das Datum auf der Schachtel als `2027`, `2027-03` oder `2027-03-15`. Eine Zeile zeigt ein Warnzeichen, sobald der Film dieses Datum überschritten hat.
+*   **Lagerort**: **Kühlschrank**, **Gefrierfach** oder **Regal**.
+*   **Film einlegen**: nimmt eine Rolle aus der Zeile und legt ihren Eintrag unter **Aus dem Kühlschrank** an.
+
+**Aus dem Kühlschrank** listet die Rollen in Gebrauch.
+
+*   **Status**: **Eingelegt** (in der Kamera), **Belichtet** (aufgenommen, nicht entwickelt) oder **Entwickelt**. Setze **Entwickelt** von Hand für eine Rolle, die ein Labor entwickelt hat.
+*   **Kamera**: die Kamera aus deiner Fototasche, in der die Rolle liegt. **Eingelegt am** ist das Datum, und **Push / Pull** die Blenden, um die du den Film über oder unter der Nennempfindlichkeit belichtest.
+*   **Entwickeln…**: öffnet **Entwicklung protokollieren** auf dem Tab Chemie für diese Rolle.
+*   **Zurücklegen** (der Pfeil): legt eine unbenutzte Rolle in den Vorrat zurück. **Papierkorb** löscht ihren Eintrag.
+*   **Entwickelt**: listet zusätzlich die entwickelten Rollen.
+
+In den **Rolleneinstellungen** füllt **Aus einer dem Filmkühlschrank entnommenen Rolle laden…** Analoge Ausrüstung aus dem Eintrag einer Rolle, und Verfahren, sobald die Rolle entwickelt ist.
+
+<!-- panel:chemistry src:059efb73 -->
+### Chemie
+
+Die Chemie, die du angesetzt hast, eine Zeile pro Ansatz. Eine Zeile zeigt, wie viele Rollen der Ansatz entwickelt hat, und ein Warnzeichen, wenn er seine Ergiebigkeit oder Haltbarkeit fast erreicht oder überschritten hat.
+
+*   **+ / Kopieren / Papierkorb**: fügt einen Ansatz hinzu, setzt einen frischen mit denselben Einstellungen an oder löscht einen mit seinem Protokoll.
+*   **Art** und **Verfahren**: was das Bad tut (Entwickler, Fixierer, Bleichfixierbad) und das Verfahren, zu dem es gehört (S/W, C-41, E-6).
+*   **Angesetzt am** und **Haltbarkeit**: starten das Alter des Ansatzes und legen den Tag fest, an dem er abläuft.
+*   **Ergiebigkeit**: wie viele Rollen der Ansatz entwickelt, laut seinem Datenblatt. Eine Rolle ist ein 35mm-Film mit 36 Aufnahmen, ein 120er-Rollfilm, ein Blatt 8×10 oder vier Blatt 4×5. **Einmalgebrauch** ist für Chemie, die du einmal verwendest und dann entsorgst.
+*   **Grundzeit** und **Temperatur**: die Zeit, die frischer Entwickler braucht, und die Temperatur, bei der du entwickelst.
+*   **Zeitzuschlag**: wie die Zeit mit der Nutzung wächst. **Prozent** oder **Sekunden** addiert den Betrag **Hinzufügen** für jeden Schritt von **Je** Rollen. Für ein Kit, das 2 % pro Rolle addiert, wähle Prozent, `2` und `1`. Für eines, das 15 Sekunden pro vier Rollen addiert, wähle Sekunden, `15` und `4`.
+*   **Nächste Entwicklung**: die Zeit, die der nächste Durchgang braucht, mit dem Grund darunter.
+*   **Entwicklung protokollieren…**: wähle den Entwickler und den Film, lege die Anzahl der Rollen fest und lies **Entwickeln für** ab. **Gespeicherter Prozess** füllt die Grundzeit aus einem Rezept. **Auch verwendet** zählt den Durchgang für die anderen Bäder desselben Verfahrens. **Speichern** fügt den Durchgang jedem Ansatz hinzu und markiert die Rolle als Entwickelt.
+*   **Nutzungsprotokoll**: jeder Durchgang des Ansatzes. **Papierkorb** entfernt einen versehentlich protokollierten Durchgang.
+*   **Ausgemustert**: für einen Ansatz, der verbraucht oder weggeschüttet ist. Der Schalter **Ausgemustert** neben der Liste zeigt diese Ansätze wieder.

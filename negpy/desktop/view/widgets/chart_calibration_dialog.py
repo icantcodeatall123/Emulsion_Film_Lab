@@ -193,7 +193,7 @@ class ChartCalibrationDialog(QDialog):
             tr(
                 "Use a frame of a SpyderCheckr 24, a ColorChecker 24 or a DKC-Pro shot on this film and scanned on this rig. "
                 "Drag the four white dots onto the centers of the chart's corner patches, in any order. The chart "
-                "can sit any way up, sideways or mirrored. NegPy reads its orientation from the colors, then "
+                "can sit any way up, sideways or mirrored. Emulsion Film Lab reads its orientation from the colors, then "
                 "finds the Crosstalk matrix that brings the patches nearest the chart's published colors, through "
                 "the frame's own render."
             )

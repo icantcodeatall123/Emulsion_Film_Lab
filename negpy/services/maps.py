@@ -27,7 +27,7 @@ _NOMINATIM = "https://nominatim.openstreetmap.org"
 _TIMEOUT = 3.0
 
 # The OSM tile policy requires an identifying User-Agent and local caching.
-_USER_AGENT = f"NegPy/{get_app_version()} (+https://github.com/marcinz606/NegPy)"
+_USER_AGENT = f"EmulsionFilmLab/{get_app_version()}"
 
 
 def accept_language() -> str:

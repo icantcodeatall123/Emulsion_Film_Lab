@@ -1,5 +1,5 @@
-!define APPNAME "NegPy"
-!define COMPANYNAME "NegPy"
+!define APPNAME "Emulsion Film Lab"
+!define COMPANYNAME "Emulsion Film Lab"
 !define DESCRIPTION "Professional Film Negative Processing"
 
 !ifndef VERSION
@@ -7,7 +7,7 @@
 !endif
 
 !ifndef OUTFILE
-    !define OUTFILE "NegPy_Setup.exe"
+    !define OUTFILE "EmulsionFilmLab_Setup.exe"
 !endif
 
 !include "MUI2.nsh"
@@ -36,7 +36,7 @@ RequestExecutionLevel admin
 
 Section "Install"
     SetOutPath "$INSTDIR"
-    File /r "dist\NegPy\*.*"
+    File /r "dist\Emulsion Film Lab\*.*"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
@@ -45,13 +45,13 @@ Section "Install"
     # Registry info for Add/Remove Programs
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayName" "${APPNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\NegPy.exe$\""
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\EmulsionFilmLab.exe$\""
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion" "${VERSION}"
 
     # Shortcuts
-    CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\NegPy.exe" "" "$INSTDIR\NegPy.exe" 0
-    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\NegPy.exe" "" "$INSTDIR\NegPy.exe" 0
+    CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\EmulsionFilmLab.exe" "" "$INSTDIR\EmulsionFilmLab.exe" 0
+    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\EmulsionFilmLab.exe" "" "$INSTDIR\EmulsionFilmLab.exe" 0
 SectionEnd
 
 Section "Uninstall"

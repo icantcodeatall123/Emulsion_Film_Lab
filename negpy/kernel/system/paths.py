@@ -27,14 +27,14 @@ def get_resource_path(relative_path: str) -> str:
 
 def _usable_user_dir(base: Path) -> Optional[str]:
     """
-    The NegPy dir under `base` if `base` is usable, else None.
+    The Emulsion Film Lab dir under `base` if `base` is usable, else None.
 
     When `base` already exists this touches nothing (the app creates its
     subdirectories at startup). When it's missing, creatability has to be proven
     by actually creating — a registered-but-absent folder is indistinguishable
     from a creatable one until CreateDirectory runs.
     """
-    target = base / "NegPy"
+    target = base / "Emulsion Film Lab"
     try:
         if os.path.isdir(base):
             return str(target.absolute())
@@ -45,7 +45,7 @@ def _usable_user_dir(base: Path) -> Optional[str]:
 
 
 def get_default_user_dir() -> str:
-    """Resolve the user directory, defaulting to Documents/NegPy with platform-native detection."""
+    """Resolve the user directory, defaulting to Documents/Emulsion Film Lab with platform-native detection."""
     env_path = os.getenv("NEGPY_USER_DIR")
     if env_path:
         # expanduser before abspath: a bare "~/dev" would otherwise become a literal "~"
@@ -123,7 +123,7 @@ def get_default_user_dir() -> str:
             return usable
 
     # Last resort: home always exists in practice; let startup surface any error.
-    return str((home / "NegPy").absolute())
+    return str((home / "Emulsion Film Lab").absolute())
 
 
 def _read_umask() -> int:

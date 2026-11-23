@@ -1,6 +1,6 @@
 ---
 name: print-stock-from-icc
-description: "Use when the user wants an ICC profile turned into a NegPy print stock (paper profile), for example a minilab look profile such as Pakon RGBScan.icc, a Frontier or Noritsu printer profile, or a PaperRGB profile, or asks how closely a print stock can reproduce an ICC. Keywords: ICC, .icc, .icm, print stock, paper profile, print LUT, DyeLut, Frontier, Pakon, minilab, prtr, Input ICC."
+description: "Use when the user wants an ICC profile turned into an Emulsion Film Lab print stock (paper profile), for example a minilab look profile such as Pakon RGBScan.icc, a Frontier or Noritsu printer profile, or a PaperRGB profile, or asks how closely a print stock can reproduce an ICC. Keywords: ICC, .icc, .icm, print stock, paper profile, print LUT, DyeLut, Frontier, Pakon, minilab, prtr, Input ICC."
 ---
 
 # Print stock from ICC
@@ -36,14 +36,14 @@ the profile kept outside the repo. It prints the header, picks the method by dev
 | RGB printer profile (`prtr`) of a photographic minilab that exposes each paper layer with its own narrow light: Frontier, Noritsu QSS, Durst Lambda, a laser or LED printer | **Frontier** method: the paper as that printer measured it. A printer profile is always made from a printed target; that is a measurement of the paper, not a characterization to decline |
 | Inkjet, dye-sub or thermal printer, or any CMYK profile | decline: not a dye print on photo paper |
 | A scanner or camera profile with a `targ` table, a target named in its description, or made by the user from a target | decline: a characterization of one input device; it removes that device's color and holds no look |
-| An ICC look whose report shows a gray luminance error over 0.02 D | decline: it carries a tone curve, which would stack on NegPy's. A gray tint (C*) is fine; the LUT keeps it |
+| An ICC look whose report shows a gray luminance error over 0.02 D | decline: it carries a tone curve, which would stack on Emulsion Film Lab's. A gray tint (C*) is fine; the LUT keeps it |
 | Modelled from datasheet dyes (spektrafilm, PaperRGB LUTs) | do not ship (data rule) |
 
 **After a decline**, say where the profile belongs. A scanner or camera characterization goes in Export ›
 Input ICC for raw scans from that device. A look with a tone curve can only be applied whole, as Input ICC
 with Soft Proof. An inkjet profile is an export profile for that printer.
 
-**Data rule.** NegPy ships color data from manufacturer datasheets, standards, papers, or the profile of a
+**Data rule.** Emulsion Film Lab ships color data from manufacturer datasheets, standards, papers, or the profile of a
 real machine. A profile modelled from datasheet dyes is model output.
 
 ## Steps

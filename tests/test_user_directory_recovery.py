@@ -14,7 +14,7 @@ from negpy.kernel.system import paths, user_directory as data
 def locations(monkeypatch, tmp_path):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
     monkeypatch.delenv("NEGPY_USER_DIR", raising=False)
-    source = tmp_path / "Documents" / "NegPy"
+    source = tmp_path / "Documents" / "Emulsion Film Lab"
     source.mkdir(parents=True)
     return source, data.local_data_root()
 
@@ -98,7 +98,7 @@ def test_concurrent_selection_is_not_overwritten(monkeypatch, locations, tmp_pat
         raise FileExistsError("already selected")
 
     monkeypatch.setattr(data.os, "link", race)
-    with pytest.raises(OSError, match="Another NegPy"):
+    with pytest.raises(OSError, match="Another Emulsion Film Lab"):
         data.select_user_directory(tmp_path / "loser")
     assert data.saved_user_directory() == root / "data-winner"
 

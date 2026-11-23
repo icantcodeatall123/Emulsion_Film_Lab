@@ -148,7 +148,7 @@ def acquire_unattended_power_assertion(
     On macOS, ``NSProcessInfo`` is preferred because its activity is owned by
     this process.  PyObjC is optional, so packaged builds fall back to
     ``/usr/bin/caffeinate -i -w <parent pid>``.  The ``-w`` binding makes the
-    helper release its assertion even if NegPy exits without normal cleanup.
+    helper release its assertion even if Emulsion Film Lab exits without normal cleanup.
     On Windows the assertion belongs to the calling thread and ends with it.
     Backend failures are logged and degrade to a no-op instead of blocking a
     scan.

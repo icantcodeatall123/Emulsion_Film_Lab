@@ -87,7 +87,7 @@ class ToneSidebar(BaseSidebar):
         self.auto_btn = ToggleMenuButton(
             "fa5s.magic",
             "",
-            tr("Auto: let NegPy set the brightness and contrast of each frame; right-click turns both on or off."),
+            tr("Auto: let Emulsion Film Lab set the brightness and contrast of each frame; right-click turns both on or off."),
             toggle_all=True,
         )
         self.auto_btn.setFixedWidth(ICON_BUTTON_WIDTH)

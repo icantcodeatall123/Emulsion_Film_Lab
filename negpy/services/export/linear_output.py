@@ -968,7 +968,7 @@ def _linear_description(
     if corrections:
         parts.append(f"corrections: {', '.join(corrections)}")
     parts.append("no color management")
-    return f"NegPy Linear Output -- {', '.join(parts)}."
+    return f"Emulsion Film Lab Linear Output -- {', '.join(parts)}."
 
 
 # A linear dump keeps the source's pixel dimensions, so it keeps its resolution. This is
@@ -1058,7 +1058,7 @@ def _write_tiff(
             compression=compression,
             photometric=photometric,
             description=description,
-            software="NegPy",
+            software="Emulsion Film Lab",
             datetime=dt,
             extratags=extratags or None,
             metadata=None,
@@ -1075,7 +1075,7 @@ def _write_ir_tiff(
         u16 = u16[:, :, 0]
     # No filename in the description: TIFF tag 270 is 7-bit ASCII only, and a
     # non-ASCII source name would make imwrite raise after the header is written.
-    description = "NegPy Linear Output -- infrared channel."
+    description = "Emulsion Film Lab Linear Output -- infrared channel."
     res = resolution or Resolution.from_dpi(NOMINAL_DPI)
     try:
         _write_bytes(
@@ -1145,7 +1145,7 @@ def _attach_jxl_provenance(
         res = resolution or _linear_resolution(source_path)
         zeroth: dict = {
             piexif.ImageIFD.ImageDescription: description.encode("ascii", "replace"),
-            piexif.ImageIFD.Software: b"NegPy",
+            piexif.ImageIFD.Software: b"Emulsion Film Lab",
             piexif.ImageIFD.XResolution: res.x,
             piexif.ImageIFD.YResolution: res.y,
             piexif.ImageIFD.ResolutionUnit: res.unit,

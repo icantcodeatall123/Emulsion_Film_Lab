@@ -87,7 +87,11 @@ def _browse_directory(owner, initial: Path) -> Path | None:
 
         display = ct.create_unicode_buffer(260)
         config = _BrowseInfo(
-            owner=owner, display=ct.cast(display, wt.LPWSTR), title=tr("Select the folder for NegPy data"), flags=0x51, callback=initialized
+            owner=owner,
+            display=ct.cast(display, wt.LPWSTR),
+            title=tr("Select the folder for Emulsion Film Lab data"),
+            flags=0x51,
+            callback=initialized,
         )
         shell.SHBrowseForFolderW.argtypes = (ct.POINTER(_BrowseInfo),)
         shell.SHBrowseForFolderW.restype = ct.c_void_p
@@ -99,7 +103,7 @@ def _browse_directory(owner, initial: Path) -> Path | None:
             shell.SHGetPathFromIDListEx.argtypes = (ct.c_void_p, wt.LPWSTR, wt.DWORD, wt.DWORD)
             shell.SHGetPathFromIDListEx.restype = wt.BOOL
             if not shell.SHGetPathFromIDListEx(item, buffer, len(buffer), 0):
-                raise OSError(tr("Select a filesystem folder for NegPy data."))
+                raise OSError(tr("Select a filesystem folder for Emulsion Film Lab data."))
             return Path(buffer.value)
         finally:
             ole.CoTaskMemFree.argtypes = (ct.c_void_p,)
@@ -115,12 +119,12 @@ def _display_path(path: Path) -> str:
 
 def _content(source: Path, selected: Path) -> str:
     return tr(
-        "NegPy cannot write to:\n{source}\n\n"
+        "Emulsion Film Lab cannot write to:\n{source}\n\n"
         "Windows folder protection or access permissions may block this folder.\n\n"
         'Use this data folder (click the path to change it):\n<a href="folder">{selected}</a>\n\n'
         "No files are copied or moved. A new folder starts with new settings and no saved edits. "
-        "If you select an existing NegPy data folder, its data will be used. "
-        "Your original data stays in the old folder. NegPy remembers your choice.",
+        "If you select an existing Emulsion Film Lab data folder, its data will be used. "
+        "Your original data stays in the old folder. Emulsion Film Lab remembers your choice.",
         source=_display_path(source),
         selected=_display_path(selected),
     )
@@ -146,13 +150,13 @@ def choose_directory(source: Path, suggested: Path) -> Path | None:
             elif link == "help":
                 _message(
                     tr(
-                        "To keep using the original folder, allow the trusted NegPy.exe in Windows Security:\n\nVirus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access > Add an allowed app.\n\nSelect the NegPy.exe you run, then cancel this dialog and start NegPy again. Keep folder protection enabled. Do not add an antivirus exclusion. If Windows is managed by your organization, contact your administrator."
+                        "To keep using the original folder, allow the trusted EmulsionFilmLab.exe in Windows Security:\n\nVirus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access > Add an allowed app.\n\nSelect the EmulsionFilmLab.exe you run, then cancel this dialog and start Emulsion Film Lab again. Keep folder protection enabled. Do not add an antivirus exclusion. If Windows is managed by your organization, contact your administrator."
                     ),
                     0x40,
                 )
         except Exception as error:
             # Exceptions must not escape a ctypes callback into the native message loop.
-            _message(tr("NegPy could not complete this action:\n\n{value}", value=error), 0x10)
+            _message(tr("Emulsion Film Lab could not complete this action:\n\n{value}", value=error), 0x10)
         return 0
 
     buttons = (_Button * 1)(_Button(100, tr("Use This Folder")))
@@ -160,7 +164,7 @@ def choose_directory(source: Path, suggested: Path) -> Path | None:
         size=ct.sizeof(_TaskConfig),
         flags=0x9,
         common_buttons=0x8,
-        title=tr("NegPy data folder"),
+        title=tr("Emulsion Film Lab data folder"),
         instruction=tr("Choose a writable data folder"),
         content=_content(source, selected),
         button_count=1,

@@ -38,7 +38,7 @@ def confirm_load_roll(parent, repo, image_count: int, label: str) -> bool:
 
 def confirm_unmetered_scan(parent, repo) -> bool:
     """Ask before a scan shoots at the camera's own exposure with no Meter reading and no exposure
-    set in NegPy. Skippable via "Do Not Ask Again", persisted."""
+    set in Emulsion Film Lab. Skippable via "Do Not Ask Again", persisted."""
     if repo.get_global_setting("scan_unmetered_confirm_dismissed", False):
         return True
     box = QMessageBox(parent)
@@ -230,7 +230,7 @@ def confirm_sensor_capture(parent) -> bool:
     box.setInformativeText(
         tr(
             "Take the film out of the holder. Set the camera to Manual (M), at the ISO and aperture you scan with.\n\n"
-            "NegPy lights each LED in turn and sets the shutter itself."
+            "Emulsion Film Lab lights each LED in turn and sets the shutter itself."
         )
     )
     capture = box.addButton(tr("Capture"), QMessageBox.ButtonRole.AcceptRole)
