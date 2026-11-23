@@ -1,6 +1,7 @@
 from dataclasses import replace
 from typing import Optional
 
+from negpy.kernel.system.config import DEFAULT_WORKSPACE_CONFIG
 from negpy.kernel.system.i18n import tr
 from PyQt6.QtCore import QSignalBlocker
 from PyQt6.QtWidgets import QHBoxLayout
@@ -27,17 +28,24 @@ class FadeSidebar(BaseSidebar):
 
     def _init_ui(self) -> None:
         conf = self.state.config.process
+        default = DEFAULT_WORKSPACE_CONFIG.process
         # Green and blue are ratios to red, all a neutral can constrain; red's absolute survival has its own control.
         self.fade_ratio_r_slider = CompactSlider(
-            tr("Red Survival"), *RED_SURVIVAL_BOUNDS, conf.fade_ratio_r, step=0.01, precision=1000, has_neutral=True
+            tr("Red Survival"),
+            *RED_SURVIVAL_BOUNDS,
+            default.fade_ratio_r,
+            value=conf.fade_ratio_r,
+            step=0.01,
+            precision=1000,
+            has_neutral=True,
         )
         self.fade_ratio_r_slider.setToolTip(tr("How much red dye is left in the slide. Lower it if the faded slide still looks flat."))
         self.fade_ratio_g_slider = CompactSlider(
-            tr("Green Survival"), *RATIO_BOUNDS, conf.fade_ratio_g, step=0.01, precision=1000, has_neutral=True
+            tr("Green Survival"), *RATIO_BOUNDS, default.fade_ratio_g, value=conf.fade_ratio_g, step=0.01, precision=1000, has_neutral=True
         )
         self.fade_ratio_g_slider.setToolTip(tr("How much green dye is left, compared with red. Below 1.0 means green faded more than red."))
         self.fade_ratio_b_slider = CompactSlider(
-            tr("Blue Survival"), *RATIO_BOUNDS, conf.fade_ratio_b, step=0.01, precision=1000, has_neutral=True
+            tr("Blue Survival"), *RATIO_BOUNDS, default.fade_ratio_b, value=conf.fade_ratio_b, step=0.01, precision=1000, has_neutral=True
         )
         self.fade_ratio_b_slider.setToolTip(tr("How much blue dye is left, compared with red. Below 1.0 means blue faded more than red."))
 
@@ -91,7 +99,9 @@ class FadeSidebar(BaseSidebar):
         # The frame where only the tone-band reader found grays: Gray Mix stays open there at every value.
         self._tone_bands_hash: Optional[str] = None
 
-        self.fade_crossover_slider = CompactSlider(tr("Crossover"), 0.0, 100.0, conf.fade_crossover * 100.0, step=1.0, unit="%")
+        self.fade_crossover_slider = CompactSlider(
+            tr("Crossover"), 0.0, 100.0, default.fade_crossover * 100.0, value=conf.fade_crossover * 100.0, step=1.0, unit="%"
+        )
         self.fade_crossover_slider.setToolTip(
             tr("Removes the color shift that changes from the shadows to the highlights, which the Survival sliders cannot fix.")
         )
@@ -99,7 +109,9 @@ class FadeSidebar(BaseSidebar):
         self.fade_crossover_hint = hint_label("")
         self.fade_crossover_hint.setVisible(False)
 
-        self.fade_neutrals_mix_slider = CompactSlider(tr("Gray Mix"), 0.0, 100.0, conf.fade_neutrals_mix * 100.0, step=1.0, unit="%")
+        self.fade_neutrals_mix_slider = CompactSlider(
+            tr("Gray Mix"), 0.0, 100.0, default.fade_neutrals_mix * 100.0, value=conf.fade_neutrals_mix * 100.0, step=1.0, unit="%"
+        )
         self.fade_neutrals_mix_slider.setToolTip(
             tr("Changes which grays Estimate trusts: drag it if the colors on this frame still look off.")
         )
@@ -161,13 +173,17 @@ class FadeSidebar(BaseSidebar):
                 changes = {"fade_ratio_r": val, "fade_auto_red": False, "fade_density_shift": 0.0, "fade_red_trim": 1.0}
         self.controller.set_roll_default("fade", persist=persist, readback_metrics=persist, **changes)
 
-    def _restore_range(self, conf, target: Optional[float] = None) -> tuple[Optional[dict], str]:
-        """Restore Range's changes from Estimate's Red with no shift, with *target* as the hand Red."""
+    def _estimate_grid(self):
+        """(source, grid) of the open frame for Estimate; the grid is None with no image."""
         from negpy.desktop.workers.chart_fit import fade_estimate_grid
 
         source = self.controller.chart_fit_source()
-        grid = None if source is None else fade_estimate_grid(source)
-        if source is None or grid is None:
+        return source, None if source is None else fade_estimate_grid(source)
+
+    def _restore_range(self, conf, target: Optional[float] = None) -> tuple[Optional[dict], str]:
+        """Restore Range's changes from Estimate's Red with no shift, with *target* as the hand Red."""
+        source, grid = self._estimate_grid()
+        if grid is None:
             return None, tr("No image loaded to estimate from.")
         base = replace(conf, fade_ratio_r=estimate_red(conf.fade_ratio_g, conf.fade_ratio_b), fade_density_shift=0.0)
         return auto_red_changes(base, source.cam_xyz, source.camera_wb, grid, target)
@@ -235,12 +251,10 @@ class FadeSidebar(BaseSidebar):
     def _on_share_crossover(self) -> None:
         """Measures this frame's own table, whatever table it holds now, at the roll's survivals (its own
         where the roll has none): every frame that takes the table renders it after those."""
-        from negpy.desktop.workers.chart_fit import fade_estimate_grid
         from negpy.features.process.fade_estimate import measured_crossover
 
         conf = self.state.config.process
-        source = self.controller.chart_fit_source()
-        grid = None if source is None else fade_estimate_grid(source)
+        source, grid = self._estimate_grid()
         measured = (
             {}
             if grid is None
@@ -318,14 +332,11 @@ class FadeSidebar(BaseSidebar):
 
     def _run_estimate(self, white_anchor: bool, mix: Optional[float] = None, live: bool = False, keep_table: bool = False) -> None:
         """Estimate with *mix* (the stored Gray Mix when None); see `fade_estimate.run_estimate`."""
-        from negpy.desktop.workers.chart_fit import fade_estimate_grid
-
         conf = self.state.config.process
         persist = not live
         if render_path(conf) is RenderPath.PRINT:
             return
-        source = self.controller.chart_fit_source()
-        grid = None if source is None else fade_estimate_grid(source)
+        source, grid = self._estimate_grid()
         if grid is None:
             self._show_fade_hint(tr("No image loaded to estimate from."))
             if mix is not None:

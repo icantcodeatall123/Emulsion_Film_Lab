@@ -143,15 +143,15 @@ Per un fotogramma di questo tipo, la scheda Esporta nasconde le impostazioni fis
 
 ## 2. Libreria e Striscia pellicola
 
-<!-- panel:library src:7355bac8 -->
+<!-- panel:library src:c06070b4 -->
 ### Libreria
 
 La scheda **Libreria** (`Ctrl+L`) elenca i tuoi **rullini**. Un rullino è un gruppo di fotogrammi con un nome, di solito una pellicola: un **rullino-cartella** o un **rullino virtuale**. L'importazione registra la cartella; Emulsion Film Lab non sposta, rinomina né elimina mai i tuoi file.
 
 *   **+**: **Importa cartella come rullino…** crea un rullino da una cartella e lo apre. **Importa sottocartelle come rullini…** crea un rullino da ogni sottocartella che contiene immagini. Anche trascinare delle cartelle sulla Libreria le importa.
 *   **Fai doppio clic** su un rullino (o premi Invio) per aprirlo.
-*   **⋮** o clic destro su un rullino: **Apri**, **Chiudi tutti…** (il rullino aperto), **Analisi del rullino**, **Rinomina…**, **Individua cartella…**, **Rimuovi fotogrammi mancanti…**, **Salva nel rullino-cartella**, **Ripristina fotogrammi rimossi…**, **Reimposta rullino…** (con i suoi fotogrammi) ed **Elimina…**. Ripristina fotogrammi rimossi riporta i fotogrammi che Rimuovi dal rullino ha tolto. Elimina conserva i file e le modifiche condivise. Perde le impostazioni del rullino, il riferimento, la base della pellicola, le scene, i blocchi dei riquadri e le modifiche proprie, e Aggiorna non aggiunge di nuovo un rullino-cartella eliminato.
-*   **Filtra i rullini…** e **Ordina** ti aiutano a trovare un rullino. **⋮ → Aggiorna** trova nuove sottocartelle e riconta i fotogrammi. **⋮ → Filtri di ricerca…** elenca i nomi di cartella da saltare (inizialmente `export`).
+*   **⋮** o clic destro su un rullino: **Apri**, **Chiudi tutti…** (il rullino aperto), **Analisi del rullino**, **Rinomina…**, **Individua cartella…**, **Rimuovi fotogrammi mancanti…**, **Salva nel rullino-cartella**, **Ripristina fotogrammi rimossi…**, **Reimposta rullino…** (con i suoi fotogrammi) ed **Elimina…**. Ripristina fotogrammi rimossi riporta i fotogrammi che Rimuovi dal rullino ha tolto. Elimina conserva i file e le modifiche condivise e dimentica il resto; Aggiorna non aggiunge di nuovo un rullino-cartella eliminato.
+*   **Filtra i rullini…** e **Ordina** ti aiutano a trovare un rullino. **⋮ → Aggiorna** trova nuove sottocartelle e riconta i fotogrammi. **⋮ → Filtri di ricerca…** elenca i nomi di cartella da saltare (inizialmente `export`). Un filtro nasconde un rullino che salta, e le sue impostazioni restano.
 
 Un rullino la cui cartella o i cui fotogrammi sono stati spostati fuori da Emulsion Film Lab mostra **cartella mancante** o **file mancanti**. **Individua cartella…** trova la nuova cartella. Un nome di cartella che corrisponde alla tua attrezzatura ("penf" per "Pen F") apre le Impostazioni del rullino già compilate.
 
@@ -756,14 +756,14 @@ Nella scheda **File**, accanto a **Intento di uscita**. Un provino a contatto mo
 
 I fogli vengono salvati come `contact_sheet.jpg` (`contact_sheet_1of2.jpg` e così via per un rullino lungo).
 
-<!-- panel:soft_proof src:0254272b -->
+<!-- panel:soft_proof src:2ec0a049 -->
 ### Prova a video
 
 La scheda **Prova** mostra sullo schermo come apparirà l'immagine stampata su una data stampante e carta. Cambia solo l'anteprima, mai l'esportazione. La carta non può mostrare colori luminosi come quelli di uno schermo, quindi una prova corretta appare più spenta.
 
 *   **Prova a video** (`Maiusc+P`): attiva o disattiva la prova. Mentre è attiva, le info del fotogramma sopra la foto mostrano **Prova** e il profilo.
 *   **Preimpostazione**: una configurazione salvata di stampante e carta.
-*   **Profilo**: il profilo della stampante o della carta. Segue il profilo di esportazione finché non ne scegli uno.
+*   **Profilo**: il profilo della stampante o della carta. Segue il profilo di esportazione finché non ne scegli uno. Un profilo in scala di grigi rende grigia l'anteprima, quindi un fotogramma a colori mostra un avviso ambra sopra la foto.
 *   **Intento**: **Colorimetrico relativo** mantiene esatti i colori stampabili e tosa gli altri. **Percettivo** comprime tutti i colori, il che si adatta alle immagini molto colorate. **Saturazione** è per grafici e illustrazioni.
 *   **Compensazione del punto del nero**: fa corrispondere il tono più scuro al nero della carta.
 *   **Simula il bianco della carta** e **Simula il nero dell'inchiostro**: mostrano il bianco e il nero reali della carta.

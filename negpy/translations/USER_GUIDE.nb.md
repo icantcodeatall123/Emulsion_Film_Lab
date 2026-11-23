@@ -2,15 +2,15 @@
 
 Emulsion Film Lab gjør skanninger av filmnegativer og dias til ferdige bilder. Originalfilene dine endres aldri. Emulsion Film Lab lagrer redigeringene dine i en lokal database. Velg språk under Innstillinger → Grensesnitt → Språk, og start Emulsion Film Lab på nytt. Systemstandard følger systemspråket og bruker engelsk når Emulsion Film Lab ikke har det språket. Når et panel mangler oversettelse, viser Emulsion Film Lab den engelske teksten.
 
-<!-- panel:library src:7355bac8 -->
+<!-- panel:library src:c06070b4 -->
 ### Bibliotek
 
 Fanen **Bibliotek** (`Ctrl+L`) viser **rullene** dine. En rull er en navngitt gruppe bilder, vanligvis én film: en **mapperull** eller en **virtuell rull**. Importen husker mappen. Emulsion Film Lab flytter, gir nytt navn til eller sletter aldri filene dine.
 
 *   **+**: **Importer mappe som rull…** gjør en mappe til én rull og åpner den. **Importer undermapper som ruller…** gjør hver undermappe med bilder til en rull. Mapper du slipper på Biblioteket, importeres også.
 *   **Dobbeltklikk** en rull (eller trykk Enter) for å åpne den.
-*   **⋮** eller høyreklikk en rull: **Åpne**, **Last ut alle…** (den åpne rullen), **Rullanalyse**, **Gi nytt navn…**, **Finn mappe…**, **Fjern manglende bilder…**, **Lagre i mapperull**, **Gjenopprett fjernede bilder…**, **Tilbakestill rull…** (med bildene i den) og **Slett…**. Gjenopprett fjernede bilder henter tilbake bilder som Fjern fra rull tok ut. Slett beholder filene og de delte redigeringene deres. Rullens innstillinger, grunnlag, filmbase, scener, kortlåser og redigeringene som bare ble gjort i den rullen, går tapt. Oppdater legger ikke til en slettet mapperull igjen.
-*   **Filtrer ruller…** og **Sorter** hjelper deg å finne en rull. **⋮ → Oppdater** finner nye undermapper og teller bildene på nytt. **⋮ → Søkefiltre…** viser mappenavn som hoppes over (først `export`).
+*   **⋮** eller høyreklikk en rull: **Åpne**, **Last ut alle…** (den åpne rullen), **Rullanalyse**, **Gi nytt navn…**, **Finn mappe…**, **Fjern manglende bilder…**, **Lagre i mapperull**, **Gjenopprett fjernede bilder…**, **Tilbakestill rull…** (med bildene i den) og **Slett…**. Gjenopprett fjernede bilder henter tilbake bilder som Fjern fra rull tok ut. Slett beholder filene og de delte redigeringene deres og glemmer resten. Oppdater legger ikke til en slettet mapperull igjen.
+*   **Filtrer ruller…** og **Sorter** hjelper deg å finne en rull. **⋮ → Oppdater** finner nye undermapper og teller bildene på nytt. **⋮ → Søkefiltre…** viser mappenavn som hoppes over (først `export`). Et filter skjuler en rull det hopper over, og innstillingene beholdes.
 
 En rull der mappen eller bildene er flyttet utenfor Emulsion Film Lab, viser **mappen mangler** eller **filer mangler**. **Finn mappe…** finner den nye mappen. Et mappenavn som samsvarer med utstyret ditt ("penf" for "Pen F"), åpner Rullinnstillinger ferdig utfylt.
 
@@ -525,14 +525,14 @@ På fanen **Fil**, ved siden av **Utdatahensikt**. Et kontaktark viser hele rull
 
 Arkene lagres som `contact_sheet.jpg` (`contact_sheet_1of2.jpg` og videre for en lang rull).
 
-<!-- panel:soft_proof src:0254272b -->
+<!-- panel:soft_proof src:2ec0a049 -->
 ### Prøvetrykk på skjerm
 
 Fanen **Prøve** viser på skjermen hvordan bildet vil se ut når det skrives ut på en gitt skriver og et gitt papir. Den endrer bare forhåndsvisningen, aldri eksporten. Papir kan ikke vise farger like klare som en skjerm, så et riktig prøvetrykk ser mattere ut.
 
 *   **Prøvetrykk på skjerm** (`Shift+P`): slår prøvetrykket på eller av. Mens det er på, viser bildeinfoen over bildet **Prøve** og profilen.
 *   **Forhåndsinnstilling**: et lagret oppsett for skriver og papir.
-*   **Profil**: skriver- eller papirprofilen. Den følger eksportprofilen til du velger en.
+*   **Profil**: skriver- eller papirprofilen. Den følger eksportprofilen til du velger en. En gråtoneprofil gjør forhåndsvisningen grå, så et fargebilde viser da en gul advarsel over bildet.
 *   **Hensikt**: **Relativ kolorimetrisk** holder farger som kan gjengis, nøyaktige og klipper resten. **Perseptuell** komprimerer alle farger, noe som passer svært fargerike bilder. **Metning** er for diagrammer og grafikk.
 *   **Svartpunktkompensasjon**: tilordner den mørkeste tonen til papirets svart.
 *   **Simuler papirhvitt** og **Simuler blekksvart**: viser papirets virkelige hvitt og svart.

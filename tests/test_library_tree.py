@@ -29,6 +29,7 @@ def _make(tmp_path) -> LibraryTree:
     controller.session.repo = repo
     controller.removed_frame_count.return_value = 0
     controller.save_choice.return_value = ("hidden", "")
+    controller.delete_rolls.side_effect = lambda roll_ids: [delete_roll(repo, roll_id) for roll_id in roll_ids]
     return LibraryTree(controller)
 
 
@@ -1184,9 +1185,6 @@ def test_import_folder_declined_at_the_confirm_opens_nothing(widget, tree_dirs, 
     widget.controller.open_library_folder.assert_not_called()
 
 
-# --- dropping folders on the Library ------------------------------------------
-
-
 def test_one_dropped_folder_imports_like_the_menu(widget, tree_dirs, monkeypatch):
     calls = []
     monkeypatch.setattr(widget, "import_folder", lambda path: calls.append(path) or True)
@@ -1196,13 +1194,13 @@ def test_one_dropped_folder_imports_like_the_menu(widget, tree_dirs, monkeypatch
 
 
 def test_several_dropped_roll_folders_become_rolls_and_none_opens(widget, tree_dirs):
-    widget.controller.recognize_library_folders.side_effect = lambda folders: folders
+    widget.controller.recognize_library_folder.side_effect = lambda folder: folder
     changed = []
     widget.rolls_changed.connect(lambda: changed.append(True))
     folders = [str(tree_dirs / "roll_b"), str(tree_dirs / "roll_a")]
 
     assert widget.import_dropped(folders) is True
-    assert [c.args[0] for c in widget.controller.recognize_library_folders.call_args_list] == [[f] for f in sorted(folders)]
+    assert [c.args[0] for c in widget.controller.recognize_library_folder.call_args_list] == sorted(folders)
     widget.controller.import_subfolders_as_rolls.assert_not_called()
     widget.controller.open_library_folder.assert_not_called()
     assert changed == [True]
@@ -1221,7 +1219,7 @@ def _real_imports(widget):
     from negpy.services.assets import rolls
 
     widget.controller.import_subfolders_as_rolls.side_effect = lambda parent: rolls.import_subfolders_as_rolls(widget.repo, parent)
-    widget.controller.recognize_library_folders.side_effect = lambda folders: [recognize_folder(widget.repo, f) for f in folders]
+    widget.controller.recognize_library_folder.side_effect = lambda folder: recognize_folder(widget.repo, folder)
 
 
 @pytest.mark.parametrize("child_first", [False, True])
@@ -1355,7 +1353,6 @@ def test_a_drop_outside_the_library_stays_with_the_window(widget, tree_dirs, dro
 
 
 def test_a_dropped_parent_folder_makes_each_roll_folder_a_roll(widget, tree_dirs):
-    """End to end: the drop, the deferred import, the subfolder walk and the roll list."""
     from negpy.services.assets import rolls
 
     widget.controller.import_subfolders_as_rolls.side_effect = lambda parent: rolls.import_subfolders_as_rolls(widget.repo, parent)
@@ -1529,3 +1526,23 @@ def test_locating_one_folder_relinks_the_sibling_folders_that_moved_with_it(widg
     (called_id, moves), _ = widget.controller.relink_member_folders.call_args
     assert called_id == roll_id
     assert sorted(moves) == [(str(tree_dirs / "old" / n), str(tree_dirs / "new" / n)) for n in names]
+
+
+def test_deleting_a_folder_row_forgets_the_rolls_a_discovery_filter_hides(widget, tmp_path, monkeypatch):
+    from negpy.services.assets.rolls import all_rolls_sorted, import_sources, import_subfolders_as_rolls, prune_filtered_rolls
+    from negpy.services.assets.rolls import set_discovery_filters
+
+    for name in ("roll_a", "scratch/roll_b"):
+        (tmp_path / "scans" / name).mkdir(parents=True)
+        (tmp_path / "scans" / name / "1.tif").write_bytes(b"x")
+    import_subfolders_as_rolls(widget.repo, str(tmp_path / "scans"))
+    set_discovery_filters(widget.repo, ["scratch"])
+    prune_filtered_rolls(widget.repo)
+    widget.reload()
+    assert [e["name"] for _rid, e in all_rolls_sorted(widget.repo)] == ["scans/roll_a"]
+    monkeypatch.setattr("negpy.desktop.view.sidebar.library_tree.confirm_delete_named", lambda *a, **k: True)
+
+    widget._delete_folder(widget.tree.topLevelItem(0))
+
+    assert saved_rolls(widget.repo) == {}
+    assert import_sources(widget.repo) == []

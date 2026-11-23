@@ -103,6 +103,11 @@ _PATH_ROLE = Qt.ItemDataRole.UserRole + 8
 # A virtual roll's last disk check: (a folder of its frames is gone, count of frames not on disk), or None before one.
 _GONE_ROLE = Qt.ItemDataRole.UserRole + 9
 
+
+def _gone(item: QTreeWidgetItem) -> tuple[bool, int]:
+    return item.data(0, _GONE_ROLE) or (False, 0)
+
+
 # The roll-name prefixes of the folder rows the user collapsed, kept across sessions.
 _COLLAPSED_KEY = "library_collapsed_folders"
 
@@ -463,7 +468,7 @@ class LibraryTree(QWidget):
         # A parent sorts before its subfolders, so it is an import source before they take their names.
         for folder in sorted(set(folders)):
             if folder_counts(folder)[0]:
-                roll_ids += self.controller.recognize_library_folders([folder])
+                roll_ids.append(self.controller.recognize_library_folder(folder))
             else:
                 roll_ids += self.controller.import_subfolders_as_rolls(folder)
         roll_ids = list(dict.fromkeys(roll_ids))
@@ -635,12 +640,21 @@ class LibraryTree(QWidget):
         found, dropped = self.controller.rediscover_rolls()
         self.reload()
         if found or dropped:
-            new, gone = count_of(found, "new roll"), count_of(dropped, "filtered roll")
+            new, hidden = count_of(found, "roll"), count_of(dropped, "roll")
             if found and dropped:
-                message = tr("Found {value}, removed {value1}", value=new, value1=gone)
+                message = tr(
+                    "Found {value}. Discovery Filters hid {value1}. A hidden roll keeps its settings and shows again when you remove its filter.",
+                    value=new,
+                    value1=hidden,
+                )
+            elif dropped:
+                message = tr(
+                    "Discovery Filters hid {value}. A hidden roll keeps its settings and shows again when you remove its filter.",
+                    value=hidden,
+                )
             else:
-                message = tr("Found {value}", value=new) if found else tr("Removed {value}", value=gone)
-            self.controller.set_status(message, 3000)
+                message = tr("Found {value}", value=new)
+            self.controller.set_status(message, 6000 if dropped else 3000)
             self.rolls_changed.emit()
 
     def reload(self) -> None:
@@ -788,7 +802,7 @@ class LibraryTree(QWidget):
     @staticmethod
     def _set_tooltips(item: QTreeWidgetItem, entry: dict, missing: bool) -> None:
         folder_path = entry.get("folder_path", "")
-        if (item.data(0, _GONE_ROLE) or (False, 0))[1]:
+        if (_gone(item))[1]:
             item.setToolTip(0, tr("Some frames of this virtual roll are not on disk"))
             item.setToolTip(1, tr("Right-click the roll to locate a moved folder or to remove the missing frames."))
             return
@@ -815,7 +829,7 @@ class LibraryTree(QWidget):
         frames = self._frame_count(roll_id, entry)
         item.setData(0, _FRAMES_ROLE, frames)
         parts = [count_of(frames, "photo")]
-        gone = (item.data(0, _GONE_ROLE) or (False, 0))[1]
+        gone = (_gone(item))[1]
         if gone:
             parts.append(count_of(gone, "missing", "missing"))
         removed = self.controller.removed_frame_count(roll_id) if entry.get("kind") == "folder" else 0
@@ -927,7 +941,7 @@ class LibraryTree(QWidget):
                 analyze_action.setToolTip(BATCH_ANALYSIS_TOOLTIP if is_active else BATCH_ANALYSIS_DISABLED_TOOLTIP)
                 analyze_action.triggered.connect(self.controller.request_batch_normalization)
                 menu.addAction(tr("Rename…")).triggered.connect(lambda: self._rename_roll(roll_id, name))
-                folders_gone, gone = item.data(0, _GONE_ROLE) or (False, 0)
+                folders_gone, gone = _gone(item)
                 if folders_gone or folder_roll_missing(self.repo, roll_id):
                     locate_action = menu.addAction(tr("Locate Folder…"))
                     locate_action.setToolTip(
@@ -1091,7 +1105,7 @@ class LibraryTree(QWidget):
     def _delete_roll(self, roll_id: str, name: str) -> None:
         is_folder = (rolls.roll_for_id(self.repo, roll_id) or {}).get("kind") == "folder"
         if confirm_delete_named(self, tr("Roll"), name, informative=_DELETE_FOLDER_ROLL if is_folder else _DELETE_SET_ROLL):
-            rolls.delete_roll(self.repo, roll_id)
+            self.controller.delete_rolls([roll_id])
             self.reload()
             self.rolls_changed.emit()
 
@@ -1099,9 +1113,9 @@ class LibraryTree(QWidget):
         """Forget the rolls the row shows, not every roll under its folders: a roll opened
         on its own, or one the filter hides, can sit in one of them."""
         if confirm_delete_named(self, tr("Folder"), item.text(0), informative=_DELETE_FOLDER_ROW):
-            for roll_id in self._leaf_roll_ids(item):
-                rolls.delete_roll(self.repo, roll_id)
-            rolls.forget_import_sources(self.repo, item.data(0, _FOLDER_ROLE))
+            folders = item.data(0, _FOLDER_ROLE)
+            self.controller.delete_rolls([*self._leaf_roll_ids(item), *rolls.hidden_rolls_under(self.repo, folders)])
+            rolls.forget_import_sources(self.repo, folders)
             self.reload()
             self.rolls_changed.emit()
 
@@ -1110,7 +1124,6 @@ class LibraryTree(QWidget):
         sets = any((rolls.roll_for_id(self.repo, roll_id) or {}).get("kind") != "folder" for roll_id, _name in selection)
         informative = f"{_DELETE_SEVERAL} {_DELETE_SEVERAL_SETS}" if sets else _DELETE_SEVERAL
         if confirm_delete_several(self, tr("Rolls"), names, informative=informative):
-            for roll_id, _name in selection:
-                rolls.delete_roll(self.repo, roll_id)
+            self.controller.delete_rolls([roll_id for roll_id, _name in selection])
             self.reload()
             self.rolls_changed.emit()

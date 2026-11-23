@@ -207,11 +207,13 @@ from negpy.domain.interfaces import PipelineContext
 from negpy.features.lab.models import LabConfig
 from negpy.features.local.models import LocalAdjustmentsConfig
 from negpy.features.process.fade_roll import ROLL_MIN_FRAMES
-from negpy.features.process.path import RenderPath, positive_decode, render_path
+from negpy.features.process.path import RenderPath, is_mono, positive_decode, render_path
+from negpy.infrastructure.display.icc_profile import is_gray_profile
 from negpy.features.process.models import (
     SCAN_SETUP_PAPERS,
     ProcessConfig,
     ProcessMode,
+    chroma_for_mono,
     invalidate_local_bounds,
     mode_aware_exposure_reset,
     scan_setup_values,
@@ -752,6 +754,8 @@ class AppController(QObject):
         self.session = session_manager
         self.state: AppState = session_manager.state
         self._thumb_config: Optional[WorkspaceConfig] = None
+        # The compare reference and label a held card eye borrowed (begin_card_compare).
+        self._card_compare_saved: Optional[Tuple[Optional[WorkspaceConfig], str]] = None
         self._active_diptych_memo: tuple[str, Optional[tuple[dict, tuple[WorkspaceConfig, WorkspaceConfig]]]] = ("", None)
         # Halves already known to hold a real edit; spares _may_persist_measured_bounds a
         # repeat lookup per render. Only ever grows, since a row is never deleted mid-session.
@@ -759,7 +763,7 @@ class AppController(QObject):
         self._first_render_t0: Optional[float] = None
         self._export_start_time = 0.0
         self._export_errors: list[str] = []
-        self._export_folders: list[str] = []
+        self._export_folder = ""
         # (roll id, pushing frame, pushed cards, their roll fields before the push)
         self._frame_merge_trash = True
         self._discovery_running = False
@@ -796,6 +800,8 @@ class AppController(QObject):
         self._background_baseline_timer.setSingleShot(True)
         self._background_baseline_timer.setInterval(2000)
         self._background_baseline_timer.timeout.connect(self._run_background_baseline)
+        # Per frame hash, what the last background check read: (render path, waits for Auto Crop, meter inputs).
+        self._baseline_seen: Dict[str, tuple] = {}
         # True while a hot-folder-triggered discovery owns the batch lane. Thumbnail
         # loading is an independent background queue and never owns this state.
         self._hot_folder_sequence_active = False
@@ -1001,6 +1007,8 @@ class AppController(QObject):
         self._neighbor_prefetch_queue: list[PreviewLoadTask] = []
         self._prefetch_in_flight_generation: Optional[int] = None
         self._thumbnail_queue_active = False
+        # The frame copies the thumbnail queue was last sent, with their stamped film process.
+        self._thumbnail_backlog: List[dict] = []
         self._thumbnails_paused_for_foreground = False
 
         self._connect_signals()
@@ -1133,8 +1141,7 @@ class AppController(QObject):
     def _connect_signals(self) -> None:
         # A lock moves with an edit, a push, a paste or a reset; each ends in config_updated.
         self.config_updated.connect(self.session.refresh_own_marks)
-        # A crop or Metering edit can leave the roll average out of date; the run checks each frame's inputs.
-        self.config_updated.connect(self._background_baseline_timer.start)
+        self.config_updated.connect(self._schedule_baseline_after_edit)
         self.render_requested.connect(self.render_worker.process)
         self.strip_requested.connect(self.render_worker.build_strip)
         self.pick_better_requested.connect(self.render_worker.build_pick_better)
@@ -1224,6 +1231,7 @@ class AppController(QObject):
         self.thumbnail_render_worker.error.connect(self._on_thumbnail_render_error)
         self.session.frames_edited_offscreen.connect(self._on_frames_edited_offscreen)
         self.session.auto_thumbnail_refresh_changed.connect(self._on_auto_thumbnail_refresh_changed)
+        self.session.auto_roll_average_changed.connect(self._on_auto_roll_average_changed)
 
         self.asset_discovery_requested.connect(self.discovery_worker.process)
         self.discovery_worker.progress.connect(self._on_discovery_progress)
@@ -1337,16 +1345,24 @@ class AppController(QObject):
             return
         self._render_debounce.start()
 
-    def generate_missing_thumbnails(self) -> None:
+    def generate_missing_thumbnails(self, *, reuse_stamps: bool = False) -> None:
+        """Queues every frame without a thumbnail. *reuse_stamps* resends the last request's copies
+        when they cover every missing frame: the open frame pauses the queue on each render."""
         missing = [f for f in self.state.uploaded_files if asset_thumbnail_key(f) not in self.state.thumbnails]
-        if missing:
-            self._thumbnail_queue_active = True
-            self.thumb_worker.cancel_pending()
+        if not missing:
+            return
+        self._thumbnail_queue_active = True
+        self.thumb_worker.cancel_pending()
+        keys = [asset_thumbnail_key(f) for f in missing]
+        stamped = {asset_thumbnail_key(f): f for f in self._thumbnail_backlog} if reuse_stamps else {}
+        if not all(k in stamped for k in keys):
             # Copies, carrying each frame's stored film process. The source decode cannot
             # tell a slide from a negative reliably, and inverting a positive is what put
             # negatives in the filmstrip. They are copies because these dicts cross to a
             # worker thread and uploaded_files must not grow a stale mode.
-            self.thumbnail_requested.emit([{**f, "process_mode": self.session.stored_process_mode(f)} for f in missing])
+            stamped = {k: {**f, "process_mode": self.session.stored_process_mode(f)} for k, f in zip(keys, missing)}
+        self._thumbnail_backlog = [stamped[k] for k in keys]
+        self.thumbnail_requested.emit(list(self._thumbnail_backlog))
 
     def thumbnail_turn_snapshot(self) -> dict[str, Optional[bool]]:
         """Per selected frame but the active one: whether its stored thumbnail shows its settings,
@@ -1651,7 +1667,7 @@ class AppController(QObject):
         ):
             return
         self._thumbnails_paused_for_foreground = False
-        self.generate_missing_thumbnails()
+        self.generate_missing_thumbnails(reuse_stamps=True)
 
     def _continue_background_work(self) -> None:
         """Resume deferred work after the selected frame becomes idle."""
@@ -1826,7 +1842,8 @@ class AppController(QObject):
         saved = self.session.repo.get_global_setting("session_active_roll")
         if not isinstance(saved, str):
             return self._roll_id_for_restored_paths(paths)
-        return saved if saved and rolls.roll_for_id(self.session.repo, saved) else None
+        repo = self.session.repo
+        return saved if saved and rolls.roll_for_id(repo, saved) and not rolls.is_hidden(repo, saved) else None
 
     def _roll_id_for_restored_paths(self, paths: List[str]) -> Optional[str]:
         """The one roll every restored path agrees on, or None: the same "only when
@@ -2015,7 +2032,7 @@ class AppController(QObject):
             self.session.repo.save_global_setting("library_roots", [*roots, *new])
 
     def has_rolls(self) -> bool:
-        return bool(rolls.saved_rolls(self.session.repo))
+        return bool(rolls.all_rolls_sorted(self.session.repo))
 
     def import_subfolders_as_rolls(self, parent_path: str) -> List[str]:
         """Recognize every roll folder under *parent_path* as its own roll, and
@@ -2025,21 +2042,48 @@ class AppController(QObject):
             self._register_library_roots([parent_path])
         return roll_ids
 
-    def recognize_library_folders(self, folders: List[str]) -> List[str]:
-        """Recognize each folder as a roll without opening it; it is not an import source."""
-        roll_ids = [rolls.recognize_folder(self.session.repo, folder) for folder in folders]
-        self._register_library_roots(folders)
-        return roll_ids
+    def recognize_library_folder(self, folder: str) -> str:
+        """Recognize the folder as a roll without opening it; it is not an import source."""
+        roll_id = rolls.recognize_folder(self.session.repo, folder)
+        self._register_library_roots([folder])
+        return roll_id
 
     def rediscover_rolls(self) -> tuple[int, int]:
         """Walk every Import Subfolders source again under the current discovery filters;
         returns (new rolls, rolls dropped by a filter)."""
         repo = self.session.repo
         dropped = rolls.prune_filtered_rolls(repo)
-        before = len(rolls.saved_rolls(repo))
+        before = {roll_id for roll_id, _entry in rolls.all_rolls_sorted(repo)}
         for source in rolls.import_sources(repo):
             rolls.import_subfolders_as_rolls(repo, source, skip_dismissed=True)
-        return len(rolls.saved_rolls(repo)) - before, dropped
+        listed = {roll_id for roll_id, _entry in rolls.all_rolls_sorted(repo)}
+        if self.state.active_roll_id and self.state.active_roll_id not in listed:
+            self._leave_open_roll()
+        return len(listed - before), dropped
+
+    def delete_rolls(self, roll_ids: List[str]) -> None:
+        """Forget *roll_ids* with the edits made only in them. The open roll closes first, so no
+        save of its frames writes a fork back."""
+        if self.state.active_roll_id in roll_ids:
+            self._leave_open_roll()
+        for roll_id in roll_ids:
+            for fork_hash in rolls.delete_roll(self.session.repo, roll_id):
+                self.session.repo.delete_file_settings(fork_hash)
+
+    def _leave_open_roll(self) -> None:
+        """Close the open roll that the Library no longer lists. Its frames stay loaded, in no roll,
+        on their shared edits."""
+        self.session.save_active_edit()
+        for asset in self.state.uploaded_files:
+            if asset.get("hash"):
+                asset["hash"] = rolls.unforked_hash(asset["hash"])
+        self.state.active_roll_id = None
+        self._announce_roll_modes(None)
+        self.session.persist_session()
+        self.session.asset_model.refresh()
+        if self.state.current_file_hash:
+            self._reselect_active_frame()
+        self.config_updated.emit()
 
     def open_library_folder(self, folder: str, add_to_session: bool = False) -> None:
         self.open_library_folders([folder], add_to_session=add_to_session)
@@ -2076,6 +2120,10 @@ class AppController(QObject):
             if folder_roll_missing(self.session.repo, roll_id):
                 self.roll_folder_missing.emit(roll_id)
                 return
+            # Opening the folder by hand shows a roll a Discovery Filter hides; Refresh hides it again.
+            if rolls.is_hidden(self.session.repo, roll_id):
+                rolls.recognize_folder(self.session.repo, entry["folder_path"])
+                self.library_cleared.emit()
             paths = [entry["folder_path"]]
             self._extras_notice = roll_id if self._unnoticed_extras(roll_id, entry) else None
         else:
@@ -2154,6 +2202,13 @@ class AppController(QObject):
         existing = rolls.folder_roll_id_for_path(self.session.repo, folder)
         if existing:
             name = (rolls.roll_for_id(self.session.repo, existing) or {}).get("name") or folder
+            if rolls.is_hidden(self.session.repo, existing):
+                return (
+                    "blocked",
+                    tr("“{name}” is a folder roll that Discovery Filters hide. Open its folder to show it.", name=name),
+                    None,
+                    [],
+                )
             return "blocked", tr("“{name}” is already a folder roll, so open it from the Library.", name=name), None, []
         return "ready", "", folder, missing
 
@@ -4889,9 +4944,9 @@ class AppController(QObject):
         )
         return True
 
-    def _waits_for_auto_crop(self, asset: dict) -> bool:
+    def _waits_for_auto_crop(self, asset: dict, config: Optional[WorkspaceConfig] = None) -> bool:
         """Auto Crop is on, and no crop was found under the current settings (_resolve_armed_autocrop)."""
-        geometry = self._config_for_batch_asset(asset).geometry
+        geometry = (config or self._config_for_batch_asset(asset)).geometry
         found = geometry.crop_rect is not None and geometry.crop_detect_key == autocrop_detection_key(geometry)
         return geometry.crop_from_auto and geometry.autocrop_mode == AutocropMode.IMAGE and not found
 
@@ -6227,18 +6282,20 @@ class AppController(QObject):
         stays until Roll or Scene Analysis runs. A slide never prints on an average, so the run
         leaves slide frames out."""
         roll_id = self.state.active_roll_id
-        if roll_id is None or self._active_batch is not None or self._background_baseline is not None:
+        if roll_id is None or not self.state.auto_roll_average or self._active_batch is not None or self._background_baseline is not None:
             return
         repo = self.session.repo
         for scene_id in [None, *(sid for sid, _entry in rolls.roll_scenes(repo, roll_id))]:
-            targets = [f for f in self._normalization_targets(scene_id) if not self._waits_for_auto_crop(f)]
-            configs = {f["hash"]: self._config_for_batch_asset(f) for f in targets}
-            frames = [f for f in targets if render_path(configs[f["hash"]].process) is RenderPath.PRINT]
+            candidates = self._normalization_targets(scene_id)
+            configs = {f["hash"]: self._config_for_batch_asset(f) for f in candidates}
+            seen = {f["hash"]: self._baseline_inputs(f, configs[f["hash"]]) for f in candidates}
+            self._baseline_seen.update(seen)
+            frames = [f for f in candidates if not seen[f["hash"]][1] and seen[f["hash"]][0] is RenderPath.PRINT]
             hashes = tuple(f["hash"] for f in frames)
             saved = rolls.scene_normalization(repo, roll_id, scene_id) if scene_id else rolls.roll_normalization(repo, roll_id)
             if len(frames) < 2 or (saved and saved["frames"] is None):
                 continue
-            inputs = {h: meter_inputs_key(configs[h]) for h in hashes}
+            inputs = {h: seen[h][2] for h in hashes}
             if not saved or not set(hashes) <= set(saved["frames"]) or self._inputs_changed(saved, inputs):
                 break
         else:
@@ -6254,6 +6311,29 @@ class AppController(QObject):
             )
         )
         self.config_updated.emit()
+
+    def _baseline_inputs(self, asset: dict, config: WorkspaceConfig) -> tuple:
+        """What the background check reads from a frame: render path, whether it waits for Auto Crop, meter inputs."""
+        return render_path(config.process), self._waits_for_auto_crop(asset, config=config), meter_inputs_key(config)
+
+    def _schedule_baseline_after_edit(self) -> None:
+        """Schedules the background check when an edit can have moved a frame it reads: the open or
+        a written frame's inputs differ from the last check's, or a setting hydration reads changed.
+        The sticky snapshot copies the open frame, and only Restore Session reads the session_* keys."""
+        repo = self.session.repo
+        edits = set(repo.take_edit_writes())
+        settings = {k for k in repo.take_setting_writes() if k != STICKY_CONFIG_KEY and not k.startswith("session_")}
+        if "*" in edits or settings:
+            self._background_baseline_timer.start()
+            return
+        edits.add(self.state.current_file_hash or "")
+        frames = (f for f in self.state.uploaded_files if f.get("hash") in edits)
+        if any(self._baseline_seen.get(f["hash"]) != self._baseline_inputs(f, self._config_for_batch_asset(f)) for f in frames):
+            self._background_baseline_timer.start()
+
+    def _on_auto_roll_average_changed(self, on: bool) -> None:
+        if on:
+            self._background_baseline_timer.start()
 
     def _meter_inputs(self, frames: List[dict]) -> Dict[str, str]:
         return {f["hash"]: meter_inputs_key(self._config_for_batch_asset(f)) for f in frames}
@@ -6795,15 +6875,12 @@ class AppController(QObject):
         self._lock_roll_card("film", before)
 
     def set_roll_default(self, card_key: str, persist: bool = True, readback_metrics: bool = True, **changes) -> None:
-        """Edits *card_key* for the active frame alone, same as any other control --
-        marking it locked away from the roll the instant it changes and was not
-        already, since the frame no longer matches whatever the roll currently says.
-        The card's own Roll button (apply_roll_card) is the only thing that pushes a
-        value back out; editing alone never does, here or on an already-locked card.
+        """Edits *card_key* for the active frame alone. A saved edit locks the card while
+        the frame differs from the roll and unlocks it when the frame matches it again
+        (rolls.settle_card_lock). Only the card's Roll button pushes the value to the roll.
 
-        persist=False (a slider mid-drag) previews on the active frame only, same as
-        any other live preview -- the lock only follows the settled value, not every
-        intermediate tick.
+        persist=False (a slider mid-drag) previews on the active frame only; the lock
+        follows the saved value, not each intermediate tick.
         """
         before = self.state.config
         self._edit_card(card_key, rolls.ROLL_DEFAULT_FIELDS[card_key][0], persist, readback_metrics, changes)
@@ -6853,24 +6930,52 @@ class AppController(QObject):
         names = {name for card in pushed for name in rolls.card_fields(card)}
         snapshot = rolls.roll_fields_snapshot(repo, roll_id, names)
         baselines = {card: rolls.frame_baseline(repo, roll_id, frame_hash, card) for card in pushed}
+        film_before = self._film_followers(roll_id) if "film" in pushed else {}
         with self.session.recording_batch(tr("Apply to Roll")) as batch:
             for card_key in pushed:
                 rolls.set_roll_defaults(repo, roll_id, **self._card_values(self.state.config, card_key))
                 rolls.set_frame_override(repo, roll_id, frame_hash, card_key, False)
+            self._restore_chroma_leaving_mono(film_before)
             batch.roll_undo = lambda: self._restore_roll_push(roll_id, frame_hash, baselines, snapshot)
         self._roll_defaults_changed(roll_id, set(pushed))
-        message = tr("Applied to the roll: {value}", value=self._roll_card_names(pushed))
-        own = self._frames_keeping_own(roll_id, set(pushed))
-        if own:
-            message = tr("{message}. Frames that keep their own value: {count}", message=message, count=own)
-        self.set_status(message, 5000 if own else 3000)
+        self._report_roll_push(roll_id, set(pushed), self._roll_card_names(pushed))
         return len(set(pushed))
+
+    def _film_followers(self, roll_id: str) -> Dict[str, tuple]:
+        """hash -> (asset, effective config) for every loaded frame but the open one that follows *roll_id*'s film card."""
+        repo, current = self.session.repo, self.state.current_file_hash
+        return {
+            f["hash"]: (f, self.session.config_for_asset(f))
+            for f in self.state.uploaded_files
+            if f["hash"] != current and "film" not in rolls.frame_override_cards(repo, roll_id, rolls.unforked_hash(f["hash"]))
+        }
+
+    def _restore_chroma_leaving_mono(self, before: Dict[str, tuple]) -> None:
+        """chroma_for_mono on each frame a Film Mode push takes out of black and white. The push
+        changes only the roll's default, so with_process_mode never runs on these frames.
+        _roll_defaults_changed flags them for a new thumbnail."""
+        for file_hash, (asset, was) in before.items():
+            now = self.session.config_for_asset(asset)
+            saturation = chroma_for_mono(is_mono(was.process), is_mono(now.process), now.lab.saturation)
+            if saturation == now.lab.saturation:
+                continue
+            saved = self.session.repo.load_file_settings(file_hash) or now
+            updated = replace(saved, lab=replace(saved.lab, saturation=saturation))
+            self.session.push_external_history(file_hash, saved, updated)
+            self.session.repo.save_file_settings(file_hash, updated, file_path=asset["path"])
 
     def _frames_keeping_own(self, roll_id: str, cards: set) -> int:
         """Loaded frames locked on any of *cards*: a push to the roll does not reach them."""
         entry = rolls.roll_for_id(self.session.repo, roll_id) or {}
         overrides = entry.get("frame_overrides", {})
         return sum(1 for f in self.state.uploaded_files if cards & set(overrides.get(rolls.unforked_hash(f["hash"]), ())))
+
+    def _report_roll_push(self, roll_id: str, cards: set, names: str) -> None:
+        message = tr("Applied to the roll: {value}", value=names)
+        own = self._frames_keeping_own(roll_id, cards)
+        if own:
+            message = tr("{message}. Frames that keep their own value: {count}", message=message, count=own)
+        self.set_status(message, 5000 if own else 3000)
 
     def _restore_roll_push(self, roll_id: str, frame_hash: str, baselines: dict, snapshot: dict) -> None:
         """Gives the roll back the values a push replaced; the frame that pushed keeps its own again.
@@ -7024,11 +7129,7 @@ class AppController(QObject):
             self.set_roll_default("fade", **fields)
             batch.roll_undo = undo
         self._roll_defaults_changed(roll_id, {"fade"})
-        message = tr("Applied to the roll: {value}", value=tr("Crossover"))
-        own = self._frames_keeping_own(roll_id, {"fade"})
-        if own:
-            message = tr("{message}. Frames that keep their own value: {count}", message=message, count=own)
-        self.set_status(message, 5000 if own else 3000)
+        self._report_roll_push(roll_id, {"fade"}, tr("Crossover"))
 
     def _fade_roll_undo(self, roll_id: str, names: set, clear_hint: bool = False) -> Callable[[], None]:
         """The undo of a write of the roll's *names* fields: the roll gets its values back. *clear_hint* also
@@ -8484,6 +8585,18 @@ class AppController(QObject):
         self.config_updated.emit()
         self.request_render()
 
+    def gray_proof_profile(self) -> str:
+        """While a color frame previews through a gray profile: the proof profile's file name, or the
+        export color space it follows. Else "". The export profile carries to every file."""
+        if not self.proof_active() or is_mono(self.state.config.process):
+            return ""
+        icc = self.effective_proof_icc()
+        if not icc or not is_gray_profile(icc):
+            return ""
+        if self.state.proof_icc_path:
+            return os.path.splitext(os.path.basename(self.state.proof_icc_path))[0]
+        return self.state.config.export.export_color_space
+
     def proof_active(self) -> bool:
         """True when the preview should soft-proof: the toggle is on and an input or
         output profile is available. Off → preview is the edit on the monitor."""
@@ -8759,6 +8872,35 @@ class AppController(QObject):
         if self.state.compare_hold:
             self.state.compare_hold = False
             self.compare_hold_changed.emit(False)
+
+    def begin_card_compare(self, config: WorkspaceConfig, label: str) -> None:
+        """Hold *config* (the edit with one card at its defaults) over the picture until
+        end_card_compare. It borrows the compare reference, which end_card_compare gives back."""
+        st = self.state
+        if st.compare_hold:
+            return
+        self._card_compare_saved = (st.compare_reference, st.compare_reference_label)
+        st.compare_reference, st.compare_reference_label = config, label
+        self.begin_compare_hold()
+        if not st.compare_hold:
+            self._restore_card_compare()
+
+    def end_card_compare(self) -> None:
+        if self._card_compare_saved is None:
+            return
+        self.end_compare_hold()
+        self._restore_card_compare()
+
+    def _restore_card_compare(self) -> None:
+        st = self.state
+        st.compare_reference, st.compare_reference_label = self._card_compare_saved
+        self._card_compare_saved = None
+        # The stash holds the card's pixels, never the split's baseline.
+        st.compare_before = None
+        st.compare_before_key = ""
+        if st.compare_mode:
+            self.compare_frame_ready.emit()
+            self._request_compare_baseline()
 
     def toggle_compare(self) -> None:
         """Toggle the before/after split between the edit and the auto baseline, or the
@@ -10645,8 +10787,8 @@ class AppController(QObject):
         elapsed = time.time() - self._export_start_time
         owner = self._active_batch if self._active_batch in ("export", "contact_sheet") else "export"
         self._end_batch(owner)
-        folders, self._export_folders = self._export_folders, []
-        self.export_finished.emit(elapsed, list(self._export_errors), folders[0] if len(folders) == 1 else "")
+        folder, self._export_folder = self._export_folder, ""
+        self.export_finished.emit(elapsed, list(self._export_errors), folder)
         quit_pending, self._launch_quit_pending = self._launch_quit_pending, None
         if quit_pending is not None and owner == "export" and not self._export_errors:
             self.launch_export_done.emit(quit_pending)
@@ -10662,8 +10804,8 @@ class AppController(QObject):
             self._contact_sheet_folder = ""
         self._update_thumbnail_from_state()
 
-    def _on_export_batch_written(self, folders: list) -> None:
-        self._export_folders = folders
+    def _on_export_batch_written(self, folder: str) -> None:
+        self._export_folder = folder
 
     def _on_contact_sheet_written(self, folder: str) -> None:
         self._contact_sheet_folder = folder

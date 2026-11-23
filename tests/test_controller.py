@@ -1570,7 +1570,7 @@ class TestAppController(unittest.TestCase):
                 counted=3,
                 outliers=["s4.tif"],
                 unread=["s5.tif"],
-                crossover=CrossoverPick("s2.tif", (0.0,) * 16, 3, 3, True),
+                crossover=CrossoverPick("s2.tif", True),
             )
         )
 
@@ -1986,6 +1986,38 @@ class TestAppController(unittest.TestCase):
         session._batch = None
         session.last_batch = None
         session.recording_batch = types.MethodType(DesktopSessionManager.recording_batch, session)
+
+    def test_a_film_push_out_of_bw_restores_chroma_on_the_roll(self):
+        from negpy.features.process.models import ProcessMode, with_process_mode
+        from negpy.services.assets import rolls
+
+        self._wire_repo_store()
+        repo = self.controller.session.repo
+        roll_id = rolls.create_virtual_roll(repo, "Portra", [])
+        gray = replace(WorkspaceConfig(), lab=replace(WorkspaceConfig().lab, saturation=0.0))
+        saved = {h: gray for h in ("h1", "h2", "h3", "h4")}
+        repo.load_file_settings.side_effect = saved.get
+        repo.save_file_settings.side_effect = lambda h, cfg, **kw: saved.__setitem__(h, cfg)
+        self.mock_session_manager.config_for_asset.side_effect = lambda f: rolls.resolve_roll_config(
+            repo, roll_id, f["hash"], saved[f["hash"]]
+        )
+        rolls.set_frame_override(repo, roll_id, "h4", "film", locked=True)
+        state = self.mock_session_manager.state
+        state.active_roll_id = roll_id
+        state.uploaded_files = [{"name": f"{h}.dng", "path": f"/{h}.dng", "hash": h} for h in saved]
+        state.current_file_hash = "h1"
+        state.stale_thumbnails = set()
+
+        def push(mode):
+            state.config = with_process_mode(state.config, mode)
+            rolls.set_frame_override(repo, roll_id, "h1", "film", locked=True)
+            self.controller.apply_roll_card("film")
+
+        state.config = gray
+        push(ProcessMode.BW)
+        self.assertEqual({h: c.lab.saturation for h, c in saved.items()}, dict.fromkeys(saved, 0.0))
+        push(ProcessMode.C41)
+        self.assertEqual({h: c.lab.saturation for h, c in saved.items()}, {"h1": 0.0, "h2": 1.0, "h3": 1.0, "h4": 0.0})
 
     def test_apply_roll_card_refreshes_the_thumbnails_of_frames_that_follow_the_roll(self):
         """A frame locked on the pushed card keeps its own value, so it is neither
@@ -2586,6 +2618,26 @@ class TestAppController(unittest.TestCase):
         self.controller.state.soft_proof_enabled = True
         # An export color space resolves an effective output profile → proof active.
         self.assertTrue(self.controller.proof_active())
+
+    def test_gray_proof_profile_names_a_gray_proof_on_a_color_frame(self):
+        from negpy.domain.models import ColorSpace
+        from negpy.features.process.models import ProcessMode, with_process_mode
+
+        state = self.controller.state
+        state.soft_proof_enabled = True
+        state.proof_icc_path = None
+        gray = ColorSpace.GREYSCALE.value
+        state.config = replace(state.config, export=replace(state.config.export, export_color_space=gray))
+        self.assertEqual(self.controller.gray_proof_profile(), gray)
+
+        state.config = with_process_mode(state.config, ProcessMode.BW)
+        self.assertEqual(self.controller.gray_proof_profile(), "")
+        state.config = with_process_mode(state.config, ProcessMode.C41)
+        state.soft_proof_enabled = False
+        self.assertEqual(self.controller.gray_proof_profile(), "")
+        state.soft_proof_enabled = True
+        state.config = replace(state.config, export=replace(state.config.export, export_color_space=ColorSpace.SRGB.value))
+        self.assertEqual(self.controller.gray_proof_profile(), "")
 
     def test_effective_input_icc(self):
         """The explicit Input ICC, else None."""
@@ -4227,7 +4279,7 @@ class TestPresetExportSelected(unittest.TestCase):
 
     def test_background_run_measures_a_new_frame_quietly(self):
         tasks = self._capture_background_runs()
-        self.controller._waits_for_auto_crop.side_effect = lambda f: f["hash"] == "h3"
+        self.controller._waits_for_auto_crop.side_effect = lambda f, config=None: f["hash"] == "h3"
 
         with patch.object(rolls, "roll_normalization", return_value={"frames": ("h1",)}):
             self.controller._run_background_baseline()
@@ -4261,6 +4313,68 @@ class TestPresetExportSelected(unittest.TestCase):
         for saved in ({"frames": ("h1", "h2", "h3", "h4")}, {"frames": None}):
             with patch.object(rolls, "roll_normalization", return_value=saved):
                 self.controller._run_background_baseline()
+        self.assertEqual(tasks, [])
+
+    def test_background_run_hydrates_each_frame_once(self):
+        self._capture_background_runs()
+        del self.controller._waits_for_auto_crop
+        self.mock_session_manager.state.current_file_hash = None
+        files = self.mock_session_manager.state.uploaded_files
+
+        with patch.object(rolls, "roll_normalization", return_value={"frames": None}):
+            self.controller._run_background_baseline()
+        self.assertEqual(self.mock_session_manager.config_for_asset.call_count, len(files))
+
+    def _after_a_check(self, edits: set, settings: set) -> None:
+        """A background check saw every frame; the next config_updated finds *edits* and *settings* written."""
+        self._capture_background_runs()
+        with patch.object(rolls, "roll_normalization", return_value={"frames": None}):
+            self.controller._run_background_baseline()
+        self.mock_session_manager.repo.take_edit_writes.return_value = edits
+        self.mock_session_manager.repo.take_setting_writes.return_value = settings
+        self.controller._background_baseline_timer.stop()
+
+    def _edit_open_frame(self, **process) -> bool:
+        """Edits the open frame's exposure (or *process* fields); True when the background check was scheduled."""
+        state = self.mock_session_manager.state
+        state.config = (
+            replace(state.config, process=replace(state.config.process, **process))
+            if process
+            else replace(state.config, exposure=replace(state.config.exposure, density=state.config.exposure.density + 0.1))
+        )
+        self.controller.config_updated.emit()
+        return self.controller._background_baseline_timer.isActive()
+
+    def test_an_edit_that_moves_no_meter_input_schedules_no_background_check(self):
+        self._after_a_check({"h2"}, {"sticky_config"})
+        self.assertFalse(self._edit_open_frame())
+
+    def test_a_metering_edit_schedules_the_background_check(self):
+        self._after_a_check({"h2"}, {"sticky_config"})
+        self.assertTrue(self._edit_open_frame(analysis_buffer=0.2))
+
+    def test_a_write_that_moves_another_frames_meter_inputs_schedules_the_background_check(self):
+        self._after_a_check({"h2", "h3"}, set())
+        self.assertFalse(self._edit_open_frame())
+
+        moved = replace(WorkspaceConfig(), process=replace(WorkspaceConfig().process, analysis_buffer=0.2))
+        self.mock_session_manager.config_for_asset.side_effect = lambda f: moved if f["hash"] == "h3" else WorkspaceConfig()
+        self.assertTrue(self._edit_open_frame())
+
+    def test_a_session_restore_setting_schedules_no_background_check(self):
+        self._after_a_check(set(), {"session_active_path", "session_files"})
+        self.assertFalse(self._edit_open_frame())
+
+    def test_a_changed_roll_schedules_the_background_check(self):
+        self._after_a_check(set(), {rolls.ROLLS_KEY})
+        self.assertTrue(self._edit_open_frame())
+
+    def test_turning_the_background_check_off_skips_it(self):
+        tasks = self._capture_background_runs()
+        self.mock_session_manager.state.auto_roll_average = False
+
+        with patch.object(rolls, "roll_normalization", return_value=None):
+            self.controller._run_background_baseline()
         self.assertEqual(tasks, [])
 
     def _slides(self, *hashes: str) -> None:
