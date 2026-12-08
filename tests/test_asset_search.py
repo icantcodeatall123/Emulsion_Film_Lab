@@ -246,3 +246,47 @@ def test_scene_field_matches_the_frames_scene_name():
     terms = parse_query("scene:beach")
     assert match(terms, beach)
     assert not match(terms, loose)
+
+
+def test_a_config_that_is_not_a_saved_edit_does_not_mark_the_frame_edited():
+    roll_config = replace(WorkspaceConfig(), metadata=MetadataConfig(film="Portra 400"))
+
+    facts = facts_for({"name": "a.nef"}, roll_config, edited=False)
+
+    assert facts["film"] == "portra 400" and facts["edited"] is False
+    assert facts_for({"name": "a.nef"}, roll_config)["edited"] is True
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [
+        ("sheet:a-0123", True),
+        ("sheet:A-0124", True),
+        ("sheet:0125", False),
+        ('sheet:"a-0123 / a-0124"', True),
+        ("-sheet:a-0123", False),
+    ],
+)
+def test_sheet_matches_either_archive_sheet_number(query: str, expected: bool):
+    assert _hits(query, sheet="a-0123 / a-0124") is expected
+
+
+@pytest.mark.parametrize("query, expected", [("note:lisbon", True), ("note:tram", True), ('note:"tram 28"', True), ("note:paris", False)])
+def test_note_matches_the_roll_note_and_the_frame_note(query: str, expected: bool):
+    config = replace(WorkspaceConfig(), metadata=MetadataConfig(roll_note="Lisbon, spring", frame_note="Tram 28 at dusk"))
+    assert match(parse_query(query), facts_for({"name": "a.nef"}, config)) is expected
+
+
+def test_unset_sheet_and_notes_never_match():
+    facts = facts_for({"name": "a.nef"}, WorkspaceConfig())
+    assert (facts["sheet"], facts["note"]) == ("", "")
+    assert not match(parse_query("sheet:a"), facts)
+    assert not match(parse_query("note:a"), facts)
+    assert match(parse_query("-note:a"), facts)
+
+
+def test_facts_for_reads_the_archive_sheet_and_one_note_alone():
+    config = replace(WorkspaceConfig(), metadata=MetadataConfig(archive_sheet="A-0123", frame_note="Tram 28"))
+    facts = facts_for({"name": "a.nef"}, config)
+    assert facts["sheet"] == "a-0123"
+    assert facts["note"] == "tram 28"

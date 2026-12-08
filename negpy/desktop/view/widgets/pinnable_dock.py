@@ -1,6 +1,6 @@
 from negpy.kernel.system.i18n import tr
 import qtawesome as qta
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtWidgets import QDockWidget, QHBoxLayout, QLabel, QWidget
 
 from negpy.desktop.view.styles.templates import header_button
@@ -12,9 +12,12 @@ class _DockGrip(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setFixedHeight(THEME.space_lg)
+        self.setFixedHeight(THEME.space_sm)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.setToolTip(tr("Drag to float this panel"))
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(0, THEME.space_sm)
 
 
 class PinnableDockWidget(QDockWidget):
@@ -52,9 +55,9 @@ class PinnableDockWidget(QDockWidget):
             layout.setSpacing(THEME.space_md)
 
             label = QLabel(self.windowTitle())
-            label.setStyleSheet(f"color: {THEME.text_primary}; font-weight: bold; background: transparent;")
+            label.setStyleSheet(f"color: {THEME.text_primary}; font-weight: {THEME.weight_semibold}; background: transparent;")
 
-            pin = header_button(qta.icon("fa5s.thumbtack", color=THEME.text_primary), self._pin_tooltip)
+            pin = header_button(qta.icon("mdi6.pin-outline", color=THEME.text_primary), self._pin_tooltip)
             pin.clicked.connect(self._on_pin)
 
             layout.addWidget(label)

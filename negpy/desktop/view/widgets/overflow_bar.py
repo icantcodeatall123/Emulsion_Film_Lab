@@ -1,135 +1,84 @@
-from negpy.kernel.system.i18n import tr
-import qtawesome as qta
-from PyQt6.QtCore import QRectF, QSize
-from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QMenu, QToolButton, QWidget
+from PyQt6.QtCore import QSize
+from PyQt6.QtWidgets import QWidget
 
-from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.panel_tab import PanelTab
+
+# Every tab strip is one row of this height.
+TAB_STRIP_HEIGHT = 44
 
 
 class OverflowBar(QWidget):
-    """A row of equal-width tabs filling the bar (the right panel's tab strips) that spills what
-    doesn't fit into a » menu, so its minimum width is one tab rather than the sum of them. A
-    tab strip is a choice of one, so it sits on a segmented control's track. A
-    fixed-width tab keeps its width; the rest share the room. Without this, every tab added to a
-    panel widened that panel permanently.
+    """The right panel's tab strips: a row of cells that always fits; each tab draws the hairlines round its cell.
+    While every name fits, the named tabs share the room evenly and an icon-only tab keeps its width.
+    In a narrower bar, every tab shows only its icon, and all tabs share the room evenly.
 
-    Geometry is placed by hand: a QHBoxLayout's minimum is the sum of its children's, which is
-    the floor being removed here. QToolBar has a native extension menu but it is unusable for
-    widget-based bars — items added with addWidget() become QWidgetActions that its extension
-    popup cannot host, leaving the » button with an empty menu.
-    """
+    Geometry is placed by hand: a QHBoxLayout's minimum is the sum of its children's hints, so the
+    names would set the panel's floor."""
 
-    OVERFLOW_W = 30
-
-    def __init__(self, *, height: int = 38, min_item: int = 36, parent=None):
+    def __init__(self, *, height: int = TAB_STRIP_HEIGHT, min_item: int = 36, parent=None):
+        """*min_item* is a named tab's width: the widest name at the checked weight (PanelTab.min_width)."""
         super().__init__(parent)
         self._height = height
         self._min_item = min_item
-        self._items: list[tuple[QWidget, str]] = []
-        self._pinned = -1
-        self._hidden: list[int] = []
+        self._items: list[PanelTab] = []
+        self._shown: list[bool] = []
+        self._compact = False
         self.setFixedHeight(height)
 
-        self.overflow_btn = QToolButton(self)
-        self.overflow_btn.setIcon(qta.icon("fa5s.angle-double-right", color=THEME.text_secondary))
-        self.overflow_btn.setIconSize(QSize(16, 16))
-        self.overflow_btn.setToolTip(tr("More"))
-        self.overflow_btn.setFixedHeight(height)
-        self.overflow_btn.clicked.connect(self._show_overflow_menu)
-        self.overflow_btn.hide()
-
-    def add_button(self, btn: QWidget, label: str) -> None:
+    def add_button(self, btn: PanelTab) -> None:
         btn.setParent(self)
-        self._items.append((btn, label))
+        self._items.append(btn)
+        self._shown.append(True)
 
     @property
-    def buttons(self) -> list[QWidget]:
-        return [widget for widget, _label in self._items]
+    def buttons(self) -> list[PanelTab]:
+        return list(self._items)
 
-    def set_pinned(self, button_index: int) -> None:
-        """The button that must stay visible (the active tab). -1 for none."""
-        self._pinned = button_index
+    def set_shown(self, index: int, shown: bool) -> None:
+        """Show or hide one tab; a hidden tab takes no room."""
+        self._shown[index] = shown
         self._relayout()
+        self.updateGeometry()
 
-    @staticmethod
-    def _own_width(widget) -> int:
-        """A fixed-width item's width; 0 for an item that shares the room."""
-        return widget.maximumWidth() if widget.maximumWidth() == widget.minimumWidth() else 0
+    def is_shown(self, index: int) -> bool:
+        return self._shown[index]
 
-    def _room(self, items) -> int:
-        return sum(self._own_width(self._items[i][0]) or self._min_item for i in items)
+    def is_compact(self) -> bool:
+        """True while the tabs show their icons only."""
+        return self._compact
+
+    def _visible(self) -> list[PanelTab]:
+        return [btn for btn, shown in zip(self._items, self._shown) if shown]
+
+    def _named_width(self, items: list[PanelTab]) -> int:
+        """The width at which every name fits."""
+        return sum(PanelTab.ICON_ONLY_WIDTH if btn.icon_only else self._min_item for btn in items)
 
     def minimumSizeHint(self) -> QSize:
-        return QSize(self._min_item + self.OVERFLOW_W, self._height)
+        return QSize(len(self._visible()) * PanelTab.ICON_ONLY_WIDTH, self._height)
 
     def sizeHint(self) -> QSize:
-        return QSize(self._room(range(len(self._items))) or self._min_item, self._height)
+        return QSize(self._named_width(self._visible()), self._height)
 
     def resizeEvent(self, event) -> None:
         self._relayout()
         super().resizeEvent(event)
 
-    def paintEvent(self, event) -> None:
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(QPen(QColor(THEME.border_primary), 1))
-        p.setBrush(QColor(THEME.bg_input))
-        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), THEME.radius_lg, THEME.radius_lg)
-
-    def _visible_items(self, avail: int) -> list[int]:
-        count = len(self._items)
-        if avail >= self._room(range(count)):
-            return list(range(count))
-        fits = 1
-        while fits < count and self._room(range(fits + 1)) <= avail - self.OVERFLOW_W:
-            fits += 1
-        if 0 <= self._pinned and self._pinned >= fits:
-            return list(range(fits - 1)) + [self._pinned]
-        return list(range(fits))
-
     def _relayout(self) -> None:
-        if not self._items:
-            return
+        items = self._visible()
         avail = self.width()
-        visible = self._visible_items(avail)
-        self._hidden = [i for i in range(len(self._items)) if i not in visible]
-
-        own = [self._own_width(self._items[i][0]) for i in visible]
-        room = avail - (self.OVERFLOW_W if self._hidden else 0) - sum(own)
+        self._compact = avail < self._named_width(items)
+        own = [0 if self._compact or not btn.icon_only else PanelTab.ICON_ONLY_WIDTH for btn in items]
+        room = avail - sum(own)
         share = max(1, own.count(0))
-        x = 0
-        slot = 0
-        for i, width in zip(visible, own):
+        x = slot = 0
+        for btn, width in zip(items, own):
             if not width:
                 width = room // share + (1 if slot < room % share else 0)
                 slot += 1
-            self._items[i][0].setGeometry(x, 0, width, self._height)
+            btn.set_compact(self._compact)
+            btn.set_leading(x == 0)
+            btn.setGeometry(x, 0, width, self._height)
             x += width
-
-        for i in visible:
-            self._items[i][0].show()
-        for i in self._hidden:
-            self._items[i][0].hide()
-
-        if self._hidden:
-            self.overflow_btn.setGeometry(max(0, avail - self.OVERFLOW_W), 0, self.OVERFLOW_W, self._height)
-            self.overflow_btn.show()
-        else:
-            self.overflow_btn.hide()
-
-    def build_overflow_menu(self) -> QMenu:
-        menu = QMenu(self)
-        for i in self._hidden:
-            widget, label = self._items[i]
-            action = menu.addAction(widget.icon(), label)
-            action.setEnabled(widget.isEnabled())
-            if widget.isCheckable():
-                action.setCheckable(True)
-                action.setChecked(widget.isChecked())
-            action.triggered.connect(lambda _checked=False, w=widget: w.click())
-        return menu
-
-    def _show_overflow_menu(self) -> None:
-        menu = self.build_overflow_menu()
-        menu.exec(self.overflow_btn.mapToGlobal(self.overflow_btn.rect().bottomLeft()))
+        for btn, shown in zip(self._items, self._shown):
+            btn.setVisible(shown)

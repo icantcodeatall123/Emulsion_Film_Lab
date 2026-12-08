@@ -1,9 +1,9 @@
-"""The one UI font: Rubik, shipped in media/fonts.
+"""The one UI font: Inter, shipped in media/fonts.
 
 Qt gives a family name it cannot find to the alias table, and populating that table walks every
 installed font, a visible part of startup. Registering a file rebuilds Qt's font catalogue, which is
 as slow on a machine with many fonts, so the bundled files are registered only when the system does
-not have Rubik. Registration needs a live QApplication, so it must not run at import time.
+not have Inter. Registration needs a live QApplication, so it must not run at import time.
 """
 
 import glob
@@ -15,7 +15,7 @@ from PyQt6.QtGui import QFontDatabase, QTextCharFormat, QTextCursor, QTextDocume
 
 from negpy.kernel.system.paths import get_resource_path
 
-UI_FAMILY = "Rubik"
+UI_FAMILY = "Inter"
 
 
 def _installed_on_windows(family: str) -> bool:
@@ -37,7 +37,7 @@ def _installed_on_windows(family: str) -> bool:
                     name = winreg.EnumValue(key, index)[0]
                 except OSError:
                     break
-                # "Rubik Regular (TrueType)", never a sibling family such as "Rubik Mono One".
+                # "Inter Regular (TrueType)", never a sibling family such as "Inter Display" or "Inter Variable".
                 if name.casefold().startswith(prefix) and name.casefold()[len(prefix) :].split(" (")[0] in _FACES:
                     return True
                 index += 1
@@ -49,7 +49,7 @@ _FACES = frozenset({"regular", "medium", "semibold", "bold"})
 
 @lru_cache(maxsize=None)
 def ui_font_family() -> str:
-    """Rubik, installed or registered from the bundled files; the system UI font when neither works."""
+    """Inter, installed or registered from the bundled files; the system UI font when neither works."""
     if _installed_on_windows(UI_FAMILY):
         return UI_FAMILY
     loaded: set[str] = set()

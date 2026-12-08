@@ -14,7 +14,6 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
-    QSplitter,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -42,6 +41,7 @@ from negpy.desktop.view.styles.templates import choice_label, hint_label, labele
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import fit_pane
 from negpy.desktop.view.widgets.library_dock import LibraryDockContent
+from negpy.desktop.view.widgets.grip_splitter import GripSplitter
 from negpy.desktop.view.widgets.command_palette import CommandPalette, FindField
 from negpy.desktop.view.widgets.loading_overlay import LoadingOverlay
 from negpy.desktop.view.widgets.pinnable_dock import PinnableDockWidget
@@ -112,7 +112,7 @@ class _EmptyStateOverlay(QWidget):
         layout.setSpacing(THEME.space_xl)
 
         self.load_btn = labeled_action(
-            "fa5s.folder-open", tr("Load Scans…"), tr("Import a folder as a roll, add single files, or scan film"), primary=True
+            "mdi6.folder-open-outline", tr("Load Scans…"), tr("Import a folder as a roll, add single files, or scan film"), primary=True
         )
         self.load_btn.clicked.connect(self._show_load_menu)
         layout.addWidget(self.load_btn, alignment=Qt.AlignmentFlag.AlignHCenter)
@@ -155,6 +155,8 @@ _LOADING_MESSAGE = tr("Processing…")
 _LIBRARY_EXPANDED_KEY = "library_expanded"
 _LIBRARY_WIDTH_KEY = "library_dock_width"
 _LIBRARY_DOCK_WIDTH = 420
+# A saved width under this one is the folded strip of an older layout, not a width the user chose.
+_LIBRARY_MIN_WIDTH = 160
 _STRIP_EXPANDED_KEY = "section_expanded_frames"
 
 
@@ -289,7 +291,7 @@ class MainWindow(QMainWindow):
                 self._schedule_onboarding()
                 return
         self.file_browser.restore_hot_folder(False)
-        # The Library panel on the left is already in view, or folded by the user's choice.
+        # The Library panel on the left is already in view, or hidden by the user's choice.
         if self.library_dock is None:
             self.show_library(ask_if_unset=False)
         self._schedule_onboarding()
@@ -364,7 +366,7 @@ class MainWindow(QMainWindow):
         column.setSpacing(0)
         column.addWidget(self.canvas.hud)
         column.addWidget(self.central_stack, 1)
-        self.central_splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.central_splitter = GripSplitter(Qt.Orientation.Horizontal)
         self.central_splitter.addWidget(self.reference_pane)
         self.central_splitter.addWidget(self.central_column)
         self.central_splitter.setCollapsible(1, False)
@@ -378,7 +380,7 @@ class MainWindow(QMainWindow):
         pane_layout.setSpacing(0)
         pane_layout.addWidget(self.file_browser, 1)
         pane_layout.addWidget(self.toolbar)
-        self.strip_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.strip_splitter = GripSplitter(Qt.Orientation.Vertical)
         self.strip_splitter.setObjectName("strip_splitter")
         self._strip_handle_width = self.strip_splitter.handleWidth()
         self._sync_strip_handle()
@@ -391,6 +393,8 @@ class MainWindow(QMainWindow):
         self.central_layout.addWidget(self.strip_splitter, stretch=1)
         self._strip_open_before_light_table = True
 
+        # The canvas bar's groups set the center's floor, so a narrow window shrinks the side panels first.
+        self.central_widget.setMinimumWidth(self.toolbar.minimumSizeHint().width())
         self.setCentralWidget(self.central_widget)
 
         self.drawer = PinnableDockWidget(
@@ -398,11 +402,12 @@ class MainWindow(QMainWindow):
             self,
             pin_tooltip=tooltip_with_shortcut(tr("Dock controls panel to right"), "toggle_right_panel"),
             on_pin=self.dock_controls_panel,
-            docked_title=FindField(self.show_command_palette),
+            docked_title=(find_field := FindField(self.show_command_palette)),
         )
         self.drawer.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
 
         self.right_panel = RightPanel(self.controller, library_tree=self.file_browser.library_tree)
+        find_field.add_trailing(self.right_panel.edit_panels_btn)
         # Back-compat alias: tutorial, keyboard shortcuts, and _sync_tool_buttons reach feature sidebars here.
         self.controls_panel = self.right_panel.controls_panel
         geo = self.controls_panel.geometry_sidebar
@@ -431,7 +436,6 @@ class MainWindow(QMainWindow):
             self.library_dock.setObjectName("library_dock")
             self.library_dock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
             self.library_content = LibraryDockContent(self.right_panel.library_page)
-            self.library_content.expand_requested.connect(lambda: self.set_library_expanded(True))
             self.library_content.collapse_requested.connect(lambda: self.set_library_expanded(False))
             self.library_dock.setWidget(self.library_content)
             self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.library_dock)
@@ -514,7 +518,7 @@ class MainWindow(QMainWindow):
 
     def _fit_controls_to_tabs(self) -> None:
         """Widen a docked Controls panel that a saved layout left too narrow for every tab. Runs once
-        per data folder: after that, a panel the user narrows stays narrow and its tabs spill into ».
+        per data folder: after that, a panel the user narrows stays narrow and its tabs show only their icons.
         """
         repo = self.controller.session.repo
         if repo.get_global_setting("controls_tabs_fitted") or not self.drawer.isVisible() or self.drawer.isFloating():
@@ -579,32 +583,35 @@ class MainWindow(QMainWindow):
         self.set_library_expanded(True)
 
     def library_expanded(self) -> bool:
-        return self.library_content is not None and self.library_content.is_expanded()
+        return self.library_dock is not None and not self.library_dock.isHidden()
 
     def set_library_expanded(self, expanded: bool) -> None:
-        """Open the Library panel, or fold it to a strip with one button. A folded panel stays docked."""
-        dock, content = self.library_dock, self.library_content
-        if dock is None or content is None:
+        """Show or hide the Library panel. A floating panel docks before it hides, so it opens where it belongs."""
+        dock = self.library_dock
+        if dock is None:
             return
         repo = self.controller.session.repo
         if not expanded and dock.isFloating():
             dock.setFloating(False)
             self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
-        if not expanded and content.is_expanded() and dock.isVisible() and not dock.isFloating():
+        elif not expanded and not dock.isHidden():
             repo.save_global_setting(_LIBRARY_WIDTH_KEY, dock.width())
-        content.set_expanded(expanded)
-        dock.setVisible(True)
-        if expanded:
-            dock.setMaximumWidth(QWIDGETSIZE_MAX)
+        # An older layout capped the folded panel at a strip's width.
+        dock.setMaximumWidth(QWIDGETSIZE_MAX)
+        dock.setVisible(expanded)
+        if expanded and not dock.isFloating():
             width = repo.get_global_setting(_LIBRARY_WIDTH_KEY)
-            width = width if isinstance(width, int) and width > content.rail_width() else _LIBRARY_DOCK_WIDTH
-            if not dock.isFloating():
-                QTimer.singleShot(0, lambda: self.resizeDocks([dock], [width], Qt.Orientation.Horizontal))
-        else:
-            dock.setMaximumWidth(content.rail_width())
+            width = width if isinstance(width, int) and width >= _LIBRARY_MIN_WIDTH else _LIBRARY_DOCK_WIDTH
+            # A third of the window at most, so the canvas and its bar keep their room.
+            width = max(_LIBRARY_MIN_WIDTH, min(width, self.width() // 3))
+            QTimer.singleShot(0, lambda: self.resizeDocks([dock], [width], Qt.Orientation.Horizontal))
         repo.save_global_setting(_LIBRARY_EXPANDED_KEY, expanded)
 
     def toggle_library_panel(self) -> None:
+        """The canvas bar's Library button: show or hide the left panel, or open the Library tab."""
+        if self.library_dock is None:
+            self.show_library(ask_if_unset=False)
+            return
         self.set_library_expanded(not self.library_expanded())
 
     def _fit_library_dock(self) -> None:
@@ -613,8 +620,9 @@ class MainWindow(QMainWindow):
         dock = self.library_dock
         if dock is None or repo.get_global_setting("library_dock_fitted") or not self.library_expanded() or dock.isFloating():
             return
-        if dock.width() < _LIBRARY_DOCK_WIDTH:
-            self.resizeDocks([dock], [_LIBRARY_DOCK_WIDTH], Qt.Orientation.Horizontal)
+        width = max(_LIBRARY_MIN_WIDTH, min(_LIBRARY_DOCK_WIDTH, self.width() // 3))
+        if dock.width() < width:
+            self.resizeDocks([dock], [width], Qt.Orientation.Horizontal)
         repo.save_global_setting("library_dock_fitted", True)
 
     def _apply_strip_constraints(self, expanded: bool) -> None:
@@ -625,9 +633,8 @@ class MainWindow(QMainWindow):
         fit_pane(self.strip_splitter, 1, expanded, self._strip_open_height, self.toolbar.sizeHint().height(), _CANVAS_MIN_HEIGHT)
 
     def _sync_strip_handle(self) -> None:
-        """The handle above the strip takes the table's color and no grip, so it reads as the strip's top edge."""
-        color = table_color(self.state.canvas_bg_index)
-        self.strip_splitter.setStyleSheet(f"QSplitter#strip_splitter::handle {{ background: {color}; }}")
+        """The handle above the strip takes the table's color, so it reads as the strip's top edge."""
+        self.strip_splitter.set_handle_background(table_color(self.state.canvas_bg_index))
 
     def _on_strip_splitter_moved(self, *_args) -> None:
         if not self.film_strip_expanded():
@@ -810,6 +817,7 @@ class MainWindow(QMainWindow):
         # persist in the toggle methods instead and the saved state survives exit.
         self.toolbar.btn_toggle_strip.clicked.connect(self.toggle_film_strip)
         self.toolbar.btn_toggle_right.clicked.connect(self.toggle_controls_dock)
+        self.toolbar.btn_toggle_library.clicked.connect(self.toggle_library_panel)
         self.controller.image_updated.connect(self._on_image_updated)
         self.controller.preview_loaded.connect(self._refresh_image_info)
         self.controller.loading_started.connect(self._on_loading_started)
@@ -879,6 +887,8 @@ class MainWindow(QMainWindow):
         self.controller.densitometer_readout.connect(self.canvas.overlay.set_probe_reading)
         self.controller.canvas_info_changed.connect(lambda _level: self._refresh_image_info())
         self.controller.printing_notes_requested.connect(self._save_printing_notes)
+        self.controller.roll_registration_requested.connect(self._show_roll_film)
+        self.controller.file_registration_requested.connect(self._show_file_film)
         self.controller.compare_frame_ready.connect(self.canvas.refresh_compare)
         self.controller.compare_changed.connect(lambda _on: self.canvas.refresh_compare())
         self.controller.compare_hold_changed.connect(lambda _on: self.canvas.overlay.update())
@@ -973,6 +983,48 @@ class MainWindow(QMainWindow):
         self.canvas.hud.set_abortable(False)
         self.canvas.hud.hide_progress()
         self.canvas.hud.clear_message(self._batch_message)
+
+    def _roll_film_dialog(self, film, **kw):
+        from negpy.desktop.view.widgets.roll_film_dialog import RollFilmDialog
+        from negpy.services.assets.gear import GearProfiles
+
+        fridge = self.right_panel.inventory_sidebar.fridge
+        dlg = RollFilmDialog(
+            self,
+            film=film,
+            library=GearProfiles.load_library(),
+            films=fridge.inventory().films,
+            repo=self.controller.session.repo,
+            scanning_id=self.controller.state.config.metadata.scanning_id,
+            **kw,
+        )
+        # A stock added from the sheet reaches every gear picker.
+        dlg.accepted.connect(self.right_panel.gear_panel.reload_library)
+        dlg.accepted.connect(self.right_panel.inventory_sidebar.gear_library_saved.emit)
+        self._open_film_dialog = dlg
+        return dlg
+
+    def _show_roll_film(self, roll_id: str, first: bool) -> None:
+        """The Roll Film sheet, window-modal but not blocking: a test or a startup never waits on it."""
+        film = self.controller.roll_film_start(roll_id, first)
+        dlg = self._roll_film_dialog(film, title_name=self.controller.roll_film_name(roll_id), roll_id=roll_id)
+        dlg.accepted.connect(lambda: self._save_roll_film(roll_id, dlg.film()))
+        if first:
+            dlg.rejected.connect(lambda: self.controller.skip_registration(roll_id))
+        dlg.open()
+
+    def _save_roll_film(self, roll_id: str, film) -> None:
+        if film.fridge_film_id:
+            self.right_panel.inventory_sidebar.fridge.link_roll(film.fridge_film_id, roll_id)
+        self.controller.apply_roll_film(roll_id, film)
+
+    def _show_file_film(self, paths: list) -> None:
+        from negpy.services.film.registration import film_from_config
+
+        dlg = self._roll_film_dialog(film_from_config(self.controller.state.config), frame_count=len(paths))
+        dlg.accepted.connect(lambda: self.controller.apply_file_film(paths, dlg.film()))
+        dlg.rejected.connect(lambda: self.controller.skip_registration(paths=paths))
+        dlg.open()
 
     def _save_printing_notes(self) -> None:
         """Write the marked-up work print. The annotated pixels are the canvas's own

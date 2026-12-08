@@ -35,7 +35,6 @@ GUIDED_KEYS = (
     "paper",
     "local",
     "lab",
-    "altproc",
     "toning",
     "retouch",
     "finish",
@@ -50,6 +49,7 @@ GUIDED_KEYS = (
     "metadata_process",
     "metadata_scanning",
     "metadata_exposure",
+    "metadata_archive",
     "metadata_preview",
     "gear_items",
     "gear_presets",
@@ -63,6 +63,13 @@ GUIDED_KEYS = (
     "scan_light",
     "scan_output",
     "scan_strip",
+    "develop_session",
+    "develop_tank",
+    "develop_chemistry",
+    "develop_time",
+    "develop_steps",
+    "develop_mixing",
+    "develop_finish",
 )
 
 

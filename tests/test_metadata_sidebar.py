@@ -9,16 +9,18 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import sys
 
 from dataclasses import replace
-from unittest.mock import patch
 
 import piexif
 import pytest
-from PyQt6.QtWidgets import QWIDGETSIZE_MAX, QApplication, QLabel
+from PyQt6.QtCore import QPoint
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QWIDGETSIZE_MAX, QApplication, QDialog, QLabel
 
 from conftest import FakeController
 from negpy.desktop.view.sidebar import metadata as metadata_module
 from negpy.desktop.view.sidebar.metadata import MetadataSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+from negpy.desktop.view.widgets.gear_item_form import CustomGearDialog
 from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 from negpy.features.metadata.gear_models import Camera, FilmStock, GearLibrary
 from negpy.kernel.system.config import APP_CONFIG
@@ -56,11 +58,11 @@ def gear_sidebar(monkeypatch) -> MetadataSidebar:
 
 
 class TestGearCombos:
-    def test_camera_combo_defaults_to_personal_gear_only(self, gear_sidebar: MetadataSidebar) -> None:
-        ids = {item_id for _label, item_id, _search in gear_sidebar.camera_combo._entries}
-        assert ids == {"cam-mine", metadata_module.OTHER_ID}
+    def test_camera_combo_lists_the_catalog_then_your_own_gear(self, gear_sidebar: MetadataSidebar) -> None:
+        ids = [item_id for _label, item_id, _search in gear_sidebar.camera_combo._entries]
+        assert ids == ["cam-bundled", "cam-mine"]
 
-    def test_a_bundled_selection_made_before_the_filter_stays_visible(self, monkeypatch) -> None:
+    def test_a_bundled_selection_shows_its_name(self, monkeypatch) -> None:
         library = GearLibrary(cameras=[Camera(id="cam-bundled", make="Leica", model="M6", is_bundled=True)])
         monkeypatch.setattr(metadata_module.GearProfiles, "load_library", staticmethod(lambda: library))
         controller = FakeController()
@@ -72,56 +74,57 @@ class TestGearCombos:
         assert sidebar.camera_combo.selected_id() == "cam-bundled"
         assert sidebar.camera_combo.line_edit().text() == "Leica M6"
 
-    def test_other_pick_clones_the_catalog_camera_into_personal_gear(self, gear_sidebar: MetadataSidebar) -> None:
-        cloned = Camera(id="cam-cloned", make="Leica", model="M6", is_bundled=False)
-        with patch.object(metadata_module, "resolve_other_gear_pick", return_value=(cloned, False)):
-            gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
+    def test_a_built_in_pick_keeps_its_id(self, gear_sidebar: MetadataSidebar) -> None:
+        gear_sidebar.camera_combo.pick("cam-bundled")
 
-        new_id = gear_sidebar.state.config.metadata.camera_id
-        assert new_id == "cam-cloned"
-        assert gear_sidebar.camera_combo.selected_id() == new_id
-        assert gear_sidebar.camera_combo.line_edit().text() == "Leica M6"
+        meta = gear_sidebar.state.config.metadata
+        assert (meta.camera_id, meta.camera_make, meta.camera_model) == ("cam-bundled", "Leica", "M6")
+        assert [c.id for c in gear_sidebar._gear_library.cameras] == ["cam-bundled", "cam-mine"]
 
-    def test_other_pick_add_custom_starts_a_blank_personal_camera(self, gear_sidebar: MetadataSidebar) -> None:
-        custom = Camera(id="cam-custom", display_name="New Camera")
-        with patch.object(metadata_module, "resolve_other_gear_pick", return_value=(custom, True)):
-            gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
+    def test_a_pick_joins_the_recent_picks(self, gear_sidebar: MetadataSidebar) -> None:
+        gear_sidebar.camera_combo.pick("cam-mine")
+        gear_sidebar.camera_combo.pick("cam-bundled")
 
-        new_id = gear_sidebar.state.config.metadata.camera_id
-        assert new_id == "cam-custom"
-        assert gear_sidebar.camera_combo.line_edit().text() == "New Camera"
+        repo = gear_sidebar.controller.session.repo
+        assert repo.get_global_setting("gear_recent_cameras") == ["cam-bundled", "cam-mine"]
 
-    def test_other_pick_add_custom_asks_for_the_blank_camera_in_the_gear_bag(self, gear_sidebar: MetadataSidebar) -> None:
-        panel = GearLibraryPanel(gear_sidebar._gear_library)
-        gear_sidebar.attach_gear_panel(panel)
-        asked = []
-        gear_sidebar.gear_edit_requested.connect(lambda category, item_id: asked.append((category, item_id)))
-        custom = Camera(id="cam-custom", display_name="New Camera")
-        with patch.object(metadata_module, "resolve_other_gear_pick", return_value=(custom, True)):
-            gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
-        QApplication.processEvents()
+    def test_add_custom_adds_a_camera_of_your_own_and_picks_it(self, gear_sidebar: MetadataSidebar, monkeypatch) -> None:
+        def fill_and_add(dialog) -> int:
+            dialog.form.make_edit.setText("Nikon")
+            dialog.form.model_edit.setText("FM2n")
+            return QDialog.DialogCode.Accepted
 
-        assert asked == [("cameras", "cam-custom")]
+        monkeypatch.setattr(CustomGearDialog, "exec", fill_and_add)
+        gear_sidebar.camera_combo.add_custom_requested.emit()
 
-    def test_other_pick_from_the_catalog_stays_on_the_shot_tab(self, gear_sidebar: MetadataSidebar) -> None:
+        meta = gear_sidebar.state.config.metadata
+        added = gear_sidebar._gear_library.get_camera(meta.camera_id)
+        assert added is not None and not added.is_bundled
+        assert (meta.camera_make, meta.camera_model) == ("Nikon", "FM2n")
+        assert gear_sidebar.camera_combo.line_edit().text() == "Nikon FM2n"
+
+    def test_add_custom_cancelled_keeps_the_selection(self, gear_sidebar: MetadataSidebar, monkeypatch) -> None:
+        _set_metadata(gear_sidebar, camera_id="cam-mine")
+        gear_sidebar.sync_ui()
+        monkeypatch.setattr(CustomGearDialog, "exec", lambda _dialog: QDialog.DialogCode.Rejected)
+
+        gear_sidebar.camera_combo.add_custom_requested.emit()
+
+        assert gear_sidebar.camera_combo.selected_id() == "cam-mine"
+        assert [c.id for c in gear_sidebar._gear_library.cameras] == ["cam-bundled", "cam-mine"]
+
+    def test_add_custom_stays_on_the_shot_tab(self, gear_sidebar: MetadataSidebar, monkeypatch) -> None:
         gear_sidebar.attach_gear_panel(GearLibraryPanel(gear_sidebar._gear_library))
         gear_sidebar.tabs.show_tab("shot")
-        cloned = Camera(id="cam-cloned", make="Leica", model="M6", is_bundled=False)
-        with patch.object(metadata_module, "resolve_other_gear_pick", return_value=(cloned, False)):
-            gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
+        monkeypatch.setattr(
+            CustomGearDialog, "exec", lambda dialog: (dialog.form.display_name_edit.setText("Mine"), QDialog.DialogCode.Accepted)[1]
+        )
+
+        gear_sidebar.camera_combo.add_custom_requested.emit()
         QApplication.processEvents()
 
         assert gear_sidebar.tabs.current_key() == "shot"
-
-    def test_other_pick_cancelled_reverts_to_the_previous_selection(self, gear_sidebar: MetadataSidebar) -> None:
-        _set_metadata(gear_sidebar, camera_id="cam-mine")
-        gear_sidebar.sync_ui()
-
-        with patch.object(metadata_module, "resolve_other_gear_pick", return_value=None):
-            gear_sidebar.camera_combo._commit_id(metadata_module.OTHER_ID)
-
-        assert gear_sidebar.camera_combo.selected_id() == "cam-mine"
-        assert gear_sidebar.state.config.metadata.camera_id == "cam-mine"
+        assert gear_sidebar.camera_combo.line_edit().text() == "Mine"
 
 
 class TestCaptureDate:
@@ -407,6 +410,62 @@ class TestPlaceButtons:
             assert button.toolTip() != ""
 
 
+def _shown(sidebar: MetadataSidebar, tab: str) -> MetadataSidebar:
+    sidebar.show_tab(tab)
+    sidebar.resize(380, 1400)
+    sidebar.show()
+    QApplication.processEvents()
+    return sidebar
+
+
+def _left(widget, root) -> int:
+    return widget.mapTo(root, QPoint(0, 0)).x()
+
+
+class TestFieldRows:
+    """Every Shot and Process field is a field row: one field column, and one gap to a button."""
+
+    def test_place_and_exposure_start_on_the_date_fields_column(self, sidebar: MetadataSidebar) -> None:
+        _shown(sidebar, "shot")
+        column = _left(sidebar.capture_date_edit, sidebar)
+        assert _left(sidebar.place_edit, sidebar) == column
+        assert _left(sidebar.exposure_edit, sidebar) == column
+        assert sidebar.exposure_label.text() == "Exposure"
+
+    def test_a_button_sits_as_far_from_its_field_as_sequence_does_from_frame(self, sidebar: MetadataSidebar) -> None:
+        def gap(field, button) -> int:
+            return _left(button, sidebar) - (_left(field, sidebar) + field.width())
+
+        _shown(sidebar, "process")
+        frame_gap = gap(sidebar.capture_frame_edit, sidebar.frame_sequence_btn)
+        _shown(sidebar, "shot")
+        assert gap(sidebar.place_edit, sidebar.place_map_btn) == frame_gap
+        assert gap(sidebar.exposure_edit, sidebar._exposure_lock_btn) == frame_gap
+
+    def test_text_fields_are_as_tall_as_their_buttons(self, sidebar: MetadataSidebar) -> None:
+        _shown(sidebar, "shot")
+        assert sidebar.place_edit.height() == sidebar.place_map_btn.height()
+        assert sidebar.exposure_edit.height() == sidebar._exposure_lock_btn.height()
+
+    def test_other_format_has_a_label_that_shows_and_hides_with_its_field(self, sidebar: MetadataSidebar) -> None:
+        assert sidebar.format_other_label.text() == "Other format"
+        assert sidebar.format_other_label.isHidden() and sidebar.format_other_edit.isHidden()
+
+        sidebar.format_combo.setCurrentIndex(sidebar.format_combo.findData("Other"))
+        assert not sidebar.format_other_label.isHidden() and not sidebar.format_other_edit.isHidden()
+
+        sidebar._dirty = False
+        _set_metadata(sidebar, format="120")
+        sidebar.sync_ui()
+        assert sidebar.format_other_label.isHidden() and sidebar.format_other_edit.isHidden()
+
+    def test_other_format_starts_on_the_process_cards_field_column(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, format="Other")
+        sidebar.sync_ui()
+        _shown(sidebar, "process")
+        assert _left(sidebar.format_other_edit, sidebar) == _left(sidebar.developer_edit, sidebar)
+
+
 class TestClearButtons:
     """Each Clear empties what its own picker fills, and leaves the rest of the card alone."""
 
@@ -599,3 +658,111 @@ class TestGearCards:
         sidebar.block_signals(False)
 
         assert gear.items.item_list.signalsBlocked()
+
+
+class TestArchiveAndNotes:
+    """The Archive and Notes card: the archive sheet and the roll note follow the roll, the frame note is the frame's own."""
+
+    def test_the_card_sits_on_the_shot_tab_as_a_roll_card(self, sidebar: MetadataSidebar) -> None:
+        assert _card_titled(sidebar, "Archive and Notes") is sidebar.archive_section
+        assert _page(sidebar, "shot").isAncestorOf(sidebar.archive_section)
+        assert ("metadata_archive", sidebar.archive_section) in sidebar._scope_sections()
+
+        sidebar.sync_ui()
+        assert sidebar.archive_section.frame_btn is not None and sidebar.archive_section.roll_btn is not None
+
+    def test_the_fields_load_from_the_config(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, archive_sheet="A-0123 / A-0124", roll_note="Lisbon, spring", frame_note="Tram 28")
+        sidebar.sync_ui()
+
+        field = sidebar.archive_sheet_field
+        assert (field.first_edit.text(), field.second_edit.text()) == ("A-0123", "A-0124")
+        assert field.second_shown()
+        assert sidebar.roll_note_edit.text() == "Lisbon, spring"
+        assert sidebar.frame_note_edit.text() == "Tram 28"
+
+    def test_one_sheet_shows_one_field(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, archive_sheet="A-0123")
+        sidebar.sync_ui()
+
+        assert not sidebar.archive_sheet_field.second_shown()
+        assert not sidebar.archive_sheet_field.add_btn.isHidden()
+
+    def test_typed_fields_save_on_the_debounce_and_settle_the_locks(self, sidebar: MetadataSidebar) -> None:
+        QTest.keyClicks(sidebar.archive_sheet_field.first_edit, "A-0123")
+        sidebar.roll_note_edit.setText(" Lisbon, spring ")
+        sidebar.frame_note_edit.setText("Tram 28")
+        assert sidebar.update_timer.isActive()
+        assert sidebar.state.config.metadata.archive_sheet == "", "nothing is written before the debounce"
+
+        sidebar.controller.sync_metadata_card_locks.reset_mock()
+        sidebar._persist_all_metadata_settings()
+
+        meta = sidebar.state.config.metadata
+        assert (meta.archive_sheet, meta.roll_note, meta.frame_note) == ("A-0123", "Lisbon, spring", "Tram 28")
+        sidebar.controller.sync_metadata_card_locks.assert_called_once()
+
+    def test_the_add_button_takes_a_second_sheet(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, archive_sheet="A-0123")
+        sidebar.sync_ui()
+        field = sidebar.archive_sheet_field
+
+        field.add_btn.click()
+        assert field.second_shown() and field.add_btn.isHidden()
+        QTest.keyClicks(field.second_edit, "A-0124")
+        sidebar._persist_all_metadata_settings()
+
+        assert sidebar.state.config.metadata.archive_sheet == "A-0123 / A-0124"
+
+    def test_a_sync_keeps_an_opened_second_field_and_a_frame_switch_closes_it(self, sidebar: MetadataSidebar) -> None:
+        sidebar.archive_sheet_field.add_btn.click()
+        sidebar.sync_ui()
+        assert sidebar.archive_sheet_field.second_shown()
+
+        sidebar._on_file_selected("/scans/other/frame002.tif")
+        assert not sidebar.archive_sheet_field.second_shown()
+
+    def test_the_card_counts_and_resets_the_frame_note_too(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, archive_sheet="A-0123", roll_note="Lisbon", frame_note="Tram 28", developer="D-76")
+        sidebar.sync_ui()
+        assert sidebar.archive_section.modified_count == 3
+
+        sidebar._reset_card("metadata_archive")
+
+        meta = sidebar.state.config.metadata
+        assert (meta.archive_sheet, meta.roll_note, meta.frame_note) == ("", "", "")
+        assert meta.developer == "D-76"
+        assert sidebar.archive_sheet_field.value() == ""
+        assert (sidebar.roll_note_edit.text(), sidebar.frame_note_edit.text()) == ("", "")
+        assert sidebar.archive_section.modified_count == 0
+
+    def test_a_reset_keeps_an_edit_the_debounce_had_not_written(self, sidebar: MetadataSidebar) -> None:
+        sidebar.developer_edit.setText("D-76")
+        sidebar.frame_note_edit.setText("Tram 28")
+
+        sidebar._reset_card("metadata_archive")
+        sidebar._persist_all_metadata_settings()
+
+        meta = sidebar.state.config.metadata
+        assert meta.developer == "D-76"
+        assert meta.frame_note == ""
+
+    def test_the_preview_follows_the_typed_values(self, sidebar: MetadataSidebar) -> None:
+        QTest.keyClicks(sidebar.archive_sheet_field.first_edit, "A-0123")
+        sidebar.frame_note_edit.setText("Tram 28")
+        sidebar._update_preview()
+
+        labels = [sidebar.preview_rows.itemAt(i).widget().findChildren(QLabel) for i in range(sidebar.preview_rows.count())]
+        texts = [label.text() for row in labels for label in row]
+        assert "Archive sheet" in texts and "A-0123" in texts
+        assert "Notes" in texts and "Tram 28" in texts
+
+    def test_protect_grays_the_card_out(self, sidebar: MetadataSidebar) -> None:
+        _set_metadata(sidebar, protect_original_metadata=True)
+        sidebar.sync_ui()
+        assert not sidebar.archive_section.isEnabled()
+
+    def test_every_field_has_a_tooltip(self, sidebar: MetadataSidebar) -> None:
+        field = sidebar.archive_sheet_field
+        for widget in (field.first_edit, field.second_edit, field.add_btn, sidebar.roll_note_edit, sidebar.frame_note_edit):
+            assert widget.toolTip() != ""

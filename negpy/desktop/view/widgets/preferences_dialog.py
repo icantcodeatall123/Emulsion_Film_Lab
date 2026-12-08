@@ -1,4 +1,4 @@
-from negpy.kernel.system.i18n import LANGUAGES, tr
+from negpy.kernel.system.i18n import tr
 import os
 from dataclasses import dataclass, fields
 
@@ -18,12 +18,22 @@ from PyQt6.QtWidgets import (
 
 from negpy.desktop.controller import AppController
 from negpy.desktop.view.styles.color_vision import PALETTES
-from negpy.desktop.view.styles.templates import field_label, hint_label, labeled_action, labeled_toggle, pin_dialog_default, set_hint_kind
+from negpy.desktop.view.styles.templates import (
+    FIELD_LABEL_WIDTH,
+    field_label,
+    hint_label,
+    labeled_action,
+    labeled_toggle,
+    pin_dialog_default,
+    set_hint_kind,
+)
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
+from negpy.desktop.view.widgets.expand_policy import ALWAYS_OPEN_KEY
 from negpy.desktop.view.widgets.semantic_download_dialog import ClipDownloadDialog
-from negpy.desktop.view.sidebar.right_panel import LIBRARY_CONTROLS, LIBRARY_LEFT, LIBRARY_POSITION_KEY
+from negpy.desktop.view.widgets.sliders import align_slider_columns
+from negpy.desktop.view.sidebar.right_panel import FAVOURITES_TAB_KEY, LIBRARY_CONTROLS, LIBRARY_LEFT, LIBRARY_POSITION_KEY
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.types import AppConfig
@@ -40,6 +50,7 @@ from negpy.kernel.system.override import (
     toml_pinned_keys,
 )
 from negpy.services.assets import semantic_model
+from negpy.services.film.registration import ASK_FILM_KEY
 
 UI_SCALES: tuple[int, ...] = (80, 90, 100, 110, 120)
 
@@ -174,12 +185,12 @@ class PreferencesDialog(QDialog):
 
     def _init_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 18, 18, 18)
+        root.setContentsMargins(THEME.space_2xl, THEME.space_2xl, THEME.space_2xl, THEME.space_2xl)
         root.setSpacing(THEME.space_xl)
 
-        intro = QLabel(tr("Settings for the whole application. Changes apply as you make them, except where a row says otherwise."))
-        intro.setWordWrap(True)
-        root.addWidget(intro)
+        root.addWidget(
+            hint_label(tr("Settings for the whole application. Changes apply as you make them, except where a row says otherwise."))
+        )
 
         self._restart_hint = hint_label("", "warning")
         self._restart_hint.hide()
@@ -196,7 +207,7 @@ class PreferencesDialog(QDialog):
         container = QWidget()
         sections = QVBoxLayout(container)
         sections.setContentsMargins(0, 0, 0, 0)
-        sections.setSpacing(THEME.space_sm)
+        sections.setSpacing(THEME.space_lg)
 
         for title, builder in (
             (tr("Interface"), self._build_interface),
@@ -207,6 +218,8 @@ class PreferencesDialog(QDialog):
             section = CollapsibleSection(title)
             section.set_content(builder())
             sections.addWidget(section)
+        # Each card's grid sizes its own label column, so every label takes the widest one's width.
+        align_slider_columns(container)
 
         sections.addStretch()
         scroll.setWidget(container)
@@ -223,8 +236,8 @@ class PreferencesDialog(QDialog):
     def _grid(self) -> tuple[QWidget, QGridLayout]:
         host = QWidget()
         grid = QGridLayout(host)
-        grid.setContentsMargins(THEME.space_xl, THEME.space_md, THEME.space_xl, THEME.space_md)
-        grid.setHorizontalSpacing(THEME.space_xl)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(THEME.space_md)
         grid.setVerticalSpacing(THEME.space_md)
         grid.setColumnStretch(1, 1)
         return host, grid
@@ -243,19 +256,7 @@ class PreferencesDialog(QDialog):
         state = self.session.state
         row = 0
 
-        self.language_combo = StepCombo.of(
-            [tr(label) for _, label in LANGUAGES],
-            tr("The language of the interface, applied when Emulsion Film Lab starts again."),
-            [key for key, _ in LANGUAGES],
-        )
-        saved_language = self.repo.get_global_setting("ui_language", "system")
-        self.language_combo.setCurrentIndex(max(0, self.language_combo.findData(saved_language)))
-        self.language_combo.currentIndexChanged.connect(self._on_language_changed)
-        grid.addWidget(field_label(tr("Language")), row, 0)
-        grid.addWidget(self.language_combo, row, 1)
-        row += 1
-
-        grid.addWidget(field_label(tr("Library")), row, 0)
+        grid.addWidget(field_label(tr("Library"), FIELD_LABEL_WIDTH), row, 0)
         self.library_choice = SegmentedChoice(
             (("mdi6.dock-right", tr("Controls Panel")), ("mdi6.dock-left", tr("Left Side"))),
             tr("Where the Library shows, as a tab of the Controls panel or in its own panel on the left, after a restart"),
@@ -267,7 +268,7 @@ class PreferencesDialog(QDialog):
         grid.addWidget(self.library_choice, row, 1)
         row += 1
 
-        grid.addWidget(field_label(tr("UI scale")), row, 0)
+        grid.addWidget(field_label(tr("UI scale"), FIELD_LABEL_WIDTH), row, 0)
         self.scale_combo = StepCombo()
         for pct in UI_SCALES:
             self.scale_combo.addItem(tr("{value}%", value=pct), pct / 100.0)
@@ -278,7 +279,7 @@ class PreferencesDialog(QDialog):
         grid.addWidget(self.scale_combo, row, 1)
         row += 1
 
-        grid.addWidget(field_label(tr("Canvas background")), row, 0)
+        grid.addWidget(field_label(tr("Canvas background"), FIELD_LABEL_WIDTH), row, 0)
         self.canvas_combo = StepCombo()
         # Darkest to lightest; the item data is the saved index, which is not in that order.
         for idx, (hex_color, _, label) in sorted(enumerate(_canvas_colors()), key=lambda pair: QColor(pair[1][0]).lightness()):
@@ -303,20 +304,43 @@ class PreferencesDialog(QDialog):
         self._add_toggles(grid, row, self.sticky_zoom_box, self.invert_zoom_box)
         row += 1
         self.shortcut_hints_box = labeled_toggle(
-            "fa5s.keyboard",
+            "mdi6.keyboard-outline",
             tr("Shortcut Hints"),
             state.shortcut_hints,
             tr("After you use a control with the mouse, show its keyboard shortcut once per session"),
         )
         self.shortcut_hints_box.toggled.connect(self.session.set_shortcut_hints)
-        self._add_toggles(grid, row, self.shortcut_hints_box)
+        self.always_open_box = labeled_toggle(
+            "mdi6.arrow-expand-vertical",
+            tr("Keep Cards Open"),
+            bool(self.repo.get_global_setting(ALWAYS_OPEN_KEY, False)),
+            tr("Keep every card and group open, with no fold buttons, after a restart"),
+        )
+        self.always_open_box.toggled.connect(self._on_always_open_changed)
+        self._add_toggles(grid, row, self.shortcut_hints_box, self.always_open_box)
+        row += 1
+        self.ask_film_box = labeled_toggle(
+            "mdi6.film",
+            tr("Ask for Film on New Rolls"),
+            bool(self.repo.get_global_setting(ASK_FILM_KEY, True)),
+            tr("Open the Roll Film sheet the first time a roll opens, to record its film, camera and lens"),
+        )
+        self.ask_film_box.toggled.connect(lambda checked: self.repo.save_global_setting(ASK_FILM_KEY, checked))
+        self.favourites_tab_box = labeled_toggle(
+            "mdi6.star-outline",
+            tr("Favorites Tab"),
+            bool(self.repo.get_global_setting(FAVOURITES_TAB_KEY, True)),
+            tr("Show the Favorites tab on the Frame tab, or move its Presets card to the History tab"),
+        )
+        self.favourites_tab_box.toggled.connect(self._on_favourites_tab_changed)
+        self._add_toggles(grid, row, self.ask_film_box, self.favourites_tab_box)
         row += 1
 
         interface_row, _ = _button_row(
             (
-                (tr("Customize Shortcuts…"), "fa5s.keyboard", tr("Change the keys for each action"), self._open_shortcut_editor),
-                (tr("Edit Toolbar…"), "fa5s.wrench", tr("Choose the buttons on the canvas bar"), self._open_toolbar_editor),
-                (tr("Reset Panel Layout"), "fa5s.thumbtack", tr("Move every panel back to its default place"), self._reset_panel_layout),
+                (tr("Customize Shortcuts…"), "mdi6.keyboard-outline", tr("Change the keys for each action"), self._open_shortcut_editor),
+                (tr("Edit Toolbar…"), "mdi6.wrench-outline", tr("Choose the buttons on the canvas bar"), self._open_toolbar_editor),
+                (tr("Reset Panel Layout"), "mdi6.pin-outline", tr("Move every panel back to its default place"), self._reset_panel_layout),
             )
         )
         grid.addLayout(interface_row, row, 0, 1, 2)
@@ -324,7 +348,7 @@ class PreferencesDialog(QDialog):
 
     def _build_accessibility(self) -> QWidget:
         host, grid = self._grid()
-        grid.addWidget(field_label(tr("Color vision")), 0, 0)
+        grid.addWidget(field_label(tr("Color vision"), FIELD_LABEL_WIDTH), 0, 0)
         self.vision_combo = StepCombo()
         for palette in PALETTES:
             self.vision_combo.addItem(_swatch((*palette.pair, *palette.dodge_burn)), palette.label, palette.key)
@@ -355,10 +379,11 @@ class PreferencesDialog(QDialog):
             row += 1
 
         self.gpu_box = labeled_toggle(
-            "fa5s.microchip",
+            "mdi6.chip",
             tr("GPU Acceleration"),
             self.session.state.gpu_enabled and self._gpu_available,
             tr("Render the pipeline on the GPU"),
+            align_left=True,
         )
         self._add_toggles(grid, row, self.gpu_box)
         row += 1
@@ -379,7 +404,7 @@ class PreferencesDialog(QDialog):
         hint(tr("{value} cores available. Applies at once, no restart.", value=os.cpu_count() or "?"))
 
         self.semantic_box = labeled_toggle(
-            "mdi.image-search-outline",
+            "mdi6.image-search-outline",
             tr("Search by Meaning"),
             self.session.state.semantic_search_enabled,
             tr("Type a plain-language description in the Film Strip search box to find frames, instead of field:value terms"),
@@ -406,13 +431,14 @@ class PreferencesDialog(QDialog):
             tr("Measure Roll Average Automatically"),
             self.session.state.auto_roll_average,
             tr("Measure the roll average in the background when a frame is new or its crop or Metering changed"),
+            align_left=True,
         )
         self.auto_roll_average_box.toggled.connect(self.session.set_auto_roll_average)
         self._add_toggles(grid, row, self.auto_roll_average_box)
         row += 1
 
         self.low_vram_tiling_box = labeled_toggle(
-            "fa5s.memory",
+            "mdi6.memory",
             tr("Reduce Export Memory Use"),
             APP_CONFIG.low_vram_export_tiling,
             tr("Export in smaller pieces, which is slower but stops export crashes on a GPU with little memory."),
@@ -423,7 +449,7 @@ class PreferencesDialog(QDialog):
         else:
             self.low_vram_tiling_box.toggled.connect(self._on_low_vram_tiling_changed)
         self.vram_warning_box = labeled_toggle(
-            "fa5s.exclamation-triangle",
+            "mdi6.alert-outline",
             tr("Show GPU Memory Warning"),
             bool(self.repo.get_global_setting("show_vram_capped_warning", default=True)),
             tr("Show a message when a scan is reduced to fit the GPU texture cap."),
@@ -437,7 +463,7 @@ class PreferencesDialog(QDialog):
         )
 
         for spec in NUMBER_ROWS:
-            grid.addWidget(field_label(spec.label), row, 0)
+            grid.addWidget(field_label(spec.label, FIELD_LABEL_WIDTH), row, 0)
             spin = QSpinBox()
             stored = self._stored_number(spec)
             # The stored value always shows, even above the ceiling this machine would offer.
@@ -467,7 +493,7 @@ class PreferencesDialog(QDialog):
         state = self.session.state
 
         self.sticky_settings_box = labeled_toggle(
-            "fa5s.thumbtack",
+            "mdi6.pin-outline",
             tr("Carry Settings Between Frames"),
             state.sticky_settings_enabled,
             tr("Apply Persistent Settings to a file with no saved edit, instead of starting at default settings"),
@@ -478,13 +504,13 @@ class PreferencesDialog(QDialog):
             (
                 (
                     tr("Persistent Settings…"),
-                    "fa5s.thumbtack",
+                    "mdi6.pin-outline",
                     tr("Choose which edits carry onto the next file you open"),
                     self._open_sticky_dialog,
                 ),
                 (
                     tr("Manage Database…"),
-                    "fa5s.database",
+                    "mdi6.database-outline",
                     tr("See and clear the data that Emulsion Film Lab stores"),
                     self._open_database_dialog,
                 ),
@@ -555,8 +581,14 @@ class PreferencesDialog(QDialog):
         self.repo.save_global_setting("ui_scale", float(self.scale_combo.itemData(index)))
         self._mark_restart()
 
-    def _on_language_changed(self, index: int) -> None:
-        self.repo.save_global_setting("ui_language", self.language_combo.currentData())
+    def _on_favourites_tab_changed(self, checked: bool) -> None:
+        self.repo.save_global_setting(FAVOURITES_TAB_KEY, checked)
+        right_panel = getattr(self._window, "right_panel", None)
+        if right_panel is not None:
+            right_panel.set_favourites_shown(checked)
+
+    def _on_always_open_changed(self, checked: bool) -> None:
+        self.repo.save_global_setting(ALWAYS_OPEN_KEY, checked)
         self._mark_restart()
 
     def _on_library_position_changed(self, _index: int) -> None:

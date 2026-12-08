@@ -19,6 +19,7 @@ from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.controller import ROLL_ANALYSIS_NEEDS_A_ROLL
 from negpy.desktop.view.sidebar.base import BaseSidebar
 from negpy.desktop.view.styles.templates import (
+    SCROLL_BAR_WIDTH,
     field_label,
     FIELD_LABEL_WIDTH,
     header_actions,
@@ -74,14 +75,14 @@ class ExportSidebar(BaseSidebar):
         body = QWidget()
         self._body = QVBoxLayout(body)
         # No card on this tab, so the body takes the inset a card gives its content.
-        self._body.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
+        self._body.setContentsMargins(THEME.space_2xl, 0, THEME.space_2xl, 0)
         self._body.setSpacing(THEME.space_lg)
         self._add_flat_master_section()
 
         # Shared FORMAT / SIZE / COLOR / DESTINATION rows.
         self.form = ExportSettingsForm()
         self.export_size_btn = self._tool_toggle(
-            "fa5s.ruler-combined",
+            "mdi6.ruler-square",
             tr("Preview Export Size"),
             tr("Show the frame at the export size, to judge sharpening and grain (does not change your edit)"),
             align_left=True,
@@ -200,13 +201,13 @@ class ExportSidebar(BaseSidebar):
         self._preset_toggles: list[QPushButton] = []
 
         preset_btn_row = QHBoxLayout()
-        self.manage_presets_btn = labeled_action("fa5s.sliders-h", tr("Manage"), tr("Add, edit and remove export presets"))
+        self.manage_presets_btn = labeled_action("mdi6.tune", tr("Manage"), tr("Add, edit and remove export presets"))
         self.manage_presets_btn.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         preset_menu, self._preset_scope_actions = self._build_scope_menu(self._PRESET_SCOPES, self._set_preset_scope)
         self._export_presets_menu = preset_menu
 
         self.export_presets_group, self.export_presets_btn, self.export_presets_menu_btn = make_split_button(
-            tr("Export Presets"), "fa5s.layer-group", preset_menu
+            tr("Export Presets"), "mdi6.layers-outline", preset_menu
         )
         self.export_presets_menu_btn.setToolTip(tr("Choose what the Export Presets button does"))
 
@@ -222,20 +223,20 @@ class ExportSidebar(BaseSidebar):
         content_layout.addWidget(self.presets_recipe_hint)
 
         self._presets_section = make_section(
-            self.controller.session.repo, tr("Presets"), "export_presets", content, "fa5s.layer-group", collapsible=False
+            self.controller.session.repo, tr("Presets"), "export_presets", content, "mdi6.layers-outline", collapsible=False
         )
 
     def _add_printing_notes_row(self) -> QHBoxLayout:
         """The canvas preview toggle + the export."""
         self.printing_notes_preview_btn = self._tool_toggle(
-            "fa5s.eye",
+            "mdi6.eye-outline",
             tr("Preview"),
             tr("Show the printing notes over the frame: the masks with their values, and the print settings."),
         )
         self.printing_notes_preview_btn.setChecked(self.state.printing_notes)
 
         self.printing_notes_btn = labeled_action(
-            "mdi.playlist-edit",
+            "mdi6.playlist-edit",
             tr("Export Notes"),
             tr("Save the printing notes as a JPEG in the export folder, at full resolution when HQ is on."),
         )
@@ -299,7 +300,7 @@ class ExportSidebar(BaseSidebar):
         self._body.addWidget(self.recipe_hint)
         self._intent_header = section_subheader(tr("OUTPUT INTENT"))
         self.contact_sheet_btn = labeled_action(
-            "fa5s.th",
+            "mdi6.view-grid-outline",
             tr("Contact Sheet…"),
             tr("Lay every visible frame out as film strips on photographic paper, then export the sheet"),
         )
@@ -312,7 +313,7 @@ class ExportSidebar(BaseSidebar):
         box.setSpacing(THEME.space_md)
 
         self.intent_btn = SegmentedChoice(
-            (("fa5s.image", tr("Print")), ("mdi6.math-log", tr("Flat")), ("mdi6.filmstrip", tr("Linear"))),
+            (("mdi6.image-outline", tr("Print")), ("mdi6.gradient-horizontal", tr("Flat")), ("mdi6.filmstrip", tr("Linear"))),
             tr("Export the picture as you see it, a flat master for editing in another app, or the raw scan data."),
         )
         self.intent_btn.setCurrentIndex(self._state_intent())
@@ -321,11 +322,11 @@ class ExportSidebar(BaseSidebar):
         peek_bake_row = QHBoxLayout()
         peek_bake_row.setSpacing(THEME.space_sm)
         self.flat_peek_btn = self._tool_toggle(
-            "fa5s.eye", tr("Preview Flat"), tr("Temporarily show the flat master in the canvas (does not change your edit)")
+            "mdi6.eye-outline", tr("Preview Flat"), tr("Temporarily show the flat master in the canvas (does not change your edit)")
         )
         self.flat_peek_btn.setChecked(self.state.flat_peek)
         self.flat_bake_btn = labeled_action(
-            "fa5s.search",
+            "mdi6.magnify",
             tr("Roll Analysis"),
             tr("Measure all visible frames and use their average, so the flat masters of a roll match."),
         )
@@ -394,7 +395,7 @@ class ExportSidebar(BaseSidebar):
         box.addWidget(self.linear_corrections_label)
 
         self.linear_wb_btn = self._small_toggle(
-            "fa5s.palette",
+            "mdi6.palette-outline",
             tr("White Balance"),
             self.state.linear_apply_wb,
             tr("Multiply by the as-shot WB gains before writing"),
@@ -405,14 +406,18 @@ class ExportSidebar(BaseSidebar):
         box.addWidget(self.linear_wb_btn)
 
         self.linear_flatfield_btn = self._small_toggle(
-            "fa5s.square", tr("Flat Field"), self.state.linear_apply_flatfield, tr("Apply the Flat Field gain correction"), align_left=True
+            "mdi6.square-outline",
+            tr("Flat Field"),
+            self.state.linear_apply_flatfield,
+            tr("Apply the Flat Field gain correction"),
+            align_left=True,
         )
         self.linear_flatfield_btn.setVisible(False)
         self.linear_flatfield_btn.toggled.connect(self._on_linear_correction_changed)
         box.addWidget(self.linear_flatfield_btn)
 
         self.linear_sensor_btn = self._small_toggle(
-            "fa5s.vials",
+            "mdi6.test-tube",
             tr("Sensor Correction"),
             self.state.linear_apply_sensor,
             tr("Apply the sensor crosstalk unmixing matrix"),
@@ -423,14 +428,14 @@ class ExportSidebar(BaseSidebar):
         box.addWidget(self.linear_sensor_btn)
 
         self.linear_lens_btn = self._small_toggle(
-            "fa5s.circle-notch", tr("Lens Correction"), self.state.linear_apply_lens, self._LINEAR_LENS_TOOLTIP, align_left=True
+            "mdi6.loading", tr("Lens Correction"), self.state.linear_apply_lens, self._LINEAR_LENS_TOOLTIP, align_left=True
         )
         self.linear_lens_btn.setVisible(False)
         self.linear_lens_btn.toggled.connect(self._on_linear_correction_changed)
         box.addWidget(self.linear_lens_btn)
 
         self.linear_ice_btn = self._small_toggle(
-            "fa5s.broom",
+            "mdi6.broom",
             tr("IR Dust Removal"),
             self.state.linear_apply_ice,
             tr("Apply IR-based dust and scratch correction"),
@@ -812,7 +817,7 @@ class ExportSidebar(BaseSidebar):
         col.setSpacing(THEME.space_md)
 
         self.soft_proof_btn = self._small_toggle(
-            "fa5s.print",
+            "mdi6.printer-outline",
             tr("Proof on Screen"),
             self.state.soft_proof_enabled,
             tr("Show on screen how the picture will print, without a change to the export."),
@@ -826,8 +831,8 @@ class ExportSidebar(BaseSidebar):
         self.proof_condition_combo.setToolTip(
             tr("A saved printer and paper setup, where None shows the export target without paper simulation.")
         )
-        self.proof_save_btn = icon_button("fa5s.save", tr("Save the current proof set-up as a named preset"))
-        self.proof_delete_btn = icon_button("fa5s.trash", tr("Delete the selected preset"))
+        self.proof_save_btn = icon_button("mdi6.content-save-outline", tr("Save the current proof set-up as a named preset"))
+        self.proof_delete_btn = icon_button("mdi6.trash-can-outline", tr("Delete the selected preset"))
         cond_row = self._proof_row(tr("Preset"), self.proof_condition_combo, railed=True)
         cond_row.addWidget(self.proof_save_btn)
         cond_row.addWidget(self.proof_delete_btn)
@@ -851,25 +856,25 @@ class ExportSidebar(BaseSidebar):
         )
 
         self.proof_bpc_btn = self._tool_toggle(
-            "fa5s.adjust",
+            "mdi6.circle-half-full",
             tr("Black Point Compensation"),
             tr("Map the darkest tone to the paper's darkest black, in place of clipping."),
             align_left=True,
         )
         self.proof_paper_white_btn = self._tool_toggle(
-            "fa5s.file",
+            "mdi6.file-outline",
             tr("Simulate Paper White"),
             tr("Show the paper's own white and tint, so the picture gets dimmer, as the print will be."),
             align_left=True,
         )
         self.proof_ink_black_btn = self._tool_toggle(
-            "fa5s.tint",
+            "mdi6.water-outline",
             tr("Simulate Ink Black"),
             tr("Show the paper's real black, so shadows look lighter, as on the print."),
             align_left=True,
         )
         self.proof_gamut_btn = self._tool_toggle(
-            "fa5s.exclamation-triangle",
+            "mdi6.alert-outline",
             tr("Gamut Warning"),
             tr("Show colors the printer cannot print as gray."),
             align_left=True,
@@ -909,7 +914,7 @@ class ExportSidebar(BaseSidebar):
         self._refresh_display_info()
 
         self._soft_proof_section = make_section(
-            self.controller.session.repo, tr("Soft Proof"), "soft_proof", content, "fa5s.print", collapsible=False
+            self.controller.session.repo, tr("Soft Proof"), "soft_proof", content, "mdi6.printer-outline", collapsible=False
         )
 
         self._reload_proof_profiles()
@@ -919,6 +924,8 @@ class ExportSidebar(BaseSidebar):
     @staticmethod
     def _proof_row(label: str, widget: QWidget, railed: bool = False) -> QHBoxLayout:
         row = QHBoxLayout()
+        # Its own gap, not the rail's tight one, so a railed row's field and buttons sit as a card's do.
+        row.setSpacing(THEME.space_md)
         name = field_label(label, FIELD_LABEL_WIDTH - (SliderGroup.INDENT if railed else 0))
         row.addWidget(name)
         row.addWidget(widget, 1)
@@ -1039,7 +1046,7 @@ class ExportSidebar(BaseSidebar):
         conf = self.state.config.export
         btn_row = QHBoxLayout()
         self.sidecars_enabled_btn = self._small_toggle(
-            "fa5s.file-export",
+            "mdi6.file-export-outline",
             tr("Save on Export"),
             conf.export_sidecars_enabled,
             tr("Also write a .negpy edit file beside each source on export."),
@@ -1047,7 +1054,7 @@ class ExportSidebar(BaseSidebar):
         btn_row.addWidget(self.sidecars_enabled_btn)
 
         self.export_sidecars_btn = labeled_action(
-            "fa5s.file-code", tr("Export Sidecars"), tr("Write edit sidecars for all visible frames now")
+            "mdi6.file-code-outline", tr("Export Sidecars"), tr("Write edit sidecars for all visible frames now")
         )
         btn_row.addWidget(self.export_sidecars_btn)
         return btn_row
@@ -1056,7 +1063,7 @@ class ExportSidebar(BaseSidebar):
         """The on-export toggle + the manual bake, side by side."""
         btn_row = QHBoxLayout()
         self.bake_on_export_btn = self._small_toggle(
-            "fa5s.fire",
+            "mdi6.fire",
             tr("Bake on Export"),
             self.state.bake_on_export,
             tr("Fix Auto Density and Auto Grade of each exported frame, so they do not change later."),
@@ -1064,7 +1071,7 @@ class ExportSidebar(BaseSidebar):
         btn_row.addWidget(self.bake_on_export_btn)
 
         self.bake_to_roll_btn = labeled_action(
-            "fa5s.magic",
+            "mdi6.auto-fix",
             tr("Bake to Roll"),
             tr("Freeze Auto Density and Auto Grade into fixed values for every visible frame now"),
         )
@@ -1137,7 +1144,8 @@ class ExportSidebar(BaseSidebar):
         self._export_menu = menu
 
         container, self.export_main_btn, self.export_menu_btn = make_split_button(tr("Export"), "mdi6.export-variant", menu, primary=True)
-        container.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
+        # Pinned under the scrolling form: its ends meet the form's, inboard of the scroll bar.
+        container.setContentsMargins(THEME.space_2xl, 0, THEME.space_2xl + SCROLL_BAR_WIDTH, 0)
         self.export_menu_btn.setToolTip(tr("Choose what the Export button does"))
         self.layout.addWidget(container)
 
@@ -1218,7 +1226,7 @@ class ExportSidebar(BaseSidebar):
 
         for i, preset in enumerate(presets):
             btn = self._small_toggle(
-                "fa5s.layer-group", preset_display_name(preset), preset.enabled, tr("Export with this preset"), align_left=True
+                "mdi6.layers-outline", preset_display_name(preset), preset.enabled, tr("Export with this preset"), align_left=True
             )
             btn.toggled.connect(lambda checked, idx=i: self._on_preset_toggled(idx, checked))
             btn.setEnabled(not self.state.linear_output)

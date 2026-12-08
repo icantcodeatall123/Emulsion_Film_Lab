@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 _SEP = "#"
 
 SPLIT_SCANS_KEY = "half_frame_scans"
+SPLIT_OVERRIDES_KEY = "half_frame_overrides"
 
 # The inter-frame gap in a joined diptych, in output space. Black is what the gap between
 # two exposures looks like once rendered; swap for the finish border colour if wanted.
@@ -62,6 +63,68 @@ def forget_split_scan(repo: Any, file_hash: Optional[str]) -> None:
     known = split_scans(repo)
     if file_hash in known:
         repo.save_global_setting(SPLIT_SCANS_KEY, sorted(known - {file_hash}))
+
+
+def split_overrides(repo: Any) -> dict:
+    """Per-scan split geometry keyed by base hash, for the odd scan the roll's split gets wrong."""
+    return dict(repo.get_global_setting(SPLIT_OVERRIDES_KEY, default=None) or {})
+
+
+def drop_split_overrides(repo: Any, hashes: Any) -> None:
+    """The scans in *hashes* go back to the roll's split; no write when none had its own."""
+    drop = set(hashes)
+    overrides = split_overrides(repo)
+    kept = {h: v for h, v in overrides.items() if h not in drop}
+    if len(kept) != len(overrides):
+        repo.save_global_setting(SPLIT_OVERRIDES_KEY, kept)
+
+
+@dataclass(frozen=True)
+class ScanSplit:
+    """A scan's half-frame state as a reset found it: its split mark, its own split and its halves' edits."""
+
+    base: str
+    path: str = ""
+    split: bool = False
+    override: Optional[dict] = None
+    halves: Optional[Dict[str, Any]] = None
+
+    @property
+    def empty(self) -> bool:
+        return not (self.split or self.override or self.halves)
+
+
+def scan_split(repo: Any, base: str, path: str = "", *, whole: bool) -> ScanSplit:
+    """What `reset_scan_split` clears on *base*: its own split, and for a *whole* scan its split mark and halves' edits."""
+    override = split_overrides(repo).get(base)
+    if not whole:
+        return ScanSplit(base, path, override=override)
+    halves = repo.load_file_settings_many([half_hash(base, n) for n in (1, 2)])
+    return ScanSplit(base, path, base in split_scans(repo), override, halves or None)
+
+
+def reset_scan_split(repo: Any, base: str, path: str = "", *, whole: bool) -> ScanSplit:
+    """Put *base* back to the roll's split, and a *whole* scan back to one plain frame; return what it held."""
+    snapshot = scan_split(repo, base, path, whole=whole)
+    if snapshot.override is not None:
+        drop_split_overrides(repo, (base,))
+    if snapshot.split:
+        forget_split_scan(repo, base)
+    for h in snapshot.halves or ():
+        repo.delete_file_settings(h)
+    return snapshot
+
+
+def restore_scan_split(repo: Any, snapshot: ScanSplit) -> None:
+    """Put back what `reset_scan_split` cleared."""
+    if snapshot.override is not None:
+        overrides = split_overrides(repo)
+        overrides[snapshot.base] = snapshot.override
+        repo.save_global_setting(SPLIT_OVERRIDES_KEY, overrides)
+    if snapshot.split:
+        remember_split_scans(repo, (snapshot.base,))
+    for h, config in (snapshot.halves or {}).items():
+        repo.save_file_settings(h, config, file_path=snapshot.path)
 
 
 def half_hash(file_hash: str, half: int) -> str:

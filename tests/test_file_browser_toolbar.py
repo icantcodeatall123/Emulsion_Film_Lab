@@ -4,7 +4,7 @@ import pytest
 
 from PyQt6.QtCore import Qt
 
-from negpy.desktop.view.styles.templates import BAR_BUTTON_HEIGHT, TOOLBAR_BUTTON_HEIGHT, BAR_TRACK_BUTTON_HEIGHT
+from negpy.desktop.view.styles.templates import BAR_BUTTON_HEIGHT, TOOLBAR_BUTTON_HEIGHT
 from negpy.desktop.session import AssetListModel
 from negpy.desktop.view.sidebar.files import FileBrowser
 
@@ -26,14 +26,14 @@ def panel(qapp):
 
 def test_each_section_toolbar_has_its_own_sort(panel):
     """The Film Strip's Sort orders the frames, the Library's the roll list. The strip's sits
-    in the canvas bar, inside a track as tall as the bar's other boxes."""
+    in the canvas bar, as tall as the bar's other controls."""
     browser = panel.file_browser
     tree = panel.library_tree
 
     assert browser.roll_row.isAncestorOf(browser.sort_btn)
     assert tree.isAncestorOf(tree.sort_btn)
     assert browser.sort_btn is not tree.sort_btn
-    assert (browser.sort_btn.height(), tree.sort_btn.height()) == (BAR_TRACK_BUTTON_HEIGHT, TOOLBAR_BUTTON_HEIGHT)
+    assert (browser.sort_btn.height(), tree.sort_btn.height()) == (BAR_BUTTON_HEIGHT, TOOLBAR_BUTTON_HEIGHT)
     assert browser.search_input.height() == BAR_BUTTON_HEIGHT
 
 
@@ -56,8 +56,24 @@ def test_roll_settings_sits_before_apply_and_opens_its_dialog(panel, monkeypatch
 
     browser.roll_settings_btn.click()
 
-    assert layout.indexOf(browser.roll_settings_btn) + 1 == layout.indexOf(browser.apply_btn)
+    assert layout.indexOf(browser.roll_settings_btn) + 1 == layout.indexOf(browser.prepare_btn)
+    assert layout.indexOf(browser.prepare_btn) + 1 == layout.indexOf(browser.apply_btn)
     assert opened == [True]
+
+
+def test_prepare_roll_starts_and_stops_from_the_button(panel, monkeypatch):
+    browser = panel.file_browser
+    running = []
+    monkeypatch.setattr(type(browser.controller), "prepare_roll_running", property(lambda self: bool(running)), raising=False)
+    monkeypatch.setattr(browser.controller, "prepare_roll", lambda: running.append(True) if not running else running.clear())
+
+    browser.prepare_btn.click()
+    assert browser.prepare_btn.isChecked()
+    assert browser.prepare_roll_action.text().startswith("Stop Preparing Roll")
+
+    browser.prepare_btn.click()
+    assert not browser.prepare_btn.isChecked()
+    assert browser.prepare_roll_action.text().startswith("Prepare Roll")
 
 
 def test_the_roll_menu_holds_the_actions_out_of_view(panel):
@@ -69,6 +85,7 @@ def test_the_roll_menu_holds_the_actions_out_of_view(panel):
         "Save to Folder Roll",
         "Save as Virtual Roll…",
         "Update Thumbnails",
+        "Prepare Roll",
         "Hot Folder",
         "Unload…",
         "Unload All…",

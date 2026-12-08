@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from typing import TypeVar
+from typing import Any, TypeVar
 
+from negpy.features.metadata.capture import format_dev_time
+from negpy.features.metadata.gear_logic import GearItem, RECENT_LIMIT, recent_setting_key, recipe_name, with_recent
 from negpy.features.metadata.gear_models import (
     Accessory,
     Camera,
@@ -15,10 +17,18 @@ from negpy.features.metadata.gear_models import (
     Lens,
     ScanSetup,
 )
+from negpy.features.metadata.models import PUSH_PULL_VALUES
 from negpy.kernel.system.config import APP_CONFIG
+from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.paths import get_resource_path
+from negpy.services.development.models import ANY_FILM, DevelopmentData
+from negpy.services.development.store import FILE_NAME as DEVELOPMENT_FILE
+from negpy.services.development.store import DevelopmentStore
 
 T = TypeVar("T")
+
+# A built-in recipe's id is its times-table row's id, so a frame keeps its link when the table is reordered.
+RECIPE_ID_PREFIX = "devtime:"
 
 _CAMERAS_FILE = "cameras.json"
 _LENSES_FILE = "lenses.json"
@@ -38,6 +48,54 @@ _FILES = (
     _FILTERS_FILE,
     _ACCESSORIES_FILE,
 )
+
+
+def development_recipes(data: DevelopmentData) -> list[DevelopmentProcess]:
+    """One built-in recipe per row of the development times table, read through the development package."""
+    recipes = []
+    for row in data.times:
+        scheme = data.scheme(row.agitation) if row.agitation else None
+        notes = [row.note]
+        if row.max_seconds:
+            notes.append(tr("The maker gives {low} to {high}.", low=format_dev_time(row.seconds), high=format_dev_time(row.max_seconds)))
+        film = "" if row.film == ANY_FILM else row.film
+        recipes.append(
+            DevelopmentProcess(
+                id=RECIPE_ID_PREFIX + row.id,
+                display_name=recipe_name(film, row.developer, row.dilution, row.ei, row.temperature_c),
+                film=film,
+                developer=row.developer,
+                dilution=row.dilution,
+                push_pull=row.push if row.push in PUSH_PULL_VALUES else 0,
+                ei=row.ei,
+                time_seconds=row.seconds,
+                temperature_c=row.temperature_c,
+                agitation=scheme.text if scheme is not None else "",
+                notes=" ".join(note for note in notes if note),
+                source=row.source,
+                source_name=row.source_name,
+                is_bundled=True,
+            )
+        )
+    return recipes
+
+
+class GearRecents:
+    """The recent picks of each gear category, a global setting a pick in any picker updates."""
+
+    @staticmethod
+    def load(repo: Any, category: str) -> list[str]:
+        saved = repo.get_global_setting(recent_setting_key(category), default=None) if repo is not None else None
+        return [item_id for item_id in saved if isinstance(item_id, str) and item_id][:RECENT_LIMIT] if isinstance(saved, list) else []
+
+    @staticmethod
+    def remember(repo: Any, category: str, item_id: str) -> None:
+        if repo is None or not item_id:
+            return
+        recent = GearRecents.load(repo, category)
+        updated = with_recent(recent, item_id)
+        if updated != recent:
+            repo.save_global_setting(recent_setting_key(category), updated)
 
 
 class GearProfiles:
@@ -97,23 +155,30 @@ class GearProfiles:
     _library_cache: tuple[tuple, GearLibrary] | None = None
 
     @staticmethod
-    def load_library() -> GearLibrary:
+    def files_stamp() -> tuple:
+        """The modification times of the user's gear files and development table; a change means a reload."""
         gear_dir = GearProfiles._gear_dir()
         stamp = []
-        for fname in _FILES:
+        for fname in (*_FILES, DEVELOPMENT_FILE):
             try:
                 stamp.append(os.stat(os.path.join(gear_dir, fname)).st_mtime_ns)
             except OSError:
                 stamp.append(None)
-        key = tuple(stamp)
+        return tuple(stamp)
+
+    @staticmethod
+    def load_library() -> GearLibrary:
+        key = GearProfiles.files_stamp()
         cached = GearProfiles._library_cache
         if cached is not None and cached[0] == key:
             return cached[1]
+        bundled_processes = GearProfiles._read_bundled_list(_PROCESSES_FILE, DevelopmentProcess)
+        user_processes = GearProfiles._read_list(os.path.join(GearProfiles._gear_dir(), _PROCESSES_FILE), DevelopmentProcess)
         library = GearLibrary(
             cameras=GearProfiles._load_merged(_CAMERAS_FILE, Camera),
             lenses=GearProfiles._load_merged(_LENSES_FILE, Lens),
             film_stocks=GearProfiles._load_merged(_FILM_STOCKS_FILE, FilmStock),
-            processes=GearProfiles._load_merged(_PROCESSES_FILE, DevelopmentProcess),
+            processes=GearProfiles._merge(bundled_processes + development_recipes(DevelopmentStore.load()), user_processes),
             scan_setups=GearProfiles._load_merged(_SCAN_SETUPS_FILE, ScanSetup),
             flashes=GearProfiles._load_merged(_FLASHES_FILE, Accessory),
             filters=GearProfiles._load_merged(_FILTERS_FILE, Accessory),
@@ -121,6 +186,16 @@ class GearProfiles:
         )
         GearProfiles._library_cache = (key, library)
         return library
+
+    @staticmethod
+    def add_item(category: str, item: GearItem, library: GearLibrary | None = None) -> None:
+        """Save one new item of the user's own on top of the gear on disk, so a panel that holds an older
+        library never drops gear added since. `library`, when given, takes the item too."""
+        fresh = GearProfiles.load_library()
+        setattr(fresh, category, [*getattr(fresh, category), item])
+        GearProfiles.save_library(fresh)
+        if library is not None and not any(other.id == item.id for other in getattr(library, category)):
+            setattr(library, category, [*getattr(library, category), item])
 
     @staticmethod
     def save_cameras(cameras: list[Camera]) -> None:

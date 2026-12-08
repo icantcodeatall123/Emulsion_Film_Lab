@@ -80,8 +80,8 @@ class SlippyMapWidget(QWidget):
         self._wheel_accum = 0.0
         self._pinch_accum = 0.0
 
-        self._zoom_in_btn = self._zoom_button("fa5s.plus", tr("Zoom in"), 1)
-        self._zoom_out_btn = self._zoom_button("fa5s.minus", tr("Zoom out"), -1)
+        self._zoom_in_btn = self._zoom_button("mdi6.plus", tr("Zoom in"), 1)
+        self._zoom_out_btn = self._zoom_button("mdi6.minus", tr("Zoom out"), -1)
 
     def _zoom_button(self, icon: str, tip: str, step: int) -> QToolButton:
         button = QToolButton(self)

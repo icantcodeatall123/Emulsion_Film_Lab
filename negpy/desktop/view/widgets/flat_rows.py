@@ -1,12 +1,12 @@
 """Flat rows a delegate paints, for the History steps, the Library's rolls and the metadata presets:
-a fill for the hovered or selected row, the chip of a checked toggle on the current one, a pill, and ⋮ on hover."""
+a fill for the hovered or selected row, the lighter fill of a checked toggle on the current one, a pill, and ⋮ on hover."""
 
 from typing import Optional
 
 import qtawesome as qta
-from PyQt6.QtCore import QPoint, QRect, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QListWidget
+from PyQt6.QtCore import QPoint, QRect, QRectF, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter
+from PyQt6.QtWidgets import QListWidget, QSizePolicy
 
 from negpy.desktop.view.styles.theme import THEME
 
@@ -26,26 +26,21 @@ def more_press(view, event) -> Optional[QPoint]:
 
 
 def paint_fill(p: QPainter, rect: QRect, *, current: bool, hover: bool, selected: bool = False) -> None:
-    p.setPen(Qt.PenStyle.NoPen)
-    box = QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5)
     if current:
-        p.setPen(QPen(QColor(THEME.border_checked_hover if hover else THEME.border_checked), 1))
-        p.setBrush(QColor(THEME.bg_checked_hover if hover else THEME.bg_checked))
-        p.drawRoundedRect(box, THEME.radius_md, THEME.radius_md)
+        p.fillRect(rect, QColor(THEME.bg_checked_hover if hover else THEME.bg_checked))
     elif selected or hover:
-        p.setBrush(QColor(THEME.bg_selected if selected else THEME.bg_hover))
-        p.drawRoundedRect(box, THEME.radius_md, THEME.radius_md)
+        p.fillRect(rect, QColor(THEME.bg_selected if selected else THEME.bg_hover))
 
 
 def paint_pill(p: QPainter, right: int, center_y: float, text: str, font: QFont, *, accent: bool) -> int:
-    """A rounded tag that ends at right; returns its left edge."""
+    """A small outlined tag that ends at right; returns its left edge."""
     metrics = QFontMetrics(font)
     width = metrics.horizontalAdvance(text) + 2 * THEME.space_md
     height = metrics.height() + 2
     pill = QRectF(right - width, center_y - height / 2, width, height)
     p.setBrush(Qt.BrushStyle.NoBrush)
     p.setPen(QColor(THEME.border_checked_hover if accent else THEME.border_color))
-    p.drawRoundedRect(pill, height / 2, height / 2)
+    p.drawRoundedRect(pill, THEME.radius_sm, THEME.radius_sm)
     p.setFont(font)
     p.setPen(QColor(THEME.text_primary if accent else THEME.text_hint))
     p.drawText(pill, Qt.AlignmentFlag.AlignCenter, text)
@@ -71,6 +66,7 @@ class RowList(QListWidget):
     def __init__(self, delegate_cls, row_height: int) -> None:
         super().__init__()
         self._row_height = row_height
+        self.setSizePolicy(self.sizePolicy().horizontalPolicy(), QSizePolicy.Policy.Fixed)
         self.setObjectName("flat_rows")
         self.setItemDelegate(delegate_cls(self))
         self.setMouseTracking(True)
@@ -88,4 +84,16 @@ class RowList(QListWidget):
         super().mousePressEvent(event)
 
     def fit(self) -> None:
-        self.setFixedHeight(self.count() * self._row_height + 2 * self.frameWidth())
+        """Call after the rows change: the layout gives the list the height of its rows."""
+        # Not setFixedHeight: that resizes the list at once, and it paints over the widgets
+        # under it until the layout moves them down.
+        self.updateGeometry()
+
+    def _rows_height(self) -> int:
+        return self.count() * self._row_height + 2 * self.frameWidth()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(super().sizeHint().width(), self._rows_height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return QSize(super().minimumSizeHint().width(), self._rows_height())

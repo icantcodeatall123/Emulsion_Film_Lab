@@ -1,9 +1,14 @@
 from negpy.kernel.system.i18n import tr
+import qtawesome as qta
+from PyQt6.QtCore import QRect, QSize, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PyQt6.QtWidgets import (
     QDialog,
     QHBoxLayout,
-    QListWidget,
     QListWidgetItem,
+    QMenu,
+    QStyle,
+    QStyledItemDelegate,
 )
 from negpy.desktop.settings_catalog import (
     CATALOG,
@@ -13,7 +18,9 @@ from negpy.desktop.settings_catalog import (
 )
 from negpy.desktop.view.confirm import confirm_delete_named
 from negpy.desktop.view.sidebar.base import BaseSidebar
-from negpy.desktop.view.styles.templates import wrap_tooltip
+from negpy.desktop.view.styles.templates import hint_label, wrap_tooltip
+from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.flat_rows import ICON, RowList, more_rect, paint_fill, paint_more
 from negpy.desktop.view.widgets.granular_settings_dialog import GranularSettingsDialog
 from negpy.domain.models import WorkspaceConfig
 from negpy.services.assets.presets import Presets, is_valid_preset_name
@@ -28,6 +35,40 @@ _PRESET_ROW_IDS = frozenset(r.id for _title, rows in CATALOG for r in rows) - {"
 _REPLACE_KEPT_SECTIONS = frozenset({"Crop", "Straighten", "Optics", "Raw Decode", "Metadata", "Export"})
 _LOOK_ROWS = tuple(r for title, rows in CATALOG if title not in _REPLACE_KEPT_SECTIONS for r in rows)
 
+_ROW_HEIGHT = 30
+
+
+class _PresetDelegate(QStyledItemDelegate):
+    """A flat row: the preset's icon and name, the selected one on the chip, and ⋮ on hover."""
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802
+        return QSize(option.rect.width(), _ROW_HEIGHT)
+
+    def paint(self, p: QPainter, option, index) -> None:
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = option.rect.adjusted(0, 1, 0, -1)
+        hover = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        paint_fill(p, rect, current=selected, hover=hover)
+
+        x = rect.left() + THEME.space_lg
+        icon = index.data(Qt.ItemDataRole.DecorationRole)
+        if icon is not None:
+            icon.paint(p, QRect(x, rect.center().y() - ICON // 2, ICON, ICON))
+            x += ICON + THEME.space_lg
+        right = more_rect(option.rect).left() - THEME.space_md
+        font = QFont(option.font)
+        font.setPixelSize(THEME.font_size_base)
+        font.setWeight(QFont.Weight(THEME.weight_semibold if selected else THEME.weight_regular))
+        name = QFontMetrics(font).elidedText(index.data(Qt.ItemDataRole.DisplayRole) or "", Qt.TextElideMode.ElideRight, right - x)
+        p.setFont(font)
+        p.setPen(QColor(THEME.text_primary))
+        p.drawText(QRect(x, rect.top(), right - x, rect.height()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
+        if hover:
+            paint_more(p, option.rect)
+        p.restore()
+
 
 class PresetsSidebar(BaseSidebar):
     """
@@ -35,20 +76,25 @@ class PresetsSidebar(BaseSidebar):
     """
 
     def _init_ui(self) -> None:
-        self.preset_list = QListWidget()
-        self.preset_list.setObjectName("preset_list")
-        self.preset_list.setMaximumHeight(180)
-        self._refresh_presets()
+        self.preset_list = RowList(_PresetDelegate, _ROW_HEIGHT)
+        self.preset_list.setToolTip(tr("Double-click a preset to apply it, or right-click it to edit or delete it."))
+        self.empty_hint = hint_label(tr("No presets yet. Click Save to keep the current settings as a preset."))
+        self._refresh_presets(force=True)
         self.layout.addWidget(self.preset_list)
+        self.layout.addWidget(self.empty_hint)
 
         row = QHBoxLayout()
         self.apply_btn = self._labeled_action(
-            "fa5s.check", tr("Apply"), tr("Apply the selected preset to the current image (or double-click a preset)")
+            "mdi6.check", tr("Apply"), tr("Apply the selected preset to the current image (or double-click a preset)")
         )
-        self.save_btn = self._labeled_action("fa5s.save", tr("Save…"), tr("Pick which of the current settings to store as a new preset"))
+        self.save_btn = self._labeled_action(
+            "mdi6.content-save-outline", tr("Save…"), tr("Pick which of the current settings to store as a new preset")
+        )
 
-        self.edit_btn = self._icon_action("fa5s.pen", tr("Edit the selected preset: rename it or change which settings it stores"))
-        self.delete_btn = self._icon_action("fa5s.trash", tr("Delete the selected preset"))
+        self.edit_btn = self._icon_action(
+            "mdi6.pencil-outline", tr("Edit the selected preset: rename it or change which settings it stores")
+        )
+        self.delete_btn = self._icon_action("mdi6.trash-can-outline", tr("Delete the selected preset"))
 
         row.addWidget(self.apply_btn, stretch=1)
         row.addWidget(self.save_btn, stretch=1)
@@ -60,6 +106,7 @@ class PresetsSidebar(BaseSidebar):
 
     def _connect_signals(self) -> None:
         self.preset_list.itemDoubleClicked.connect(self._apply_preset)
+        self.preset_list.menu_requested.connect(self._on_preset_menu)
         self.apply_btn.clicked.connect(self._apply_preset)
         self.save_btn.clicked.connect(self._on_save_clicked)
         self.edit_btn.clicked.connect(self._on_edit_clicked)
@@ -68,6 +115,23 @@ class PresetsSidebar(BaseSidebar):
     def _current_name(self) -> str:
         item = self.preset_list.currentItem()
         return item.text() if item is not None else ""
+
+    def _on_preset_menu(self, pos) -> None:
+        item = self.preset_list.itemAt(pos)
+        if item is None:
+            return
+        self.preset_list.setCurrentItem(item)
+        menu = QMenu(self)
+        apply_action = menu.addAction(tr("Apply…"))
+        edit_action = menu.addAction(tr("Edit Preset…"))
+        delete_action = menu.addAction(tr("Delete…"))
+        chosen = menu.exec(self.preset_list.mapToGlobal(pos))
+        if chosen is apply_action:
+            self._apply_preset()
+        elif chosen is edit_action:
+            self._on_edit_clicked()
+        elif chosen is delete_action:
+            self._on_delete_clicked()
 
     def _apply_preset(self) -> None:
         name = self._current_name()
@@ -170,12 +234,16 @@ class PresetsSidebar(BaseSidebar):
         if not force and names == [self.preset_list.item(i).text() for i in range(self.preset_list.count())]:
             return
         self.preset_list.clear()
+        icon = qta.icon("mdi6.auto-fix", color=THEME.text_secondary)
         for name in names:
-            item = QListWidgetItem(name)
+            item = QListWidgetItem(icon, name)
             data = Presets.load_preset(name)
             if data:
                 item.setToolTip(wrap_tooltip(preset_summary(data)))
             self.preset_list.addItem(item)
+        self.preset_list.fit()
+        self.preset_list.setVisible(bool(names))
+        self.empty_hint.setVisible(not names)
 
     def sync_ui(self) -> None:
         self._refresh_presets()

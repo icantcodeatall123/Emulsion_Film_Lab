@@ -17,6 +17,7 @@ import imagecodecs
 import numpy as np
 
 from negpy.features.metadata.exif_read import source_xmp_rating
+from negpy.features.metadata.gear_models import FilmStock, GearLibrary
 from negpy.features.metadata.models import MetadataConfig
 from negpy.features.metadata.writer import _extract_jpeg_xmp, embed_metadata, export_embed_plan, preserve_source_metadata
 from negpy.infrastructure.loaders.jxl_boxes import read_jxl_exif
@@ -464,3 +465,71 @@ def test_embed_carries_exposure_bias_into_jpeg() -> None:
 
     loaded = piexif.load(out)
     assert loaded["Exif"][piexif.ExifIFD.ExposureBiasValue] == (-2, 3)
+
+
+def _portra(push_pull: int) -> MetadataConfig:
+    return MetadataConfig(film="Kodak Portra 400", film_iso=400, film_process="C-41", push_pull=push_pull)
+
+
+def test_xmp_records_the_film_process_and_exposure_index() -> None:
+    xmp = _extract_jpeg_xmp(embed_metadata(_jpeg(), _portra(2), None, gear=GearLibrary()))
+    assert xmp is not None
+    assert b"<negpy:FilmProcess>C-41</negpy:FilmProcess>" in xmp
+    assert b"<negpy:ExposureIndex>1600</negpy:ExposureIndex>" in xmp
+
+
+def test_xmp_has_no_exposure_index_at_normal_development() -> None:
+    xmp = _extract_jpeg_xmp(embed_metadata(_jpeg(), _portra(0), None, gear=GearLibrary()))
+    assert xmp is not None
+    assert b"negpy:ExposureIndex" not in xmp
+    assert b"<negpy:FilmProcess>C-41</negpy:FilmProcess>" in xmp
+
+
+@pytest.mark.parametrize(("push_pull", "expected"), [(2, (1600, 1)), (-1, (200, 1)), (0, None)])
+def test_exif_exposure_index_only_for_a_pushed_or_pulled_roll(push_pull: int, expected) -> None:
+    exif = piexif.load(embed_metadata(_jpeg(), _portra(push_pull), None, gear=GearLibrary()))["Exif"]
+    assert exif[piexif.ExifIFD.ISOSpeedRatings] == 400
+    assert exif.get(piexif.ExifIFD.ExposureIndex) == expected
+
+
+def test_exif_drops_the_scan_rigs_exposure_index() -> None:
+    source_exif = _raw_like_source_exif()
+    source_exif["Exif"][piexif.ExifIFD.ExposureIndex] = (100, 1)
+    exif = piexif.load(embed_metadata(_jpeg(), _portra(0), source_exif, gear=GearLibrary()))["Exif"]
+    assert piexif.ExifIFD.ExposureIndex not in exif
+
+
+def test_user_comment_lists_the_film_process() -> None:
+    exif = piexif.load(embed_metadata(_jpeg(), _portra(0), None, gear=GearLibrary()))["Exif"]
+    assert b"Film Process: C-41" in exif[piexif.ExifIFD.UserComment]
+
+
+def test_film_process_comes_from_the_stock_when_unset() -> None:
+    from negpy.features.metadata.payload import build_metadata_payload
+
+    library = GearLibrary(film_stocks=[FilmStock(id="f1", manufacturer="Kodak", stock_name="Tri-X 400", iso=400, process="B&W")])
+    payload = build_metadata_payload(MetadataConfig(film_stock_id="f1", push_pull=1), library)
+    assert payload.film_process == "B&W"
+    assert payload.exposure_index == 800
+    assert build_metadata_payload(MetadataConfig(film_stock_id="f1", film_process="C-41"), library).film_process == "C-41"
+
+
+def test_xmp_records_the_archive_sheet_and_the_notes() -> None:
+    config = MetadataConfig(archive_sheet="A-0123 / A-0124", roll_note="Lisbon, spring", frame_note="Tram 28 at dusk")
+    xmp = _extract_jpeg_xmp(embed_metadata(_jpeg(), config, None, gear=GearLibrary()))
+    assert xmp is not None
+    assert b"<negpy:ArchiveSheet>A-0123 / A-0124</negpy:ArchiveSheet>" in xmp
+    assert b"<negpy:Notes>Lisbon, spring\nTram 28 at dusk</negpy:Notes>" in xmp
+
+
+def test_xmp_notes_hold_one_note_alone() -> None:
+    xmp = _extract_jpeg_xmp(embed_metadata(_jpeg(), MetadataConfig(frame_note="Tram 28"), None, gear=GearLibrary()))
+    assert xmp is not None
+    assert b"<negpy:Notes>Tram 28</negpy:Notes>" in xmp
+    assert b"negpy:ArchiveSheet" not in xmp
+
+
+def test_xmp_has_no_archive_sheet_or_notes_when_unset() -> None:
+    xmp = _extract_jpeg_xmp(embed_metadata(_jpeg(), _portra(0), None, gear=GearLibrary()))
+    assert xmp is not None
+    assert b"negpy:ArchiveSheet" not in xmp and b"negpy:Notes" not in xmp

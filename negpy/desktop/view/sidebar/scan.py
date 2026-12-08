@@ -271,8 +271,8 @@ class ScanSidebar(QWidget):
         self.device_combo = StepCombo()
         self.device_combo.setToolTip(wrap_tooltip(tr("Select scanner")))
         self.device_combo.addItem(tr("Detecting scanners…"), None)
-        self.refresh_btn = _icon_button("fa5s.redo", tr("Refresh device list"))
-        self.eject_btn = _icon_button("fa5s.eject", tr("Eject now, or eject the strip when a batch is done"))
+        self.refresh_btn = _icon_button("mdi6.redo", tr("Refresh device list"))
+        self.eject_btn = _icon_button("mdi6.eject-outline", tr("Eject now, or eject the strip when a batch is done"))
         self.eject_btn.setObjectName("icon_menu_btn")
         eject_menu = QMenu(self.eject_btn)
         eject_menu.setToolTipsVisible(True)
@@ -292,7 +292,7 @@ class ScanSidebar(QWidget):
         )
         level = self._settings.nkscan_log_level
         self.debug_log_btn.setCurrentIndex(nkscan_log.LEVELS.index(level) if level in nkscan_log.LEVELS else 0)
-        self.debug_log_folder_btn = _icon_button("fa5s.folder-open", tr("Show nkscan.log in its folder"))
+        self.debug_log_folder_btn = _icon_button("mdi6.folder-open-outline", tr("Show nkscan.log in its folder"))
         self.debug_log_widget = self._row_widget(field_row(tr("Debug log"), self.debug_log_btn, self.debug_log_folder_btn))
         device.addWidget(self.debug_log_widget)
 
@@ -362,7 +362,7 @@ class ScanSidebar(QWidget):
         # IR and ICE read the same pass, and ICE bakes its repair into the file, so a raw IR
         # plane beside it would only have cleaned pixels to detect dust in: one choice of three.
         self.dust_btn = SegmentedChoice(
-            (("", tr("Off")), ("mdi6.heat-wave", tr("IR")), ("fa5s.broom", tr("ICE"))),
+            (("", tr("Off")), ("mdi6.heat-wave", tr("IR")), ("mdi6.broom", tr("ICE"))),
             tr("How the scan uses the infrared pass against dust: not at all, as a separate channel, or as ICE in the scanner."),
             data=("off", "ir", "ice"),
         )
@@ -372,11 +372,11 @@ class ScanSidebar(QWidget):
         self.dust_widget.setVisible(False)
         quality.addWidget(self.dust_widget)
         self.superfine_btn = tool_toggle(
-            "fa5s.align-justify", tr("Superfine"), tr("Read one line per pass: slower, and free of line registration")
+            "mdi6.format-align-justify", tr("Superfine"), tr("Read one line per pass: slower, and free of line registration")
         )
-        self.autofocus_btn = tool_toggle("fa5s.bullseye", tr("Autofocus"), tr("Autofocus before scanning (film is rarely perfectly flat)"))
+        self.autofocus_btn = tool_toggle("mdi6.bullseye", tr("Autofocus"), tr("Autofocus before scanning (film is rarely perfectly flat)"))
         self.autofocus_btn.setChecked(True)
-        self.ae_btn = tool_toggle("fa5s.sun", tr("Auto-exposure"), tr("Meter exposure in hardware before the scan"))
+        self.ae_btn = tool_toggle("mdi6.white-balance-sunny", tr("Auto-exposure"), tr("Meter exposure in hardware before the scan"))
         for row_btns in ((self.ir_btn, self.superfine_btn), (self.autofocus_btn, self.ae_btn)):
             row = QHBoxLayout()
             for btn in row_btns:
@@ -424,9 +424,9 @@ class ScanSidebar(QWidget):
 
         # Scan window (strip/roll feeders): set once from a preview, reused per frame.
         self.scan_window_btn = labeled_action(
-            "fa5s.eye", tr("Preview…"), tr("Preview a frame and set the scan window reused for every frame")
+            "mdi6.eye-outline", tr("Preview…"), tr("Preview a frame and set the scan window reused for every frame")
         )
-        self.scan_window_clear_btn = labeled_action("fa5s.times", tr("Clear"), tr("Scan the whole default frame instead"))
+        self.scan_window_clear_btn = labeled_action("mdi6.close", tr("Clear"), tr("Scan the whole default frame instead"))
         scan_window_row = field_row(tr("Batch"), self.scan_window_btn, self.scan_window_clear_btn)
         self.scan_window_row_label = scan_window_row.itemAt(0).widget()
         self.scan_window_widget = self._row_widget(scan_window_row)
@@ -438,11 +438,11 @@ class ScanSidebar(QWidget):
 
         # Exposure lock: meter one frame, then every scan of the roll reuses its exposure.
         self.exposure_meter_btn = labeled_action(
-            "fa5s.lock",
+            "mdi6.lock-outline",
             tr("Meter Frame…"),
             tr("Measure one frame inside the strip, not at its end, and use its exposure for every scan until you unlock it."),
         )
-        self.exposure_unlock_btn = labeled_action("fa5s.lock-open", tr("Unlock"), tr("Meter every frame on its own again"))
+        self.exposure_unlock_btn = labeled_action("mdi6.lock-open-variant-outline", tr("Unlock"), tr("Meter every frame on its own again"))
         self.exposure_lock_widget = self._row_widget(field_row(tr("Exposure lock"), self.exposure_meter_btn, self.exposure_unlock_btn))
         framing.addWidget(self.exposure_lock_widget)
         self.exposure_lock_status = hint_label("")
@@ -450,8 +450,10 @@ class ScanSidebar(QWidget):
         self._set_exposure_lock_visible(False)
 
         # Prescan + crop (Plustek SE): low-DPI full window → interactive crop → scan_window.
-        self.prescan_btn = labeled_action("fa5s.eye", tr("Prescan…"), tr("Scan a low-DPI preview and set the crop for the next scan"))
-        self.prescan_clear_btn = labeled_action("fa5s.times", tr("Clear"), tr("Scan the full window instead of a crop"))
+        self.prescan_btn = labeled_action(
+            "mdi6.eye-outline", tr("Prescan…"), tr("Scan a low-DPI preview and set the crop for the next scan")
+        )
+        self.prescan_clear_btn = labeled_action("mdi6.close", tr("Clear"), tr("Scan the full window instead of a crop"))
         self.prescan_widget = self._row_widget(field_row(tr("Crop"), self.prescan_btn, self.prescan_clear_btn))
         self.prescan_widget.setVisible(False)
         framing.addWidget(self.prescan_widget)
@@ -481,7 +483,7 @@ class ScanSidebar(QWidget):
         self.scan_btn.setObjectName("scan_btn")
         self.scan_btn.setFixedHeight(SCAN_BUTTON_HEIGHT)
         self.scan_btn.setProperty("scanning", "false")
-        self.scan_btn.setIcon(qta.icon("fa5s.camera-retro", color=THEME.text_on_accent))
+        self.scan_btn.setIcon(qta.icon("mdi6.scanner", color=THEME.text_on_primary))
         self.scan_btn.setToolTip(wrap_tooltip(tr("Scan the selected frames into the output folder, or stop the scan")))
         foot.addWidget(self.scan_btn)
         layout.addWidget(self.footer)
@@ -1654,14 +1656,14 @@ class ScanSidebar(QWidget):
         self.eject_btn.setEnabled(bool(device and device.capabilities.can_eject) and not active)
         if active:
             self.scan_btn.setText(icon_text(tr("Stop")))
-            self.scan_btn.setIcon(qta.icon("fa5s.stop", color=THEME.text_primary))
+            self.scan_btn.setIcon(qta.icon("mdi6.stop", color=THEME.text_primary))
             self.status_strip.start_progress(tr("Scanning… %p%"))
             self.prescan_btn.setEnabled(False)
             self.exposure_meter_btn.setEnabled(False)
             self.exposure_unlock_btn.setEnabled(False)
         else:
             self.scan_btn.setText(icon_text(tr("Scan")))
-            self.scan_btn.setIcon(qta.icon("fa5s.camera-retro", color=THEME.text_on_accent))
+            self.scan_btn.setIcon(qta.icon("mdi6.scanner", color=THEME.text_on_primary))
             self.prescan_btn.setEnabled(True)
             self.exposure_meter_btn.setEnabled(True)
             self._update_exposure_lock_status()

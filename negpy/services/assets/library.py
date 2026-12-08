@@ -97,11 +97,13 @@ def search_library(
     terms: list[Term],
     configs_by_path: dict[str, Any],
     marks_by_path: Optional[dict[str, str]] = None,
+    roll_configs: Optional["RollConfigs"] = None,
 ) -> list[str]:
     """Paths of the walked files matching every term, in walk order.
 
     An empty query returns nothing rather than the whole archive: a library search is
     an explicit action, and answering it with 50 000 frames is never what was meant.
+    With ``roll_configs``, a file in a roll is matched against its roll's defaults too.
     """
     if not terms:
         return []
@@ -111,9 +113,100 @@ def search_library(
         path = entry["path"]
         mark = marks.get(path)
         asset = {**entry, "keeper": mark == "keeper", "excluded": mark == "excluded"}
-        if match(terms, facts_for(asset, configs_by_path.get(path))):
+        saved = configs_by_path.get(path)
+        config = saved if roll_configs is None else roll_configs.config_for_path(path, saved)
+        if match(terms, facts_for(asset, config, edited=saved is not None)):
             hits.append(path)
     return hits
+
+
+def _path_key(path: str) -> str:
+    return os.path.normcase(os.path.normpath(path))
+
+
+class _RollStore:
+    """A repository stand-in that serves one snapshot of the rolls store to the rolls readers."""
+
+    def __init__(self, key: str, store: dict[str, dict]) -> None:
+        self._key = key
+        self._store = store
+
+    def read_global_setting(self, key: str, default: Any = None) -> Any:
+        return self._store if key == self._key else default
+
+    get_global_setting = read_global_setting
+
+
+class RollConfigs:
+    """The config a frame shows in its roll, for search facts: its saved edit, or a default config
+    for a frame with none, under the roll's defaults. Built from one read of the rolls store."""
+
+    def __init__(self, store: dict[str, dict], locked_by_path: Optional[dict[str, str]] = None) -> None:
+        # Imported here: rolls imports this module.
+        from negpy.domain.models import WorkspaceConfig
+        from negpy.services.assets import rolls
+
+        self._rolls = rolls
+        self._store = _RollStore(rolls.ROLLS_KEY, store)
+        self._default = WorkspaceConfig()
+        self._locked = {_path_key(path): file_hash for path, file_hash in (locked_by_path or {}).items()}
+        self._folders: dict[str, tuple[str, frozenset]] = {}
+        self._members: dict[str, str] = {}
+        for roll_id, entry in store.items():
+            if entry.get("kind") == "folder":
+                if entry.get("folder_path"):
+                    excluded = frozenset(_path_key(p) for p in entry.get("excluded_paths") or ())
+                    self._folders.setdefault(_path_key(os.path.abspath(entry["folder_path"])), (roll_id, excluded))
+            else:
+                for member in entry.get("member_paths") or ():
+                    self._members.setdefault(member, roll_id)
+        self._folder_of: dict[str, Optional[tuple[str, frozenset]]] = {}
+        self._unedited: dict[tuple, Any] = {}
+
+    @classmethod
+    def from_repo(cls, repo: Any, *, by_path: bool = False) -> "RollConfigs":
+        """*by_path* finds the frames locked on a metadata card by their path, for a walk that has no hashes."""
+        from negpy.services.assets import rolls
+
+        store = rolls.saved_rolls(repo)
+        locked: dict[str, str] = {}
+        if by_path:
+            cards = {card for card, (section, _names) in rolls.ROLL_DEFAULT_FIELDS.items() if section == "metadata"}
+            for entry in store.values():
+                for file_hash, locked_cards in (entry.get("frame_overrides") or {}).items():
+                    if cards.intersection(locked_cards) and (path := repo.path_for_file_hash(file_hash)):
+                        locked.setdefault(path, file_hash)
+        return cls(store, locked)
+
+    def home_roll(self, path: str) -> Optional[str]:
+        """``rolls.home_roll`` from the snapshot: the folder roll whose folder holds *path*,
+        else the first virtual roll that lists it. One folder lookup serves every file in it."""
+        if not path:
+            return None
+        parent = os.path.dirname(path)
+        if parent not in self._folder_of:
+            self._folder_of[parent] = self._folders.get(_path_key(os.path.abspath(parent)))
+        folder = self._folder_of[parent]
+        if folder is not None and _path_key(path) not in folder[1]:
+            return folder[0]
+        return self._members.get(path)
+
+    def config_for(self, roll_id: Optional[str], file_hash: str, config: Any) -> Any:
+        """*config*, None for a frame with no saved edit, as roll *roll_id* resolves it. None stays None
+        where the roll sets nothing. Frames with no edit and the same locks share one resolve per roll."""
+        if roll_id is None:
+            return config
+        if config is not None:
+            return self._rolls.resolve_roll_config(self._store, roll_id, file_hash, config)
+        key = (roll_id, frozenset(self._rolls.frame_override_cards(self._store, roll_id, file_hash)))
+        if key not in self._unedited:
+            resolved = self._rolls.resolve_roll_config(self._store, roll_id, file_hash, self._default)
+            self._unedited[key] = None if resolved is self._default else resolved
+        return self._unedited[key]
+
+    def config_for_path(self, path: str, config: Any) -> Any:
+        """``config_for`` a walked file, which has no hash: its roll is its home roll."""
+        return self.config_for(self.home_roll(path), self._locked.get(_path_key(path), ""), config)
 
 
 class LibraryWalkCache:

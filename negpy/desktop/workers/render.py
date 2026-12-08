@@ -1606,6 +1606,13 @@ class PreviewLoadWorker(QObject):
             return "", None
         from negpy.features.process.logic import detect_process_and_source
 
+        if not (stitch_active(task.stitch) or hdr_active(task.hdr) or is_rgb_triplet(task.rgbscan)):
+            from negpy.desktop.workers.prepare_roll import stored_detection
+
+            stored = stored_detection(task)
+            if stored is not None:
+                mode, source_color = stored
+                return (mode if task.detect_mode else ""), (source_color if task.detect_source else None)
         t0 = time.perf_counter()
         try:
             if not task.use_camera_wb:

@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QHBoxLayout
 
 from negpy.desktop.view.confirm import confirm_assembly_mode, confirm_undiptych
 from negpy.desktop.view.sidebar.base import BaseSidebar
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.styles.templates import hint_label, wrap_tooltip
 from negpy.desktop.view.widgets.sliders import SliderGroup
 from negpy.services.assets import rolls
@@ -20,7 +21,7 @@ class HalfFrameSidebar(BaseSidebar):
 
     def _init_ui(self) -> None:
         self.enable_btn = self._small_toggle(
-            "mdi.view-split-vertical",
+            "mdi6.view-split-vertical",
             tr("Half Frame Mode"),
             self.controller.half_frame_mode_for_roll(self.state.active_roll_id),
             "",
@@ -29,21 +30,23 @@ class HalfFrameSidebar(BaseSidebar):
         self.layout.addWidget(self.enable_btn)
 
         self.adjust_btn = self._labeled_action(
-            "mdi.tune-variant",
+            "mdi6.tune-variant",
             tr("Adjust…"),
             wrap_tooltip(tr("Set this scan's crop and where it splits.")),
         )
         self.auto_btn = self._labeled_action(
-            "fa5s.layer-group",
+            "mdi6.layers-outline",
             tr("Detect All"),
             wrap_tooltip(tr("Find the crop and the split again on every loaded scan.")),
         )
         self.unsplit_btn = self._labeled_action(
-            "fa5s.object-ungroup",
+            "mdi6.ungroup",
             tr("Unsplit"),
             wrap_tooltip(tr("Turn this diptych back into one plain scan, deleting both halves' edits")),
         )
         btn_row = QHBoxLayout()
+        # Not the rail's tight spacing: buttons in a row keep the usual gap.
+        btn_row.setSpacing(THEME.space_md)
         for btn in (self.adjust_btn, self.auto_btn, self.unsplit_btn):
             btn_row.addWidget(btn, 1)
         self.hint = hint_label("", "warning")
@@ -58,17 +61,17 @@ class HalfFrameSidebar(BaseSidebar):
         self.sync_ui()
 
     def _on_toggled(self, checked: bool) -> None:
-        """No editor pops up: past the confirmation, turning it on splits every loaded
+        """No editor pops up: past the confirmation, turning it on splits each loaded
         scan at its auto-detected gutter directly, and the odd frame it gets wrong is
-        fixed afterward with Adjust. With nothing loaded there is nothing to split and
-        nothing to confirm."""
+        fixed afterward with Adjust. A scan split before keeps its split. With nothing
+        loaded there is nothing to split and nothing to confirm."""
         loaded = len(self.state.uploaded_files)
         if checked and loaded and not confirm_assembly_mode(self, tr("Half Frame"), loaded):
             self._follow_mode(False)
             return
         self.controller.set_half_frame_mode(checked)
         if checked and loaded:
-            self.controller.auto_detect_all_half_frame_splits()
+            self.controller.auto_detect_all_half_frame_splits(keep_split=True)
 
     def _follow_mode(self, enabled: bool) -> None:
         """Follow the active roll's own toggle state. Signals are blocked because

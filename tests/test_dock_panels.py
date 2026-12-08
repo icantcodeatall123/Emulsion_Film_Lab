@@ -62,7 +62,7 @@ class TestPinnableDockWidget(unittest.TestCase):
         dock.setFloating(False)
         QApplication.processEvents()
 
-        self.assertEqual(dock.titleBarWidget().height(), THEME.space_lg)
+        self.assertEqual(dock.titleBarWidget().height(), THEME.space_sm)
 
     def test_a_docked_title_widget_replaces_the_grip(self):
         from PyQt6.QtWidgets import QLineEdit

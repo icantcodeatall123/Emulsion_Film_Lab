@@ -107,6 +107,9 @@ def test_superia_premium_400_prints_its_green_and_red_lines(library):
         ("acros", "film-fujifilm-neopan-acros-ii-100"),
         ("velvia50", "film-fujifilm-velvia-50"),
         ("fujifilm superia premium 400", "film-fujifilm-superia-premium-400"),  # a full stock name must resolve, so its color lines draw
+        ("superia 400", "film-fujifilm-superia-premium-400"),  # one film at one speed: the one still made
+        ("2024 portra 400 ny", "film-portra-400"),  # whole words beat Portra 400NC, 400VC and 400UC
+        ("S - MOBOT - 35-0008 - PORTRA 400", "film-portra-400"),
         ("phoenix", "film-harman-phoenix-ii-200"),
         ("800t", "film-cinestill-800t"),
         ("bwxx", "film-cinestill-bwxx"),
@@ -121,6 +124,6 @@ def test_a_folder_named_after_a_stock_resolves_to_it(library, folder, stock_id):
     assert match_gear_for_folder(folder, library).film_stock_id == stock_id
 
 
-@pytest.mark.parametrize("folder", ["portra", "ektacolor pro", "superia 400", "vision3 500t", "kodak gold", "lucky trix"])
+@pytest.mark.parametrize("folder", ["portra", "ektacolor pro", "vision3 500t", "kodak gold", "lucky trix"])
 def test_a_family_word_or_two_stocks_in_one_name_resolve_to_nothing(library, folder):
     assert match_gear_for_folder(folder, library).film_stock_id == ""

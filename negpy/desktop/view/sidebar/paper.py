@@ -50,13 +50,13 @@ class PaperSidebar(BaseSidebar):
             for ch in _CH_SUFFIX
         )
         self.paper_black_btn = self._small_toggle(
-            "fa5s.circle",
+            "mdi6.circle",
             "",
             conf.paper_black,
             tr("Paper Black: show the black of real paper, a little lighter than pure black."),
         )
         self.paper_dmin_btn = self._small_toggle(
-            "fa5s.file",
+            "mdi6.file-outline",
             "",
             conf.paper_dmin,
             tr("Paper White: show the white of real paper, a little darker than pure white."),
@@ -78,8 +78,8 @@ class PaperSidebar(BaseSidebar):
         idx = self.paper_combo.findData(conf.paper_profile)
         if idx >= 0:
             self.paper_combo.setCurrentIndex(idx)
-        self.paper_strip_btn = self._tool_toggle("mdi.view-column-outline", "", self._paper_strip_tooltip())
-        self.paper_strip_btn.setIcon(gradient_icon("mdi.view-column-outline", PAPER_STRIP_SWEEP))
+        self.paper_strip_btn = self._tool_toggle("mdi6.view-column-outline", "", self._paper_strip_tooltip())
+        self.paper_strip_btn.setIcon(gradient_icon("mdi6.view-column-outline", PAPER_STRIP_SWEEP))
         self.paper_strip_btn.setFixedWidth(ICON_BUTTON_WIDTH)
         self.paper_strip_btn.setProperty("value_column", True)
         self.paper_strip_btn.clicked.connect(lambda checked: self.controller.toggle_paper_strip(force=checked))

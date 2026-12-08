@@ -183,3 +183,15 @@ def pytest_runtestloop(session):
         GPUDevice.destroy_singleton()
     except Exception:
         pass
+
+
+def row_widgets(layout) -> list:
+    """The widgets of a row in order, through the columns that lower a sub-header's buttons."""
+    found = []
+    for i in range(layout.count()):
+        item = layout.itemAt(i)
+        if item.widget() is not None:
+            found.append(item.widget())
+        elif item.layout() is not None:
+            found.extend(row_widgets(item.layout()))
+    return found

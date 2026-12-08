@@ -111,6 +111,21 @@ def test_panel_is_empty_by_default(controls, qapp):
     assert panel.empty_hint.isVisible() or not panel.isVisible()
 
 
+def test_an_empty_panel_hides_its_container_so_it_takes_no_spacing(controls, qapp):
+    panel = _favourites(controls, _Repo())
+    assert panel._container.isHidden()
+
+    panel = _favourites(controls, _Repo(favourite_sliders=["saturation"]))
+    assert not panel._container.isHidden()
+    clone, src = panel._mirrors[0]
+    src.setVisible(False)
+    panel.sync_ui()
+    assert panel._container.isHidden()
+    src.setVisible(True)
+    panel.sync_ui()
+    assert not panel._container.isHidden()
+
+
 def test_panel_mirrors_stored_favourites_in_order(controls, qapp):
     panel = _favourites(controls, _Repo(favourite_sliders=["saturation", "density"]))
     labels = [clone.label.text() for clone, _ in panel._mirrors]
@@ -144,6 +159,13 @@ def test_sync_hides_a_mirror_only_when_the_original_is_explicitly_hidden(control
 def test_load_drops_unknown_ids(qapp):
     repo = _Repo(favourite_sliders=["density", "retired_slider", "saturation"])
     assert load_favourites(repo) == ["density", "saturation"]
+
+
+def test_a_saved_alternative_process_favourite_is_dropped(qapp):
+    """The Alternative Processes sliders are gone, so a favourite of one leaves no mirror behind."""
+    repo = _Repo(favourite_sliders=["lith_snatch", "density", "cyano_tannin", "sabattier_strength"])
+    assert load_favourites(repo) == ["density"]
+    assert not [slider_id for slider_id in SLIDER_ATTRS if slider_id.startswith(("lith_", "cyano_", "sabattier_"))]
 
 
 def test_load_tolerates_missing_and_malformed_settings(qapp):
@@ -210,3 +232,45 @@ def test_dialog_restore_defaults_resets_the_chosen_list_and_the_ticks(qapp):
     assert dlg.selected_ids() == ["grade", "density"]
     states = {slider_id: toggle.isChecked() for slider_id, toggle in dlg.available_toggles.items()}
     assert states == {"density": True, "grade": True, "saturation": False}
+
+
+def _right_panel(repo):
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    return RightPanel(_Controller(repo))
+
+
+def test_turning_the_favorites_tab_off_hides_it_and_moves_presets_to_history(qapp):
+    panel = _right_panel(_Repo())
+    favourites, history = panel._tab_keys.index("favourites"), panel._tab_keys.index("history")
+    presets = panel.controls_panel.presets_section
+    panel.show_tab_by_key("favourites")
+    assert panel._active_index == favourites
+
+    panel.set_favourites_shown(False)
+
+    assert not panel.switcher.is_shown(favourites) and panel._tab_buttons[favourites].isHidden()
+    assert panel._active_index == history, "an open Favorites tab hands over to History"
+    assert panel._history_page.isAncestorOf(presets) and panel.tab_path(presets)[-1] == "History"
+    panel.reveal_section("presets_section")
+    assert panel._active_index == history
+    panel.show_tab_by_key("favourites")  # the Favorites tab shortcut
+    panel.reveal_widget(panel.favourites_sidebar.edit_btn)
+    assert panel._active_index == history and panel.stack.currentIndex() == history
+
+    panel.set_favourites_shown(True)
+
+    assert panel.switcher.is_shown(favourites) and panel._favourites_page.isAncestorOf(presets)
+    panel.show_tab_by_key("favourites")
+    assert panel._active_index == favourites
+
+
+def test_a_saved_favorites_tab_off_starts_without_it(qapp):
+    from negpy.desktop.view.sidebar.right_panel import FAVOURITES_TAB_KEY
+
+    favourites = _right_panel(_Repo())._tab_keys.index("favourites")
+    panel = _right_panel(_Repo(**{FAVOURITES_TAB_KEY: False, "right_panel_tab": favourites}))
+
+    assert not panel.switcher.is_shown(favourites)
+    assert panel._active_index == 0, "a saved Favorites tab opens the first tab"
+    assert panel._history_page.isAncestorOf(panel.controls_panel.presets_section)

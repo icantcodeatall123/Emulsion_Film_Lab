@@ -786,7 +786,7 @@ def _paint_cell(delegate: _FilmDelegate, hover: bool) -> tuple[QImage, QRect]:
 
 
 @pytest.mark.parametrize("bg", [2, 3])
-def test_a_selected_frame_takes_a_red_mat_and_the_open_frame_the_lighter_red(browser, qapp, bg):
+def test_a_selected_frame_takes_a_thin_mat_and_the_open_frame_the_lighter_one(browser, qapp, bg):
     from PyQt6.QtCore import QItemSelectionModel
 
     browser.session.set_canvas_bg(bg)
@@ -802,24 +802,25 @@ def test_a_selected_frame_takes_a_red_mat_and_the_open_frame_the_lighter_red(bro
     bands = [strip.itemDelegate().band(strip.visualRect(model.index(row, 0))) for row in range(3)]
     image = strip.viewport().grab().toImage()
     border = _FilmDelegate._BORDER
+    mat = border // 2
 
     def at(row: int, below_top: int) -> QColor:
         return image.pixelColor(bands[row].center().x(), bands[row].top() + below_top)
 
-    table, open_red = QColor(table_color(bg)), QColor(THEME.border_checked_hover)
-    assert max(at(0, border - 1).getRgb()[:3]) < 40, "an unselected frame keeps its rebate"
-    assert at(1, border - 1) == open_red, "the mat fills the border"
+    table, rebate, open_mat = QColor(table_color(bg)), at(0, border - 1), QColor(THEME.border_checked_hover)
+    assert max(rebate.getRgb()[:3]) < 40, "an unselected frame keeps its rebate"
+    assert at(1, border - 1) == at(1, border - mat) == open_mat, "the mat lies on the border beside the picture"
     assert at(2, border - 1) == QColor(THEME.border_checked)
     window = strip.itemDelegate()._window(strip.visualRect(model.index(1, 0)))
     picture = image.pixelColor(window.center().x(), window.top())
     assert picture.red() < picture.green(), "the picture stays clear"
-    for below_top, alpha in ((-1, 0.9), (-2, 0.8)):
-        faded = [round(alpha * a + (1 - alpha) * b) for a, b in zip(open_red.getRgb()[:3], table.getRgb()[:3])]
-        assert at(1, below_top).getRgb()[:3] == pytest.approx(faded, abs=2), "two pixels past the border fade"
-    assert at(1, -3) == table, "nothing past the mat"
+    faded = [round(0.85 * a + 0.15 * b) for a, b in zip(open_mat.getRgb()[:3], rebate.getRgb()[:3])]
+    assert at(1, border - mat - 1).getRgb()[:3] == pytest.approx(faded, abs=2), "one pixel past it fades"
+    assert at(1, 0) == at(0, 0), "the rest of the border stays rebate"
+    assert at(1, -1) == table, "nothing past the film"
     x, y = window.center().x(), window.center().y()
-    sides = [(window.left() - border, y), (window.right() + border, y), (x, window.top() - border), (x, window.bottom() + border)]
-    assert [image.pixelColor(px, py) for px, py in sides] == [open_red] * 4, "as wide on every side, over the selected neighbor's"
+    sides = [(window.left() - mat, y), (window.right() + mat, y), (x, window.top() - mat), (x, window.bottom() + mat)]
+    assert [image.pixelColor(px, py) for px, py in sides] == [open_mat] * 4, "as wide on every side"
     browser.hide()
 
 
@@ -832,7 +833,8 @@ def test_a_selected_frame_whose_thumbnail_is_still_loading_takes_its_mat(browser
     qapp.processEvents()
     band = strip.itemDelegate().band(strip.visualRect(strip.model().index(1, 0)))
 
-    assert strip.viewport().grab().toImage().pixelColor(band.center().x(), band.top() + 1) == QColor(THEME.border_checked)
+    mat_y = band.top() + _FilmDelegate._BORDER - 1
+    assert strip.viewport().grab().toImage().pixelColor(band.center().x(), mat_y) == QColor(THEME.border_checked)
     browser.hide()
 
 

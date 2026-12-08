@@ -17,7 +17,6 @@ from negpy.desktop.view.widgets.collapsible import NO_ROLL_SCOPE_HINT, Collapsib
 from negpy.desktop.view.widgets.charts import MiniCurveWidget, MiniHistogramWidget, MiniRGBHistogramWidget
 from negpy.desktop.view.styles.theme import THEME
 from negpy.features.lab.models import LabConfig
-from negpy.features.altprocess.models import AltProcessConfig
 from negpy.features.toning.models import ToningConfig
 from negpy.features.geometry.logic import has_manual_crop
 from negpy.features.process.models import FADE_METER_FIELDS, auto_meter_for_mode, cast_removal_for_mode
@@ -59,7 +58,6 @@ from negpy.desktop.view.sidebar.trichrome import TrichromeSidebar
 from negpy.desktop.view.sidebar.half_frame import HalfFrameSidebar
 from negpy.desktop.view.sidebar.lens import LensSidebar
 from negpy.desktop.view.sidebar.lab import LabSidebar
-from negpy.desktop.view.sidebar.altprocess import AltProcessSidebar
 from negpy.desktop.view.sidebar.toning import ToningSidebar
 from negpy.desktop.view.sidebar.retouch import RetouchSidebar
 from negpy.desktop.view.sidebar.local import LocalSidebar
@@ -125,7 +123,6 @@ _BASELINE_FIELDS = (
 _DEFAULT_EXPOSURE = DEFAULT_WORKSPACE_CONFIG.exposure
 _DEFAULT_LAB = LabConfig()
 _DEFAULT_TONING = ToningConfig()
-_DEFAULT_ALTPROC = AltProcessConfig()
 _DEFAULT_GEOMETRY = DEFAULT_WORKSPACE_CONFIG.geometry
 _DEFAULT_PROCESS = DEFAULT_WORKSPACE_CONFIG.process
 _DEFAULT_FINISH = FinishConfig()
@@ -175,7 +172,7 @@ class ControlsPanel(QWidget):
             tr("Presets"),
             "presets",
             self.presets_sidebar,
-            icon_name="fa5s.magic",
+            icon_name="mdi6.auto-fix",
         )
 
         self.geometry_sidebar = GeometrySidebar(self.controller)
@@ -183,7 +180,7 @@ class ControlsPanel(QWidget):
             tr("Straighten"),
             "geometry",
             self.geometry_sidebar,
-            icon_name="fa5s.ruler",
+            icon_name="mdi6.ruler",
         )
 
         self.autocrop_sidebar = AutocropSidebar(self.controller)
@@ -192,7 +189,7 @@ class ControlsPanel(QWidget):
             tr("Crop"),
             "autocrop",
             self.autocrop_sidebar,
-            icon_name="fa5s.crop-alt",
+            icon_name="mdi6.crop",
         )
 
         # The scanning optics: lens warp and light falloff. One card, still two roll cards
@@ -215,7 +212,7 @@ class ControlsPanel(QWidget):
             tr("Optics"),
             "optics",
             optics_body,
-            icon_name="fa5s.circle-notch",
+            icon_name="mdi6.loading",
         )
 
         self.scan_setup_sidebar = ScanSetupSidebar(self.controller)
@@ -249,7 +246,7 @@ class ControlsPanel(QWidget):
             tr("Frame Assembly"),
             "assembly",
             assembly_body,
-            icon_name="mdi.view-split-vertical",
+            icon_name="mdi6.view-split-vertical",
         )
 
         # Where this frame's bounds come from: the Use Luma/Color Average switches, then the
@@ -258,7 +255,7 @@ class ControlsPanel(QWidget):
         baseline_body = QWidget()
         baseline_layout = QVBoxLayout(baseline_body)
         baseline_layout.setContentsMargins(0, 0, 0, 0)
-        baseline_layout.setSpacing(THEME.space_sm)
+        baseline_layout.setSpacing(THEME.space_lg)
         baseline_layout.addWidget(self.roll_sidebar.no_roll_hint)
         baseline_layout.addWidget(self.process_sidebar.baseline_bar)
         baseline_layout.addWidget(self.roll_sidebar)
@@ -282,7 +279,7 @@ class ControlsPanel(QWidget):
             tr("Metering"),
             "process",
             metering_body,
-            icon_name="fa5s.tachometer-alt",
+            icon_name="mdi6.speedometer",
             background_widget=self.metering_histogram,
         )
 
@@ -293,7 +290,7 @@ class ControlsPanel(QWidget):
             tr("Calibration"),
             "sensor",
             self.sensor_sidebar,
-            icon_name="fa5s.vials",
+            icon_name="mdi6.test-tube",
         )
 
         self.fade_sidebar = FadeSidebar(self.controller)
@@ -326,7 +323,7 @@ class ControlsPanel(QWidget):
             tr("Filtration"),
             "color",
             self.color_sidebar,
-            icon_name="fa5s.palette",
+            icon_name="mdi6.palette-outline",
             background_widget=self.color_histogram,
         )
 
@@ -336,7 +333,7 @@ class ControlsPanel(QWidget):
             tr("Tone"),
             "tone",
             self.tone_sidebar,
-            icon_name="fa5s.sun",
+            icon_name="mdi6.white-balance-sunny",
             background_widget=self.tone_histogram,
         )
 
@@ -346,7 +343,7 @@ class ControlsPanel(QWidget):
             tr("Paper Response"),
             "paper",
             self.paper_sidebar,
-            icon_name="fa5s.scroll",
+            icon_name="mdi6.script-outline",
             background_widget=self.paper_curve,
         )
 
@@ -355,15 +352,7 @@ class ControlsPanel(QWidget):
             tr("Lab"),
             "lab",
             self.lab_sidebar,
-            icon_name="fa5s.flask",
-        )
-
-        self.altproc_sidebar = AltProcessSidebar(self.controller)
-        self.altproc_section = self._make_section(
-            tr("Alternative Processes"),
-            "altproc",
-            self.altproc_sidebar,
-            icon_name="fa5s.fire",
+            icon_name="mdi6.flask-outline",
         )
 
         self.toning_sidebar = ToningSidebar(self.controller)
@@ -371,7 +360,7 @@ class ControlsPanel(QWidget):
             tr("Toning"),
             "toning",
             self.toning_sidebar,
-            icon_name="fa5s.tint",
+            icon_name="mdi6.water-outline",
         )
 
         self.retouch_sidebar = RetouchSidebar(self.controller)
@@ -379,7 +368,7 @@ class ControlsPanel(QWidget):
             tr("Retouch"),
             "retouch",
             self.retouch_sidebar,
-            icon_name="fa5s.brush",
+            icon_name="mdi6.brush",
         )
 
         self.local_sidebar = LocalSidebar(self.controller)
@@ -387,7 +376,7 @@ class ControlsPanel(QWidget):
             tr("Dodge & Burn"),
             "local",
             self.local_sidebar,
-            icon_name="fa5s.adjust",
+            icon_name="mdi6.circle-half-full",
         )
 
         self.finish_sidebar = FinishSidebar(self.controller)
@@ -395,7 +384,7 @@ class ControlsPanel(QWidget):
             tr("Finishing"),
             "finish",
             self.finish_sidebar,
-            icon_name="fa5s.paint-brush",
+            icon_name="mdi6.brush",
         )
 
         # Group the sections into workflow pages (each becomes a tab in RightPanel). Calibration,
@@ -419,10 +408,10 @@ class ControlsPanel(QWidget):
             ),
             (
                 "color",
-                tr("Look: Lab, Alternative Processes, Toning"),
+                tr("Look: Lab, Toning"),
                 tr("Look"),
-                [self.lab_section, self.altproc_section, self.toning_section],
-                ["lab_section", "altproc_section", "toning_section"],
+                [self.lab_section, self.toning_section],
+                ["lab_section", "toning_section"],
             ),
             (
                 "finish",
@@ -453,7 +442,7 @@ class ControlsPanel(QWidget):
                     self.auto_crop_mirror_btn = header.add_mirror(self.autocrop_sidebar.auto_frame_btn)
                     self.square_to_film_mirror_btn = header.add_mirror(
                         self.geometry_sidebar.auto_skew_btn,
-                        qta.icon("fa5s.ruler-combined", color=THEME.text_hint, color_disabled=THEME.text_muted),
+                        qta.icon("mdi6.ruler-square", color=THEME.text_hint, color_disabled=THEME.text_muted),
                     )
                 elif key == "color":
                     self.auto_masking_mirror_btn = header.add_mirror(self.lab_sidebar.auto_masking_btn)
@@ -485,7 +474,7 @@ class ControlsPanel(QWidget):
 
     def _add_pick_better(self, header: TabHeader) -> None:
         """Pick Better tunes Filtration, Tone and Paper Response, so it sits on the Exposure tab's header."""
-        self.pick_better_btn = header.add_lead_toggle(gradient_icon("fa5s.balance-scale"), self._pick_better_tooltip())
+        self.pick_better_btn = header.add_lead_toggle(gradient_icon("mdi6.scale-balance"), self._pick_better_tooltip())
         self.pick_better_btn.clicked.connect(lambda checked: self.controller.toggle_pick_better(force=checked))
         # Session state, not config, so the button follows the controller rather than sync_ui.
         self.controller.pick_better_changed.connect(self._sync_pick_better_btn)
@@ -493,7 +482,7 @@ class ControlsPanel(QWidget):
     def _add_auto_mirror(self, header: TabHeader) -> None:
         """The Tone card's Auto button again on the tab's header: the one menu, so both stay in step."""
         auto = self.tone_sidebar.auto_btn
-        icon = qta.icon("fa5s.magic", color=THEME.text_hint, color_on=THEME.text_primary, color_disabled=THEME.text_muted)
+        icon = qta.icon("mdi6.auto-fix", color=THEME.text_hint, color_on=THEME.text_primary, color_disabled=THEME.text_muted)
         self.auto_mirror_btn = header.add_lead_toggle(icon, auto.plain_tooltip)
         self.auto_mirror_btn.setMenu(auto.choice_menu)
         self.auto_mirror_btn.setChecked(auto.isChecked())
@@ -561,7 +550,6 @@ class ControlsPanel(QWidget):
         self.tone_section.reset_requested.connect(self._reset_tone_fields)
         self.paper_section.reset_requested.connect(lambda: self._reset_exposure_fields(PAPER_FIELDS))
         self.lab_section.reset_requested.connect(lambda: self.controller.session.reset_section("lab"))
-        self.altproc_section.reset_requested.connect(lambda: self.controller.session.reset_section("altproc"))
         self.toning_section.reset_requested.connect(lambda: self.controller.session.reset_section("toning"))
         self.geometry_section.reset_requested.connect(self._reset_geometry_fields)
         self.autocrop_section.reset_requested.connect(self._reset_crop_card)
@@ -593,7 +581,7 @@ class ControlsPanel(QWidget):
             section.roll_revert_requested.connect(lambda k=key: self.controller.revert_to_roll(_SECTION_CARDS.get(k, (k,))))
         for key, section in self._frame_sections():
             apply_btn = section.add_header_button(
-                "fa5s.clone", tr("Apply to Frames: copy this card to the selected frames or the whole roll…")
+                "mdi6.content-duplicate", tr("Apply to Frames: copy this card to the selected frames or the whole roll…")
             )
             apply_btn.clicked.connect(lambda _=False, k=key: open_apply_dialog(self, self.controller.session, rows=frame_card_rows(k)))
         for key, section in self._roll_sections() + self._frame_sections():
@@ -799,11 +787,9 @@ class ControlsPanel(QWidget):
             )
         )
 
-        proc.slide_bw_btn.setToolTip(
-            tooltip_with_shortcut(
-                tr("B&W Slide: render the slide in black and white, for B&W reversal film or a color slide."),
-                "toggle_slide_bw",
-            )
+        proc.film_change_btn.setToolTip(tooltip_with_shortcut(tr("Change the film, camera and lens of this roll."), "open_roll_film"))
+        proc.bw_print_btn.setToolTip(
+            tooltip_with_shortcut(tr("B&W Print: make a black-and-white print from this color negative."), "toggle_bw_print")
         )
         proc.lock_bounds_btn.setToolTip(
             tooltip_with_shortcut(
@@ -1055,7 +1041,6 @@ class ControlsPanel(QWidget):
         self.paper_sidebar.sync_ui()
         self.geometry_sidebar.sync_ui()
         self.lab_sidebar.sync_ui()
-        self.altproc_sidebar.sync_ui()
         self.toning_sidebar.sync_ui()
         self.retouch_sidebar.sync_ui()
         self.local_sidebar.sync_ui()
@@ -1200,7 +1185,6 @@ class ControlsPanel(QWidget):
             ("tone", self.tone_section),
             ("paper", self.paper_section),
             ("lab", self.lab_section),
-            ("altproc", self.altproc_section),
             ("toning", self.toning_section),
             ("local", self.local_section),
             ("finish", self.finish_section),
@@ -1295,7 +1279,6 @@ class ControlsPanel(QWidget):
         cfg = self.controller.state.config
         _exp = _DEFAULT_EXPOSURE
         _lab = _DEFAULT_LAB
-        _alt = _DEFAULT_ALTPROC
         _ton = _DEFAULT_TONING
         _geo = _DEFAULT_GEOMETRY
         _proc = _DEFAULT_PROCESS
@@ -1324,24 +1307,6 @@ class ControlsPanel(QWidget):
                 lab.chroma_denoise != _lab.chroma_denoise and not unused_in_mode("lab", "chroma_denoise", cfg),
                 lab.glow_amount != _lab.glow_amount,
                 lab.halation_strength != _lab.halation_strength,
-            ]
-        )
-
-        alt = cfg.altproc
-        altproc_count = sum(
-            [
-                alt.alt_process != _alt.alt_process,
-                alt.lith_exposure != _alt.lith_exposure,
-                alt.lith_snatch != _alt.lith_snatch,
-                alt.lith_abruptness != _alt.lith_abruptness,
-                alt.cyano_sensitizer != _alt.cyano_sensitizer,
-                alt.cyano_exposure != _alt.cyano_exposure,
-                alt.cyano_scale != _alt.cyano_scale,
-                alt.cyano_bleach != _alt.cyano_bleach,
-                alt.cyano_tannin != _alt.cyano_tannin,
-                alt.sabattier_strength != _alt.sabattier_strength,
-                alt.sabattier_reexposure != _alt.sabattier_reexposure,
-                alt.sabattier_agitation != _alt.sabattier_agitation,
             ]
         )
 
@@ -1431,7 +1396,6 @@ class ControlsPanel(QWidget):
         self.tone_section.set_modified(tone_count)
         self.paper_section.set_modified(paper_count)
         self.lab_section.set_modified(lab_count)
-        self.altproc_section.set_modified(altproc_count)
         self.toning_section.set_modified(toning_count)
         self.geometry_section.set_modified(geometry_count)
         self.autocrop_section.set_modified(autocrop_count)

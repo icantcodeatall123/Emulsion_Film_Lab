@@ -290,9 +290,18 @@ class FilmStock:
     iso: int = 100
     format: FilmFormat = FilmFormat.FORMAT_35MM
     color_type: FilmColorType = FilmColorType.COLOR_NEGATIVE
+    # Development process ("C-41", "E-6", "B&W", "ECN-2", "K-14", "Instant"; "" unknown).
+    process: str = ""
+    # Every format the stock is sold in, most common first; empty means only `format`.
+    formats: tuple[FilmFormat, ...] = ()
+    discontinued: bool = False
     notes: str = ""
     edge: Optional[FilmEdge] = None
     is_bundled: bool = False
+
+    @property
+    def all_formats(self) -> tuple[FilmFormat, ...]:
+        return self.formats or (self.format,)
 
     @property
     def resolved_display_name(self) -> str:
@@ -317,6 +326,9 @@ class FilmStock:
             "iso": self.iso,
             "format": self.format.to_storage(),
             "colorType": self.color_type.to_storage(),
+            **({"process": self.process} if self.process else {}),
+            **({"formats": [f.to_storage() for f in self.formats]} if self.formats else {}),
+            **({"discontinued": True} if self.discontinued else {}),
             "notes": self.notes or None,
             **({"edge": self.edge.to_dict()} if self.edge else {}),
         }
@@ -343,6 +355,9 @@ class FilmStock:
             iso=int(data.get("iso") or 100),
             format=fmt,
             color_type=ct,
+            process=str(data.get("process") or ""),
+            formats=tuple(FilmFormat.from_storage(str(f)) for f in (data.get("formats") or ()) if f),
+            discontinued=bool(data.get("discontinued")),
             notes=str(data.get("notes") or ""),
             edge=FilmEdge.from_dict(data.get("edge")),
         )
@@ -350,16 +365,22 @@ class FilmStock:
 
 @dataclass
 class DevelopmentProcess:
-    """A development recipe: what the film was souped in, and by how much."""
+    """A development recipe: the film, what it was souped in, and by how much.
+    A built-in recipe is one row of the development times table, and `source` links the maker's document."""
 
     id: str = field(default_factory=_new_id)
     display_name: str = ""
+    film: str = ""
     developer: str = ""
     dilution: str = ""
     push_pull: int = 0
+    ei: Optional[int] = None
     time_seconds: Optional[int] = None
     temperature_c: Optional[float] = None
+    agitation: str = ""
     notes: str = ""
+    source: str = ""
+    source_name: str = ""
     is_bundled: bool = False
 
     @property
@@ -371,6 +392,7 @@ class DevelopmentProcess:
         return tr("Unnamed process")
 
     def to_dict(self) -> dict[str, Any]:
+        optional = {"film": self.film, "ei": self.ei, "agitation": self.agitation, "source": self.source, "sourceName": self.source_name}
         return {
             "id": self.id,
             "displayName": self.display_name,
@@ -380,6 +402,7 @@ class DevelopmentProcess:
             "timeSeconds": self.time_seconds,
             "temperatureC": self.temperature_c,
             "notes": self.notes or None,
+            **{key: value for key, value in optional.items() if value},
         }
 
     @classmethod
@@ -387,12 +410,17 @@ class DevelopmentProcess:
         return cls(
             id=str(data.get("id") or _new_id()),
             display_name=str(data.get("displayName") or data.get("display_name") or ""),
+            film=str(data.get("film") or ""),
             developer=str(data.get("developer") or ""),
             dilution=str(data.get("dilution") or ""),
             push_pull=int(data.get("pushPull") or data.get("push_pull") or 0),
+            ei=_opt_int(data.get("ei")) or None,
             time_seconds=_opt_int(data.get("timeSeconds", data.get("time_seconds"))),
             temperature_c=_opt_float(data.get("temperatureC", data.get("temperature_c"))),
+            agitation=str(data.get("agitation") or ""),
             notes=str(data.get("notes") or ""),
+            source=str(data.get("source") or ""),
+            source_name=str(data.get("sourceName") or data.get("source_name") or ""),
         )
 
 

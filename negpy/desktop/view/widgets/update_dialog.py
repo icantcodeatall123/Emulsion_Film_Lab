@@ -149,7 +149,7 @@ class UpdateDialog(QDialog):
         root.setSpacing(THEME.space_xl)
 
         heading = QLabel(tr("Emulsion Film Lab {version}", version=info.version))
-        heading.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
+        heading.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: {THEME.weight_semibold};")
         root.addWidget(heading)
 
         if info.can_self_install:

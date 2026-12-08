@@ -29,8 +29,10 @@ from negpy.desktop.view.styles.templates import (
     wrap_tooltip,
 )
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.archive_sheet_field import ArchiveSheetField
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
+from negpy.desktop.view.widgets.gear_item_form import add_custom_gear
 from negpy.desktop.view.widgets.granular_settings_dialog import build_scope_row
 from negpy.desktop.view.widgets.location_picker_dialog import LocationPickerDialog
 from negpy.desktop.view.widgets.searchable_gear_combo import SearchableGearCombo
@@ -90,6 +92,7 @@ class RollSettingsDialog(QDialog):
         self._repo = repo
         self._meta = source_config.metadata
         self._checks: dict[str, QPushButton] = {}
+        self._gear_categories: dict[SearchableGearCombo, str] = {}
         self._simple_labels: dict[str, QLabel] = {}
         self._scope_choice: SegmentedChoice
 
@@ -118,6 +121,8 @@ class RollSettingsDialog(QDialog):
         col.addWidget(self._build_process_group())
         col.addWidget(self._build_scanning_group())
         col.addWidget(self._build_roll_group())
+        col.addWidget(self._build_archive_sheet_group())
+        col.addWidget(self._build_roll_note_group())
         for label in _SIMPLE_GROUPS:
             col.addWidget(self._build_simple_group(label))
         col.addStretch()
@@ -155,6 +160,21 @@ class RollSettingsDialog(QDialog):
         col.addWidget(inset)
         return wrapper
 
+    def _fill_gear_combo(self, combo: SearchableGearCombo, category: str, selected_id: str) -> None:
+        combo.set_gear_catalog(category, getattr(self._library, category), selected_id, repo=self._repo)
+        if combo not in self._gear_categories:
+            self._gear_categories[combo] = category
+            combo.add_custom_requested.connect(lambda: self._add_custom_gear(combo))
+
+    def _add_custom_gear(self, combo: SearchableGearCombo) -> None:
+        """Add Custom…: a new item of the user's own, saved to the Gear Bag and picked here."""
+        category = self._gear_categories[combo]
+        item = add_custom_gear(self, category, self._library, repo=self._repo)
+        if item is None:
+            return
+        combo.set_gear_catalog(category, getattr(self._library, category), combo.selected_id(), repo=self._repo)
+        combo.pick(item.id)
+
     def _set_meta(self, group: str, **kwargs) -> None:
         self._meta = replace(self._meta, **kwargs)
         self._checks[group].setChecked(True)
@@ -177,35 +197,35 @@ class RollSettingsDialog(QDialog):
         col.addWidget(field_label(tr("Camera")))
         self.camera_combo = SearchableGearCombo(placeholder=tr("Search cameras…"))
         self.camera_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the original film camera body.")))
-        self.camera_combo.set_gear_items(self._library.cameras, self._meta.camera_id or "", lambda c: c.resolved_display_name)
+        self._fill_gear_combo(self.camera_combo, "cameras", self._meta.camera_id or "")
         self.camera_combo.selection_changed.connect(lambda _id: self._on_gear_changed("camera_id", self.camera_combo))
         col.addWidget(self.camera_combo)
 
         col.addWidget(field_label(tr("Lens")))
         self.lens_combo = SearchableGearCombo(placeholder=tr("Search lenses…"))
         self.lens_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the lens used on the film camera.")))
-        self.lens_combo.set_gear_items(self._library.lenses, self._meta.lens_id or "", lambda x: x.resolved_display_name)
+        self._fill_gear_combo(self.lens_combo, "lenses", self._meta.lens_id or "")
         self.lens_combo.selection_changed.connect(lambda _id: self._on_gear_changed("lens_id", self.lens_combo))
         col.addWidget(self.lens_combo)
 
         col.addWidget(field_label(tr("Flash unit")))
         self.flash_combo = SearchableGearCombo(placeholder=tr("Search flashes…"))
         self.flash_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the flash used for the picture.")))
-        self.flash_combo.set_gear_items(self._library.flashes, self._meta.gear_flash_id or "", lambda x: x.resolved_display_name)
+        self._fill_gear_combo(self.flash_combo, "flashes", self._meta.gear_flash_id or "")
         self.flash_combo.selection_changed.connect(lambda _id: self._on_gear_changed("flash_id", self.flash_combo))
         col.addWidget(self.flash_combo)
 
         col.addWidget(field_label(tr("Filter")))
         self.filter_combo = SearchableGearCombo(placeholder=tr("Search filters…"))
         self.filter_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the filter that was on the lens.")))
-        self.filter_combo.set_gear_items(self._library.filters, self._meta.gear_filter_id or "", lambda x: x.resolved_display_name)
+        self._fill_gear_combo(self.filter_combo, "filters", self._meta.gear_filter_id or "")
         self.filter_combo.selection_changed.connect(lambda _id: self._on_gear_changed("filter_id", self.filter_combo))
         col.addWidget(self.filter_combo)
 
         col.addWidget(field_label(tr("Film stock")))
         self.film_stock_combo = SearchableGearCombo(placeholder=tr("Search film stocks…"))
         self.film_stock_combo.setToolTip(wrap_tooltip(tr("Click and type to search for the film stock of the original capture.")))
-        self.film_stock_combo.set_gear_items(self._library.film_stocks, self._meta.film_stock_id or "", lambda x: x.resolved_display_name)
+        self._fill_gear_combo(self.film_stock_combo, "film_stocks", self._meta.film_stock_id or "")
         self.film_stock_combo.selection_changed.connect(lambda _id: self._on_gear_changed("film_stock_id", self.film_stock_combo))
         col.addWidget(self.film_stock_combo)
 
@@ -280,7 +300,7 @@ class RollSettingsDialog(QDialog):
         )
         self.place_edit.editingFinished.connect(self._on_place_edited)
         row.addWidget(self.place_edit, 1)
-        map_btn = icon_button("fa5s.map-marked-alt", tr("Pick the capture place on a map (contacts OpenStreetMap)"))
+        map_btn = icon_button("mdi6.map-marker-outline", tr("Pick the capture place on a map (contacts OpenStreetMap)"))
         map_btn.clicked.connect(self._open_location_picker)
         row.addWidget(map_btn)
         return self._group("Place", body)
@@ -318,8 +338,8 @@ class RollSettingsDialog(QDialog):
 
         col.addWidget(field_label(tr("Saved process")))
         self.process_combo = SearchableGearCombo(placeholder=tr("Search processes…"))
-        self.process_combo.setToolTip(wrap_tooltip(tr("A saved development recipe that fills Developer and Push / Pull.")))
-        self.process_combo.set_gear_items(self._library.processes, self._meta.process_id or "", lambda p: p.resolved_display_name)
+        self.process_combo.setToolTip(wrap_tooltip(tr("A development recipe, built-in or your own, which fills the fields below.")))
+        self._fill_gear_combo(self.process_combo, "processes", self._meta.process_id or "")
         self.process_combo.selection_changed.connect(lambda _id: self._on_process_selected())
         col.addWidget(self.process_combo)
 
@@ -402,7 +422,7 @@ class RollSettingsDialog(QDialog):
         col.addWidget(field_label(tr("Saved setup")))
         self.scan_setup_combo = SearchableGearCombo(placeholder=tr("Search scan setups…"))
         self.scan_setup_combo.setToolTip(wrap_tooltip(tr("A saved digitizing setup that fills Scanning.")))
-        self.scan_setup_combo.set_gear_items(self._library.scan_setups, self._meta.scanning_id or "", lambda s: s.resolved_display_name)
+        self._fill_gear_combo(self.scan_setup_combo, "scan_setups", self._meta.scanning_id or "")
         self.scan_setup_combo.selection_changed.connect(lambda _id: self._on_scan_setup_selected())
         col.addWidget(self.scan_setup_combo)
         col.addWidget(field_label(tr("Scanning")))
@@ -427,6 +447,22 @@ class RollSettingsDialog(QDialog):
         self.capture_roll_edit.textEdited.connect(lambda _t: self._checks["Roll"].setChecked(True))
         return self._group("Roll", self.capture_roll_edit)
 
+    def _build_archive_sheet_group(self) -> QWidget:
+        self.archive_sheet_field = ArchiveSheetField()
+        self.archive_sheet_field.set_value(self._meta.archive_sheet)
+        self.archive_sheet_field.edited.connect(lambda: self._checks["Archive Sheet"].setChecked(True))
+        return self._group("Archive Sheet", self.archive_sheet_field)
+
+    def _build_roll_note_group(self) -> QWidget:
+        self.roll_note_edit = QLineEdit()
+        self.roll_note_edit.setPlaceholderText(tr("Subject, place or anything else"))
+        self.roll_note_edit.setText(self._meta.roll_note)
+        self.roll_note_edit.setToolTip(
+            wrap_tooltip(tr("A note on the whole roll, which the Film Strip filter and the Library filter find."))
+        )
+        self.roll_note_edit.textEdited.connect(lambda _t: self._checks["Roll Note"].setChecked(True))
+        return self._group("Roll Note", self.roll_note_edit)
+
     # ── preset shortcut ─────────────────────────────────────────────────
 
     def _build_preset_row(self) -> QHBoxLayout:
@@ -436,7 +472,7 @@ class RollSettingsDialog(QDialog):
         self.preset_combo.setToolTip(wrap_tooltip(tr("Click and type to search the saved sets of metadata values.")))
         self.preset_combo.set_labeled_items([(n, n) for n in sorted(MetadataPresets.list_presets())], "")
         row.addWidget(self.preset_combo, 1)
-        load_btn = labeled_action("fa5s.download", tr("Load"), tr("Fill these fields from the preset, and turn on the groups it stores"))
+        load_btn = labeled_action("mdi6.download", tr("Load"), tr("Fill these fields from the preset, and turn on the groups it stores"))
         load_btn.clicked.connect(self._on_load_preset)
         row.addWidget(load_btn)
         return row
@@ -444,12 +480,12 @@ class RollSettingsDialog(QDialog):
     def _build_film_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setSpacing(THEME.space_sm)
-        self.film_record_combo = SearchableGearCombo(placeholder=tr("Load from a roll out of the Film Fridge…"))
-        self.film_record_combo.setToolTip(wrap_tooltip(tr("Click and type to search the rolls you took out of the Film Fridge.")))
+        self.film_record_combo = SearchableGearCombo(placeholder=tr("Load from a developed roll…"))
+        self.film_record_combo.setToolTip(wrap_tooltip(tr("Click and type to search the rolls you developed on the Develop tab.")))
         self.film_record_combo.set_labeled_items([(f"{film_summary(film)} · {tr(film.status)}", film.id) for film in self._films], "")
         row.addWidget(self.film_record_combo, 1)
         load_btn = labeled_action(
-            "fa5s.download", tr("Load"), tr("Fill Analog Gear from the record of this roll, and Process when it is developed")
+            "mdi6.download", tr("Load"), tr("Fill Analog Gear from the record of this roll, and Process when it is developed")
         )
         load_btn.clicked.connect(self._on_load_film)
         row.addWidget(load_btn)
@@ -499,6 +535,8 @@ class RollSettingsDialog(QDialog):
         self.scan_setup_combo.set_selected_id(m.scanning_id or "")
         self.scanning_edit.setText(m.scanning)
         self.capture_roll_edit.setText(m.capture_roll)
+        self.archive_sheet_field.set_value(m.archive_sheet)
+        self.roll_note_edit.setText(m.roll_note)
         for label, lbl in self._simple_labels.items():
             row = _METADATA_ROWS[label]
             value = getattr(m, row.fields[0]) if len(row.fields) == 1 else tuple(getattr(m, f) for f in row.fields)
@@ -550,6 +588,8 @@ class RollSettingsDialog(QDialog):
             process_temperature_c=process_temperature_c,
             scanning=self.scanning_edit.text().strip(),
             capture_roll=self.capture_roll_edit.text().strip(),
+            archive_sheet=self.archive_sheet_field.value(),
+            roll_note=self.roll_note_edit.text().strip(),
             format_other=self.format_other_edit.text().strip() if self._meta.format == "Other" else "",
         )
         return replace(WorkspaceConfig(), metadata=meta)

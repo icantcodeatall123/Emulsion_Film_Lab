@@ -137,6 +137,18 @@ class TestCanvasToolbarResponsive(unittest.TestCase):
             self.assertTrue(tb.btn_toggle_strip.isVisible())
             self.assertTrue(tb.btn_toggle_right.isVisible())
 
+    def test_the_library_button_opens_the_bar_set_apart_from_the_mode_switch(self):
+        tb = _make_toolbar()
+        tb.set_available_width(1600)
+        tb.show()
+        QApplication.processEvents()
+
+        self.assertIs(tb.layout().itemAt(0).widget(), tb.btn_toggle_library)
+        # A spacer gives the two the gap a separator gives the other groups.
+        self.assertIsNotNone(tb.layout().itemAt(1).spacerItem())
+        self.assertIs(tb.layout().itemAt(2).widget(), tb.mode_switch)
+        self.assertLess(tb.btn_toggle_library.geometry().right(), tb.mode_switch.geometry().left())
+
     def test_full_width_shows_every_chosen_control(self):
         tb = _make_toolbar()
         tb.show()
@@ -1125,48 +1137,18 @@ class TestPaperStripRow(unittest.TestCase):
         self.assertEqual(tb.btn_paper_back.text().strip(), "Grid")
 
 
-def test_each_run_of_buttons_sits_flat_in_one_track():
-    from PyQt6.QtCore import QPoint, QRect
-    from PyQt6.QtWidgets import QAbstractButton
+def test_every_bar_button_is_flat_and_a_primary_one_keeps_its_face():
+    from PyQt6.QtWidgets import QPushButton
 
     tb = _make_toolbar()
     tb.resize(1600, tb.sizeHint().height())
     tb.show()
     tb.set_available_width(1600)
     QApplication.processEvents()
-    tracks = tb._track_rects()
 
-    def rect(w):
-        return QRect(w.mapTo(tb, QPoint(0, 0)), w.size())
-
-    buttons = [b for b in tb._view_row.findChildren(QAbstractButton) if b.isVisible() and not b.property("primary")]
-    assert buttons and all(any(t.contains(rect(b)) for t in tracks) for b in buttons)
-    assert not any(t.intersects(rect(tb.mode_switch)) for t in tracks)
+    buttons = [b for b in tb._view_row.findChildren(QPushButton) if b.isVisible() and not b.property("primary")]
+    assert buttons and all(b.isFlat() for b in buttons)
     assert tb.btn_tools.isFlat() and not tb.btn_tool_done.isFlat()
-    tb.close()
-
-
-def test_every_track_shows_its_side_edges():
-    """The bar's row containers must not paint over the tracks behind them."""
-    from PyQt6.QtGui import QColor
-
-    from negpy.desktop.view.styles.templates import load_stylesheet
-    from negpy.desktop.view.styles.theme import THEME
-
-    tb = _make_toolbar()
-    tb.setStyleSheet(load_stylesheet())
-    tb.resize(1600, tb.sizeHint().height())
-    tb.show()
-    tb.set_available_width(1600)
-    QApplication.processEvents()
-    image = tb.grab().toImage()
-    tracks = tb._track_rects()
-
-    assert tracks
-    for t in tracks:
-        y = t.center().y()
-        assert image.pixelColor(t.left() - 3, y) == QColor(THEME.border_primary), t
-        assert image.pixelColor(t.right() + 3, y) == QColor(THEME.border_primary), t
     tb.close()
 
 

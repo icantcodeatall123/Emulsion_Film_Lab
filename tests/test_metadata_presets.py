@@ -12,13 +12,14 @@ from dataclasses import fields, replace
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QDialog, QMessageBox
+from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from conftest import FakeController
 from negpy.desktop.settings_catalog import CATALOG, apply_selected_fields, preset_config, rows_for_keys, selected_flat_dict
 from negpy.desktop.view.sidebar import metadata as metadata_module
 from negpy.desktop.view.sidebar.metadata import MetadataSidebar
+from negpy.desktop.view.widgets.gear_item_form import CustomGearDialog
 from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 from negpy.desktop.view.widgets.granular_settings_dialog import GranularSettingsDialog
 from negpy.domain.models import WorkspaceConfig
@@ -35,8 +36,8 @@ from negpy.services.assets.gear import GearProfiles
 from negpy.services.assets.migrations.gear_presets import migrate_gear_presets
 from negpy.services.assets.presets import PRESET_NOTES_KEY, MetadataPresets, Presets, is_valid_preset_name, preset_notes, with_preset_notes
 
-# A frame number belongs to one frame, so it is not offered as a preset field.
-_UNPRESETABLE = {"capture_frame"}
+# A frame number and a frame note belong to one frame, so they are not offered as preset fields.
+_UNPRESETABLE = {"capture_frame", "frame_note"}
 
 
 class _FakeRepo:
@@ -509,21 +510,21 @@ class TestReviewFixes:
     def test_library_editor_keeps_a_value_while_the_time_is_half_typed(self, qapp_dialog_library):
         dialog, library = qapp_dialog_library
 
-        dialog.items.dev_time_edit.setText("9:")
+        dialog.items.form.dev_time_edit.setText("9:")
         assert library.processes[0].time_seconds == 570
-        assert dialog.items.dev_time_edit.styleSheet() != ""
+        assert dialog.items.form.dev_time_edit.styleSheet() != ""
 
-        dialog.items.dev_time_edit.setText("11:15")
+        dialog.items.form.dev_time_edit.setText("11:15")
         assert library.processes[0].time_seconds == 675
-        assert dialog.items.dev_time_edit.styleSheet() == ""
+        assert dialog.items.form.dev_time_edit.styleSheet() == ""
 
     def test_library_editor_treats_blank_as_an_explicit_clear(self, qapp_dialog_library):
         dialog, library = qapp_dialog_library
 
-        dialog.items.dev_time_edit.setText("")
+        dialog.items.form.dev_time_edit.setText("")
 
         assert library.processes[0].time_seconds is None
-        assert dialog.items.dev_time_edit.styleSheet() == ""
+        assert dialog.items.form.dev_time_edit.styleSheet() == ""
 
     def test_load_action_is_registered_and_dispatches(self):
         assert "metadata_preset_load" in REGISTRY
@@ -879,64 +880,66 @@ class TestEditingPresetValuesInTheLibrary:
         assert dlg.presets.preset_time_edit.styleSheet() != ""
 
 
-class TestPresetGearCombosDefaultToOwnGear:
-    """Same mine-vs-catalog default as the Metadata tab's own combos, since this form
+class TestPresetGearCombosListTheCatalog:
+    """The same catalog-and-own-gear lists as the Metadata tab's own pickers, since this form
     edits the same camera_id / lens_id / ... fields."""
 
     @pytest.fixture
     def dialog(self, monkeypatch, tmp_path):
         monkeypatch.setattr(APP_CONFIG, "gear_dir", str(tmp_path / "gear"))
+        monkeypatch.setattr(GearProfiles, "_library_cache", None)
         library = GearLibrary(
             cameras=[
                 Camera(id="c-bundled", make="Leica", model="M6", is_bundled=True),
                 Camera(id="c-mine", make="Nikon", model="FM2", is_bundled=False),
             ]
         )
+        monkeypatch.setattr(GearProfiles, "load_library", staticmethod(lambda: library))
         dlg = GearLibraryPanel(library)
         MetadataPresets.save_preset("Kit", selected_flat_dict(WorkspaceConfig(), [r for r in _metadata_rows() if r.label == "Analog Gear"]))
         dlg.presets._rebuild_item_list(select_id="Kit")
         return dlg, library
 
-    def test_camera_combo_defaults_to_personal_gear_only(self, dialog):
+    def test_camera_combo_lists_the_catalog_and_your_own_gear(self, dialog):
         dlg, _library = dialog
-        from negpy.desktop.view.widgets.gear_library_panel import OTHER_ID
 
-        ids = {item_id for _label, item_id, _search in dlg.presets.preset_camera_combo._entries}
-        assert ids == {"c-mine", OTHER_ID}
+        ids = [item_id for _label, item_id, _search in dlg.presets.preset_camera_combo._entries]
+        assert ids == ["c-bundled", "c-mine"]
 
-    def test_other_pick_clones_the_catalog_camera_and_writes_through(self, dialog):
+    def test_a_built_in_pick_writes_its_own_id_through(self, dialog):
         dlg, _library = dialog
-        from negpy.desktop.view.widgets.gear_library_panel import OTHER_ID
 
-        cloned = Camera(id="c-cloned", make="Leica", model="M6", is_bundled=False)
-        with patch("negpy.desktop.view.widgets.gear_library_panel.resolve_other_gear_pick", return_value=(cloned, False)):
-            dlg.presets.preset_camera_combo._commit_id(OTHER_ID)
+        dlg.presets.preset_camera_combo.pick("c-bundled")
 
         stored = MetadataPresets.load_preset("Kit")
-        assert stored["camera_id"] == "c-cloned"
-        assert stored["camera_make"] == "Leica"
-        assert any(c.id == "c-cloned" for c in _library.cameras)
+        assert (stored["camera_id"], stored["camera_make"]) == ("c-bundled", "Leica")
 
-    def test_other_pick_add_custom_asks_for_the_my_gear_form(self, dialog):
-        dlg, _library = dialog
-        from negpy.desktop.view.widgets.gear_library_panel import OTHER_ID
+    def test_add_custom_adds_your_own_camera_and_writes_it_through(self, dialog, monkeypatch):
+        dlg, library = dialog
+        changed = []
+        dlg.library_changed.connect(lambda: changed.append(True))
 
-        requested = []
-        dlg.edit_requested.connect(lambda category, item_id: requested.append((category, item_id)))
-        custom = Camera(id="c-custom", display_name="New Camera")
-        with patch("negpy.desktop.view.widgets.gear_library_panel.resolve_other_gear_pick", return_value=(custom, True)):
-            dlg.presets.preset_camera_combo._commit_id(OTHER_ID)
+        def fill_and_add(custom) -> int:
+            custom.form.make_edit.setText("Pentax")
+            custom.form.model_edit.setText("MX")
+            return QDialog.DialogCode.Accepted
 
-        assert requested == [("cameras", "c-custom")]
+        monkeypatch.setattr(CustomGearDialog, "exec", fill_and_add)
+        dlg.presets.preset_camera_combo.add_custom_requested.emit()
 
-    def test_other_pick_cancelled_reverts_to_no_selection(self, dialog):
-        dlg, _library = dialog
-        from negpy.desktop.view.widgets.gear_library_panel import OTHER_ID
+        stored = MetadataPresets.load_preset("Kit")
+        added = library.get_camera(stored["camera_id"])
+        assert added is not None and not added.is_bundled and stored["camera_make"] == "Pentax"
+        assert changed
 
-        with patch("negpy.desktop.view.widgets.gear_library_panel.resolve_other_gear_pick", return_value=None):
-            dlg.presets.preset_camera_combo._commit_id(OTHER_ID)
+    def test_add_custom_cancelled_keeps_the_preset(self, dialog, monkeypatch):
+        dlg, library = dialog
+        monkeypatch.setattr(CustomGearDialog, "exec", lambda _custom: QDialog.DialogCode.Rejected)
+
+        dlg.presets.preset_camera_combo.add_custom_requested.emit()
 
         assert dlg.presets.preset_camera_combo.selected_id() == ""
+        assert [c.id for c in library.cameras] == ["c-bundled", "c-mine"]
 
 
 class TestMigrationNaming:
@@ -1165,3 +1168,51 @@ class TestPresetList:
 
         no_frame = self._panel(monkeypatch, tmp_path, config=None)
         assert not no_frame.presets.apply_btn.isEnabled()
+
+
+class TestPresetFormLayout:
+    """The preset form reads as every other form: each label beside its field, on one field column."""
+
+    def _shown(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(APP_CONFIG, "gear_dir", str(tmp_path / "gear"))
+        MetadataPresets.save_preset(
+            "HP5",
+            with_preset_notes({"developer": "D-76", "format": "Other", "format_other": "6x7", "protect_original_metadata": True}, "stand"),
+        )
+        panel = GearLibraryPanel(GearLibrary(), current_config_fn=lambda: WorkspaceConfig())
+        card = panel.sections["presets"]
+        panel.presets._rebuild_item_list(select_id="HP5")
+        card.resize(380, 1100)
+        card.show()
+        QApplication.processEvents()
+        return panel.presets, card
+
+    def test_each_label_sits_beside_its_field_and_every_field_starts_on_one_column(self, monkeypatch, tmp_path):
+        presets, card = self._shown(monkeypatch, tmp_path)
+
+        def at(widget):
+            return widget.mapTo(card, QPoint(0, 0))
+
+        shown = [(label, field) for label, field in presets._preset_rows.values() if field.isVisible()]
+        assert len(shown) >= 3
+        for label, field in [*shown, (None, presets.preset_notes_edit)]:
+            if label is not None:
+                assert label.isVisible() and at(label).y() == at(field).y()
+            assert at(field).x() == at(presets.preset_developer_edit).x()
+
+    def test_a_hidden_field_hides_its_label(self, monkeypatch, tmp_path):
+        presets, _card = self._shown(monkeypatch, tmp_path)
+        label, field = presets._preset_rows["exposure"]
+        assert field.isHidden() and label.isHidden()
+
+    def test_apply_spans_the_card_like_every_panel_action(self, monkeypatch, tmp_path):
+        presets, card = self._shown(monkeypatch, tmp_path)
+        assert presets.apply_btn.width() == presets.width()
+        assert (
+            presets.apply_btn.mapTo(card, QPoint(presets.apply_btn.width(), 0)).x()
+            == presets.edit_btn.mapTo(card, QPoint(presets.edit_btn.width(), 0)).x()
+        )
+
+    def test_the_search_field_is_as_tall_as_its_add_button(self, monkeypatch, tmp_path):
+        presets, _card = self._shown(monkeypatch, tmp_path)
+        assert presets.item_search.height() == presets.add_btn.height()

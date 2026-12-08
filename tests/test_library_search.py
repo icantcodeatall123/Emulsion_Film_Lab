@@ -6,7 +6,7 @@ import pytest
 from negpy.domain.models import WorkspaceConfig
 from negpy.features.metadata.models import MetadataConfig
 from negpy.services.assets.library import LibraryWalkCache, iter_library_files, search_library
-from negpy.services.assets.search import parse_query
+from negpy.services.assets.search import match, parse_query
 
 
 @pytest.fixture
@@ -129,3 +129,113 @@ def test_folder_counts_on_a_missing_path_are_zero_not_fatal(tree):
     from negpy.services.assets.library import folder_counts
 
     assert folder_counts(str(tree / "nope")) == (0, 0)
+
+
+# --- roll defaults ------------------------------------------------------------
+
+
+def _portra_roll(tree, **entry) -> dict:
+    """roll_a as a folder roll whose defaults name Portra."""
+    return {
+        "r1": {
+            "kind": "folder",
+            "name": "roll_a",
+            "folder_path": str(tree / "roll_a"),
+            "defaults": {"film": "Portra 400", "film_manufacturer": "Kodak", "film_iso": 400},
+            **entry,
+        }
+    }
+
+
+def test_an_unedited_frame_is_found_by_its_rolls_film(tree):
+    from negpy.services.assets.library import RollConfigs
+
+    files = list(iter_library_files([str(tree)]))
+    by_roll = RollConfigs(_portra_roll(tree))
+
+    hits = search_library(files, parse_query("film:portra"), {}, roll_configs=by_roll)
+
+    assert sorted(os.path.basename(p) for p in hits) == ["IMG_0001.NEF", "IMG_0002.NEF"]
+    assert search_library(files, parse_query("iso:>=400"), {}, roll_configs=by_roll) == hits
+    assert search_library(files, parse_query("film:portra"), {}) == []
+    assert search_library(files, parse_query("edited:"), {}, roll_configs=by_roll) == [], "the roll is not an edit"
+
+
+def test_the_roll_wins_over_a_saved_film_unless_the_frame_locked_its_gear(tree):
+    from negpy.services.assets.library import RollConfigs
+
+    files = list(iter_library_files([str(tree)]))
+    one, two = (str(tree / "roll_a" / name) for name in ("IMG_0001.NEF", "IMG_0002.NEF"))
+    velvia = replace(WorkspaceConfig(), metadata=MetadataConfig(film="Velvia 50"))
+    by_roll = RollConfigs(_portra_roll(tree, frame_overrides={"h2": ["metadata_gear"]}), locked_by_path={two: "h2"})
+
+    assert search_library(files, parse_query("film:portra"), {one: velvia, two: velvia}, roll_configs=by_roll) == [one]
+    assert search_library(files, parse_query("film:velvia"), {one: velvia, two: velvia}, roll_configs=by_roll) == [two]
+
+
+def test_a_frame_removed_from_its_folder_roll_takes_its_virtual_roll(tree):
+    from negpy.services.assets.library import RollConfigs
+
+    one, two = (str(tree / "roll_a" / name) for name in ("IMG_0001.NEF", "IMG_0002.NEF"))
+    store = {
+        **_portra_roll(tree, excluded_paths=[one]),
+        "v1": {"kind": "virtual", "name": "picks", "member_paths": [one], "defaults": {"film": "HP5"}},
+    }
+    by_roll = RollConfigs(store)
+
+    assert (by_roll.home_roll(one), by_roll.home_roll(two)) == ("v1", "r1")
+    assert by_roll.home_roll(str(tree / "roll_b" / "nested" / "scan.tif")) is None
+
+
+def test_unedited_frames_of_one_roll_share_one_resolved_config(tree):
+    from negpy.services.assets.library import RollConfigs
+
+    by_roll = RollConfigs(_portra_roll(tree))
+    first = by_roll.config_for("r1", "h1", None)
+
+    assert first is by_roll.config_for("r1", "h2", None)
+    assert first.metadata.film == "Portra 400"
+    assert RollConfigs({"r1": {"kind": "virtual", "name": "bare"}}).config_for("r1", "h1", None) is None, "a roll that sets nothing"
+
+
+def test_the_library_worker_finds_unedited_frames_by_their_rolls_film(tree, tmp_path):
+    from negpy.desktop.workers.library import LibrarySearchTask, LibrarySearchWorker
+    from negpy.infrastructure.storage.repository import StorageRepository
+    from negpy.services.assets import rolls
+
+    repo = StorageRepository(str(tmp_path / "edits.db"), str(tmp_path / "settings.db"))
+    repo.initialize()
+    roll_id = rolls.recognize_folder(repo, str(tree / "roll_a"))
+    rolls.set_roll_defaults(repo, roll_id, film="Portra 400", film_manufacturer="Kodak")
+    worker = LibrarySearchWorker()
+    found: list = []
+    worker.finished.connect(found.append)
+
+    worker.search(LibrarySearchTask(roots=[str(tree)], query="film:portra", load_configs=repo.load_settings_by_path))
+
+    assert [sorted(os.path.basename(p) for p in hits) for hits in found] == [["IMG_0001.NEF", "IMG_0002.NEF"]]
+
+
+def test_the_film_strip_filter_finds_an_unedited_frame_by_its_rolls_film(tmp_path):
+    from negpy.desktop.session import DesktopSessionManager
+    from negpy.infrastructure.storage.repository import StorageRepository
+    from negpy.services.assets import rolls
+
+    repo = StorageRepository(str(tmp_path / "edits.db"), str(tmp_path / "settings.db"))
+    repo.initialize()
+    folder = tmp_path / "roll"
+    folder.mkdir()
+    roll_id = rolls.recognize_folder(repo, str(folder))
+    session = DesktopSessionManager(repo)
+    session.state.uploaded_files = [
+        {"name": name, "path": str(folder / name), "hash": f"h{i}", "mtime": 1710000000.0} for i, name in enumerate(("a.dng", "b.dng"))
+    ]
+    assert not any(match(parse_query("film:portra"), facts) for facts in session.search_facts().values())
+
+    rolls.set_roll_defaults(repo, roll_id, film="Portra 400", film_manufacturer="Kodak")
+
+    facts = session.search_facts()
+    assert all(match(parse_query("film:portra"), f) and not f["edited"] for f in facts.values()), "a roll write rebuilds the facts"
+    session.state.active_roll_id = rolls.create_virtual_roll(repo, "other", [])
+    session.files_changed.emit()
+    assert not any(match(parse_query("film:portra"), f) for f in session.search_facts().values()), "the open roll decides"

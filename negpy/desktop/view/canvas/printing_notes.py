@@ -38,7 +38,7 @@ Poly = Tuple[List[QPointF], MaskNote]
 
 def notes_font(scale: float = 1.0, px: float = THEME.font_size_small) -> QFont:
     font = QFont()
-    font.setBold(True)
+    font.setWeight(QFont.Weight.DemiBold)
     font.setPixelSize(max(THEME.font_size_micro, round(px * scale)))
     return font
 

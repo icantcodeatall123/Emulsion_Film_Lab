@@ -163,6 +163,24 @@ class StoredMode(unittest.TestCase):
         with patch("negpy.desktop.session.load_or_promote", return_value=saved):
             self.assertEqual(DesktopSessionManager.stored_process_mode(session, dict(SLIDE)), "Transparency")
 
+    def test_the_roll_film_type_answers_for_a_frame_that_follows_it(self):
+        from negpy.services.assets import rolls
+
+        store: dict = {}
+        session = MagicMock()
+        session.repo.get_global_setting.side_effect = lambda key, default=None: store.get(key, default)
+        session.repo.save_global_setting.side_effect = lambda key, value: store.__setitem__(key, value)
+        session.repo.read_global_setting.return_value = None
+        roll_id = rolls.recognize_folder(session.repo, "/f")
+        rolls.set_roll_defaults(session.repo, roll_id, process_mode="B&W Negative")
+        session.state.active_roll_id = roll_id
+        with patch("negpy.desktop.session.load_or_promote") as load:
+            self.assertEqual(DesktopSessionManager.stored_process_mode(session, dict(FRESH)), "B&W Negative")
+            load.assert_not_called()
+        rolls.set_frame_override(session.repo, roll_id, FRESH["hash"], "film", True)
+        with patch("negpy.desktop.session.load_or_promote", return_value=None):
+            self.assertEqual(DesktopSessionManager.stored_process_mode(session, dict(FRESH)), "", "a locked frame keeps its own")
+
     def test_an_undecided_frame_answers_nothing(self):
         """Not the sticky global: that is a guess about the next file, and the caller wants
         to know whether an answer exists at all."""

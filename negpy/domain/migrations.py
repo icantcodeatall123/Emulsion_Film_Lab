@@ -75,6 +75,20 @@ DROPPED_KEYS: frozenset[str] = frozenset(
         # Lith's bool became the alt_process enum it shares with Cyanotype
         # (migrate_flat_config reads it before this pop).
         "lith_enabled",
+        # No card sets an alternative process (lith, cyanotype, Sabattier), so an edit loads as a
+        # plain print. AltProcessConfig and its stages stay for upstream merges.
+        "alt_process",
+        "lith_exposure",
+        "lith_snatch",
+        "lith_abruptness",
+        "cyano_sensitizer",
+        "cyano_exposure",
+        "cyano_scale",
+        "cyano_bleach",
+        "cyano_tannin",
+        "sabattier_strength",
+        "sabattier_reexposure",
+        "sabattier_agitation",
         # Gear presets merged into metadata presets, which store the resolved gear
         # fields rather than a library reference (services/assets/migrations/gear_presets.py).
         "gear_preset_id",

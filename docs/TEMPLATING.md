@@ -26,9 +26,12 @@ The **Export** and **Scan** tabs name files with Jinja2 templates.
 | `{{ lens_make }}` / `{{ lens_model }}` | Lens make / model. | |
 | `{{ focal_length }}` | Focal length in mm. | `80` |
 | `{{ film }}` | Film stock name. | `Ektacolor Pro 400` |
+| `{{ film_stock }}` | Film stock name without the manufacturer. Same as `{{ film }}` when the name does not start with the manufacturer. | `Portra 400` |
 | `{{ film_iso }}` | Film ISO. | `400` |
+| `{{ film_ei }}` | Exposure index: the film ISO moved by the push or pull, as a light meter speed. The film ISO at normal development. Empty if the ISO is unknown. | `1600` |
 | `{{ film_manufacturer }}` | Film manufacturer. | `Kodak` |
 | `{{ film_color_type }}` | Film color type. | `Color negative` |
+| `{{ film_process }}` | Development process of the film stock (C-41, E-6, B&W, ECN-2, K-14, Instant). | `C-41` |
 | `{{ film_format }}` | Film format (35mm, 120, …). Not the export `{{ format }}`. | `35mm` |
 | `{{ developer }}` | Developer. | `D-76` |
 | `{{ dilution }}` | Developer dilution. | `1+1` |
@@ -37,6 +40,7 @@ The **Export** and **Scan** tabs name files with Jinja2 templates.
 | `{{ development_temperature }}` | Development temperature in °C. | `20` |
 | `{{ scanning }}` | Scanning method note. | `DSLR copy-stand` |
 | `{{ exposure }}` | Exposure override text from Metadata. | `1/125s f/2.8` |
+| `{{ archive_sheet }}` | File number of the roll's archive sheet (Metadata → Archive and Notes). Two numbers join. | `A-0123` |
 | `{{ capture_date }}` | Original capture date, YYYYMMDD. A partial date pads to the first day. Empty if unset. | `19980714` |
 | `{{ capture_year }}` | Original capture year. Empty if unset. | `1998` |
 
@@ -52,6 +56,7 @@ Gear and process values come from the **Metadata** panel, or from each file's sa
 | `PRINT_{{ original_name }}_{{ paper_ratio }}` | `PRINT_DSC0123_3:2.jpg` |
 | `{{ roll }}_Frame{{ frame\|pad(3) }}_{{ film }}_{{ film_iso }}` | `Roll001_Frame012_Portra_400_400.jpg` |
 | `{{ film }}_{{ camera }}_{{ original_name }}` | `Portra_400_Mamiya_7_DSC0123.jpg` |
+| `{{ roll }}_{{ film_stock }}_EI{{ film_ei }}_{{ film_process }}` | `Roll001_Portra_400_EI1600_C_41.jpg` |
 
 ## Scan Sidebar
 

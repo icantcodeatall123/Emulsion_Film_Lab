@@ -260,7 +260,9 @@ The IR channel, statistical detection and manual strokes each give one continuou
     4.  **Grain transplant**: detail high-passed from the nearest clean pixel is pasted back, mirrored through the donor so rows across a hair do not streak.
     5.  **Routed inpaint**: chebyshev radius ≥ 5 at detection scale goes to structure-following inpaint with the same grain, within a 2% frame budget.
 
-    B&W silver and Kodachrome (the IR plane mirrors the image) are detected and skipped.
+    B&W silver and Kodachrome (the IR plane mirrors the image) are detected and skipped. A frame whose stated film
+    is silver B&W, Kodachrome or instant film (`services/film/kind.ir_usable`) has `ir_dust_remove` turned off when
+    the session builds its config, so no render path runs the IR bake on it.
 *   **ICE at scan time** (nkscan only): the driver's openICE port, baked into the file.
 *   **Automatic dust removal** (`dust_remove`, Threshold, Size):
     1.  **Plane**: the source min-pooled to `ir_detect_target`, because an area average dilutes a two-pixel speck below the grain.
@@ -273,6 +275,7 @@ The IR channel, statistical detection and manual strokes each give one continuou
 *   **Line tool**: a click seeds a nearly straight transport scratch, band-passed across it and normalized by local noise. The slope is fitted toward the click; extent and width are measured by the brush's hysteresis, so a stored line holds at any resolution. Line Sensitivity sets the ridge bar. There is no auto-detection, because a full-length ridge is as likely a horizon.
 *   **Clone**: the last source bake. Each stroke stores raw-frame points, an offset, strength, feather and tone match; the patch is the shifted source in a capsule mask ramped over `feather` × the radius. Match Tone scales by $\bar d / \bar s$, Gaussian means outside the brush, clamped to ±6 stops.
 *   **Coordinates**: relative to the full-resolution RAW, in raw-frame space, so rotation, flips and distortion correction need no mapping. A half frame reports its cropped full-resolution size even over a half-size decode.
+*   **Prepare Roll** (`services/rendering/prepared_store.py`): a background job stores, per plain frame, the preview decode, the film detection and the repaired source with its overlay masks, as uncompressed float32 `.npz` in `cache/prepared`. A load reads them back in place of the work. The repair key holds a content hash of the flat-fielded source, the whole retouch config, the process mode and the preview size, so a stored entry is the exact array the bakes would return. Every key folds in the app version, `THUMBNAIL_RENDER_VERSION` and `BOUNDS_VERSION`. Entries past 4 GB go oldest first.
 
 ---
 
@@ -304,7 +307,7 @@ The IR channel, statistical detection and manual strokes each give one continuou
 ## 7. Alternative Processes
 **Code**: `negpy.features.lith`, `negpy.features.cyanotype`, `negpy.features.sabattier`; config `negpy.features.altprocess`
 
-One process (B&W Negative only, `alt_process`, default none), between Lab and Toning so the toners act on it.
+One process (B&W Negative only, `alt_process`, default none), between Lab and Toning so the toners act on it. The app has no control for these stages, and a saved edit loads with every `AltProcessConfig` field at its default (`DROPPED_KEYS`), so the app renders with `alt_process` none.
 
 ### 7.1 Lith
 

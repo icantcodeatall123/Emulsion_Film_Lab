@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QPushButton,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -23,23 +24,30 @@ from PyQt6.QtWidgets import (
 from negpy.desktop.view.confirm import confirm_delete_named
 from negpy.desktop.view.styles.templates import (
     add_choice_items,
+    header_row,
     hint_label,
     icon_button,
     labeled_action,
     labeled_toggle,
+    pin_dialog_default,
     section_subheader,
     select_choice,
     set_hint_kind,
     tool_toggle,
+    wrap_tooltip,
 )
 from negpy.desktop.view.styles.theme import THEME
-from negpy.desktop.view.widgets.develop_dialog import LogDevelopmentDialog, compensation_note
+from negpy.desktop.view.widgets.develop_cards import HintList, SourceLabel, int_field, saved_rotary
+from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.desktop.view.widgets.inventory_common import fit_list_height, form_row
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.features.metadata.capture import DEV_TIME_HINT, format_dev_time, format_temperature, parse_dev_time, parse_temperature
 from negpy.features.metadata.gear_models import GearLibrary
 from negpy.kernel.system.i18n import mark, tr
+from negpy.services.development.chemistry import batch_from_kit, batch_from_product, scaled_rules_text
+from negpy.services.development.models import DevelopmentData, Dilution, Kit, Product
+from negpy.services.development.store import DevelopmentStore
 from negpy.services.inventory.logic import (
     DATE_HINT,
     ROLL_UNIT_HINT,
@@ -51,9 +59,10 @@ from negpy.services.inventory.logic import (
     age_days,
     batch_status,
     compensated_time,
+    compensation_factor,
+    compensation_steps,
     expires_on,
     is_developer,
-    log_development,
     normalize_date,
     parse_date,
     remove_use,
@@ -73,6 +82,7 @@ from negpy.services.inventory.store import InventoryStore
 
 _LIST_MAX_HEIGHT = 180
 _LOG_MAX_HEIGHT = 140
+_DEFAULT_VOLUME_ML = 1000
 
 _COMP_CHOICES = (("", tr("Off")), ("", tr("Percent")), ("", tr("Seconds")))
 # The stored kinds, marked so that the Kind list shows them translated.
@@ -106,11 +116,187 @@ def _status_text(status: str) -> str:
     }[status]
 
 
+def compensation_note(batch: ChemistryBatch, base_seconds: Optional[int]) -> str:
+    """Why the next run through `batch` takes the time it does, in one sentence."""
+    if base_seconds is None:
+        return tr("Enter a base time to see the time this run needs.")
+    used = f"{rolls_used(batch):g}"
+    steps = compensation_steps(batch)
+    if steps == 0:
+        return tr(
+            "Base time {base}. No time is added yet, with {used} rolls through this batch.", base=format_dev_time(base_seconds), used=used
+        )
+    if batch.comp_mode == COMP_PERCENT:
+        return tr(
+            "Base time {base}, plus {amount}% for the {used} rolls through this batch.",
+            base=format_dev_time(base_seconds),
+            amount=f"{round((compensation_factor(batch) - 1.0) * 100.0, 2):g}",
+            used=used,
+        )
+    amount = f"{batch.comp_amount * steps:g}"
+    return tr(
+        "Base time {base}, plus {amount} s for the {used} rolls through this batch.",
+        base=format_dev_time(base_seconds),
+        amount=amount,
+        used=used,
+    )
+
+
+class AddChemistryDialog(QDialog):
+    """The "+" flow of the Chemistry shelf: a product its maker lists, one of its dilutions, and the volume mixed.
+    Add gives batch() with the maker's rules at that volume; Add Custom accepts with none, for a blank batch."""
+
+    def __init__(self, parent, data: DevelopmentData, *, today: date, rotary: bool = False, repo=None) -> None:
+        super().__init__(parent)
+        self._today = today
+        self._rotary = rotary
+        self._repo = repo
+        self._custom = False
+        self._entries: list[Product | Kit] = data.shelf_entries()
+        self.setWindowTitle(tr("Add Chemistry"))
+        self.setMinimumWidth(420)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(THEME.space_2xl, THEME.space_2xl, THEME.space_2xl, THEME.space_2xl)
+        root.setSpacing(THEME.space_xl)
+        form = QVBoxLayout()
+        form.setSpacing(THEME.space_md)
+
+        self.product_combo = StepCombo()
+        for entry in self._entries:
+            self.product_combo.addItem(self._entry_label(entry), entry.id)
+        saved = repo.get_global_setting("chemistry_add_product", "") if repo is not None else ""
+        self.product_combo.setCurrentIndex(max(0, self.product_combo.findData(saved)))
+        self.product_combo.currentIndexChanged.connect(self._on_product)
+        form_row(form, tr("Product"), self.product_combo, tr("The developer, bath or kit you mixed, from the makers' data sheets"))
+
+        self.dilution_combo = StepCombo()
+        self.dilution_combo.currentIndexChanged.connect(self._sync)
+        self._dilution_label = form_row(
+            form, tr("Dilution"), self.dilution_combo, tr("The working strength, from the dilutions the maker lists")
+        )
+
+        self.volume_spin = int_field(0, 20000, " mL", tr("How much working solution you mixed"), empty_at_zero=True)
+        volume = repo.get_global_setting("chemistry_add_volume_ml", _DEFAULT_VOLUME_ML) if repo is not None else _DEFAULT_VOLUME_ML
+        self.volume_spin.setValue(int(volume) if isinstance(volume, (int, float)) and volume > 0 else _DEFAULT_VOLUME_ML)
+        self.volume_spin.valueChanged.connect(self._sync)
+        form_row(form, tr("Volume"), self.volume_spin)
+        root.addLayout(form)
+
+        self.messages = HintList()
+        root.addWidget(self.messages)
+        self.source_label = SourceLabel()
+        root.addWidget(self.source_label)
+        root.addWidget(hint_label(tr("Pick the chemistry you mixed from the makers' list, or add a custom batch.")))
+        root.addStretch()
+        root.addLayout(self._build_footer())
+        self._on_product()
+        remember_dialog_geometry(self, repo, "add_chemistry")
+
+    def _build_footer(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        self.custom_btn = QPushButton(tr("Add Custom"))
+        self.custom_btn.setToolTip(wrap_tooltip(tr("Add a blank batch to fill in by hand, for chemistry the list does not carry")))
+        self.custom_btn.clicked.connect(self._pick_custom)
+        row.addWidget(self.custom_btn)
+        row.addStretch()
+        cancel_btn = QPushButton(tr("Cancel"))
+        cancel_btn.setToolTip(wrap_tooltip(tr("Close without adding anything")))
+        cancel_btn.clicked.connect(self.reject)
+        self.add_btn = QPushButton(tr("Add"))
+        self.add_btn.setToolTip(wrap_tooltip(tr("Add the batch with the maker's shelf life, capacity and reuse step for this volume")))
+        self.add_btn.clicked.connect(self._accept_product)
+        row.addWidget(cancel_btn)
+        row.addWidget(self.add_btn)
+        pin_dialog_default(self.add_btn, cancel_btn, self.custom_btn)
+        return row
+
+    @staticmethod
+    def _entry_label(entry: Product | Kit) -> str:
+        """A product by its name, a kit by the developer its batch holds."""
+        if isinstance(entry, Kit):
+            step = entry.developer_step()
+            return " ".join(part for part in (entry.name, tr(step.name) if step else "") if part)
+        return entry.name
+
+    def _entry(self) -> Optional[Product | Kit]:
+        index = self.product_combo.currentIndex()
+        return self._entries[index] if 0 <= index < len(self._entries) else None
+
+    def _dilution(self) -> Optional[Dilution]:
+        entry = self._entry()
+        return entry.dilution(self.dilution_combo.currentData() or "") if isinstance(entry, Product) else None
+
+    def _on_product(self, *_args) -> None:
+        entry = self._entry()
+        blocked = self.dilution_combo.blockSignals(True)
+        self.dilution_combo.clear()
+        for dilution in entry.dilutions if isinstance(entry, Product) else ():
+            self.dilution_combo.addItem(dilution.label, dilution.ratio)
+        self.dilution_combo.blockSignals(blocked)
+        self._sync()
+
+    def _ready(self) -> bool:
+        entry = self._entry()
+        if entry is None or self.volume_spin.value() <= 0:
+            return False
+        return isinstance(entry, Kit) or self._dilution() is not None
+
+    def _sync(self, *_args) -> None:
+        entry = self._entry()
+        product = entry if isinstance(entry, Product) else None
+        kit = entry if isinstance(entry, Kit) else None
+        dilution = self._dilution()
+        for widget in (self.dilution_combo, self._dilution_label):
+            widget.setVisible(product is not None)
+        volume = self.volume_spin.value()
+        if volume <= 0:
+            lines = [("warning", tr("Type the volume you mixed."))]
+        elif dilution is not None and dilution.one_shot:
+            lines = [("muted", tr("This dilution is used once and discarded, so the batch has no capacity."))]
+        else:
+            lines = [("muted", scaled_rules_text(dilution, kit, volume))]
+        notes = [dilution.note if dilution else "", dilution.capacity_note if dilution else ""]
+        notes += [dilution.reuse.note if dilution and dilution.reuse else "", product.note if product else ""]
+        if kit is not None:
+            notes += [kit.capacity_note, kit.reuse.note if kit.reuse else "", kit.note]
+        self.messages.set_lines(lines + [("muted", text) for text in notes])
+        self.source_label.show_source(entry.source_name if entry else "", entry.source if entry else "")
+        self.add_btn.setEnabled(self._ready())
+
+    def _accept_product(self) -> None:
+        entry = self._entry()
+        if self._repo is not None and entry is not None:
+            self._repo.save_global_setting("chemistry_add_product", entry.id)
+            self._repo.save_global_setting("chemistry_add_volume_ml", self.volume_spin.value())
+        self.accept()
+
+    def _pick_custom(self) -> None:
+        self._custom = True
+        self.accept()
+
+    def wants_custom(self) -> bool:
+        return self._custom
+
+    def batch(self) -> Optional[ChemistryBatch]:
+        """The batch the picks make, mixed today. None for a custom batch."""
+        entry = self._entry()
+        if self._custom or entry is None or not self._ready():
+            return None
+        if isinstance(entry, Kit):
+            return batch_from_kit(entry, self.volume_spin.value(), self._today, self._rotary)
+        dilution = self._dilution()
+        return batch_from_product(entry, dilution, self.volume_spin.value(), self._today) if dilution is not None else None
+
+
 class ChemistryPanel(QWidget):
     """One list of batches over the inventory, the selected batch's form and its use log. Every edit saves."""
 
     inventory_changed = pyqtSignal()
-    development_logged = pyqtSignal()
+    # A run left a batch's log, which can put its roll back in the Film Fridge.
+    run_removed = pyqtSignal()
+    # The Develop tab, where a run is timed and logged.
+    develop_requested = pyqtSignal()
 
     def __init__(
         self,
@@ -119,12 +305,14 @@ class ChemistryPanel(QWidget):
         parent=None,
         *,
         repo=None,
+        data: Optional[DevelopmentData] = None,
         today: Callable[[], date] = date.today,
     ):
         super().__init__(parent)
         self._inventory = inventory
         self._library = library
         self._repo = repo
+        self._data = data if data is not None else DevelopmentStore.load()
         self._today = today
         self._updating = False
         self._rows: list[ChemistryBatch] = []
@@ -142,9 +330,16 @@ class ChemistryPanel(QWidget):
 
         root.addWidget(
             hint_label(
-                tr("The chemistry you have mixed. Log each development here to count its use and read the time the next roll needs.")
+                tr("The chemistry you have mixed. Log each run on the Develop tab to count its use and read the time the next roll needs.")
             )
         )
+
+        # A filter of the list, above it like the Film Fridge's search.
+        self.show_retired_btn = tool_toggle(
+            "mdi6.archive-outline", tr("Show Retired"), tr("Show the batches you retired, beside the batches in use"), align_left=True
+        )
+        self.show_retired_btn.toggled.connect(lambda _on: self._rebuild())
+        root.addWidget(self.show_retired_btn)
 
         self.batch_list = QListWidget()
         self.batch_list.currentRowChanged.connect(self._on_row)
@@ -154,41 +349,34 @@ class ChemistryPanel(QWidget):
         self.empty_hint.setVisible(False)
         root.addWidget(self.empty_hint)
 
-        row = QHBoxLayout()
-        row.setSpacing(THEME.space_sm)
-        self.add_btn = icon_button("fa5s.plus", tr("Add a batch of chemistry"))
-        self.add_btn.clicked.connect(self._add_batch)
-        self.dup_btn = icon_button("fa5s.copy", tr("Mix a fresh batch with the same settings and an empty use log"))
-        self.dup_btn.clicked.connect(self._duplicate_batch)
-        self.del_btn = icon_button("fa5s.trash-alt", tr("Delete this batch and its use log"))
-        self.del_btn.clicked.connect(self._delete_batch)
-        for btn in (self.add_btn, self.dup_btn, self.del_btn):
-            row.addWidget(btn)
-        row.addStretch()
-        self.show_retired_btn = tool_toggle(
-            "mdi6.archive-outline", tr("Retired"), tr("Show the batches you retired, beside the batches in use")
-        )
-        self.show_retired_btn.toggled.connect(lambda _on: self._rebuild())
-        row.addWidget(self.show_retired_btn)
-        root.addLayout(row)
-
         self.status_label = hint_label("")
         root.addWidget(self.status_label)
         self.next_label = QLabel()
-        self.next_label.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
+        self.next_label.setStyleSheet(
+            f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: {THEME.weight_semibold};"
+        )
         root.addWidget(self.next_label)
         self.note_label = hint_label("")
         root.addWidget(self.note_label)
         self.develop_btn = labeled_action(
-            "mdi6.timer-outline",
-            tr("Log Development…"),
-            tr("Log Development: count a run on this batch and on the other baths, and read the time it needs"),
+            "mdi6.beaker-outline",
+            tr("Develop"),
+            tr("Develop: open the Develop tab to time a run and log it on your chemistry"),
             primary=True,
         )
-        self.develop_btn.clicked.connect(lambda: self.open_development())
+        self.develop_btn.clicked.connect(self.develop_requested)
         root.addWidget(self.develop_btn)
 
-        root.addWidget(section_subheader(tr("DETAILS")))
+        self.add_btn = icon_button("mdi6.plus", tr("Add a batch from the makers' list of chemistry, or a custom one"))
+        self.add_btn.clicked.connect(self._add_batch)
+        self.dup_btn = icon_button("mdi6.content-copy", tr("Mix a fresh batch with the same settings and an empty use log"))
+        self.dup_btn.clicked.connect(self._duplicate_batch)
+        self.del_btn = icon_button("mdi6.trash-can-outline", tr("Delete this batch and its use log"))
+        self.del_btn.clicked.connect(self._delete_batch)
+        root.addLayout(header_row(section_subheader(tr("DETAILS")), self.add_btn, self.dup_btn, self.del_btn))
+
+        self.details_hint = hint_label(tr("Click a batch in the list to see its details."))
+        root.addWidget(self.details_hint)
         self.form = QWidget()
         form = QVBoxLayout(self.form)
         form.setContentsMargins(0, 0, 0, 0)
@@ -240,6 +428,7 @@ class ChemistryPanel(QWidget):
             tr("One-Shot"),
             False,
             tr("One-Shot: this chemistry is used once and discarded, so it has no capacity"),
+            align_left=True,
         )
         self.one_shot_btn.toggled.connect(self._on_edited)
         form.addWidget(self.one_shot_btn)
@@ -289,12 +478,12 @@ class ChemistryPanel(QWidget):
         comp_form.setSpacing(THEME.space_md)
         self.amount_spin = QDoubleSpinBox()
         self.amount_spin.setRange(0, 600)
-        self.amount_spin.setDecimals(1)
+        self.amount_spin.setDecimals(2)
         self.amount_spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.amount_spin.valueChanged.connect(self._on_edited)
         form_row(comp_form, tr("Add"), self.amount_spin, tr("How much time one step adds, from the data sheet of the chemistry"))
         self.every_spin = QDoubleSpinBox()
-        self.every_spin.setRange(0.25, 999)
+        self.every_spin.setRange(0.01, 999)
         self.every_spin.setDecimals(2)
         self.every_spin.setSuffix(f" {tr('rolls')}")
         self.every_spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
@@ -305,6 +494,15 @@ class ChemistryPanel(QWidget):
             self.every_spin,
             tr("How many rolls make one step: one for a rule per roll, four for a rule per four rolls"),
         )
+        self.compound_btn = labeled_toggle(
+            "mdi6.plus-box-multiple-outline",
+            tr("Compound Steps"),
+            False,
+            tr("Compound Steps: each step adds its percent to the time the step before it gave, as Kodak XTOL asks"),
+            align_left=True,
+        )
+        self.compound_btn.toggled.connect(self._on_edited)
+        comp_form.addWidget(self.compound_btn)
         time_form.addWidget(self.comp_box)
         form.addWidget(self.time_box)
 
@@ -317,23 +515,24 @@ class ChemistryPanel(QWidget):
             tr("Retired"),
             False,
             tr("Retired: this batch is used up or poured out, and leaves the list of batches in use"),
+            align_left=True,
         )
         self.retired_btn.toggled.connect(self._on_edited)
         form.addWidget(self.retired_btn)
         root.addWidget(self.form)
 
-        root.addWidget(section_subheader(tr("USE LOG")))
+        self.use_header = section_subheader(tr("USE LOG"))
+        self.use_del_btn = icon_button(
+            "mdi6.trash-can-outline",
+            tr("Remove this run from the use log when it was logged by mistake, and put its roll back in the Film Fridge"),
+        )
+        self.use_del_btn.clicked.connect(self._delete_use)
+        root.addLayout(header_row(self.use_header, self.use_del_btn))
         self.use_list = QListWidget()
         self.use_list.currentRowChanged.connect(lambda row: self.use_del_btn.setEnabled(row >= 0))
         root.addWidget(self.use_list)
         self.use_empty = hint_label(tr("No development is logged on this batch."))
         root.addWidget(self.use_empty)
-        use_row = QHBoxLayout()
-        self.use_del_btn = icon_button("fa5s.trash-alt", tr("Remove this entry from the use log, when it was logged by mistake"))
-        self.use_del_btn.clicked.connect(self._delete_use)
-        use_row.addWidget(self.use_del_btn)
-        use_row.addStretch()
-        root.addLayout(use_row)
         root.addStretch()
 
     # ── shared ──────────────────────────────────────────────────────────
@@ -385,14 +584,23 @@ class ChemistryPanel(QWidget):
         self.batch_list.blockSignals(False)
         fit_list_height(self.batch_list, _LIST_MAX_HEIGHT)
         empty = not self._rows
+        self.empty_hint.setText(
+            tr("Every batch is retired. Turn on Show Retired to see them.")
+            if self._inventory.chemistry
+            else tr("No chemistry yet. Add the first batch you mix.")
+        )
         self.empty_hint.setVisible(empty)
         self.batch_list.setVisible(not empty)
+        self.show_retired_btn.setVisible(any(batch.retired for batch in self._inventory.chemistry))
         self._on_row(row)
 
     def _on_row(self, row: int) -> None:
         batch = self._rows[row] if 0 <= row < len(self._rows) else None
         self._batch_id = batch.id if batch else ""
-        self.form.setEnabled(batch is not None)
+        self.form.setVisible(batch is not None)
+        # An empty list says so above it; a hint here would point at no batch.
+        self.details_hint.setVisible(batch is None and bool(self._rows))
+        self.use_header.setVisible(batch is not None)
         self.dup_btn.setEnabled(batch is not None)
         self.del_btn.setEnabled(batch is not None)
         self._updating = True
@@ -411,6 +619,7 @@ class ChemistryPanel(QWidget):
             self.comp_choice.setCurrentIndex(max(0, self.comp_choice.findData(batch.comp_mode if batch else COMP_NONE)))
             self.amount_spin.setValue(batch.comp_amount if batch else 0)
             self.every_spin.setValue(batch.comp_every if batch else 1)
+            self.compound_btn.setChecked(bool(batch and batch.comp_compound))
             self.notes_edit.setText(batch.notes if batch else "")
             self.retired_btn.setChecked(bool(batch and batch.retired))
             for edit in (self.mixed_edit, self.base_time_edit, self.temp_edit):
@@ -427,6 +636,7 @@ class ChemistryPanel(QWidget):
         mode = batch.comp_mode if batch else COMP_NONE
         self.comp_box.setVisible(mode != COMP_NONE)
         self.amount_spin.setSuffix(" %" if mode == COMP_PERCENT else " s")
+        self.compound_btn.setVisible(mode == COMP_PERCENT)
         reusable = batch is not None and not batch.one_shot
         for widget in (self.capacity_label, self.capacity_spin, self.capacity_hint):
             widget.setVisible(reusable)
@@ -434,7 +644,6 @@ class ChemistryPanel(QWidget):
         self.status_label.setVisible(batch is not None)
         self.next_label.setVisible(developer)
         self.note_label.setVisible(developer)
-        self.develop_btn.setEnabled(any(is_developer(b) and not b.retired for b in self._inventory.chemistry))
         if batch is not None:
             status = batch_status(batch, self._today())
             set_hint_kind(self.status_label, _STATUS_HINT_KINDS[status])
@@ -503,6 +712,7 @@ class ChemistryPanel(QWidget):
         batch.comp_mode = self.comp_choice.currentData()
         batch.comp_amount = self.amount_spin.value()
         batch.comp_every = self.every_spin.value()
+        batch.comp_compound = self.compound_btn.isChecked()
         batch.notes = self.notes_edit.text().strip()
         batch.retired = self.retired_btn.isChecked()
         self._save()
@@ -515,7 +725,12 @@ class ChemistryPanel(QWidget):
         self._sync(batch)
 
     def _add_batch(self) -> None:
-        batch = ChemistryBatch(mixed_on=self._today().isoformat())
+        """Add a batch from the makers' list, or a blank one when the dialog asks for a custom batch."""
+        today = self._today()
+        dialog = AddChemistryDialog(self, self._data, today=today, rotary=saved_rotary(self._repo), repo=self._repo)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        batch = dialog.batch() or ChemistryBatch(mixed_on=today.isoformat())
         self._inventory.chemistry.append(batch)
         self._save()
         self._rebuild(select_id=batch.id)
@@ -548,25 +763,5 @@ class ChemistryPanel(QWidget):
         if remove_use(batch, self._uses[row].id, self._inventory):
             InventoryStore.save(self._inventory)
             self.inventory_changed.emit()
-            self.development_logged.emit()
+            self.run_removed.emit()
             self._rebuild(select_id=batch.id)
-
-    # ── development ─────────────────────────────────────────────────────
-
-    def open_development(self, film_record_id: str = "") -> bool:
-        """Open the Log Development dialog, on the selected developer when it is one. True when a run was logged."""
-        batch = self._batch()
-        developer_id = batch.id if batch is not None and is_developer(batch) and not batch.retired else ""
-        dialog = LogDevelopmentDialog(
-            self, self._inventory, self._library, developer_id=developer_id, film_record_id=film_record_id, repo=self._repo
-        )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return False
-        plan = dialog.plan()
-        if not log_development(self._inventory, plan, self._today()):
-            return False
-        InventoryStore.save(self._inventory)
-        self.inventory_changed.emit()
-        self.development_logged.emit()
-        self._rebuild(select_id=plan.developer_id)
-        return True

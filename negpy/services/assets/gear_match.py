@@ -71,32 +71,66 @@ def _squash(text: str) -> str:
     return "".join(_TOKEN_RE.findall(text.lower()))
 
 
-def _match_strength(folder_tokens: set, folder_squashed: str, name_parts: list) -> tuple[int, int]:
-    """(score, specificity). Score 2 for a folder token that carries a digit (portra400, hp5) or the
+def _whole_runs(text: str) -> set:
+    """Every run of one to four consecutive words of *text*, squashed: "Tri-X 400" gives tri, trix, trix400."""
+    words = _TOKEN_RE.findall(text.lower())
+    return {"".join(words[i:j]) for i in range(len(words)) for j in range(i + 1, min(i + 5, len(words) + 1))}
+
+
+def _match_strength(folder_tokens: set, folder_squashed: str, name_parts: list) -> tuple[int, int, int, int]:
+    """(score, specificity, whole, named). Score 2 for a folder token that carries a digit (portra400, hp5) or the
     whole name as a run (penf); 1 for a shared word; 0 for none. Specificity counts the shared folder
-    tokens but is 0 at score 1, where a plain word (gold, street, lucky) may be the subject, not the stock."""
+    tokens but is 0 at score 1, where a plain word (gold, street, lucky) may be the subject, not the stock.
+    Whole counts the matched folder tokens that end on the name's own word breaks: "portra400" is whole in
+    "Portra 400" and only part of "Portra 400NC". Named counts the name's word runs the folder spells out,
+    so "PAN F 50" names Pan F Plus ("panf") more than Pan 50."""
     name = " ".join(p for p in name_parts if p)
     if not name:
-        return (0, 0)
+        return (0, 0, 0, 0)
     candidate_tokens = _tokens(name)
     candidate_squashed = _squash(name)
     shared = folder_tokens & candidate_tokens
     runs = {t for t in folder_tokens if len(t) >= 3 and t in candidate_squashed}
-    specificity = len(shared | runs)
-    if any(any(c.isdigit() for c in t) for t in shared | runs):
-        return (2, specificity)
+    matched = shared | runs
+    name_runs = set().union(*(_whole_runs(p) for p in name_parts if p))
+    whole = len(matched & name_runs)
+    named = sum(1 for r in name_runs if len(r) >= _MIN_SQUASH_LEN and r in folder_squashed)
+    specificity = len(matched)
+    if any(any(c.isdigit() for c in t) for t in matched):
+        return (2, specificity, whole, named)
     if len(candidate_squashed) >= _MIN_SQUASH_LEN and candidate_squashed in folder_squashed:
-        return (2, specificity)
-    return (1, 0) if shared or runs else (0, 0)
+        return (2, specificity, whole, named)
+    return (1, 0, whole, named) if matched else (0, 0, 0, 0)
+
+
+def _narrowed(items: list, keep) -> list:
+    """The items *keep* accepts, or all of them when it accepts none."""
+    kept = [item for item in items if keep(item)]
+    return kept or items
+
+
+def _is_35mm(item: Any) -> bool:
+    formats = getattr(item, "all_formats", ())
+    return bool(formats) and getattr(formats[0], "value", formats[0]) == "35mm"
 
 
 def _best_match(folder_tokens: set, folder_squashed: str, items: list, name_parts) -> Optional[str]:
-    # Rank by (score, specificity, bundled): a stock that shares more of the folder name wins a tie, and
-    # a bundled stock wins over a user-added duplicate.
-    scored = [(item.id, _match_strength(folder_tokens, folder_squashed, name_parts(item)), item.is_bundled) for item in items]
-    best = max(((*strength, bundled) for _, strength, bundled in scored), default=(0, 0, False))
-    matches = [item_id for item_id, strength, bundled in scored if (*strength, bundled) == best and strength[0] > 0]
-    return matches[0] if len(matches) == 1 else None
+    """The one item the folder name points at. A tie on strength falls to the item still made when every
+    tied item is one maker's film at one speed (Acros and Acros II), then to the name the folder spells out
+    most, then to a 35mm stock, then to a bundled one."""
+    scored = [(item, _match_strength(folder_tokens, folder_squashed, name_parts(item))) for item in items]
+    scored = [(item, strength) for item, strength in scored if strength[0] > 0]
+    if not scored:
+        return None
+    best = max(strength[:3] for _, strength in scored)
+    tied = [(item, strength[3]) for item, strength in scored if strength[:3] == best]
+    if len({(getattr(item, "manufacturer", ""), getattr(item, "iso", None)) for item, _ in tied}) == 1:
+        tied = _narrowed(tied, lambda pair: not getattr(pair[0], "discontinued", False))
+    most_named = max(named for _, named in tied)
+    tied = [item for item, named in tied if named == most_named]
+    tied = _narrowed(tied, _is_35mm)
+    tied = _narrowed(tied, lambda item: item.is_bundled)
+    return tied[0].id if len(tied) == 1 else None
 
 
 def match_gear_for_folder(folder_name: str, library: GearLibrary) -> GearMatch:

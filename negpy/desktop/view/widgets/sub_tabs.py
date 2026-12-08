@@ -1,11 +1,42 @@
 from typing import Sequence
 
-from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QScrollArea, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtWidgets import QHBoxLayout, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
 
+from negpy.desktop.view.styles.templates import SCROLL_BAR_WIDTH
 from negpy.desktop.view.styles.theme import THEME
-from negpy.desktop.view.widgets.overflow_bar import OverflowBar
+from negpy.desktop.view.widgets.overflow_bar import TAB_STRIP_HEIGHT, OverflowBar
 from negpy.desktop.view.widgets.panel_tab import PanelTab
+from negpy.desktop.view.widgets.sliders import align_slider_columns
+
+
+def page_scroll(page: QWidget) -> QScrollArea:
+    """A panel page in a scroll area whose bar always keeps its gutter: a page that fits shows an
+    empty track, so card edges stay put from tab to tab."""
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setWidget(page)
+    scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+    bar = scroll.verticalScrollBar()
+
+    def sync(_low: int, high: int) -> None:
+        idle = high <= 0
+        if bar.property("idle") != idle:
+            bar.setProperty("idle", idle)
+            bar.style().unpolish(bar)
+            bar.style().polish(bar)
+
+    bar.rangeChanged.connect(sync)
+    sync(0, bar.maximum())
+    return scroll
+
+
+def above_pages(widget: QWidget) -> QHBoxLayout:
+    """A row for a widget that sits over scrolling pages: it ends where their cards end, inboard of the scroll bar."""
+    row = QHBoxLayout()
+    row.setContentsMargins(0, 0, SCROLL_BAR_WIDTH, 0)
+    row.addWidget(widget)
+    return row
 
 
 def tab_page(*widgets: QWidget) -> QWidget:
@@ -22,7 +53,7 @@ def tab_page(*widgets: QWidget) -> QWidget:
 
 class SubTabs(QWidget):
     """A tab's own strip of sub-tabs over a stack of scrolling pages, the Frame tab's look: named
-    tabs first, then icon-only ones after a divider. The tab in front is kept under setting."""
+    tabs first, then icon-only ones. The tab in front is kept under setting."""
 
     current_changed = pyqtSignal(str)
 
@@ -31,27 +62,26 @@ class SubTabs(QWidget):
         self._repo = repo
         self._setting = setting
         names = [title for key, title, _icon, _page in pages if key not in icon_only]
-        self.bar = OverflowBar(height=38, min_item=PanelTab.min_width(names, stacked=False))
+        self.bar = OverflowBar(height=TAB_STRIP_HEIGHT, min_item=PanelTab.min_width(names))
         self.stack = QStackedWidget()
         self.stack.setContentsMargins(0, THEME.space_md, 0, 0)
         self.keys: list[str] = []
         self.buttons: list[PanelTab] = []
         for i, (key, title, icon, page) in enumerate(pages):
-            btn = PanelTab(icon, title, icon_only=key in icon_only, divider=bool(icon_only) and key == icon_only[0])
+            btn = PanelTab(icon, title, icon_only=key in icon_only)
             btn.setToolTip(title)
             btn.clicked.connect(lambda _checked=False, idx=i: self.switch(idx))
-            self.bar.add_button(btn, title)
-            scroll = QScrollArea()
-            scroll.setWidgetResizable(True)
-            scroll.setWidget(page)
-            self.stack.addWidget(scroll)
+            self.bar.add_button(btn)
+            # One label column for the whole page, not one per card.
+            align_slider_columns(page)
+            self.stack.addWidget(page_scroll(page))
             self.keys.append(key)
             self.buttons.append(btn)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(THEME.space_sm)
-        layout.addWidget(self.bar)
+        layout.addLayout(above_pages(self.bar))
         layout.addWidget(self.stack, 1)
 
         saved = repo.get_global_setting(setting, self.keys[0])
@@ -64,7 +94,6 @@ class SubTabs(QWidget):
         self.stack.setCurrentIndex(index)
         for i, btn in enumerate(self.buttons):
             btn.setChecked(i == index)
-        self.bar.set_pinned(index)
         self.current_changed.emit(self.keys[index])
 
     def show_tab(self, key: str) -> None:

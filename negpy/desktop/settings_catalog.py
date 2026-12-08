@@ -274,20 +274,6 @@ CATALOG: list[tuple[str, tuple[SettingRow, ...]]] = [
         _row(mark("Glow"), "lab", "glow_amount", sticky=True),
         _row(mark("Halation"), "lab", "halation_strength", sticky=True),
     )),
-    (mark("Alternative Processes"), (
-        _row(mark("Process"), "altproc", "alt_process"),
-        _row(mark("Lith Exposure"), "altproc", "lith_exposure"),
-        _row(mark("Snatch Point"), "altproc", "lith_snatch"),
-        _row(mark("Abruptness"), "altproc", "lith_abruptness"),
-        _row(mark("Sensitizer"), "altproc", "cyano_sensitizer"),
-        _row(mark("Cyanotype Exposure"), "altproc", "cyano_exposure"),
-        _row(mark("Exposure Scale"), "altproc", "cyano_scale"),
-        _row(mark("Bleach"), "altproc", "cyano_bleach"),
-        _row(mark("Tannin"), "altproc", "cyano_tannin"),
-        _row(mark("Sabattier Strength"), "altproc", "sabattier_strength"),
-        _row(mark("Re-exposure"), "altproc", "sabattier_reexposure"),
-        _row(mark("Agitation"), "altproc", "sabattier_agitation"),
-    )),
     (mark("Toning"), (
         _row(mark("Selenium"), "toning", "selenium_strength"),
         _row(mark("Sepia"), "toning", "sepia_strength"),
@@ -340,6 +326,9 @@ CATALOG: list[tuple[str, tuple[SettingRow, ...]]] = [
         # capture_frame is deliberately absent: a frame number is unique to one frame.
         _row(mark("Roll"), "metadata", "capture_roll"),
         _row(mark("Exposure"), "metadata", "exposure_override"),
+        # frame_note is absent, like capture_frame: it is one frame's own.
+        _row(mark("Archive Sheet"), "metadata", "archive_sheet"),
+        _row(mark("Roll Note"), "metadata", "roll_note"),
         _row(mark("Protect Original Metadata"), "metadata", "protect_original_metadata", sticky=True),
         _row(
             mark("Description Fields"),
@@ -428,6 +417,7 @@ ROLL_CARD_LABELS = {
     "metadata_process": tr("Process"),
     "metadata_scanning": tr("Scanning"),
     "metadata_exposure": tr("Exposure"),
+    "metadata_archive": tr("Archive and Notes"),
 }
 
 
@@ -607,7 +597,6 @@ FRAME_CARD_FIELDS: dict[str, tuple | None] = {
     "tone": TONE_FIELDS,
     "paper": PAPER_FIELDS,
     "lab": None,
-    "altproc": None,
     "toning": None,
     "retouch": None,
     "finish": None,

@@ -13,8 +13,8 @@ def _combo(*labels: str) -> StepCombo:
 
 
 def _click(combo: StepCombo, where: str) -> None:
-    x = {"prev": 4, "face": combo.width() // 2, "next": combo.width() - 4}[where]
-    QTest.mouseClick(combo, Qt.MouseButton.LeftButton, pos=QPoint(x, combo.height() // 2))
+    center = combo._cells()[where].center()
+    QTest.mouseClick(combo, Qt.MouseButton.LeftButton, pos=QPoint(int(center.x()), int(center.y())))
 
 
 def _record(combo: StepCombo) -> tuple[list, list]:
@@ -131,8 +131,7 @@ def test_export_ratio_arrows_keep_stored_values_in_translated_ui(qapp, locale: s
         i18n.configure(previous)
 
 
-def test_the_face_sits_on_the_track_surface_with_short_dividers(qapp):
-    """The dropdown takes a segmented control's look: bg_input inside a border_primary edge."""
+def test_the_face_is_a_filled_field_and_the_arrows_sit_beside_it(qapp):
     from PyQt6.QtGui import QColor
 
     from negpy.desktop.view.styles.theme import THEME
@@ -141,13 +140,13 @@ def test_the_face_sits_on_the_track_surface_with_short_dividers(qapp):
     combo.setCurrentIndex(1)
     image = combo.grab().toImage()
     cells = combo._cells()
-    x, h = int(cells["prev"].right()), combo.height()
-    track = QColor(THEME.bg_input)
+    field = QColor(THEME.bg_input)
 
-    assert image.pixelColor(int(cells["prev"].center().x()), 3) == track
-    assert image.pixelColor(x, 3) == track and image.pixelColor(x - 1, 3) == track, "the divider stops short of the edge"
-    assert track not in (image.pixelColor(x, h // 2), image.pixelColor(x - 1, h // 2)), "the divider shows at mid height"
-    assert image.pixelColor(int(cells["prev"].center().x()), 0) == QColor(THEME.border_primary)
+    assert cells["face"].right() < cells["prev"].left() < cells["next"].left()
+    assert image.pixelColor(int(cells["face"].left()) + 4, 3) == field
+    assert image.pixelColor(int(cells["face"].right()) - 4, combo.height() - 4) == field
+    for arrow in ("prev", "next"):
+        assert image.pixelColor(int(cells[arrow].left()) + 1, 3) != field, arrow
 
 
 def test_a_setting_stepper_stops_at_the_ends_and_opens_no_list(qapp):

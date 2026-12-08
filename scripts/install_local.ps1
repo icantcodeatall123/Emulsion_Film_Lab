@@ -1,8 +1,9 @@
 # Install a local Windows build for the current user, without administrator rights.
 # Copies dist\EmulsionFilmLab (made by build.py) to %LOCALAPPDATA%\Programs\Emulsion Film Lab
-# and adds Start Menu and Desktop shortcuts. Run it again after a new build to replace the install.
+# and adds a Start Menu shortcut. Run it again after a new build to replace the install.
 # -WaitForExit waits until Emulsion Film Lab is closed, then installs.
-param([switch]$WaitForExit)
+# -DesktopShortcut also adds a Desktop shortcut; without it, a Desktop shortcut to this install is removed.
+param([switch]$WaitForExit, [switch]$DesktopShortcut)
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -42,7 +43,14 @@ Move-Item $staging $target
 if (Test-Path $previous) { Remove-Item -Recurse -Force -Confirm:$false $previous }
 
 $shell = New-Object -ComObject WScript.Shell
-foreach ($folder in @([Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop"))) {
+$folders = @([Environment]::GetFolderPath("Programs"))
+$desktopLink = Join-Path ([Environment]::GetFolderPath("Desktop")) "Emulsion Film Lab.lnk"
+if ($DesktopShortcut) {
+    $folders += [Environment]::GetFolderPath("Desktop")
+} elseif ((Test-Path $desktopLink) -and ($shell.CreateShortcut($desktopLink).TargetPath -eq $exe)) {
+    Remove-Item -Force -Confirm:$false $desktopLink
+}
+foreach ($folder in $folders) {
     $shortcut = $shell.CreateShortcut((Join-Path $folder "Emulsion Film Lab.lnk"))
     $shortcut.TargetPath = $exe
     $shortcut.WorkingDirectory = $target

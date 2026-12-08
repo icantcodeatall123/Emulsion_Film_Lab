@@ -1,7 +1,6 @@
 """Language selection, format fallback and localized UI configuration boundaries."""
 
 import ast
-import hashlib
 import json
 import os
 import re
@@ -14,7 +13,7 @@ import pytest
 
 from negpy.kernel.system import i18n
 from negpy.kernel.system.text import count_of
-from scripts.extract_translations import CATALOGS, ENGLISH_GUIDE, ROOT, extract
+from scripts.extract_translations import CATALOGS, ROOT
 
 
 @pytest.fixture
@@ -60,23 +59,23 @@ def test_language_resolution(choice: str, system: list[str], expected: str) -> N
     assert i18n.resolve_language(choice, system) == expected
 
 
-_FIX = "Run `make translations`, then fill every registered catalog (.claude/skills/update-translations/SKILL.md)."
-
-
 @pytest.mark.parametrize("locale", CATALOGS)
-def test_catalog_covers_every_marked_message_and_preserves_formats(locale: str) -> None:
+def test_catalog_entries_keep_their_formats(locale: str) -> None:
+    """The app is English only and the catalogs are not maintained, but an entry that exists must not
+    break a template: a translation with other placeholders or tags is never loaded."""
     catalog = json.loads(CATALOGS[locale].read_text(encoding="utf-8"))
-    missing, obsolete = sorted(extract() - catalog.keys()), sorted(catalog.keys() - extract())
-    assert not missing and not obsolete, f"{locale}.json misses {missing} and keeps obsolete {obsolete}. {_FIX}"
     for source, translated in catalog.items():
-        assert translated, f"{locale}.json has no translation for {source!r}. {_FIX}"
+        if not translated:
+            continue
         assert i18n.fields(source) == i18n.fields(translated), f"{locale}.json changes the placeholders of {source!r}"
         tags = r"</?[A-Za-z][^>]*>"
         assert re.findall(tags, source) == re.findall(tags, translated), f"{locale}.json changes the HTML tags of {source!r}"
-        assert not re.search(r"[ZX]XQ(?:MSG|PH).*QXZ", translated), source
-    assert ENGLISH_GUIDE.read_bytes() == (ROOT / "docs" / "USER_GUIDE.md").read_bytes(), (
-        "USER_GUIDE.en.md is stale. Run `make translations`."
-    )
+
+
+def test_the_app_starts_in_english_whatever_was_saved() -> None:
+    source = (ROOT / "negpy" / "desktop" / "main.py").read_text(encoding="utf-8")
+    assert 'configure("en")' in source
+    assert "ui_language" not in source
 
 
 # Display-text arguments of Qt calls and the templates factories; None means every positional argument.
@@ -126,29 +125,7 @@ def test_display_text_is_marked_for_translation() -> None:
             args = [arg for i, arg in enumerate(node.args) if positions is None or i in positions]
             args += [kw.value for kw in node.keywords if kw.arg in {"tooltip", "label", "title", "text"}]
             offenders += [f"{path.relative_to(ROOT)}:{node.lineno} {text!r}" for arg in args if (text := _untranslated(arg))]
-    assert not offenders, f"Wrap this display text in tr(...). {_FIX}\n" + "\n".join(offenders)
-
-
-def _guide_source(english: str) -> str:
-    return hashlib.sha256(english.encode("utf-8")).hexdigest()[:8]
-
-
-@pytest.mark.parametrize("locale", CATALOGS)
-def test_localized_guides_record_their_current_english_source(locale: str) -> None:
-    from negpy.desktop.view.widgets.section_help_dialog import _localized_guides
-
-    path = CATALOGS[locale].with_name(f"USER_GUIDE.{locale}.md")
-    if not path.exists():
-        pytest.skip(f"{path.name} is not translated yet; its panels fall back to English")
-    recorded = dict(re.findall(r"^<!--\s*panel:([a-z_]+)\s+src:([0-9a-f]{8})\s*-->$", path.read_text(encoding="utf-8"), re.M))
-    stale = [
-        f"<!-- panel:{key} src:{_guide_source(english)} -->"
-        for key, english in _localized_guides("en").items()
-        if recorded.get(key) != _guide_source(english)
-    ]
-    assert not stale, (
-        f"{path.name}: update these panels from their docs/USER_GUIDE.md sections, then replace their markers with:\n" + "\n".join(stale)
-    )
+    assert not offenders, "Wrap this display text in tr(...).\n" + "\n".join(offenders)
 
 
 def test_templates_do_not_translate_or_reformat_user_data(chinese: None) -> None:
@@ -216,45 +193,6 @@ def test_missing_catalog_keeps_the_application_usable(tmp_path: Path, monkeypatc
         assert i18n.tr("Preferences") == "Preferences"
     finally:
         i18n.configure("en")
-
-
-@pytest.mark.parametrize("locale", CATALOGS)
-def test_language_preference_is_saved_and_waits_for_restart(locale: str) -> None:
-    from negpy.desktop.view.widgets.preferences_dialog import PreferencesDialog
-    from tests.conftest import FakeController, FakeRepo
-
-    repo = FakeRepo()
-    dialog = PreferencesDialog(FakeController(repo), None, pinned_keys=set())
-    dialog.language_combo.setCurrentIndex(dialog.language_combo.findData(locale))
-    assert repo.data["ui_language"] == locale
-    assert not dialog._restart_hint.isHidden()
-    assert i18n.language() == "en"
-    reopened = PreferencesDialog(FakeController(repo), None, pinned_keys=set())
-    assert reopened.language_combo.currentData() == locale
-
-
-@pytest.mark.parametrize(
-    "locale,word", [("zh_CN", "密度"), ("ja", "濃度"), ("ko", "농도"), ("de", "Dichte"), ("nb", "tetthet"), ("it", "Densità")]
-)
-def test_localized_guides_cover_every_panel_and_fall_back(locale: str, word: str) -> None:
-    from negpy.desktop.view.widgets.section_help_dialog import _localized_guides, _read_guides, guide_markdown
-
-    english = _localized_guides("en")
-    translated = _read_guides(f"negpy/translations/USER_GUIDE.{locale}.md")
-    assert translated.keys() == english.keys()
-    assert word in translated["tone"]
-    text = CATALOGS[locale].with_name(f"USER_GUIDE.{locale}.md").read_text(encoding="utf-8")
-    assert "`film:portra iso:>=400`" in text
-    assert "`{{ date }}`" in text
-    assert "`{{ seq }}`" in text
-    previous = i18n.language()
-    try:
-        i18n.configure(locale)
-        assert guide_markdown("tone") == translated["tone"]
-    finally:
-        i18n.configure(previous)
-    assert _localized_guides("missing") == english
-    assert _read_guides("negpy/translations/USER_GUIDE.en.md") == english
 
 
 def test_chinese_command_search_keeps_english_aliases(chinese: None) -> None:
@@ -365,7 +303,6 @@ from negpy.features.metadata.gear_models import GearLibrary
 from tests.conftest import FakeController, FakeRepo
 prefs = PreferencesDialog(FakeController(FakeRepo(ui_language='zh_CN')), None, pinned_keys=set())
 assert prefs.windowTitle() == '偏好设置'
-assert prefs.language_combo.currentData() == 'zh_CN'
 assert REGISTRY['open_preferences'].default_key == 'Ctrl+,'
 assert REGISTRY['prev_file'].description == '上一个文件'
 assert 'Metadata' not in NON_METADATA_SECTIONS
@@ -456,7 +393,6 @@ from negpy.features.metadata.gear_models import GearLibrary
 from tests.conftest import FakeController, FakeRepo
 prefs = PreferencesDialog(FakeController(FakeRepo(ui_language=locale)), None, pinned_keys=set())
 assert prefs.windowTitle() == expected['preferences'], prefs.windowTitle()
-assert prefs.language_combo.currentData() == locale
 assert REGISTRY['prev_file'].description == expected['previous']
 roll = RollSettingsDialog(None, WorkspaceConfig(), GearLibrary(), sel_count=1, roll_count=2)
 roll.format_combo.setCurrentIndex(roll.format_combo.findData('Other'))

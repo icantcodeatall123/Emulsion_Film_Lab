@@ -11,7 +11,6 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QSplitter,
     QVBoxLayout,
     QWidget,
 )
@@ -35,6 +34,7 @@ from negpy.features.process.models import DEFAULT_CROSSTALK_MATRIX, ProcessMode
 from negpy.services.assets.crosstalk import CrosstalkProfiles, CrosstalkType
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.desktop.view.widgets.floating_panel import float_over_app
+from negpy.desktop.view.widgets.grip_splitter import GripSplitter
 
 #: Selectable provenances, in dropdown group order. "Other" is not offered: it exists to
 #: keep a hand-written type loadable, not as something to choose.
@@ -114,7 +114,7 @@ class CrosstalkEditorDialog(QDialog):
         root = QHBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter = GripSplitter(Qt.Orientation.Horizontal)
 
         # Left: profile list + new / copy / delete
         left = QWidget()
@@ -136,9 +136,9 @@ class CrosstalkEditorDialog(QDialog):
         left_layout.addWidget(self.profile_list)
 
         btns = QHBoxLayout()
-        self.new_btn = icon_button("fa5s.plus", tr("New matrix, starting from identity"))
-        self.copy_btn = icon_button("fa5s.copy", tr("Make an editable copy of the selected profile"))
-        self.delete_btn = icon_button("fa5s.trash-alt", tr("Delete the selected profile"))
+        self.new_btn = icon_button("mdi6.plus", tr("New matrix, starting from identity"))
+        self.copy_btn = icon_button("mdi6.content-copy", tr("Make an editable copy of the selected profile"))
+        self.delete_btn = icon_button("mdi6.trash-can-outline", tr("Delete the selected profile"))
         self.new_btn.clicked.connect(self._on_new)
         self.copy_btn.clicked.connect(self._on_copy)
         self.delete_btn.clicked.connect(self._on_delete)
@@ -204,7 +204,7 @@ class CrosstalkEditorDialog(QDialog):
         save_row = QHBoxLayout()
         save_row.addStretch()
         self.save_btn = labeled_action(
-            "fa5s.save",
+            "mdi6.content-save-outline",
             tr("Save to Disk"),
             tr("Write this profile as a .toml in the Emulsion Film Lab/crosstalk folder, so it is reusable"),
         )
@@ -342,7 +342,7 @@ class CrosstalkEditorDialog(QDialog):
             item = QListWidgetItem(name)
             item.setData(Qt.ItemDataRole.UserRole, name)
             if CrosstalkProfiles.is_bundled(name):
-                item.setIcon(qta.icon("fa5s.lock", color=THEME.text_hint))
+                item.setIcon(qta.icon("mdi6.lock-outline", color=THEME.text_hint))
             self.profile_list.addItem(item)
         self.profile_list.blockSignals(False)
         self._updating = False

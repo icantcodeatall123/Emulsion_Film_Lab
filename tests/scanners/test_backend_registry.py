@@ -10,6 +10,13 @@ def test_backend_choices_include_plustek():
     assert ("plustek", "pyOpticfilm (Plustek)") in registry.backend_choices()
 
 
+def test_the_coolscan_reads_as_its_scanner_name_alone():
+    """The backend id stays in code and settings; the dropdown shows the scanner."""
+    choices = registry.backend_choices()
+    assert ("nkscan", "Nikon Coolscan") in choices
+    assert not [label for _bid, label in choices if "(nkscan)" in label]
+
+
 def test_backend_choices_include_pieusb():
     assert ("pieusb", "PIEUSB") in registry.backend_choices()
 

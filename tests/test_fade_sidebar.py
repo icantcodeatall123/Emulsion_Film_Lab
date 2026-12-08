@@ -148,7 +148,9 @@ def test_a_failed_estimate_on_a_camera_raw_stores_the_white_without_a_roll_lock(
 def test_the_estimate_row_holds_auto_red_and_remove_stain_and_folds_the_survivals():
     w, _ctrl = _fade_sidebar()
     row = w.fade_estimate_row
-    widgets = [row.itemAt(i).widget() for i in range(row.count())]
+    from conftest import row_widgets
+
+    widgets = row_widgets(row)
     assert widgets == [w.fade_survival_fold.button, w.estimate_fade_btn, w.fade_auto_red_btn, w.fade_white_anchor_btn]
     assert w.fade_auto_red_btn.isCheckable()
     assert not w.fade_survival_fold.is_open()

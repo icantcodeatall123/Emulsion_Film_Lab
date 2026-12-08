@@ -26,9 +26,12 @@ Le schede **Esporta** e **Scansione** danno il nome ai file con modelli Jinja2.
 | `{{ lens_make }}` / `{{ lens_model }}` | Marca / modello dell'obiettivo. | |
 | `{{ focal_length }}` | Lunghezza focale in mm. | `80` |
 | `{{ film }}` | Nome della pellicola. | `Ektacolor Pro 400` |
+| `{{ film_stock }}` | Nome della pellicola senza il produttore. Uguale a `{{ film }}` quando il nome non inizia con il produttore. | `Portra 400` |
 | `{{ film_iso }}` | ISO della pellicola. | `400` |
+| `{{ film_ei }}` | Indice di esposizione: l'ISO della pellicola spostato dal sovra/sottosviluppo, come valore di un esposimetro. Uguale all'ISO della pellicola con lo sviluppo normale. Vuota se l'ISO è sconosciuto. | `1600` |
 | `{{ film_manufacturer }}` | Produttore della pellicola. | `Kodak` |
 | `{{ film_color_type }}` | Tipo di colore della pellicola. | `Color negative` |
+| `{{ film_process }}` | Processo di sviluppo della pellicola (C-41, E-6, B&W, ECN-2, K-14, Instant). | `C-41` |
 | `{{ film_format }}` | Formato della pellicola (35mm, 120, …). Non è il `{{ format }}` dell'esportazione. | `35mm` |
 | `{{ developer }}` | Rivelatore. | `D-76` |
 | `{{ dilution }}` | Diluizione del rivelatore. | `1+1` |
@@ -37,6 +40,7 @@ Le schede **Esporta** e **Scansione** danno il nome ai file con modelli Jinja2.
 | `{{ development_temperature }}` | Temperatura di sviluppo in °C. | `20` |
 | `{{ scanning }}` | Nota sul metodo di scansione. | `DSLR copy-stand` |
 | `{{ exposure }}` | Testo di esposizione impostato in Metadati. | `1/125s f/2.8` |
+| `{{ archive_sheet }}` | Numero del foglio d'archivio del rullino (Metadati → Archivio e note). Due numeri vengono uniti. | `A-0123` |
 | `{{ capture_date }}` | Data di ripresa originale, AAAAMMGG. Una data parziale viene completata con il primo giorno. Vuota se non impostata. | `19980714` |
 | `{{ capture_year }}` | Anno di ripresa originale. Vuota se non impostata. | `1998` |
 
@@ -52,6 +56,7 @@ I valori di attrezzatura e processo provengono dal pannello **Metadati**, oppure
 | `PRINT_{{ original_name }}_{{ paper_ratio }}` | `PRINT_DSC0123_3:2.jpg` |
 | `{{ roll }}_Frame{{ frame\|pad(3) }}_{{ film }}_{{ film_iso }}` | `Roll001_Frame012_Portra_400_400.jpg` |
 | `{{ film }}_{{ camera }}_{{ original_name }}` | `Portra_400_Mamiya_7_DSC0123.jpg` |
+| `{{ roll }}_{{ film_stock }}_EI{{ film_ei }}_{{ film_process }}` | `Roll001_Portra_400_EI1600_C_41.jpg` |
 
 ## Barra laterale Scansione
 

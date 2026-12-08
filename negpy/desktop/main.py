@@ -7,7 +7,7 @@ import sys
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, Qt, qInstallMessageHandler
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QProxyStyle, QStyle, QWidget
+from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QMenu, QProxyStyle, QStyle, QWidget
 
 from negpy.features.flatfield.logic import set_gain_provider
 from negpy.infrastructure.storage.repository import StorageRepository
@@ -18,6 +18,7 @@ from negpy.services.assets.flatfield import FlatFieldProfiles
 from negpy.services.assets.migrations.flatfield import migrate_legacy_flatfield_profiles
 from negpy.services.assets.migrations.flatfield_layout import migrate_flatfield_sensor_layout
 from negpy.services.assets.gear import GearProfiles
+from negpy.services.assets.migrations.film_registration import migrate_clear_startup_film_marks
 from negpy.services.assets.migrations.gear_presets import migrate_gear_presets
 from negpy.services.assets.migrations.normalization_roll import migrate_legacy_normalization_rolls
 from negpy.services.assets.migrations.positive_auto import migrate_auto_meter_for_positive_frames
@@ -67,20 +68,48 @@ def _filter_qt_messages(mode, context, message: str) -> None:
 
 class AppEventFilter(QObject):
     """The app-wide event rules, in one filter so each event crosses into Python once. Combo and
-    spin boxes never take the wheel, every tooltip wraps (Qt never wraps plain text), an
+    spin boxes never take the wheel, every tooltip wraps (Qt never wraps plain text), popups keep
+    round corners and open inside the app window clear of their control (``popups``), an
     icon-only button takes its tooltip's first clause as its accessible name, and a macOS window
     takes the theme's background (``mac_window``)."""
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
+        # A completer list turns into a popup by reparenting, and shows before it is polished.
+        if kind in (QEvent.Type.Polish, QEvent.Type.ParentChange) and isinstance(obj, QWidget) and obj.isWindow():
+            from negpy.desktop.view.widgets import popups
+
+            if popups.wants_round_corners(obj):
+                popups.round_corners(obj)
+            return False
+        if kind == QEvent.Type.Move and isinstance(obj, QWidget) and obj.isVisible():
+            from negpy.desktop.view.widgets import popups
+
+            if popups.is_tip_label(obj):
+                popups.place_tip_label(obj)
+            return False
         if kind == QEvent.Type.Show and isinstance(obj, QWidget):
             from negpy.desktop.view.mac_window import paint_window_background
+            from negpy.desktop.view.widgets import popups
 
+            if isinstance(obj, QMenu):
+                popups.place_menu(obj)
+            elif popups.is_tip_label(obj):
+                popups.place_tip_label(obj)
             paint_window_background(obj)
             return False
         if kind == QEvent.Type.Wheel and isinstance(obj, (QComboBox, QAbstractSpinBox)):
             event.ignore()
             return True
+        if kind == QEvent.Type.ToolTip and isinstance(obj, QAbstractButton) and obj.toolTip():
+            from negpy.desktop.view.widgets.popups import show_below
+
+            show_below(obj, obj.toolTip())
+            return True
+        if kind == QEvent.Type.ToolTip and isinstance(obj, QMenu):
+            from negpy.desktop.view.widgets.popups import show_menu_tip
+
+            return show_menu_tip(obj, event.pos())
         if kind == QEvent.Type.ToolTipChange and isinstance(obj, QWidget):
             from negpy.desktop.view.styles.templates import wrap_tooltip
 
@@ -100,6 +129,22 @@ class _AppStyle(QProxyStyle):
     underlines on macOS, where they mark a key that does nothing."""
 
     _TOOLTIP_WAKEUP_MS = 900
+
+    def pixelMetric(self, metric, option=None, widget=None):  # noqa: N802
+        if metric == QStyle.PixelMetric.PM_DockWidgetSeparatorExtent:
+            from negpy.desktop.view.widgets.grip_splitter import HANDLE_WIDTH
+
+            return HANDLE_WIDTH
+        return super().pixelMetric(metric, option, widget)
+
+    def drawPrimitive(self, element, option, painter, widget=None):  # noqa: N802
+        # The edge between a dock and the canvas drags like a splitter handle, so it carries the same grip.
+        if element == QStyle.PrimitiveElement.PE_IndicatorDockWidgetResizeHandle:
+            from negpy.desktop.view.widgets.grip_splitter import paint_grip
+
+            paint_grip(painter, option.rect, bool(option.state & QStyle.StateFlag.State_MouseOver))
+            return
+        super().drawPrimitive(element, option, painter, widget)
 
     def styleHint(self, hint, option=None, widget=None, returnData=None):
         if hint == QStyle.StyleHint.SH_ToolTip_WakeUpDelay:
@@ -285,7 +330,8 @@ def main() -> None:
         # can be applied through QT_SCALE_FACTOR, which Qt reads only at startup.
         repo = StorageRepository(APP_CONFIG.edits_db_path, APP_CONFIG.settings_db_path)
         repo.initialize()
-        configure(str(repo.get_global_setting("ui_language", "system") or "system"))
+        # The app is English only; the catalogs under negpy/translations stay as upstream ships them.
+        configure("en")
 
         # Load the catalog before UI modules construct their static labels.
         from negpy.desktop.controller import AppController
@@ -322,6 +368,7 @@ def main() -> None:
         migrate_film_card_source_encoding(repo)
         migrate_stale_frame_bounds(repo)
         migrate_bw_source_color(repo)
+        migrate_clear_startup_film_marks(repo)
 
         scale = float(repo.get_global_setting("ui_scale", 1.0) or 1.0)
         scale = max(0.8, min(1.2, scale))
@@ -344,6 +391,15 @@ def main() -> None:
         app.setApplicationName("Emulsion Film Lab")
         app.setStyle(_AppStyle("Fusion"))
         app.installEventFilter(AppEventFilter(app))
+        # An animated popup is a square snapshot drawn where Qt first put it, before popups moves it.
+        for effect in (
+            Qt.UIEffect.UI_FadeTooltip,
+            Qt.UIEffect.UI_AnimateTooltip,
+            Qt.UIEffect.UI_AnimateMenu,
+            Qt.UIEffect.UI_FadeMenu,
+            Qt.UIEffect.UI_AnimateCombo,
+        ):
+            QApplication.setEffectEnabled(effect, False)
 
         icon_path = get_resource_path("media/icons/icon.png")
         if os.path.exists(icon_path):
@@ -356,6 +412,9 @@ def main() -> None:
             app.setPalette(themed_palette(app.palette()))
             app.setFont(ui_font())
 
+        from negpy.desktop.view.widgets.expand_policy import load as load_expand_policy
+
+        load_expand_policy(repo)
         session_manager = DesktopSessionManager(repo)
         controller = AppController(session_manager)
 

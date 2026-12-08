@@ -1,5 +1,5 @@
 from negpy.kernel.system.i18n import tr
-from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtCore import QPointF, QSize, Qt
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QHBoxLayout
 
@@ -26,15 +26,16 @@ def _keystone_reference_icon() -> QIcon:
             pixmap.fill(Qt.GlobalColor.transparent)
             painter = QPainter(pixmap)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(QPen(QColor(color), 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            # Drawn at twice the icon size, so the stroke shows at the weight of a glyph beside it.
+            painter.setPen(QPen(QColor(color), 3.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             for y in (3, 15, 27):
                 painter.drawLine(2, y, 29, 21)
             for x in (4, 15, 27):
                 painter.drawLine(21, 3, x, 29)
             painter.setBrush(QColor(color))
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.drawEllipse(QPointF(29.0, 21.0), 1.5, 1.5)
-            painter.drawEllipse(QPointF(21.0, 3.0), 1.5, 1.5)
+            painter.drawEllipse(QPointF(29.0, 21.0), 2.5, 2.5)
+            painter.drawEllipse(QPointF(21.0, 3.0), 2.5, 2.5)
             painter.end()
             icon.addPixmap(pixmap, mode, state)
     return icon
@@ -50,15 +51,18 @@ class GeometrySidebar(BaseSidebar):
         # The toolbar's buttons, here too; MainWindow wires them to the same rotate and flip.
         self.rot_l_btn = self._icon_action("mdi6.file-rotate-left", tr("Rotate CCW"))
         self.rot_r_btn = self._icon_action("mdi6.file-rotate-right", tr("Rotate CW"))
-        self.flip_h_btn = self._icon_action("fa5s.arrows-alt-h", tr("Flip Horizontal"))
-        self.flip_v_btn = self._icon_action("fa5s.arrows-alt-v", tr("Flip Vertical"))
+        # As on the canvas bar: the page-and-arrow glyphs read as a blob at the standard icon size.
+        for btn in (self.rot_l_btn, self.rot_r_btn):
+            btn.setIconSize(btn.iconSize() + QSize(4, 4))
+        self.flip_h_btn = self._icon_action("mdi6.arrow-left-right", tr("Flip Horizontal"))
+        self.flip_v_btn = self._icon_action("mdi6.arrow-up-down", tr("Flip Vertical"))
         self.layout.addLayout(
             header_row(section_subheader(tr("ROTATE AND FLIP")), self.rot_l_btn, self.rot_r_btn, self.flip_h_btn, self.flip_v_btn)
         )
 
-        self.straighten_btn = self._tool_toggle("fa5s.ruler", tr("Level"), tr("Draw a line along a horizon or edge to level the frame"))
+        self.straighten_btn = self._tool_toggle("mdi6.ruler", tr("Level"), tr("Draw a line along a horizon or edge to level the frame"))
         self.auto_skew_btn = self._labeled_action(
-            "fa5s.ruler-combined", tr("Square to Film"), tr("Square to Film: line the picture up with the edges of the film.")
+            "mdi6.ruler-square", tr("Square to Film"), tr("Square to Film: line the picture up with the edges of the film.")
         )
         self.keystone_lines_btn = self._tool_toggle("", tr("Draw Lines"), tr("Tilt and swing with reference lines"))
         self.keystone_lines_btn.setIcon(_keystone_reference_icon())
@@ -91,7 +95,7 @@ class GeometrySidebar(BaseSidebar):
         self.layout.addWidget(rail_fold("geometry_easel", self.fine_rot_slider, self.converge_v_slider, self.converge_h_slider))
 
         self.crop_to_valid_btn = self._small_toggle(
-            "fa5s.crop",
+            "mdi6.crop",
             tr("Crop Empty Corners"),
             conf.crop_to_valid,
             tr("Crop Empty Corners: crop away the empty corners that rotation, Tilt and Swing leave."),

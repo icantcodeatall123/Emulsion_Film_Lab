@@ -8,6 +8,7 @@ from negpy.desktop.view.canvas.crop_guides import GUIDE_LABELS, ORIENTATION_COUN
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
 from negpy.desktop.view.sidebar.base import BaseSidebar
 from negpy.desktop.view.styles.templates import clearable_tool_toggle, field_row, wrap_tooltip
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.models import CROP_RATIO_CHOICES, canonical_crop_ratio
 from negpy.desktop.view.widgets.fold import group_fold, rail_fold
@@ -24,10 +25,10 @@ class AutocropSidebar(BaseSidebar):
         default = DEFAULT_WORKSPACE_CONFIG.geometry
 
         self.manual_crop_btn = clearable_tool_toggle(
-            "fa5s.crop-alt", tr("Draw"), tr("Draw the crop on the picture."), tr("Clear the crop you drew.")
+            "mdi6.crop", tr("Draw"), tr("Draw the crop on the picture."), tr("Clear the crop you drew.")
         )
         auto_tip = tr("Auto Crop: find the edges of the picture and crop to them.")
-        self.auto_frame_btn = self._small_toggle("fa5s.magic", tr("Auto Crop"), conf.crop_from_auto, auto_tip)
+        self.auto_frame_btn = self._small_toggle("mdi6.auto-fix", tr("Auto Crop"), conf.crop_from_auto, auto_tip)
         tool_row = QHBoxLayout()
         tool_row.addWidget(self.manual_crop_btn, 1)
         tool_row.addWidget(self.auto_frame_btn, 1)
@@ -41,7 +42,7 @@ class AutocropSidebar(BaseSidebar):
         select_choice(self.ratio_combo, canonical_crop_ratio(conf.autocrop_ratio))
         self.ratio_combo.setPlaceholderText(tr("Select Ratio…"))
         self.ratio_combo.setToolTip(wrap_tooltip(tr("Shape of the crop, for Auto Crop and the crop tool.")))
-        self.detect_ratio_btn = self._icon_action("fa5s.crosshairs", tr("Detect closest aspect ratio from the film frame"))
+        self.detect_ratio_btn = self._icon_action("mdi6.crosshairs", tr("Detect closest aspect ratio from the film frame"))
         self.layout.addLayout(field_row(tr("Ratio"), self.ratio_combo, self.detect_ratio_btn))
 
         self.guide_combo = StepCombo()
@@ -52,7 +53,7 @@ class AutocropSidebar(BaseSidebar):
             tooltip_with_shortcut(tr("Composition guide shown in the crop tool"), ("crop_guide_next", "crop_guide_orient"))
         )
         self.guide_orient_btn = self._icon_action(
-            "fa5s.redo", tooltip_with_shortcut(tr("Rotate the guide orientation (spiral, triangles)"), "crop_guide_orient")
+            "mdi6.redo", tooltip_with_shortcut(tr("Rotate the guide orientation (spiral, triangles)"), "crop_guide_orient")
         )
         self._sync_guide_orient_btn()
         self.layout.addLayout(field_row(tr("Guide"), self.guide_combo, self.guide_orient_btn))
@@ -91,11 +92,13 @@ class AutocropSidebar(BaseSidebar):
         self.rebate_trim_slider.setEnabled(conf.autocrop_mode == AutocropMode.IMAGE)
 
         square_tip = tr("Square First: straighten the frame to its film edges before Auto Crop crops it.")
-        self.square_btn = self._small_toggle("fa5s.ruler-combined", tr("Square First"), conf.autocrop_square, square_tip)
+        self.square_btn = self._small_toggle("mdi6.ruler-square", tr("Square First"), conf.autocrop_square, square_tip)
         all_tip = tr("Crop all frames together: clear frames help unclear ones, and crops that you drew stay.")
-        self.auto_crop_all_btn = self._labeled_action("fa5s.layer-group", tr("Crop All Frames"), all_tip)
+        self.auto_crop_all_btn = self._labeled_action("mdi6.layers-outline", tr("Crop All Frames"), all_tip)
         self.auto_crop_all_btn.setEnabled(conf.autocrop_mode == AutocropMode.IMAGE)
         run_row = QHBoxLayout()
+        # Clear of the rail above, as a card's rows are; the fold body spaces its items tight.
+        run_row.setContentsMargins(0, THEME.space_md, 0, 0)
         run_row.addWidget(self.square_btn, 1)
         run_row.addWidget(self.auto_crop_all_btn, 1)
 

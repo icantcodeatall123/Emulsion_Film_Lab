@@ -3161,3 +3161,14 @@ def test_a_user_preset_row_names_its_capture_mode(monkeypatch):
     w._reload_presets(select="Ektar 100")
     assert _rows(w) == ["Select preset", "Ektar 100 · Blend", "Gold 200 · Single Exposure", "Portra 400 · Trichrome"]
     assert w.preset_combo.currentData() == "Ektar 100"
+
+
+def test_a_connection_status_shows_one_mark_per_state():
+    """An error leads with the hint's alert icon, so its dot would be a second mark."""
+    w = _sidebar()
+    for state, kind, text in ((True, "success", "● Light"), (None, "muted", "● Light"), (False, "error", "Light")):
+        w._set_conn_status(w.light_status, state, "Light")
+        assert (w.light_status.property("hint"), w.light_status.text()) == (kind, text)
+
+    w._set_cam_status(False, "", claimed_elsewhere=True)
+    assert w.cam_status.text() == "Camera (in use)"

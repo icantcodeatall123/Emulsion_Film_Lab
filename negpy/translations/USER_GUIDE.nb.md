@@ -2,7 +2,7 @@
 
 Emulsion Film Lab gjør skanninger av filmnegativer og dias til ferdige bilder. Originalfilene dine endres aldri. Emulsion Film Lab lagrer redigeringene dine i en lokal database. Velg språk under Innstillinger → Grensesnitt → Språk, og start Emulsion Film Lab på nytt. Systemstandard følger systemspråket og bruker engelsk når Emulsion Film Lab ikke har det språket. Når et panel mangler oversettelse, viser Emulsion Film Lab den engelske teksten.
 
-<!-- panel:library src:04bbce60 -->
+<!-- panel:library src:17e90545 -->
 ### Bibliotek
 
 **Bibliotek** (`Ctrl+L`) viser **rullene** dine. En rull er en navngitt gruppe bilder, vanligvis én film: en **mapperull** eller en **virtuell rull**. Importen husker mappen. Emulsion Film Lab flytter, gir nytt navn til eller sletter aldri filene dine.
@@ -10,15 +10,15 @@ Emulsion Film Lab gjør skanninger av filmnegativer og dias til ferdige bilder. 
 *   **+**: **Importer mappe som rull…** gjør en mappe til én rull og åpner den. **Importer undermapper som ruller…** gjør hver undermappe med bilder til en rull. Mapper du slipper på Biblioteket, importeres også.
 *   **Dobbeltklikk** en rull (eller trykk Enter) for å åpne den.
 *   **⋮** eller høyreklikk en rull: **Åpne**, **Last ut alle…** (den åpne rullen), **Rullanalyse**, **Gi nytt navn…**, **Finn mappe…**, **Fjern manglende bilder…**, **Lagre i mapperull**, **Gjenopprett fjernede bilder…**, **Tilbakestill rull…** (med bildene i den) og **Slett…**. Gjenopprett fjernede bilder henter tilbake bilder som Fjern fra rull tok ut. Slett beholder filene og de delte redigeringene deres og glemmer resten. Oppdater legger ikke til en slettet mapperull igjen.
-*   **Filtrer ruller…** og **Sorter** hjelper deg å finne en rull. **Begynner med** (ved siden av filteret) ser bare på starten av rullnavnet, for eksempel `S -`. **⋮ → Oppdater** finner nye undermapper og teller bildene på nytt. **⋮ → Søkefiltre…** viser mappenavn som hoppes over (først `export`). Et filter skjuler en rull det hopper over, og innstillingene beholdes.
+*   **Filtrer ruller…** og **Sorter** (**Film** grupperer rullene etter filmtype) hjelper deg å finne en rull. **Begynner med** (ved siden av filteret) ser bare på starten av rullnavnet, for eksempel `S -`. **⋮ → Oppdater** finner nye undermapper og teller bildene på nytt. **⋮ → Søkefiltre…** viser mappenavn som hoppes over (først `export`). Et filter skjuler en rull det hopper over, og innstillingene beholdes.
 
-En rull der mappen eller bildene er flyttet utenfor Emulsion Film Lab, viser **mappen mangler** eller **filer mangler**. **Finn mappe…** finner den nye mappen. Et mappenavn som samsvarer med utstyret ditt ("penf" for "Pen F"), åpner Rullinnstillinger ferdig utfylt.
+En rull der mappen eller bildene er flyttet utenfor Emulsion Film Lab, viser **mappen mangler** eller **filer mangler**. **Finn mappe…** finner den nye mappen. En ny rull spør etter filmen sin ([Rullens film](#roll-film)).
 
 En mapperull inneholder bare filene i sin egen mappe. En fil du legger til fra en annen mappe, blir værende bare i denne økten.
 
 Bruk filmstripen for å lagre bildene i filmstripen som en rull. **Lagre i mapperull** gjør bilder som alle kommer fra én mappe, til rullen for den mappen. De andre filene i mappen vises som fjernet. **Lagre som virtuell rull…** beholder nøyaktig disse bildene, fra hvilke som helst mapper. Den nye rullen starter med den åpne rullens innstillinger, kortlåser og redigeringene som bare ble gjort i den rullen. Et bilde har én redigering i hver rull som inneholder det. Høyreklikk → **Rediger uavhengig i denne rullen** gir det en egen redigering i én rull.
 
-<!-- panel:frames src:c1f54a29 -->
+<!-- panel:frames src:0041225b -->
 ### Filmstripe
 
 **Filmstripen** under lerretet viser de åpne bildene på én rad. Dra den øvre kanten for å gjøre bildene større.
@@ -31,7 +31,7 @@ Raden **Rull** på verktøylinjen inneholder:
 *   **Arkfilter**: alle bilder, bare beholdte, skjul forkastede, eller bare umerkede. Knappen er uthevet mens et filter skjuler bilder.
 *   **Rullinnstillinger** (merkelappen): detaljer om utstyr og film for dette bildet, utvalget eller rullen.
 *   **Bruk**: kopierer valgte innstillinger fra dette bildet til utvalget eller rullen.
-*   **⋮**: **Legg til filer…**, **Legg til mappe…**, **Lagre i mapperull**, **Lagre som virtuell rull…**, **Oppdater miniatyrbilder**, **Aktiv mappe** (laster inn nye filer som en skanner lagrer i mappen til det nyeste bildet), **Last ut…**, **Last ut alle…** (tømmer filmstripen; rullen blir værende i biblioteket), **Tilbakestill bilder til standard…**, **Gjenopprett fjernede bilder…** og **Veiledning for filmstripen…**.
+*   **⋮**: **Legg til filer…**, **Legg til mappe…**, **Lagre i mapperull**, **Lagre som virtuell rull…**, **Oppdater miniatyrbilder**, **Forbered rull** (lynet), **Aktiv mappe** (laster inn nye filer som en skanner lagrer i mappen til det nyeste bildet), **Last ut…**, **Last ut alle…** (tømmer filmstripen; rullen blir værende i biblioteket), **Tilbakestill bilder til standard…**, **Gjenopprett fjernede bilder…** og **Veiledning for filmstripen…**.
 
 Rutenettknappen åpner **lysbordet** (`Shift+G`): hele rullen i rader, for sortering. Et klikk velger et bilde, og et dobbeltklikk eller `Enter` åpner det. Verktøylinjen virker på de valgte bildene: **Behold**, **Forkast**, roter og speilvend, **Autobeskjær** og **Eksporter**, og ⋯ inneholder resten av høyreklikkmenyen. Glidebryteren **Bilder per rad**, `+` og `-`, eller `Ctrl` med rullehjulet endrer bildestørrelsen. `Esc` går tilbake, og det gjør også et lerretsverktøy eller en titt.
 
@@ -51,7 +51,7 @@ Et vanlig ord samsvarer med filnavnet. `field:value`-uttrykk samsvarer med bilde
 
 Uttrykk kan kombineres: `film:portra iso:>=400 -rejected:`. Metadatauttrykk samsvarer bare med bilder der du har fylt ut metadataene. **Søk etter betydning** (slå det på i Innstillinger → Ytelse) finner bilder etter en beskrivelse, for eksempel "en hund på en strand".
 
-<!-- panel:analysis src:5b150ea5 -->
+<!-- panel:analysis src:8f0321e2 -->
 ## 3. Analyseavlesning
 
 Denne avlesningen beskriver det gjeldende bildet mens du redigerer.
@@ -79,7 +79,7 @@ Klikk en sone på stripen, og så et punkt på bildet, så angir Emulsion Film L
 
 #### Avlesninger
 
-Folden **Avlesninger** inneholder tall om skanningen. En gul verdi er en advarsel; hold pekeren over en rad for detaljer.
+**Avlesninger** viser tall om skanningen. En gul verdi er en advarsel; hold pekeren over en rad for detaljer.
 
 **Filmbase** (trådkorset): klikk den klare filmen mellom bildene for å angi basen avlesningene måler fra.
 
@@ -250,14 +250,14 @@ På en lith-kopi virker bare Selen og Gull. På en cyanotypi virker ingen toner.
 
 **Delt toning** (alle kopier): **Skyggestyrke** og **Høylysstyrke** legger farge til skyggene og høylysene. **Skyggetone** og **Høylystone** velger fargen, og vises når styrken er over 0.
 
-<!-- panel:retouch src:3675873d -->
+<!-- panel:retouch src:2b3f350f -->
 ### 7.1 Retusj: støv, hår, riper
 
 Fjerner støv, hår og riper. Hver reparasjon bygges opp fra den rene filmen rundt den.
 
 *   **Overlegg**: **Merket** viser hva støvfjerningen fant, **IR** skanningens infrarøde kanal.
 *   **Optisk fjerning** (også på linjen i fanen Etterarbeid): finner støv og hår selv. **Flekkterskel** og **Hårterskel**: lavere finner flere, men kan fjerne ekte detaljer; 1 er av. **Størrelse**: det største støvet som fjernes. For å beskytte et område høyredrar du over det eller høyreklikker et merke; pekerknappen hopper over høyreklikkmenyen.
-*   **IR-fjerning** (skanninger med en infrarød kanal, også på linjen i fanen Etterarbeid): finner støv i infrarødt, der bildet ikke vises. **IR-terskel**: lavere finner flere. S/H og Kodachrome hoppes over: bildet vises også i infrarødt. Kanalen kommer fra TIFF- og DNG-skanninger med fire kanaler eller en `_IR.tif`-fil ved siden av skanningen.
+*   **IR-fjerning** (skanninger med en infrarød kanal, også på linjen i fanen Etterarbeid): finner støv i infrarødt, der bildet ikke vises. **IR-terskel**: lavere finner flere. På S/H-film med sølvbilde og Kodachrome skjules IR-fjerning: bildet vises også i infrarødt. Kanalen kommer fra TIFF- og DNG-skanninger med fire kanaler eller en `_IR.tif`-fil ved siden av skanningen.
 *   **Lege**: klikk på et merke for å reparere det. Et klikk reparerer alltid. Mal over et område for å reparere bare merker som skiller seg ut, så mal romslig.
 *   **Ripe**: klikk punkter langs en ripe eller et hår, og trykk så Enter.
 *   **Linje**: klikk én gang på en lang, rett ripe, så finner og reparerer Emulsion Film Lab hele linjen. **Linjefølsomhet**: lavere finner svakere linjer.
@@ -298,14 +298,14 @@ En **arbeidskopi** er en versjon av dette bildet som du beholder under et navn, 
 
 Hver endring du har gjort, den nyeste øverst (de siste 100). **Nå** markerer den gjeldende tilstanden; etter en angring vises senere trinn som **Angret** til neste redigering. Klikk et trinn for å gå tilbake til det. **⋮** eller høyreklikk → **Eksporter denne versjonen…** eksporterer en tidligere tilstand. **Sammenlign med dette trinnet** åpner **Før / etter** med det trinnet til venstre, på den gjeldende beskjæringen din. Trykk `\` for å lukke den.
 
-<!-- panel:film src:671df263 -->
+<!-- panel:film src:590c0aea -->
 ### 10.1 Oppsett
 
 Hva filmen er, og hvordan du skannet den. Disse valgene bestemmer hvilke kort og kontroller som vises.
 
-*   **Farge / S/H / Dias**: fargenegativ (C-41), en svart-hvitt-kopi, eller dias (E-6 og lignende). S/H kopierer ethvert negativ i svart-hvitt. For et fargenegativ gir kortet Filtrering da et kontrastfilter.
+*   **Film**: rullens film og filmarten, fra vinduet Rullens film ([§2](#roll-film)). Filmarten avgjør hvordan bildene kopieres. **Endre…** åpner vinduet. En advarsel vises når skanningen ikke ser ut som filmen.
+*   **S/H-kopi** (bare fargenegativ): kopierer negativet i svart-hvitt, med et kontrastfilter på kortet Filtrering.
 *   **Positiv** (bare Dias): for en fil som allerede er et positiv, for eksempel en skannet kopi eller en eksport fra en annen app. Emulsion Film Lab hopper da over invertering og lysmåling. Et dias som ikke er en kamera-RAW, for eksempel en TIFF, JPEG, JXL, en skanner-DNG eller en skanning fra Pakon, Noritsu, Coolscan eller Flextight, starter som Positiv. Slå det av for å gi en falmet skanning diasets tonekurve.
-*   **S/H-dias** (bare Dias): viser diaset i svart-hvitt, for svart-hvitt reversalfilm som Scala. Et fargedias får da filteret.
 *   **Koding** (positiv TIFF): hvordan verdiene koder lys. **Auto** leser filens ICC-profil, og ellers lineær over 8 bit og sRGB ved 8 bit. **Lineær** er lineære utdata fra en skanner, for eksempel Nikon Scan med fargestyring av. **2.2** er gamma 2,2 i Adobe RGB-primærfarger. Velg Lineær eller 2.2 for å passe skannerprogramvaren.
 *   **Kamera / Filmskanner**: hva du skannet med. Emulsion Film Lab leser det fra hver fil (en kamera-RAW er et kamera) til du velger noe. Valget ditt gjelder for hvert bilde og angir skanneren i fanen Skann.
 *   **Hvitt lys / Smalbåndslys** (ikke for et S/H-negativ): lyset bak negativet. Hvitt lys er en lysboks eller LED-plate. Smalbånd er et lys med rent rødt, grønt og blått, for eksempel en Scanlight.
@@ -642,7 +642,7 @@ Utstyret du eier, som brukes av hver utstyrsvelger. **Kategori** velger **Kamera
 
 Et kamera, et objektiv, en blits eller et filter i bagen er det **Metadata › Opptak** og **Rullinnstillinger** tilbyr for et bilde.
 
-<!-- panel:film_fridge src:670568fb -->
+<!-- panel:film_fridge src:2ccfd2f2 -->
 ### Filmkjøleskap
 
 Den ueksponerte filmen du har på lager, én linje per film og format.
@@ -661,7 +661,7 @@ Den ueksponerte filmen du har på lager, én linje per film og format.
 *   **Legg tilbake** (pilen): legger en ubrukt rull tilbake på lager. **Papirkurv** sletter oppføringen for den.
 *   **Fremkalt**: viser også de fremkalte rullene.
 
-I **Rullinnstillinger** fyller **Last inn fra en rull ute av filmkjøleskapet…** ut Analogt utstyr fra oppføringen for en rull, og Prosess når rullen er fremkalt.
+I **Rullinnstillinger** fyller **Last inn fra en rull ute av filmkjøleskapet…** ut Analogt utstyr fra oppføringen for en rull, og Prosess når rullen er fremkalt. En rull som er valgt i vinduet Rullens film, viser **I biblioteket** med navnet på rullen som ble skannet fra den.
 
 <!-- panel:chemistry src:059efb73 -->
 ### Kjemi

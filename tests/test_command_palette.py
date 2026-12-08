@@ -179,26 +179,23 @@ def test_a_channel_row_shows_its_page_and_writes_its_channel(qapp, monkeypatch):
     assert sidebar.ch_btn.currentIndex() == 0
 
 
-def test_alt_process_sliders_are_found_on_bw_and_pick_their_process(qapp):
+def test_no_tab_and_no_find_entry_offers_an_alternative_process(qapp):
     from dataclasses import replace
 
-    from negpy.features.altprocess.models import AltProcess
     from negpy.features.process.models import ProcessMode
 
     window, panel = _real_window()
-    sidebar = panel.controls_panel.altproc_sidebar
-    state = sidebar.state
-    sidebar.sync_ui()
-    assert not [e for e in build_index(window) if e.name.startswith("Snatch Point")]
+    controls = panel.controls_panel
+    state = controls.toning_sidebar.state
     state.config = replace(state.config, process=replace(state.config.process, process_mode=ProcessMode.BW))
-    sidebar.sync_ui()
-    hits = [e for e in build_index(window) if e.name in ("Snatch Point (Lith)", "Exposure (Lith)", "Exposure (Cyanotype)")]
-    assert len(hits) == 3
-    written = []
-    sidebar.update_config_section = lambda section, **kw: written.append(kw)
-    snatch = next(e for e in hits if e.name == "Snatch Point (Lith)")
-    command_palette.show_page(snatch)
-    assert written[-1]["alt_process"] == AltProcess.LITH
+    controls.toning_sidebar.sync_ui()
+
+    assert not [s for s in panel.findChildren(CollapsibleSection) if s._title_text == "Alternative Processes"]
+    assert next(page["sections"] for page in controls.pages if page["key"] == "color") == ["lab_section", "toning_section"]
+    entries = build_index(window)
+    assert {"Toning", "Selenium", "Sepia"} <= {e.name for e in entries}
+    for word in ("alternative", "lith", "cyanotype", "sabattier", "snatch", "tannin"):
+        assert not [e.name for e in entries if word in e.name.casefold()], word
 
 
 def test_color_sliders_are_found_in_every_region(qapp):

@@ -51,7 +51,7 @@ class DemosaicSidebar(BaseSidebar):
         self.capture_header = section_subheader(tr("White Balance"))
 
         self.linear_raw_btn = SegmentedChoice(
-            (("fa5s.palette", tr("Camera WB")), ("fa5s.sliders-h", tr("Linear RAW"))),
+            (("mdi6.palette-outline", tr("Camera WB")), ("mdi6.tune", tr("Linear RAW"))),
             tr("Camera WB uses the camera's white balance, and Linear RAW decodes neutral, for narrowband light."),
             data=(False, True),
         )

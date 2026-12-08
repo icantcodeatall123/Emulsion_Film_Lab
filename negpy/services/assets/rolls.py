@@ -23,7 +23,7 @@ from fnmatch import fnmatchcase
 from typing import TYPE_CHECKING, Any, Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
 from negpy.features.exposure.normalization import BOUNDS_VERSION
-from negpy.features.metadata.models import GEAR_FIELDS, PROCESS_FIELDS, SCANNING_FIELDS
+from negpy.features.metadata.models import ARCHIVE_FIELDS, GEAR_FIELDS, PROCESS_FIELDS, SCANNING_FIELDS
 from negpy.features.process.models import FADE_CARD_FIELDS, neutral_axis_tuple, with_film_fields
 from negpy.services.assets.library import folder_counts, folder_image_paths
 
@@ -785,8 +785,8 @@ ROLL_DEFAULT_FIELDS: Dict[str, tuple] = {
     # A camera frame that names no profile_id takes the last chosen one, upstream of roll defaults.
     "flatfield": ("flatfield", ("apply", "profile_id")),
     # Metadata describes the roll almost by definition: one camera, one stock, one
-    # development, one scanning rig. capture_frame is unique to one frame, and
-    # protect_original_metadata and description_fields are export decisions, so all three
+    # development, one scanning rig. capture_frame and frame_note are one frame's own, and
+    # protect_original_metadata and description_fields are export decisions, so all four
     # stay off the list.
     "metadata_gear": ("metadata", GEAR_FIELDS),
     "metadata_capture": (
@@ -796,6 +796,7 @@ ROLL_DEFAULT_FIELDS: Dict[str, tuple] = {
     "metadata_process": ("metadata", PROCESS_FIELDS),
     "metadata_scanning": ("metadata", SCANNING_FIELDS + ("capture_roll",)),
     "metadata_exposure": ("metadata", ("exposure_override",)),
+    "metadata_archive": ("metadata", ARCHIVE_FIELDS),
 }
 
 
@@ -919,6 +920,39 @@ def copy_roll_settings(repo: Any, from_id: str, to_id: str, file_hashes: Collect
         baselines = {h: copy.deepcopy(b) for h, b in source.get("frame_baselines", {}).items() if h in locks}
         if baselines:
             target["frame_baselines"] = baselines
+    _write(repo, store)
+
+
+def copy_roll_cards(repo: Any, from_id: str, to_id: str, cards: Collection[str]) -> None:
+    """Give roll *to_id* the roll defaults *from_id* holds for *cards*, leaving its other defaults alone."""
+    store = _read(repo)
+    source, target = store.get(from_id), store.get(to_id)
+    if source is None or target is None:
+        return
+    names = {name for card in cards for name in card_fields(card)}
+    picked = {k: copy.deepcopy(v) for k, v in source.get("defaults", {}).items() if k in names}
+    if not picked:
+        return
+    target["defaults"] = {**target.get("defaults", {}), **picked}
+    _write(repo, store)
+
+
+REGISTRATION_KEY = "registration"
+
+
+def registration(repo: Any, roll_id: str) -> Optional[Dict[str, Any]]:
+    """When and how the roll's film was recorded, None while it was never asked."""
+    entry = roll_for_id(repo, roll_id) or {}
+    value = entry.get(REGISTRATION_KEY)
+    return dict(value) if isinstance(value, dict) else None
+
+
+def set_registration(repo: Any, roll_id: str, record: Dict[str, Any]) -> None:
+    store = _read(repo)
+    entry = store.get(roll_id)
+    if entry is None:
+        return
+    entry[REGISTRATION_KEY] = dict(record)
     _write(repo, store)
 
 

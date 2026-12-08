@@ -9,6 +9,7 @@ from negpy.domain.models import ExportConfig, ExportPreset, ExportResolutionMode
 from negpy.features.metadata.capture import format_dev_time, format_temperature, parse_capture_date
 from negpy.features.metadata.models import MetadataConfig
 from negpy.kernel.system.logging import get_logger
+from negpy.services.film.kind import exposure_index
 
 logger = get_logger("export.templating")
 
@@ -46,6 +47,24 @@ def _film_format(metadata: MetadataConfig) -> str:
     if metadata.format == "Other":
         return metadata.format_other.strip()
     return metadata.format.strip()
+
+
+def _film_stock_name(metadata: MetadataConfig) -> str:
+    """The film label without its manufacturer prefix ("Portra 400" for "Kodak Portra 400")."""
+    film = metadata.film.strip()
+    maker = metadata.film_manufacturer.strip()
+    if maker and film[: len(maker)].casefold() == maker.casefold():
+        rest = film[len(maker) :]
+        if rest[:1].isspace() and rest.strip():
+            return rest.strip()
+    return film
+
+
+def _film_ei(metadata: MetadataConfig) -> Optional[int]:
+    # exposure_index rounds to a meter speed, which would move an off-scale box ISO at normal development.
+    if not metadata.push_pull:
+        return metadata.film_iso
+    return exposure_index(metadata.film_iso, metadata.push_pull)
 
 
 def pad_filter(value: object, width: int = 3) -> str:
@@ -89,9 +108,12 @@ def _metadata_context(original_stem: str, metadata: Optional[MetadataConfig]) ->
         "lens_model": path_safe(meta.lens_model),
         "focal_length": path_safe(meta.focal_length_mm),
         "film": path_safe(meta.film),
+        "film_stock": path_safe(_film_stock_name(meta)),
         "film_iso": path_safe(meta.film_iso),
+        "film_ei": path_safe(_film_ei(meta)),
         "film_manufacturer": path_safe(meta.film_manufacturer),
         "film_color_type": path_safe(meta.film_color_type),
+        "film_process": path_safe(meta.film_process),
         "film_format": path_safe(_film_format(meta)),
         "developer": path_safe(meta.developer),
         "dilution": path_safe(meta.process_dilution),
@@ -100,6 +122,7 @@ def _metadata_context(original_stem: str, metadata: Optional[MetadataConfig]) ->
         "development_temperature": path_safe(format_temperature(meta.process_temperature_c)),
         "scanning": path_safe(meta.scanning),
         "exposure": path_safe(meta.exposure_override),
+        "archive_sheet": path_safe(meta.archive_sheet),
         "capture_date": captured.compact() if captured else "",
         "capture_year": str(captured.year) if captured else "",
     }
@@ -134,8 +157,9 @@ def render_export_filename(
     - capture_date / capture_year: Original capture date (YYYYMMDD / YYYY), empty when unset
     - roll / frame / frame_padded: Scanlight capture roll and frame (metadata or stem parse)
     - camera / camera_make / camera_model, lens / lens_make / lens_model / focal_length
-    - film / film_iso / film_manufacturer / film_color_type / film_format
+    - film / film_stock / film_iso / film_ei / film_manufacturer / film_color_type / film_process / film_format
     - developer / dilution / push_pull / development_time / development_temperature / scanning / exposure
+    - archive_sheet: The file number of the roll's archive sheet, two numbers joined
 
     ``composite`` suffixes the original name (e.g. "HDR"), so a merged frame does not
     write over the export of the source file it is named after.

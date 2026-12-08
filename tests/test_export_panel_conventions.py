@@ -1,7 +1,9 @@
 from conftest import FakeController, FakeRepo
-from PyQt6.QtWidgets import QCheckBox, QPushButton
+from PyQt6.QtCore import QPoint
+from PyQt6.QtWidgets import QApplication, QCheckBox, QPushButton
 
 from negpy.desktop.view.sidebar.export import ExportSidebar
+from negpy.desktop.view.styles.theme import THEME
 
 
 def _sidebar() -> ExportSidebar:
@@ -80,3 +82,35 @@ def test_flat_analyze_grays_without_a_roll_and_says_why(qapp):
         sidebar._sync_flat_roll_warning()
         assert sidebar.flat_bake_btn.isEnabled() is enabled
         assert sidebar.flat_roll_warning.text() == text
+
+
+def _shown_tab(key: str) -> ExportSidebar:
+    sidebar = _sidebar()
+    sidebar.tabs.show_tab(key)
+    sidebar.resize(380, 1000)
+    sidebar.show()
+    QApplication.processEvents()
+    return sidebar
+
+
+def _left(widget, root) -> int:
+    return widget.mapTo(root, QPoint(0, 0)).x()
+
+
+def test_soft_proof_rows_share_one_field_column_and_a_card_gap():
+    sidebar = _shown_tab("proof")
+    column = _left(sidebar.display_combo, sidebar)
+    for combo in (sidebar.proof_condition_combo, sidebar.proof_profile_combo, sidebar.proof_intent_combo):
+        assert _left(combo, sidebar) == column
+    combo_end = _left(sidebar.proof_condition_combo, sidebar) + sidebar.proof_condition_combo.width()
+    assert _left(sidebar.proof_save_btn, sidebar) - combo_end == THEME.space_md
+    save_end = _left(sidebar.proof_save_btn, sidebar) + sidebar.proof_save_btn.width()
+    assert _left(sidebar.proof_delete_btn, sidebar) - save_end == THEME.space_md
+
+
+def test_the_export_presets_chevron_is_boxed_and_joins_its_button():
+    sidebar = _shown_tab("presets")
+    main, chevron = sidebar.export_presets_btn, sidebar.export_presets_menu_btn
+    assert chevron.property("boxed") is True
+    assert chevron.height() == main.height()
+    assert _left(chevron, sidebar) == _left(main, sidebar) + main.width()

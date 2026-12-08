@@ -70,13 +70,12 @@ def _paint(width: int, height: int, paint) -> QImage:
     return image
 
 
-def test_the_current_row_takes_the_chip_and_no_bar(qapp):
-    """History, Library and preset rows: the chip of a checked toggle marks the current one."""
+def test_the_current_row_takes_the_fill_of_a_checked_toggle_and_no_edge(qapp):
+    """History, Library and preset rows: the lighter fill of a checked toggle marks the current one."""
     image = _paint(200, 40, lambda p: paint_fill(p, QRect(0, 0, 200, 40), current=True, hover=False))
-    names = {image.pixelColor(x, 20).name() for x in range(6)}
+    names = {image.pixelColor(x, 20).name() for x in (0, 1, 2, 100, 199)}
 
-    assert image.pixelColor(100, 20).name() == QColor(THEME.bg_checked).name()
-    assert QColor(THEME.border_checked).name() in names
+    assert names == {QColor(THEME.bg_checked).name()}
 
 
 def test_a_checked_menu_item_takes_the_chip(qapp):
@@ -106,7 +105,7 @@ def test_the_current_dropdown_row_takes_the_chip_and_lightens_on_hover(qapp):
         option = QStyleOptionViewItem()
         option.rect = QRect(0, 0, 200, 24)
         option.state = QStyle.StateFlag.State_Enabled | state
-        return _paint(200, 24, lambda p: delegate.paint(p, option, combo.model().index(1, 0))).pixelColor(3, 12).name()
+        return _paint(200, 24, lambda p: delegate.paint(p, option, combo.model().index(1, 0))).pixelColor(1, 12).name()
 
     assert fill(QStyle.StateFlag.State_None) == QColor(THEME.bg_checked).name()
     assert fill(QStyle.StateFlag.State_Selected) == QColor(THEME.bg_checked_hover).name()
@@ -147,7 +146,7 @@ def test_a_progress_bar_fills_with_the_chip(qapp):
     assert image.pixelColor(150, 10).name() == QColor(THEME.bg_input).name()
 
 
-def test_a_button_sits_on_the_track_surface_in_a_subheader_too_and_a_flat_one_on_nothing(qapp):
+def test_a_button_has_its_face_in_a_subheader_too_and_a_flat_one_has_none(qapp):
     host = QWidget()
     host.setObjectName("host")
     host.setStyleSheet(load_stylesheet() + f"#host {{ background: {THEME.bg_card}; }}")
@@ -165,9 +164,9 @@ def test_a_button_sits_on_the_track_surface_in_a_subheader_too_and_a_flat_one_on
     def at(w, x):
         return image.pixelColor(w.geometry().left() + x, w.geometry().center().y()).name()
 
-    track = (QColor(THEME.border_primary).name(), QColor(THEME.bg_input).name())
-    assert (at(boxed, 0), at(boxed, 4)) == track
-    assert (at(subheader, 0), at(subheader, 4)) == track
+    face = (QColor(THEME.border_primary).name(), QColor(THEME.bg_button).name())
+    assert (at(boxed, 0), at(boxed, 4)) == face
+    assert (at(subheader, 0), at(subheader, 4)) == face
     assert at(flat, 0) == QColor(THEME.bg_card).name()
 
 
@@ -204,7 +203,7 @@ def test_a_message_box_toggle_draws_as_a_labeled_toggle(qapp):
     toggle = box_toggle("Do Not Show Again")
     toggle.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # the app's buttons take Tab focus only
     _host, image = _on_card(toggle)
-    assert _edge_and_fill(image, toggle) == (QColor(THEME.border_primary).name(), QColor(THEME.bg_input).name())
+    assert _edge_and_fill(image, toggle) == (QColor(THEME.border_primary).name(), QColor(THEME.bg_button).name())
 
     toggle.setChecked(True)
     host, _image = _on_card(toggle)
@@ -232,7 +231,7 @@ def _edge_and_fill(image: QImage, widget: QWidget) -> tuple[str, str]:
     return image.pixelColor(widget.geometry().left(), y).name(), image.pixelColor(widget.geometry().left() + 3, y).name()
 
 
-def test_a_panel_tool_button_and_the_dropdown_faces_sit_on_the_track(qapp):
+def test_a_panel_tool_button_has_a_button_face_and_a_dropdown_a_field_face(qapp):
     from PyQt6.QtWidgets import QComboBox, QToolButton
 
     from negpy.desktop.view.widgets.searchable_gear_combo import SearchableGearCombo
@@ -246,16 +245,16 @@ def test_a_panel_tool_button_and_the_dropdown_faces_sit_on_the_track(qapp):
     editable.setEditable(True)
     editable.addItem("4000")
     editable.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    track = (QColor(THEME.border_primary).name(), QColor(THEME.bg_input).name())
-    for widget in (boxed, editable):
-        _host, image = _on_card(widget)
-        assert _edge_and_fill(image, widget) == track, widget
+    _host, image = _on_card(boxed)
+    assert _edge_and_fill(image, boxed) == (QColor(THEME.border_primary).name(), QColor(THEME.bg_button).name())
+    _host, image = _on_card(editable)
+    assert _edge_and_fill(image, editable) == (QColor(THEME.bg_input).name(), QColor(THEME.bg_input).name()), "a field has no edge"
 
     host, image = _on_card(gear)
-    assert _edge_and_fill(image, gear)[0] == QColor(THEME.slider_disabled).name(), "the face shows the field's focus"
+    assert _edge_and_fill(image, gear)[0] == QColor(THEME.border_hover).name(), "the face shows the field's focus"
     gear._line.clearFocus()
     QTest.qWait(20)
-    assert _edge_and_fill(host.grab().toImage(), gear) == track
+    assert _edge_and_fill(host.grab().toImage(), gear) == (QColor(THEME.bg_input).name(), QColor(THEME.bg_input).name())
     assert gear._arrow.text() == "" and not gear._arrow.icon().isNull()
 
 

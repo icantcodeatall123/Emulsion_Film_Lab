@@ -401,15 +401,15 @@ class ScanlightSidebar(QWidget):
         dock.setContentsMargins(0, 0, 0, 0)
         dock.setSpacing(THEME.space_md)
         self.film_choice = SegmentedChoice(
-            (("fa5s.pause", tr("Off")), ("fa5s.step-forward", tr("Next Frame")), ("fa5s.fast-forward", tr("Whole Strip"))),
+            (("mdi6.pause", tr("Off")), ("mdi6.skip-next", tr("Next Frame")), ("mdi6.fast-forward", tr("Whole Strip"))),
             tr("What the Lento Dock does with the film when you click Scan."),
             data=("off", "next", "strip"),
         )
         self.film_choice.setCurrentIndex(max(0, self.film_choice.findData(self._settings.film_transport)))
-        self.eject_btn = icon_button("fa5s.eject", tr("Eject: move the strip out of the dock."))
+        self.eject_btn = icon_button("mdi6.eject-outline", tr("Eject: move the strip out of the dock."))
         dock.addLayout(field_row(tr("Film"), self.film_choice, self.eject_btn))
         self.strip_flat_btn = labeled_toggle(
-            "fa5s.vector-square",
+            "mdi6.vector-square",
             tr("Shoot Flat Field"),
             self._settings.strip_flat,
             tr("After the strip ejects, shoot the empty dock and use it as the roll's Flat Field profile."),
@@ -430,7 +430,7 @@ class ScanlightSidebar(QWidget):
         self.preset_combo.setToolTip(wrap_tooltip(tr("Pick a preset: one of your own, or a built-in one added under +.")))
         self.preset_combo.setPlaceholderText(tr("Hand-set recipe (unsaved)"))
         # One "+" with a menu, like the Library's import: the two ways to add a preset.
-        self.preset_new_btn = icon_button("fa5s.plus", tr("Add a preset: calibrate on the film base, set one by hand, or pick a built-in"))
+        self.preset_new_btn = icon_button("mdi6.plus", tr("Add a preset: calibrate on the film base, set one by hand, or pick a built-in"))
         self.preset_new_btn.setObjectName("icon_menu_btn")
         add_menu = QMenu(self.preset_new_btn)
         add_menu.setToolTipsVisible(True)
@@ -454,8 +454,10 @@ class ScanlightSidebar(QWidget):
             action.triggered.connect(lambda _checked=False, name=name: self._on_builtin_picked(name))
             self.builtin_actions[name] = action
         self.preset_new_btn.setMenu(add_menu)
-        self.preset_save_btn = icon_button("fa5s.save", tr("Save the hand-set recipe as a named preset (only while setting one by hand)"))
-        self.preset_del_btn = icon_button("fa5s.trash", tr("Delete the selected preset"))
+        self.preset_save_btn = icon_button(
+            "mdi6.content-save-outline", tr("Save the hand-set recipe as a named preset (only while setting one by hand)")
+        )
+        self.preset_del_btn = icon_button("mdi6.trash-can-outline", tr("Delete the selected preset"))
         rgb.addLayout(header_row(section_subheader(tr("PRESET")), self.preset_new_btn, self.preset_save_btn, self.preset_del_btn))
         rgb.addWidget(self.preset_combo)
         self.preset_hint = hint_label("")
@@ -479,7 +481,7 @@ class ScanlightSidebar(QWidget):
         for slider in (self.r_slider, self.g_slider, self.b_slider, self.w_slider):
             recipe.addWidget(slider)
         self.light_btn = labeled_toggle(
-            "fa5s.power-off", tr("Light On"), False, tr("Turn the Scanlight on at the framing light, or turn it off.")
+            "mdi6.power", tr("Light On"), False, tr("Turn the Scanlight on at the framing light, or turn it off.")
         )
         recipe.addWidget(self.light_btn)
 
@@ -494,7 +496,7 @@ class ScanlightSidebar(QWidget):
         _exp.setContentsMargins(0, 0, 0, 0)
         _exp.setSpacing(THEME.space_md)
         self.meter_btn = labeled_action(
-            "fa5s.tachometer-alt",
+            "mdi6.speedometer",
             tr("Meter"),
             tr("Meter: set the shutter so the film base lands just under clipping, at this ISO and aperture."),
         )
@@ -509,7 +511,7 @@ class ScanlightSidebar(QWidget):
         _mode.setSpacing(THEME.space_xs)
         _mode.addLayout(field_row(tr("Capture mode"), self.capture_btn))
         self.bulb_release_btn = SegmentedChoice(
-            (("fa5b.usb", tr("USB")), ("fa5s.plug", tr("Cable"))),
+            (("fa5b.usb", tr("USB")), ("mdi6.power-plug-outline", tr("Cable"))),
             _BULB_RELEASE_TOOLTIP,
             data=(BulbRelease.USB.value, BulbRelease.CABLE.value),
         )
@@ -517,7 +519,7 @@ class ScanlightSidebar(QWidget):
         # A Blend frame is one exposure under all three LEDs, so the sensor leak needs a profile. A
         # calibrated Blend preset brings its own; this row asks for one when the preset has none.
         self.blend_sensor_combo = StepCombo.of((), _BLEND_SENSOR_TOOLTIP)
-        self.blend_sensor_btn = icon_button("fa5s.vials", tr("Make a profile from three shots of the bare light: red, green and blue."))
+        self.blend_sensor_btn = icon_button("mdi6.test-tube", tr("Make a profile from three shots of the bare light: red, green and blue."))
         self._reload_blend_sensor_profiles()
         self.blend_sensor_row = QWidget()
         self.blend_sensor_row.setObjectName("collapsible_content_body")
@@ -552,7 +554,7 @@ class ScanlightSidebar(QWidget):
         )
         self.ir_shutter_stepper.activated.connect(lambda _i: self._on_ir_shutter_changed())
         self.ir_toggle = tool_toggle(
-            "mdi.led-on",
+            "mdi6.led-on",
             "",
             tr(
                 "Infrared: end every scan with an infrared exposure for dust removal, with infrared LEDs, an infrared-capable camera and manual focus."
@@ -582,10 +584,10 @@ class ScanlightSidebar(QWidget):
         foot.addWidget(self.gate_hint)
         self.status_strip = StatusStrip()
         foot.addWidget(self.status_strip)
-        self.lv_btn = labeled_toggle("fa5s.video", tr("Live View"), False, tr("Open the live view to frame and focus"))
-        self.retake_btn = icon_button("fa5s.redo", tr("Retake: capture the last frame again, without advancing the frame number"))
+        self.lv_btn = labeled_toggle("mdi6.video-outline", tr("Live View"), False, tr("Open the live view to frame and focus"))
+        self.retake_btn = icon_button("mdi6.redo", tr("Retake: capture the last frame again, without advancing the frame number"))
         self.keep_light_btn = tool_toggle(
-            "fa5s.lightbulb",
+            "mdi6.lightbulb-outline",
             "",
             tr("Keep Light On: keep the Scanlight lit after each scan, to frame the next shot on the camera's screen."),
         )
@@ -600,7 +602,7 @@ class ScanlightSidebar(QWidget):
         self.scan_btn.setObjectName("scan_btn")
         self.scan_btn.setFixedHeight(SCAN_BUTTON_HEIGHT)
         self.scan_btn.setProperty("scanning", "false")
-        self.scan_btn.setIcon(qta.icon("fa5s.camera", color=THEME.text_on_accent))
+        self.scan_btn.setIcon(qta.icon("mdi6.camera-outline", color=THEME.text_on_primary))
         foot.addWidget(self.scan_btn)
         layout.addWidget(self.footer)
 
@@ -2334,7 +2336,8 @@ class ScanlightSidebar(QWidget):
         self.lv_window.set_status(text)
 
     def _set_conn_status(self, label, state, short: str, detail: str = "") -> None:
-        label.setText(tr("● {value}", value=short))
+        # One mark per state: an error leads with the hint's alert icon, the others with a dot.
+        label.setText(short if state is False else tr("● {value}", value=short))
         set_hint_kind(label, "success" if state else ("error" if state is False else "muted"))
         label.setToolTip(detail or short)
 
@@ -2409,8 +2412,8 @@ class ScanlightSidebar(QWidget):
             self.light_temp.hide()  # hide the widget entirely so no dark placeholder box lingers
 
     def _set_cam_status(self, ok: bool, model: str, claimed_elsewhere: bool = False) -> None:
-        """Camera dot: '● Camera (USB)' when a body answered, '● Camera' when none did — and
-        '● Camera (in use)' when it sits on the bus but another program holds its USB claim
+        """Camera status: '● Camera (USB)' when a body answered, an error 'Camera' when none did, and
+        an error 'Camera (in use)' when it sits on the bus but another program holds its USB claim
         (on macOS the system camera daemon, woken by any app that watches for cameras). The
         enumeration behind the dot cannot see a claim, so without this state the dot showed a
         healthy green while every live-view/scan attempt failed."""
@@ -2651,7 +2654,7 @@ class ScanlightSidebar(QWidget):
             self._capturing = ()
         self.scan_btn.setText(icon_text(tr("Stop") if active else tr("Scan")))
         self.scan_btn.setIcon(
-            qta.icon("fa5s.stop" if active else "fa5s.camera", color=THEME.text_primary if active else THEME.text_on_accent)
+            qta.icon("mdi6.stop" if active else "mdi6.camera-outline", color=THEME.text_primary if active else THEME.text_on_primary)
         )
         # Qt re-reads a QSS property selector only on a repolish.
         self.scan_btn.setProperty("scanning", "true" if active else "false")

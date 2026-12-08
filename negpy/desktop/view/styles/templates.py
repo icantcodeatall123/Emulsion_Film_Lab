@@ -1,6 +1,7 @@
 from negpy.kernel.system.i18n import mark, tr
 from collections.abc import Iterable
 import dataclasses
+import functools
 import html
 import math
 
@@ -13,6 +14,7 @@ from PyQt6.QtWidgets import (
     QDialogButtonBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QProgressBar,
     QPushButton,
     QSizePolicy,
@@ -20,6 +22,7 @@ from PyQt6.QtWidgets import (
     QStyle,
     QStyleOptionButton,
     QStylePainter,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -43,7 +46,7 @@ _CHOICE_LABELS = {
     "Same as Source": mark("Same as Source"),
     "Free": mark("Free"),
     "Greyscale": mark("Grayscale"),
-    # The chemistry kind: "Bleach" alone is a slider of the alternative processes.
+    # The chemistry kind, named as a bath.
     "Bleach": mark("Bleach Bath"),
 }
 
@@ -74,22 +77,26 @@ SCAN_BUTTON_HEIGHT = 40
 # with the row's own vertical padding.
 HEADER_BUTTON_SIZE = 24
 HEADER_ICON_SIZE = 13
-HEADER_HEIGHT = 40
+HEADER_HEIGHT = 44
 # The section toolbars (Film Strip, Library): one height and one icon size, so the two
 # rows read as one control set.
 TOOLBAR_BUTTON_HEIGHT = 28
 TOOLBAR_ICON_SIZE = 16
 # The canvas bar under the picture, the app's main toolbar: larger than a section toolbar.
-# Every box on the bar is this tall: a track, a field, a segmented control, a primary button.
+# Everything on the bar is this tall: a button, a field, a segmented control.
 BAR_BUTTON_HEIGHT = 36
-# A track's edge sits this far outside the buttons it groups, as a segmented chip sits inside its track.
-BAR_TRACK_PAD = THEME.space_xs + 0.5
-BAR_TRACK_BUTTON_HEIGHT = BAR_BUTTON_HEIGHT - int(2 * BAR_TRACK_PAD)
 # The canvas strip and the controls panel's Find row share one height, so their edges line up.
 TOP_ROW_HEIGHT = BAR_BUTTON_HEIGHT + 2 * THEME.space_sm
+# The QScrollBar width in modern_dark.qss: a pinned card above a scrolling page leaves it free.
+SCROLL_BAR_WIDTH = 12
 BAR_ICON_SIZE = 18
 
 _default_btn_height: int | None = None
+
+# Every icon is a Material Design glyph. One leaves room round its shape in its box, so each draws
+# larger than the box it is given.
+ICON_SCALE = 1.2
+qta.set_defaults(scale_factor=ICON_SCALE)
 
 
 def themed_palette(palette: QPalette) -> QPalette:
@@ -97,6 +104,10 @@ def themed_palette(palette: QPalette) -> QPalette:
     every rich-text link with its own blue."""
     palette = QPalette(palette)
     palette.setColor(QPalette.ColorRole.Highlight, QColor(THEME.bg_checked_hover))
+    # Qt draws a placeholder at half the text's alpha, the disabled gray.
+    for group in (QPalette.ColorGroup.Active, QPalette.ColorGroup.Inactive):
+        palette.setColor(group, QPalette.ColorRole.PlaceholderText, QColor(THEME.text_hint))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.PlaceholderText, QColor(THEME.text_muted))
     for role in (QPalette.ColorRole.HighlightedText, QPalette.ColorRole.Link, QPalette.ColorRole.LinkVisited):
         palette.setColor(role, QColor(THEME.text_primary))
     return palette
@@ -122,10 +133,34 @@ def load_stylesheet() -> str:
 
 
 def ui_font() -> QFont:
-    """The application font, so text a painter draws without a widget's font is Rubik too."""
+    """The application font, so text a painter draws without a widget's font is Inter too. Its figures
+    are tabular: a value keeps its width as its digits change."""
     font = QFont(ui_font_family())
     font.setPixelSize(THEME.font_size_base)
+    font.setFeature(QFont.Tag("tnum"), 1)
     return font
+
+
+def caps_font(weight: int = THEME.weight_semibold, tracking: int = THEME.caps_tracking) -> QFont:
+    """The font of a name set in small tracked capitals, for a widget that paints its own text. The
+    painter draws caps(text): font metrics measure the string as given, not its capitals."""
+    font = QFont(ui_font_family())
+    font.setPixelSize(THEME.font_size_caps)
+    font.setWeight(QFont.Weight(weight))
+    font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, tracking)
+    return font
+
+
+def caps(text: str) -> str:
+    return text.upper()
+
+
+def caps_qss(color: str, tracking: int = THEME.caps_tracking) -> str:
+    """The sheet of a label set in small tracked capitals."""
+    return (
+        f"font-size: {THEME.font_size_caps}px; font-weight: {THEME.weight_semibold}; letter-spacing: {tracking}px;"
+        f" text-transform: uppercase; color: {color};"
+    )
 
 
 def default_button_height() -> int:
@@ -135,7 +170,7 @@ def default_button_height() -> int:
     global _default_btn_height
     if _default_btn_height is None:
         ref = QPushButton(tr(" Ref"))
-        ref.setIcon(qta.icon("fa5s.circle"))
+        ref.setIcon(qta.icon("mdi6.circle"))
         _default_btn_height = ref.sizeHint().height()
     return _default_btn_height
 
@@ -171,10 +206,24 @@ def pin_button_box(box: QDialogButtonBox) -> None:
 
 
 def _button_icon(icon_name: str, checkable: bool, on_accent: bool = False):
-    color = THEME.text_on_accent if on_accent else THEME.text_primary
+    color = THEME.text_on_primary if on_accent else THEME.text_secondary
     if checkable:
         return qta.icon(icon_name, color=THEME.text_hint, color_on=THEME.text_primary, color_disabled=THEME.text_muted)
     return qta.icon(icon_name, color=color, color_disabled=THEME.text_muted)
+
+
+@functools.lru_cache(maxsize=None)
+def solid_icon_name(icon_name: str) -> str:
+    """The filled form of an outline glyph, where the set has one. A card header draws its icon small,
+    and an outline glyph reads faint at that size."""
+    solid = icon_name.removesuffix("-outline")
+    if solid == icon_name:
+        return icon_name
+    try:
+        qta.icon(solid)
+    except Exception:
+        return icon_name
+    return solid
 
 
 def with_alpha(color: str, alpha: int) -> QColor:
@@ -198,6 +247,14 @@ class _LabeledButton(QPushButton):
 
     def _compact(self) -> bool:
         return bool(self.text()) and not self.icon().isNull() and self.width() < self.sizeHint().width()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        """The sheet draws the name in capitals, which Qt's own hint does not measure."""
+        hint = super().sizeHint()
+        if self.isFlat() or not self.text():
+            return hint
+        fm = self.fontMetrics()
+        return QSize(hint.width() + max(0, fm.horizontalAdvance(caps(self.text())) - fm.horizontalAdvance(self.text())), hint.height())
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
         hint = super().minimumSizeHint()
@@ -246,28 +303,34 @@ class _PinRight(QObject):
         return False
 
 
-def clearable_tool_toggle(icon_name: str, label: str, tooltip: str, clear_tooltip: str) -> QPushButton:
+def clearable_tool_toggle(icon_name: str, label: str, tooltip: str, clear_tooltip: str, align_left: bool = False) -> QPushButton:
     """tool_toggle for a tool that leaves a saved result. btn.clear_btn, an inline × at its right
-    edge, clears that result; show it while the result exists, in place of the edited dot."""
+    edge, clears that result; show it while the result exists, in place of the edited dot.
+    align_left is for a toggle that takes a whole row, as in tool_toggle."""
     btn = tool_toggle(icon_name, label, tooltip)
     inset = THEME.space_sm
-    # Both sides, so the label stays centered and never runs under the ×.
-    btn.setStyleSheet(f"QPushButton {{padding-left: {HEADER_BUTTON_SIZE + inset}px; padding-right: {HEADER_BUTTON_SIZE + inset}px;}}")
-    btn.clear_btn = header_button(qta.icon("fa5s.times", color=THEME.text_primary), clear_tooltip)
+    reserve = HEADER_BUTTON_SIZE + inset
+    if align_left:
+        btn.setStyleSheet(f"QPushButton {{text-align: left; padding-left: {THEME.space_xl}px; padding-right: {reserve}px;}}")
+    else:
+        # Both sides, so the label stays centered and never runs under the ×.
+        btn.setStyleSheet(f"QPushButton {{padding-left: {reserve}px; padding-right: {reserve}px;}}")
+    btn.clear_btn = header_button(qta.icon("mdi6.close", color=THEME.text_primary), clear_tooltip)
     btn.clear_btn.setParent(btn)
     btn.clear_btn.hide()
     _PinRight(btn.clear_btn, inset)
     return btn
 
 
-def labeled_toggle(icon_name: str, label: str, checked: bool, tooltip: str) -> QPushButton:
-    """Labeled checkable button (icon + text), the Pick WB / Linear RAW look."""
+def labeled_toggle(icon_name: str, label: str, checked: bool, tooltip: str, align_left: bool = False) -> QPushButton:
+    """Labeled checkable button (icon + text), the Pick WB / Linear RAW look.
+    align_left is for an option that takes a whole row: it reads as a row of a list, as in tool_toggle."""
     btn = _LabeledButton(icon_text(label) if icon_name else label)
     btn.setCheckable(True)
     btn.setChecked(checked)
     if icon_name:
         btn.setIcon(_button_icon(icon_name, checkable=True))
-    btn.setStyleSheet(labeled_toggle_qss())
+    btn.setStyleSheet(labeled_toggle_qss(align_left))
     btn.setFixedHeight(default_button_height())
     btn.setToolTip(wrap_tooltip(tooltip))
     btn.plain_tooltip = tooltip
@@ -325,7 +388,7 @@ def icon_button(icon_name: str, tooltip: str, width: int | None = ICON_BUTTON_WI
     Module-level so the panels that are not BaseSidebar subclasses share the one look.
     """
     btn = QPushButton()
-    btn.setIcon(qta.icon(icon_name, color=THEME.text_primary, color_disabled=THEME.text_muted))
+    btn.setIcon(qta.icon(icon_name, color=THEME.text_secondary, color_active=THEME.text_primary, color_disabled=THEME.text_muted))
     btn.setStyleSheet("QPushButton {padding: 6px;}")
     if width is not None:
         btn.setFixedWidth(width)
@@ -436,30 +499,6 @@ def header_button(icon: QIcon, tooltip: str) -> QPushButton:
     return btn
 
 
-STEP_ARROW_WIDTH = 14
-
-
-def step_arrow(up: bool, tooltip: str) -> QPushButton:
-    """Half of a slider's step pair: a flat chevron, half a row tall, that repeats while held.
-    It takes no focus, so the value field keeps its own."""
-    btn = QPushButton()
-    btn.setIcon(
-        qta.icon(
-            "fa5s.chevron-up" if up else "fa5s.chevron-down",
-            color=THEME.text_hint,
-            color_active=THEME.text_primary,
-            color_disabled=THEME.text_muted,
-        )
-    )
-    btn.setFixedSize(STEP_ARROW_WIDTH, HEADER_BUTTON_SIZE // 2 - 2)
-    btn.setIconSize(QSize(8, 8))
-    btn.setObjectName("collapsible_reset_btn")
-    btn.setAutoRepeat(True)
-    btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    btn.setToolTip(wrap_tooltip(tooltip))
-    return btn
-
-
 def wrap_tooltip(text: str, footer: str = "") -> str:
     """Plain-text tooltips never word-wrap in Qt; rich text does. Wrap in <qt> so
     long tooltips break into lines instead of spanning the screen. Text that
@@ -531,14 +570,14 @@ def caption_label(text: str) -> QLabel:
     """A white, bold caption that sits directly above an image (the A/Skip/B frames in Pick Better)."""
     lbl = QLabel(text)
     lbl.setStyleSheet(
-        f"color: {THEME.text_on_accent}; font-size: {THEME.font_size_small}px; font-weight: {THEME.weight_bold}; border: none;"
+        f"color: {THEME.text_on_accent}; font-size: {THEME.font_size_small}px; font-weight: {THEME.weight_semibold}; border: none;"
     )
     return lbl
 
 
 def pane_header_qss() -> str:
-    """Bold mini-header for dialog panes (preset list / gear library columns)."""
-    return f"color: {THEME.text_hint}; font-size: {THEME.font_size_small}px; font-weight: bold; letter-spacing: 1px;"
+    """Mini-header for dialog panes (preset list / gear library columns)."""
+    return caps_qss(THEME.text_hint)
 
 
 def dialog_pane_qss() -> str:
@@ -547,9 +586,11 @@ def dialog_pane_qss() -> str:
     return f"QWidget#dialog_pane {{background: {THEME.bg_panel}; border-right: 1px solid {THEME.border_primary};}}"
 
 
-def labeled_toggle_qss() -> str:
+def labeled_toggle_qss(align_left: bool = False) -> str:
     """Segmented/selector toggle. Vertical padding matches default_button_height()'s reference, or descenders clip."""
-    return f"font-size: {THEME.font_size_base}px; padding: 6px 8px;"
+    if align_left:
+        return f"padding: 6px 8px 6px {THEME.space_xl}px; text-align: left;"
+    return "padding: 6px 8px;"
 
 
 class EditedDot(QLabel):
@@ -559,8 +600,8 @@ class EditedDot(QLabel):
     def __init__(self, overlay_on: QWidget | None = None, margin: int = 4, color: str = THEME.mark_edited) -> None:
         super().__init__(overlay_on)
         self._margin = margin
-        self.setFixedSize(8, 8)
-        self.setStyleSheet(f"background-color: {color}; border-radius: 4px;")
+        self.setFixedSize(6, 6)
+        self.setStyleSheet(f"background-color: {color}; border-radius: 3px;")
         self.hide()
         if overlay_on is not None:
             overlay_on.installEventFilter(self)
@@ -667,33 +708,71 @@ class StatusStrip(QWidget):
             self._stack.setCurrentWidget(self._summary)
 
 
+def ink_top(widget: QWidget, left: int = 0) -> int:
+    """The first row, from *left* rightward, that *widget* draws on: where its capitals start."""
+    widget.ensurePolished()
+    widget.resize(widget.sizeHint())
+    image = widget.grab().toImage()
+    blank = image.pixelColor(image.width() - 1, image.height() - 1)
+    for y in range(image.height()):
+        for x in range(left, image.width()):
+            color = image.pixelColor(x, y)
+            if abs(color.lightness() - blank.lightness()) > 40 or abs(color.alpha() - blank.alpha()) > 100:
+                return y
+    return 0
+
+
+_SUBHEADER_CAP: list[int] = []
+
+
+def subheader_cap_offset() -> int:
+    """How far below the top of a header_row's name its capitals start. Measured once from a drawn
+    label, because the label's text layout adds space the font metrics do not report."""
+    if not _SUBHEADER_CAP:
+        label = section_subheader(tr("Roll"))
+        label.setContentsMargins(0, 0, 0, 0)
+        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        _SUBHEADER_CAP.append(ink_top(label))
+    return _SUBHEADER_CAP[0]
+
+
+def lowered(widget: QWidget, drop: int) -> QVBoxLayout:
+    """*widget* set *drop* lower in its row, so its top meets the capitals of the name beside it."""
+    column = QVBoxLayout()
+    column.setContentsMargins(0, drop, 0, 0)
+    column.setSpacing(0)
+    column.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
+    return column
+
+
 def header_row(header: QLabel, *buttons: QWidget) -> QHBoxLayout:
     """A section_subheader with icon buttons at its right end, for tools and actions that
-    act on the whole subsection. The header's top margin moves to the row, so the icons
-    center on the text rather than on the margin."""
-    # 1px, not 0: any nonzero QSS margin also indents the label text, and this keeps it
-    # in line with every other subheader.
-    header.setStyleSheet(header.styleSheet().replace(f"margin-top: {THEME.space_xl}px;", "margin-top: 1px;"))
+    act on the whole subsection. The header's top margin moves to the row, and the name sits
+    level with the top of the buttons."""
+    header.setContentsMargins(0, 0, 0, 0)
+    header.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
     row = QHBoxLayout()
-    row.setContentsMargins(0, THEME.space_xl - 1, 0, 0)
-    row.addWidget(header, 1)
+    row.setContentsMargins(0, THEME.space_xl, 0, 0)
+    row.addWidget(header, 1, Qt.AlignmentFlag.AlignTop)
+    drop = subheader_cap_offset()
     for btn in buttons:
-        row.addWidget(btn)
+        row.addLayout(lowered(btn, drop))
     return row
 
 
-def header_actions(header: QLabel, *buttons: QPushButton) -> QHBoxLayout:
+def header_actions(header: QLabel, *buttons: QPushButton, columns: int = 0) -> QHBoxLayout:
     """header_row for labeled actions (labeled_action, labeled_toggle): a pair shares the row's
-    right half and a lone action takes a quarter, in line with a pair above it."""
+    right half and a lone action takes a quarter, in line with a pair above it. With *columns*,
+    each action takes one column of a row of that many, over a row of that many buttons below."""
     row = header_row(header)
-    row.setStretch(0, 2 * max(len(buttons), 2) - len(buttons))
+    row.setStretch(0, columns - len(buttons) if columns else 2 * max(len(buttons), 2) - len(buttons))
     # Never narrower than the longest label: a _LabeledButton below its size hint drops its text.
     widest = max(btn.sizeHint().width() for btn in buttons)
     for btn in buttons:
         # Ignored: the stretch alone sets the width, so every action in a card lines up.
         btn.setSizePolicy(QSizePolicy.Policy.Ignored, btn.sizePolicy().verticalPolicy())
         btn.setMinimumWidth(widest)
-        row.addWidget(btn, 1)
+        row.addLayout(lowered(btn, subheader_cap_offset()), 1)
     return row
 
 
@@ -702,18 +781,15 @@ def section_subheader(text: str) -> QLabel:
     FoldButton draws a folding sub-header in the same size and color."""
     lbl = QLabel(tr(text).upper())
     lbl.setWordWrap(True)
-    lbl.setStyleSheet(
-        f"font-size: {THEME.font_size_base}px; "
-        f"color: {THEME.text_secondary}; "
-        f"font-weight: {THEME.weight_semibold}; "
-        f"margin-top: {THEME.space_xl}px;"
-    )
+    lbl.setStyleSheet(caps_qss(THEME.text_hint))
+    # A layout margin, not a QSS one: a QSS margin also indents the text, off the controls under it.
+    lbl.setContentsMargins(0, THEME.space_xl, 0, 0)
     return lbl
 
 
 def field_label_qss() -> str:
-    """Style for labels sitting next to a combo/entry field (muted, semibold)."""
-    return f"font-size: {THEME.font_size_base}px; color: {THEME.text_secondary}; font-weight: {THEME.weight_semibold};"
+    """Style for labels sitting next to a combo/entry field: the gray of a slider's label."""
+    return f"font-size: {THEME.font_size_base}px; color: {THEME.text_hint};"
 
 
 class FieldLabel(QLabel):
@@ -721,7 +797,7 @@ class FieldLabel(QLabel):
 
 
 def field_label(text: str, width: int | None = None) -> QLabel:
-    """Muted semibold label for a combo/entry field."""
+    """Gray label for a combo/entry field, set against its field as a slider's label is against its track."""
     lbl = FieldLabel(tr(text))
     lbl.setStyleSheet(field_label_qss())
     if width is not None:
@@ -732,12 +808,16 @@ def field_label(text: str, width: int | None = None) -> QLabel:
 
 
 def field_row(label: str, field: QWidget, *trailing: QWidget) -> QHBoxLayout:
-    """The label is the layout's first item, so a caller can hide it with its field."""
+    """The label is the layout's first item, so a caller can hide it with its field. A text field
+    takes the height of a combo or button; a trailing button sits in the slider value column."""
     row = QHBoxLayout()
     caption = field_label(label, FIELD_LABEL_WIDTH)
     row.addWidget(caption)
+    if isinstance(field, QLineEdit):
+        field.setFixedHeight(default_button_height())
     row.addWidget(field, 1)
     for widget in trailing:
+        widget.setProperty("value_column", True)
         row.addWidget(widget)
     return row
 
@@ -753,15 +833,10 @@ def slider_label_qss(color: str) -> str:
     return f"font-size: {THEME.font_size_base}px; color: {color};"
 
 
-def slider_value_qss(color: str = THEME.text_primary) -> str:
+def slider_value_qss(color: str = THEME.text_secondary) -> str:
     return (
         f"QDoubleSpinBox {{font-size: {THEME.font_size_base}px; color: {color}; background: transparent;"
         " border: none; border-bottom: 1px solid transparent; padding: 0px;}"
         f"QDoubleSpinBox:focus {{border-bottom: 1px solid {THEME.border_focus};}}"
         f"QDoubleSpinBox:disabled {{color: {THEME.text_muted};}}"
     )
-
-
-def slider_handle_qss(color: str) -> str:
-    """Recolors the handle only; geometry cascades from the app-wide QSlider style."""
-    return f"QSlider::handle:horizontal {{background: {color};}}"

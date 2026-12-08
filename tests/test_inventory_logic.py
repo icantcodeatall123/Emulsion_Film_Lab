@@ -16,7 +16,6 @@ from negpy.services.inventory.models import (
     COMP_PERCENT,
     COMP_SECONDS,
     FILM_DEVELOPED,
-    FILM_LOADED,
     ChemistryBatch,
     ChemistryUse,
     FilmRecord,
@@ -53,20 +52,6 @@ class TestDates:
     def test_an_expiry_covers_the_whole_period_it_names(self, text, expected):
         assert logic.parse_expiry(text) == expected
 
-    def test_film_is_expired_the_day_after_its_expiry(self):
-        item = FridgeItem(expires="2026-11")
-        assert not logic.is_expired(item, date(2026, 11, 30))
-        assert logic.is_expired(item, date(2026, 12, 1))
-
-    def test_film_without_an_expiry_never_expires(self):
-        assert not logic.is_expired(FridgeItem(), TODAY)
-        assert not logic.expires_soon(FridgeItem(), TODAY)
-
-    def test_expires_soon_covers_the_warning_window_only(self):
-        assert logic.expires_soon(FridgeItem(expires="2026-12"), TODAY)
-        assert not logic.expires_soon(FridgeItem(expires="2027-06"), TODAY)
-        assert not logic.expires_soon(FridgeItem(expires="2026-10"), TODAY)
-
     def test_a_typed_date_is_kept_cleared_or_refused(self):
         assert logic.normalize_date("2026-11-18") == "2026-11-18"
         assert logic.normalize_date("  ") == ""
@@ -74,42 +59,228 @@ class TestDates:
         assert logic.normalize_date("2026-11", logic.parse_expiry) == "2026-11"
 
 
+class TestExpiryAlert:
+    WINDOW = 90  # TODAY + 90 days is 2027-02-16
+
+    def test_film_is_past_the_day_after_its_expiry(self):
+        item = FridgeItem(expires="2026-11")
+        assert logic.days_to_expiry(item, date(2026, 11, 30)) == 0
+        assert logic.expiry_state(item, date(2026, 11, 30), self.WINDOW) == logic.EXPIRY_SOON
+        assert logic.days_to_expiry(item, date(2026, 12, 1)) == -1
+        assert logic.expiry_state(item, date(2026, 12, 1), self.WINDOW) == logic.EXPIRY_PAST
+
+    @pytest.mark.parametrize("expires", ["", "next year", "2026-13"])
+    def test_film_without_a_readable_expiry_never_expires(self, expires):
+        item = FridgeItem(expires=expires)
+        assert logic.days_to_expiry(item, TODAY) is None
+        assert logic.expiry_state(item, TODAY, self.WINDOW) == logic.EXPIRY_OK
+
+    @pytest.mark.parametrize(
+        ("expires", "state"),
+        [
+            ("2026-11-17", "past"),
+            ("2026-11-18", "soon"),
+            ("2027-02-16", "soon"),
+            ("2027-02-17", "ok"),
+            ("2026-10", "past"),
+            ("2026-11", "soon"),
+            ("2027-01", "soon"),
+            ("2027-02", "ok"),
+            ("2025", "past"),
+            ("2026", "soon"),
+            ("2027", "ok"),
+        ],
+    )
+    def test_the_state_follows_the_date_at_every_precision(self, expires, state):
+        assert logic.expiry_state(FridgeItem(expires=expires), TODAY, self.WINDOW) == state
+
+    @pytest.mark.parametrize(("expires", "days"), [("2026", 43), ("2027-01", 74), ("2027-02-16", 90)])
+    def test_a_year_or_a_month_counts_to_its_last_day(self, expires, days):
+        item = FridgeItem(expires=expires)
+        assert logic.days_to_expiry(item, TODAY) == days
+        assert logic.expiry_state(item, TODAY, days) == logic.EXPIRY_SOON
+        assert logic.expiry_state(item, TODAY, days - 1) == logic.EXPIRY_OK
+
+    def test_film_in_the_freezer_is_flagged_only_past_its_date(self):
+        assert logic.expiry_state(FridgeItem(expires="2026-12", storage="Shelf"), TODAY, self.WINDOW) == logic.EXPIRY_SOON
+        assert logic.expiry_state(FridgeItem(expires="2026-12", storage="Freezer"), TODAY, self.WINDOW) == logic.EXPIRY_OK
+        assert logic.expiry_state(FridgeItem(expires="2026-10", storage="Freezer"), TODAY, self.WINDOW) == logic.EXPIRY_PAST
+
+    def test_a_window_of_zero_days_warns_of_nothing_ahead(self):
+        assert logic.expiry_state(FridgeItem(expires="2026-11-18"), TODAY, 0) == logic.EXPIRY_OK
+        assert logic.expiry_state(FridgeItem(expires="2026-11-17"), TODAY, 0) == logic.EXPIRY_PAST
+
+    def test_the_counts_cover_the_lines_that_hold_film(self):
+        inventory = Inventory(
+            fridge=[
+                FridgeItem(expires="2026-12"),
+                FridgeItem(expires="2027-01", quantity=4),
+                FridgeItem(expires="2026-10"),
+                FridgeItem(expires="2026-10", quantity=0),
+                FridgeItem(expires="2026-12", quantity=0),
+                FridgeItem(expires="2026-12", storage="Freezer"),
+                FridgeItem(expires="2028"),
+                FridgeItem(),
+            ]
+        )
+        assert inventory.expiry_warning_days == 90
+        assert logic.expiry_counts(inventory, TODAY) == (2, 1)
+
+        inventory.expiry_warning_days = 30
+        assert logic.expiry_counts(inventory, TODAY) == (0, 1)
+
+
+class TestCost:
+    @pytest.mark.parametrize(("film_format", "count"), [("35mm", 36), ("120", 12), ("4×5", 1), ("8×10", 1), ("Other", None), ("", None)])
+    def test_a_line_without_a_count_takes_the_usual_one_of_its_format(self, film_format, count):
+        assert logic.exposures_per_roll(FridgeItem(format=film_format)) == count
+        assert logic.DEFAULT_EXPOSURES.get(film_format) == count
+
+    def test_a_count_on_the_line_wins(self):
+        assert logic.exposures_per_roll(FridgeItem(format="35mm", exposures=24)) == 24
+        assert logic.exposures_per_roll(FridgeItem(format="Other", exposures=8)) == 8
+
+    def test_the_cost_of_a_frame_divides_the_price_by_the_frames(self):
+        assert logic.cost_per_frame(FridgeItem(format="35mm", price=18.0)) == 0.5
+        assert logic.cost_per_frame(FridgeItem(format="35mm", price=18.0, exposures=24)) == 0.75
+        assert logic.cost_per_frame(FridgeItem(format="4×5", price=5.0)) == 5.0
+        assert logic.cost_per_frame(FilmRecord(format="120", price=9.0)) == 0.75
+
+    def test_no_price_or_no_frame_count_gives_no_cost(self):
+        assert logic.cost_per_frame(FridgeItem(format="35mm")) is None
+        assert logic.cost_per_frame(FridgeItem(format="Other", price=18.0)) is None
+
+    def test_the_stock_value_sums_the_lines_that_have_a_price(self):
+        inventory = Inventory(
+            fridge=[
+                FridgeItem(price=10.0, quantity=3),
+                FridgeItem(price=8.5, quantity=2),
+                FridgeItem(price=20.0, quantity=0),
+                FridgeItem(quantity=4),
+                FridgeItem(quantity=0),
+            ]
+        )
+        assert logic.stock_value(inventory) == 47.0
+        assert logic.unpriced_lines(inventory) == 1
+
+    def test_a_fridge_without_a_price_has_no_value(self):
+        inventory = Inventory(fridge=[FridgeItem(quantity=4)])
+        assert logic.stock_value(inventory) is None
+        assert logic.stock_value(Inventory(fridge=[FridgeItem(price=0.0, quantity=2)])) == 0.0
+
+    @pytest.mark.parametrize(
+        ("amount", "currency", "text"),
+        [
+            (12.5, "", "12.50"),
+            (12.5, "$", "$12.50"),
+            (12.5, " € ", "€12.50"),
+            (12.5, "US$", "US$12.50"),
+            (12.5, "EUR", "12.50 EUR"),
+            (12.5, "kr", "12.50 kr"),
+            (1234.0, "$", "$1234.00"),
+            (0.125, "", "0.13"),
+            (0.0, "$", "$0.00"),
+        ],
+    )
+    def test_money_has_two_decimals_and_the_currency_text(self, amount, currency, text):
+        assert logic.format_money(amount, currency) == text
+
+    @pytest.mark.parametrize(("text", "price"), [("12.5", 12.5), ("12,50", 12.5), (" 7 ", 7.0), ("0", 0.0), ("9.999", 10.0)])
+    def test_a_typed_price_reads_with_a_point_or_a_comma(self, text, price):
+        assert logic.parse_price(text) == price
+
+    @pytest.mark.parametrize("text", ["", "abc", "-1", "nan", "inf", "1,234.50"])
+    def test_an_unreadable_price_is_refused(self, text):
+        assert logic.parse_price(text) is None
+
+    def test_a_typed_count_is_a_whole_number_of_frames(self):
+        assert logic.parse_exposures(" 24 ") == 24
+        assert [logic.parse_exposures(text) for text in ("", "0", "-3", "3.5", "many")] == [None] * 5
+
+
+class TestCostFields:
+    def test_a_record_without_a_cost_keeps_the_file_shape(self):
+        assert list(FridgeItem().to_dict()) == ["id", "filmStockId", "film", "format", "quantity", "expires", "storage", "notes"]
+        assert not {"price", "exposures"} & set(FilmRecord().to_dict())
+
+    def test_the_cost_round_trips(self):
+        item = FridgeItem(price=12.5, exposures=24)
+        assert item.to_dict()["price"] == 12.5
+        assert FridgeItem.from_dict(item.to_dict()) == item
+
+        record = FilmRecord(price=0.0, exposures=12)
+        assert (record.to_dict()["price"], record.to_dict()["exposures"]) == (0.0, 12)
+        assert FilmRecord.from_dict(record.to_dict()) == record
+
+    @pytest.mark.parametrize("factory", [FridgeItem, FilmRecord])
+    def test_an_unreadable_cost_reads_as_unknown(self, factory):
+        assert (factory.from_dict({}).price, factory.from_dict({}).exposures) == (None, None)
+        for data in ({"price": "free", "exposures": "many"}, {"price": -2, "exposures": 0}, {"price": float("nan"), "exposures": -1}):
+            loaded = factory.from_dict(data)
+            assert (loaded.price, loaded.exposures) == (None, None)
+        loaded = factory.from_dict({"price": "12.5", "exposures": "36"})
+        assert (loaded.price, loaded.exposures) == (12.5, 36)
+
+    def test_the_fridge_settings_are_written_only_when_set(self):
+        assert Inventory().fridge_settings() == {}
+        assert Inventory(expiry_warning_days=30, currency="€").fridge_settings() == {"expiryWarningDays": 30, "currency": "€"}
+        assert Inventory(expiry_warning_days=0).fridge_settings() == {"expiryWarningDays": 0}
+
+    def test_unreadable_fridge_settings_take_their_defaults(self):
+        assert Inventory.fridge_settings_from({}) == {"expiry_warning_days": 90, "currency": ""}
+        assert Inventory.fridge_settings_from({"expiryWarningDays": "soon", "currency": None}) == {
+            "expiry_warning_days": 90,
+            "currency": "",
+        }
+        assert Inventory.fridge_settings_from({"expiryWarningDays": -5, "currency": " kr "}) == {"expiry_warning_days": 0, "currency": "kr"}
+
+
 class TestFridgeMoves:
-    def test_loading_a_roll_takes_one_from_the_stock_and_starts_its_record(self):
-        inventory = Inventory(fridge=[FridgeItem(id="a", film_stock_id="film-x", film="Tri-X 400", format="120", quantity=2)])
+    def test_a_restocked_roll_goes_back_on_the_line_of_its_film_and_format(self):
+        record = FilmRecord(id="f", film_stock_id="film-x", film="Tri-X 400", format="120")
+        inventory = Inventory(
+            fridge=[
+                FridgeItem(id="35", film_stock_id="film-x", film="Tri-X 400", format="35mm", quantity=2),
+                FridgeItem(id="a", film_stock_id="film-x", film="Tri-X 400", format="120", quantity=1),
+            ],
+            films=[record],
+        )
 
-        record = logic.load_film(inventory, "a", camera_id="cam-1", camera="Rolleiflex", today=TODAY)
+        assert logic.restock(inventory, record).id == "a"
 
-        assert inventory.fridge[0].quantity == 1
-        assert inventory.films == [record]
-        assert (record.film_stock_id, record.film, record.format) == ("film-x", "Tri-X 400", "120")
-        assert (record.camera_id, record.camera, record.loaded_on, record.status) == ("cam-1", "Rolleiflex", "2026-11-18", FILM_LOADED)
-
-    def test_an_empty_line_loads_nothing(self):
-        inventory = Inventory(fridge=[FridgeItem(id="a", quantity=0)])
-        assert logic.load_film(inventory, "a", camera_id="", camera="", today=TODAY) is None
+        assert [(item.id, item.quantity) for item in inventory.fridge] == [("35", 2), ("a", 2)]
         assert inventory.films == []
 
-    def test_returning_a_roll_puts_it_back_on_its_line(self):
-        inventory = Inventory(fridge=[FridgeItem(id="a", film_stock_id="film-x", film="Tri-X 400", format="120", quantity=1)])
-        record = logic.load_film(inventory, "a", camera_id="", camera="", today=TODAY)
+    def test_a_roll_whose_line_is_gone_makes_a_new_line_with_its_cost_and_notes(self):
+        record = FilmRecord(id="f", film_stock_id="film-x", film="Tri-X 400", format="120", price=9.0, exposures=16, notes="bulk")
+        inventory = Inventory(films=[record])
 
-        assert logic.return_film(inventory, record.id)
+        logic.restock(inventory, record)
 
-        assert inventory.fridge[0].quantity == 1
-        assert inventory.films == []
+        assert [(item.film_stock_id, item.film, item.format, item.quantity) for item in inventory.fridge] == [
+            ("film-x", "Tri-X 400", "120", 1)
+        ]
+        assert [(item.price, item.exposures, item.notes) for item in inventory.fridge] == [(9.0, 16, "bulk")]
 
-    def test_returning_a_roll_whose_line_is_gone_makes_a_new_line(self):
-        inventory = Inventory(films=[FilmRecord(id="f", film_stock_id="film-x", film="Tri-X 400", format="120")])
+    def test_every_roll_that_is_not_developed_goes_back_in_stock_once(self):
+        inventory = Inventory(
+            fridge=[FridgeItem(id="a", film_stock_id="gold", film="Kodak Gold 200", format="35mm", quantity=1)],
+            films=[
+                FilmRecord(id="loaded", film_stock_id="gold", film="Kodak Gold 200", format="35mm", status="Loaded", camera="Leica M6"),
+                FilmRecord(id="exposed", film_stock_id="gold", film="Kodak Gold 200", format="35mm", status="Exposed"),
+                FilmRecord(id="hp5", film="Ilford HP5 Plus", format="120", status="Exposed", price=7.5),
+                FilmRecord(id="done", film="Kodak Gold 200", format="35mm", status=FILM_DEVELOPED),
+            ],
+        )
 
-        assert logic.return_film(inventory, "f")
+        assert logic.restock_undeveloped(inventory) == 3
+        assert logic.restock_undeveloped(inventory) == 0
 
-        assert [(item.film, item.format, item.quantity) for item in inventory.fridge] == [("Tri-X 400", "120", 1)]
-
-    def test_a_developed_roll_does_not_go_back(self):
-        inventory = Inventory(films=[FilmRecord(id="f", status=FILM_DEVELOPED)])
-        assert not logic.return_film(inventory, "f")
-        assert len(inventory.films) == 1
+        assert [(item.film, item.format, item.quantity, item.price) for item in inventory.fridge] == [
+            ("Kodak Gold 200", "35mm", 3, None),
+            ("Ilford HP5 Plus", "120", 1, 7.5),
+        ]
+        assert [record.id for record in inventory.films] == ["done"]
 
     def test_the_fridge_total_counts_every_line(self):
         assert logic.total_rolls(Inventory(fridge=[FridgeItem(quantity=5), FridgeItem(quantity=2)])) == 7
@@ -190,7 +361,7 @@ class TestBatchStatus:
 class TestLogDevelopment:
     def _inventory(self) -> Inventory:
         return Inventory(
-            films=[FilmRecord(id="f", film="Gold 200", push_pull=1)],
+            fridge=[FridgeItem(id="gold", film_stock_id="kodak-gold", film="Gold 200", format="35mm", quantity=2, price=8.0, exposures=24)],
             chemistry=[
                 _used(_developer(comp_mode=COMP_PERCENT, comp_amount=2, dilution="stock", temperature_c=38.9), 5),
                 ChemistryBatch(id="blix", name="Blix", kind="Blix", process="C-41"),
@@ -210,32 +381,53 @@ class TestLogDevelopment:
         assert developer.uses[-1].date == "2026-11-18"
         assert logic.rolls_used(blix) == 2
         assert blix.uses[-1].time_seconds is None
+        assert inventory.films == [] and inventory.get_fridge_item("gold").quantity == 2
 
     def test_the_time_is_set_before_this_run_counts(self):
         inventory = self._inventory()
         logic.log_development(inventory, DevelopmentPlan(developer_id="dev", rolls=4), TODAY)
         assert inventory.chemistry[0].uses[-1].time_seconds == 215
 
-    def test_the_film_record_becomes_developed_with_what_developed_it(self):
+    def test_a_roll_off_a_fridge_line_becomes_a_developed_record(self):
         inventory = self._inventory()
-        plan = DevelopmentPlan(developer_id="dev", rolls=1, film="Gold 200", film_record_id="f", base_seconds=210)
+        plan = DevelopmentPlan(developer_id="dev", bath_ids=("blix",), rolls=1, fridge_item_id="gold", base_seconds=210, push_pull=1)
 
-        logic.log_development(inventory, plan, TODAY)
+        assert logic.log_development(inventory, plan, TODAY)
 
-        record = inventory.get_film("f")
-        assert record.status == FILM_DEVELOPED
+        assert inventory.get_fridge_item("gold").quantity == 1
+        [record] = inventory.films
+        assert (record.status, record.film_stock_id, record.film, record.format) == (FILM_DEVELOPED, "kodak-gold", "Gold 200", "35mm")
         assert (record.developed_on, record.chemistry_id, record.developer) == ("2026-11-18", "dev", "C-41 Developer")
-        assert (record.dilution, record.temperature_c, record.time_seconds) == ("stock", 38.9, 231)
-        assert record.push_pull == 1
+        assert (record.dilution, record.temperature_c, record.time_seconds, record.push_pull) == ("stock", 38.9, 231, 1)
+        assert (record.price, record.exposures, logic.cost_per_frame(record)) == (8.0, 24, 8.0 / 24)
+        assert [use.film_record_id for use in inventory.chemistry[0].uses] == ["", record.id]
+        assert [(use.film, use.film_record_id) for use in inventory.chemistry[1].uses] == [("Gold 200", record.id)]
+
+    def test_the_record_keeps_the_cost_its_line_had(self):
+        inventory = self._inventory()
+        logic.log_development(inventory, DevelopmentPlan(developer_id="dev", fridge_item_id="gold"), TODAY)
+
+        inventory.fridge[0].price = 14.0
+        inventory.fridge.clear()
+
+        assert (inventory.films[0].price, inventory.films[0].exposures) == (8.0, 24)
 
     def test_the_plan_can_carry_a_recipe(self):
         inventory = self._inventory()
-        plan = DevelopmentPlan(developer_id="dev", film_record_id="f", process_id="p", dilution="1+1", temperature_c=20.0, push_pull=2)
+        plan = DevelopmentPlan(developer_id="dev", fridge_item_id="gold", process_id="p", dilution="1+1", temperature_c=20.0, push_pull=2)
 
         logic.log_development(inventory, plan, TODAY)
 
-        record = inventory.get_film("f")
+        record = inventory.films[0]
         assert (record.process_id, record.dilution, record.temperature_c, record.push_pull) == ("p", "1+1", 20.0, 2)
+
+    def test_a_line_without_a_roll_logs_nothing(self):
+        inventory = self._inventory()
+        inventory.fridge[0].quantity = 0
+        for line in ("gold", "missing"):
+            assert not logic.log_development(inventory, DevelopmentPlan(developer_id="dev", bath_ids=("blix",), fridge_item_id=line), TODAY)
+        assert inventory.films == [] and inventory.chemistry[1].uses == []
+        assert inventory.fridge[0].quantity == 0
 
     def test_a_run_without_a_base_time_still_counts(self):
         inventory = Inventory(chemistry=[_developer(base_time_seconds=None)])
@@ -250,8 +442,8 @@ class TestLogDevelopment:
 
     def test_an_unknown_developer_logs_nothing(self):
         inventory = self._inventory()
-        assert not logic.log_development(inventory, DevelopmentPlan(developer_id="nope", bath_ids=("blix",)), TODAY)
-        assert inventory.chemistry[1].uses == []
+        assert not logic.log_development(inventory, DevelopmentPlan(developer_id="nope", bath_ids=("blix",), fridge_item_id="gold"), TODAY)
+        assert inventory.chemistry[1].uses == [] and inventory.get_fridge_item("gold").quantity == 2
 
     def test_a_use_can_be_removed(self):
         batch = _used(_developer(), 1, 2)
@@ -268,7 +460,7 @@ class TestFilmMetadata:
             processes=[DevelopmentProcess(id="proc", developer="C-41")],
         )
 
-    def test_a_loaded_roll_fills_the_gear(self):
+    def test_a_roll_fills_the_gear(self):
         record = FilmRecord(film_stock_id="film", film="Kodak Gold 200", format="35mm", camera_id="cam", camera="Leica M6", push_pull=1)
 
         meta = metadata_from_film(MetadataConfig(developer="keep"), self._library(), record)
@@ -303,8 +495,10 @@ class TestFilmMetadata:
         meta = metadata_from_film(MetadataConfig(camera_id="cam", camera_model="M6"), self._library(), FilmRecord(film="Gold 200"))
         assert (meta.camera_id, meta.camera_model) == ("cam", "M6")
 
-    def test_the_summary_names_film_camera_and_date(self):
+    def test_the_summary_names_film_format_camera_and_date(self):
         assert film_summary(FilmRecord(film="Gold 200", camera="Leica M6", loaded_on="2026-11-02")) == "Gold 200 · Leica M6 · 2026-11-02"
+        developed = FilmRecord(film="Gold 200", format="120", loaded_on="2026-11-02", developed_on="2026-11-20")
+        assert film_summary(developed) == "Gold 200 · 120 · 2026-11-20"
         assert film_summary(FilmRecord(film="Gold 200")) == "Gold 200"
 
 
@@ -337,21 +531,28 @@ class TestFlashAndFilter:
 
 
 class TestReviewedEdges:
-    def test_removing_a_run_puts_its_roll_back_to_exposed(self):
-        inventory = Inventory(films=[FilmRecord(id="f", film="Gold 200")], chemistry=[_developer(dilution="stock")])
-        logic.log_development(inventory, DevelopmentPlan(developer_id="dev", film_record_id="f"), TODAY)
+    def test_removing_a_run_puts_its_roll_back_in_stock(self):
+        inventory = Inventory(fridge=[FridgeItem(id="a", film="Gold 200", quantity=1)], chemistry=[_developer(dilution="stock")])
+        logic.log_development(inventory, DevelopmentPlan(developer_id="dev", fridge_item_id="a"), TODAY)
+        batch = inventory.chemistry[0]
+        assert (len(inventory.films), inventory.fridge[0].quantity) == (1, 0)
+
+        assert logic.remove_use(batch, batch.uses[0].id, inventory)
+
+        assert (inventory.films, inventory.fridge[0].quantity, batch.uses) == ([], 1, [])
+
+    def test_removing_a_run_keeps_a_scanned_roll_without_its_process(self):
+        inventory = Inventory(fridge=[FridgeItem(id="a", film="Gold 200", quantity=1)], chemistry=[_developer(dilution="stock")])
+        logic.log_development(inventory, DevelopmentPlan(developer_id="dev", fridge_item_id="a", time_seconds=200), TODAY)
+        inventory.films[0].roll_id = "roll-1"
         batch = inventory.chemistry[0]
 
         assert logic.remove_use(batch, batch.uses[0].id, inventory)
 
-        record = inventory.get_film("f")
-        assert (record.status, record.developed_on, record.chemistry_id, record.developer, record.time_seconds) == (
-            "Exposed",
-            "",
-            "",
-            "",
-            None,
-        )
+        record = inventory.films[0]
+        assert (record.status, record.roll_id, record.film) == (FILM_DEVELOPED, "roll-1", "Gold 200")
+        assert (record.developed_on, record.chemistry_id, record.developer, record.dilution, record.time_seconds) == ("", "", "", "", None)
+        assert inventory.fridge[0].quantity == 0
 
     def test_removing_a_run_leaves_a_roll_another_batch_developed(self):
         inventory = Inventory(films=[FilmRecord(id="f", status=FILM_DEVELOPED, chemistry_id="other")], chemistry=[_developer()])

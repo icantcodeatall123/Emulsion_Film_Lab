@@ -29,11 +29,11 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
 *   **Toolbar** (bottom): **Photo** holds navigation, zoom, rotate, **Tools** (crop, pickers, masks, retouching), undo, the **Print** menu (Before / After and the peeks), **Roll Average**, **Export** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions. The **⋯** menu holds every action, **Preferences…** included.
-*   **Library** (left): your rolls. **«** in its header folds it to a thin strip, and the strip's icon or `Ctrl+L` opens it again.
+*   **Library** (left): your rolls. **«** in its header hides it. The bookshelf at the left end of the toolbar shows or hides it, and `Ctrl+L` opens it.
 *   **Controls** (right): the tabs **Roll**, **Frame**, **Metadata**, **Export**, **Scan** and **Inventory**. Only Roll and Frame change the picture. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
-**Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Load Scans…** and **Take the Tour**.
+A short bar marks each edge that you can drag to resize the panels on each side of it. In a narrow panel, the tabs show only their icons. **Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Load Scans…** and **Take the Tour**.
 
 ### The workflow
 
@@ -48,7 +48,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 | **Roll** | Setup · Raw Decode · Optics · Calibration · Metering · Roll Analysis · Frame Assembly |
 | **Frame › Geometry** | Crop · Straighten |
 | **Frame › Exposure** | Filtration · Tone · Paper Response · Dodge & Burn |
-| **Frame › Look** | Lab · Alternative Processes · Toning |
+| **Frame › Look** | Lab · Toning |
 | **Frame › Finish** | Retouch · Finishing |
 | **Frame › Favorites** (star) | Your chosen sliders · Presets |
 | **Frame › History** (clock) | Work prints · Edit history |
@@ -59,7 +59,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Using the controls
 
-On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. Each card has a reset arrow and an **ⓘ** that opens its part of this guide. Hold a card's eye to see the frame without it.
+On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. Each card has a reset arrow and an **ⓘ** that opens its part of this guide. Hold a card's eye to see the frame without it.
 
 A tab with several cards has a bar such as **3 of 5 cards edited**, with reset, **Reset to Roll**, **Apply** and collapse for the whole tab. On the Roll and Metadata tabs, **Apply** gives the roll every card this frame changed. On a Frame tab, it copies the tab to other frames.
 
@@ -91,6 +91,7 @@ A new frame gets the roll's film type, and the crop, print stock and Lab setting
 *   **Reference View** (`Shift+R`): pins this frame beside the canvas, to match other frames to it.
 *   **Probe at Cursor** (`Shift+I`, **Overlays** menu): shows the density and zone under the pointer.
 *   **Find** (`Ctrl+K`): finds any slider, card or action by name, or by another app's word (*contrast* finds **ISO-R Grade**).
+*   **Edit Panels** (the pencil beside Find): puts a box beside every card, tool and setting on the right panel. Click **×** to take one out of the panel. A removed one shows dimmed with a **+**, which brings it back. **Done** leaves the mode.
 
 `Esc` closes any peek, split or test strip.
 
@@ -150,16 +151,29 @@ For such a frame, the Export tab hides the settings that the command set and lis
 
 The **Library** (`Ctrl+L`) lists your **rolls**. A roll is a named group of frames, usually one film: a **folder roll** or a **virtual roll**. Importing records the folder; your files are never moved, renamed or deleted.
 
-*   **+**: **Import Folder as a Roll…** makes one roll of a folder and opens it. **Import Subfolders as Rolls…** makes a roll of each subfolder that holds images. Dropping folders on the Library imports them too.
+*   **Import**: **Import Folder as a Roll…** makes one roll of a folder and opens it. **Import Subfolders as Rolls…** makes a roll of each subfolder that holds images. Dropping folders on the Library imports them too.
 *   **Double-click** a roll (or press Enter) to open it.
 *   **⋮** or right-click a roll: **Open**, **Unload All…** (the open roll), **Roll Analysis**, **Rename…**, **Locate Folder…**, **Remove Missing Frames…**, **Save to Folder Roll**, **Restore Removed Frames…**, **Reset Roll…** (with its frames) and **Delete…**. Restore Removed Frames brings back frames that Remove from Roll took out. Delete keeps the files and shared edits and forgets the rest; Refresh does not add a deleted folder roll again.
-*   **Filter rolls…** and **Sort** help you find a roll. **Starts With** (beside the filter) matches only the start of a roll name, such as `S -`. **⋮ → Refresh** finds new subfolders and recounts the frames. **⋮ → Discovery Filters…** lists folder names to skip (`export` at first). A filter hides a roll it skips, with its settings kept.
+*   **Filter rolls…** and **Sort** (**Film** groups the rolls by film stock) help you find a roll. **Starts With** (under the filter) matches only the start of a roll name, such as `S -`. **⋮ → Refresh** finds new subfolders and recounts the frames. **⋮ → Discovery Filters…** lists folder names to skip (`export` at first). A filter hides a roll it skips, with its settings kept.
 
-A roll whose folder or frames were moved shows **folder missing** or **files missing**. **Locate Folder…** finds the new folder. A folder name that matches your gear ("penf" for "Pen F") opens Roll Settings filled in.
+A roll whose folder or frames were moved shows **folder missing** or **files missing**. **Locate Folder…** finds the new folder. A new roll asks for its film ([Roll Film](#roll-film)).
 
 A folder roll holds only the files in its folder. A file you add from another folder stays for this session only.
 
 To save the frames in the Film Strip as a roll, use the Film Strip. **Save to Folder Roll** makes frames that all come from one folder that folder's roll; its other files show as removed. **Save as Virtual Roll…** keeps exactly these frames, from any folders. The new roll starts with the open roll's settings, card locks and the edits made only in that roll. A frame has one edit in every roll that holds it; right-click → **Edit Independently in This Roll** gives it its own edit in one roll.
+
+### Roll Film
+
+The first time a roll opens, the **Roll Film** sheet asks which film it is. Nothing is required. **Cancel** opens the roll as it is, and the sheet does not ask again for that roll. **Setup → Change…** opens the sheet later. Loose files that you add with no film get the same sheet. Preferences → **Ask for Film on New Rolls** turns it off.
+
+*   **Developed roll**: fills the film, camera and push from a roll you developed on the **Develop** tab, and links the roll to that record.
+*   **Brand** and **Film stock**: every film in the catalog, current and discontinued, in 35mm, 120, 110 and sheet sizes. Your last five picks come first. The stock sets the film type and the ISO. For a film that the list does not have, pick **Add Custom…** at the end of the list, then type its **Film name** and **ISO**. **Add to Gear Bag** keeps it for the next roll.
+*   **Film type**: color negative, B&W, slide or B&W slide. A stock sets it. Without a stock, pick the type yourself.
+*   **Film format** and **Push/Pull**: the film size, and the stops the roll was pushed or pulled. The exposure index shows under Push/Pull.
+*   **Camera** and **Lens (optional)**: the camera that shot the roll, and the lens when one lens shot all of it. Each list holds the built-in models and your own. **Add Custom…** adds one that the list does not have.
+*   **Start from Last Roll**: copies the scanner settings of your last roll of this film: unmix, fade, decode, film base, lens and flat field.
+
+The sheet also takes the **Archive sheet** number of the roll. The folder name fills in what it states, such as `35-0008 - PORTRA 400`. The film type sets how the roll prints and which controls show. B&W film hides the color controls, and silver B&W film and Kodachrome hide IR Removal. An export name can use `{{ film_stock }}`, `{{ film_ei }}` and `{{ film_process }}` ([TEMPLATING.md](TEMPLATING.md)). **Library → ⋮ → Film Stats…** counts your rolls and photos by film, maker, camera, format, push and year.
 
 <!-- panel:frames -->
 ### Film Strip
@@ -174,7 +188,7 @@ The toolbar's **Roll** row holds:
 *   **Sheet filter**: all frames, keepers only, hide rejected, or unmarked only. The button is highlighted while a filter hides frames.
 *   **Roll Settings** (the tag): gear and film details for this frame, the selection or the roll.
 *   **Apply**: copies chosen settings of this frame to the selection or the roll.
-*   **⋮**: **Add Files…**, **Add Folder…**, **Save to Folder Roll**, **Save as Virtual Roll…**, **Update Thumbnails**, **Hot Folder** (loads new files that a scanner saves in the newest frame's folder), **Unload…**, **Unload All…** (empties the Film Strip; the roll stays in the Library), **Reset Frames to Defaults…**, **Restore Removed Frames…** and **Film Strip Guide…**.
+*   **⋮**: **Add Files…**, **Add Folder…**, **Save to Folder Roll**, **Save as Virtual Roll…**, **Update Thumbnails**, **Prepare Roll** (the bolt), **Hot Folder** (loads new scans from the newest frame's folder), **Unload…**, **Unload All…** (empties the Film Strip; the roll stays in the Library), **Reset Frames to Defaults…**, **Restore Removed Frames…** and **Film Strip Guide…**.
 
 The grid button opens the **Light Table** (`Shift+G`): the whole roll in rows, for sorting. A click selects a frame, and a double-click or `Enter` opens it. The toolbar acts on the selected frames: **Keep**, **Reject**, rotate and flip, **Auto Crop** and **Export**, and ⋯ holds the rest of the right-click menu. Its **Frames per Row** slider, `+` and `-`, or `Ctrl` with the wheel change the frame size. `Esc` goes back, and so does a canvas tool or peek.
 
@@ -201,6 +215,10 @@ Right-click a frame, or use the shortcuts, to **Keep** it (a check) or **Reject*
 A film mark in the top-right corner means the frame prints on the roll average; it is amber when the frame's color is far from that average. A picture mark beside it means the frame keeps its own value on a Roll tab card, so a change to the roll does not reach it; hover it to see which cards. A mark in the bottom-left corner means the frame is built from several files (a stitch, HDR merge, Trichrome or half frame), or a Blend or Single Exposure capture shot it; hover it for the name. An exclamation mark means the file did not open (click to retry); a small amber dot means the thumbnail is out of date.
 
 The right-click menu also copies, pastes and resets settings, applies them to other frames, reanalyzes frames ([§10.3](#103-metering-negative--positive)), puts the selection on the roll average or back on its own measurement, shows the file in its folder, and moves files to the Trash (the edit stays).
+
+### Prepare Roll
+
+**Prepare Roll** decodes every frame in the Film Strip and runs its film detection and dust repair now, in the background. A frame then opens without that wait. Click the lightning bolt again to stop; the frames prepared so far stay ready. A change to a frame's dust settings makes it repair again when it opens. Prepared frames use disk space in the cache folder, and past 4 GB the oldest go first.
 
 ### Stitch and HDR
 
@@ -242,7 +260,7 @@ Click a zone on the strip, then a spot on the picture, and the print is set so t
 
 #### Readouts
 
-The **Readouts** fold holds numbers about the scan. An amber value is a warning; hover a row for details.
+**Readouts** shows numbers about the scan. An amber value is a warning; hover a row for details.
 
 **Film Base** (the crosshair): click the clear film between frames to set the base the readouts measure from.
 
@@ -380,41 +398,8 @@ The adjustments a lab scanner makes after the print.
 *   **Glow** (Effects fold): a soft glow around bright areas, like the soft focus of a minilab scanner.
 *   **Halation** (Effects fold): a red glow around bright areas, as some films give.
 
-<!-- panel:altproc -->
-### 6.2 Alternative Processes
-
-Historic print processes for B&W negatives. Pick **None**, **Lith**, **Cyanotype** or **Sabattier**, and only that process's controls show.
-
-#### Lith
-
-Creamy, warm highlights and hard, deep blacks. The print stock on Paper Response sets the color. Only the Selenium and Gold toners work on a lith print.
-
-*   **Exposure**: more gives warmer, more colorful highlights and softer tones.
-*   **Snatch Point**: when the print leaves the developer. Higher gives deeper, colder blacks.
-*   **Abruptness**: how suddenly the shadows turn black.
-
-#### Cyanotype
-
-A blue print with green highlights. Toners do not work on it; use Bleach and Tannin.
-
-*   **Sensitizer**: **Classic** gives a light blue with green highlights. **New** gives deeper, cleaner blues.
-*   **Exposure**: more makes the print bluer.
-*   **Exposure Scale**: contrast. A shorter scale gives more contrast.
-*   **Bleach**: removes blue, highlights first.
-*   **Tannin**: turns bleached areas brown. Use Bleach first for a full brown.
-
-#### Sabattier
-
-A flash of light during development. The light tones reverse toward gray, and thin light lines (Mackie lines) appear along edges between dark and light.
-
-*   **Strength**: the length of the flash. Above 1 the light tones reverse.
-*   **Re-exposure**: where the reversal starts. Darker tones stay as they are.
-*   **Agitation**: less agitation gives wider Mackie lines.
-
----
-
 <!-- panel:toning -->
-### 6.3 Toning
+### 6.2 Toning
 
 Toners are chemical baths that change the color of a B&W print. Split Toning adds color to any print.
 
@@ -426,8 +411,6 @@ Toners are chemical baths that change the color of a B&W print. Split Toning add
 *   **Iron Blue**: blue shadows and navy blacks.
 *   **Copper**: pink to brick red. Blacks get weaker.
 *   **Vanadium**: green midtones and highlights. Blacks stay black.
-
-On a lith print only Selenium and Gold work. On a cyanotype no toner works.
 
 **Split Toning** (all prints): **Shadow Strength** and **Highlight Strength** add color to the shadows and the highlights. **Shadow Hue** and **Highlight Hue** pick the color, and show once the strength is above 0.
 
@@ -442,7 +425,7 @@ Removes dust, hairs and scratches. Each repair is rebuilt from the clean film ar
 
 *   **Overlay**: **Marked** shows what dust removal found, **IR** the scan's infrared channel.
 *   **Optical Removal** (also on the Finish tab's bar): finds dust and hairs by itself. **Spot Threshold** and **Hair Threshold**: lower finds more but can remove real detail; 1 is off. **Size**: the largest dust to remove. To protect an area, right-drag over it or right-click a mark; the cursor button skips the right-click menu.
-*   **IR Removal** (scans with an infrared channel, also on the Finish tab's bar): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
+*   **IR Removal** (scans with an infrared channel, also on the Finish tab's bar): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. On silver B&W film and Kodachrome, IR Removal hides: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
 *   **Heal**: click a mark to repair it; a click always repairs. Paint over an area to repair only the marks that stand out, so paint generously.
 *   **Scratch**: click points along a scratch or hair, then press Enter.
 *   **Line**: click once on a long straight scratch, and Emulsion Film Lab finds and repairs the whole line. **Line Sensitivity**: lower finds fainter lines.
@@ -473,6 +456,7 @@ Saved settings you can apply to other frames.
 *   **Apply** (or double-click a preset): applies the selected preset to this frame, the selected frames or the whole roll.
 *   **Save…**: choose which of the current settings to keep as a new preset. A preset can hold the Crop and Optics settings with the Flat Field profile, but never one frame's crop, rotation or flips.
 *   **Pen** and **Trash**: edit or delete the selected preset.
+*   **⋮** or right-click a preset: **Apply…**, **Edit Preset…** or **Delete…**.
 
 ---
 
@@ -504,16 +488,16 @@ These cards hold what the frames of a roll share: the film, how it was scanned a
 
 What the film is and how you scanned it. These choices decide which cards and controls show.
 
-*   **Color / B&W / Slide**: color negative (C-41), a black-and-white print, or slide (E-6 and similar). B&W prints any negative in black and white. On a color negative, the Filtration card then gives a contrast Filter.
-*   **Positive** (Slide only): for a file that is already a positive, such as a scanned print or another app's export. Inversion and metering are then skipped. A Slide that is not a camera RAW, such as a TIFF, JPEG, JXL, scanner DNG or Pakon, Noritsu, Coolscan or Flextight scan, starts Positive. Turn it off to give a faded scan the slide tone curve.
-*   **B&W Slide** (Slide only): renders the slide in black and white, for B&W reversal film such as Scala. A color slide then gets the Filter.
-*   **Encoding** (Positive TIFF): how the samples encode light. **Auto** reads the file's ICC profile, else takes linear above 8 bits and sRGB at 8 bits. **Linear** is a scanner's linear output, such as Nikon Scan with color management off. **2.2** is a 2.2 gamma in Adobe RGB primaries. Pick Linear or 2.2 to match the scanner software.
+*   **Film**: the roll's film and its type, from the Roll Film sheet ([§2](#roll-film)). The type decides how the frames print. **Change…** opens the sheet. A warning shows when the scan does not look like the film.
+*   **B&W Print** (color negative only): prints the negative in black and white, with a contrast Filter on the Filtration card.
+*   **Positive** (Slide only): for a file that is already a positive, such as a scanned print. Inversion and metering are then skipped. A Slide that is not a camera RAW, such as a TIFF, a JPEG or a scanner file, starts Positive. Turn it off to give a faded scan the slide tone curve.
+*   **Encoding** (Positive TIFF): how the samples encode light. **Auto** reads the file's ICC profile, else takes linear above 8 bits and sRGB at 8 bits. **Linear** is a scanner's linear output. **2.2** is a 2.2 gamma in Adobe RGB primaries.
 *   **Camera / Film Scanner**: what you scanned with. It is read from each file (a camera RAW is a camera) until you pick one. Your pick holds for every frame and sets the Scan tab's scanner.
-*   **White Light / Narrowband Light** (not for a B&W negative): the light behind the negative. White light is a lightbox or LED panel. Narrowband is a light with pure red, green and blue, such as a Scanlight.
+*   **White Light / Narrowband Light** (not for a B&W negative): the light behind the negative. White light is a lightbox or LED panel. Narrowband is pure red, green and blue, such as a Scanlight.
 
-The scanning choices are one setting for the whole app. The list under them shows what was read from the file and which print stock is used.
+The scanning choices are one setting for the whole app. The list under them shows what was read from the file and the print stock.
 
-A camera shows the Raw Decode and Optics cards. A camera with narrowband light also shows Trichrome and Calibration. A change updates every open frame (Ctrl+Z undoes it per frame), but a print stock you picked yourself stays. A camera Scan sets the decode and the print stock for each frame from its own light.
+A camera shows the Raw Decode and Optics cards. A camera with narrowband light also shows Trichrome and Calibration. A change updates every open frame (Ctrl+Z undoes it per frame), but a paper you picked yourself stays. A camera Scan sets each frame's decode and print stock from its own light.
 
 <!-- panel:baseline -->
 ### 10.2 Roll Analysis
@@ -633,7 +617,7 @@ For a camera with narrowband light that takes three shots of each frame: red, gr
 *   **Detect All**: finds the splits on every scan again.
 *   **Unsplit** (on a split frame): makes it one frame again and deletes both halves' edits.
 
-Right-click a half for **Adjust Split for This Frame…** and **Reset Split to Roll Default**. Turning Half Frame off keeps edited halves side by side as a **diptych**; turn it on again to edit them.
+Right-click a half for **Adjust Split for This Frame…** and **Reset Split to Roll Default**. Turning Half Frame off keeps edited halves side by side as a **diptych**; turn it on again to edit them with the same split. A reset makes a diptych one plain scan again, as a fresh import. Resetting both halves of a scan puts back the roll's split.
 
 ---
 
@@ -641,12 +625,12 @@ Right-click a half for **Adjust Split for This Frame…** and **Reset Split to R
 
 Details about how you took and developed the picture: camera, lens, film and process. Emulsion Film Lab writes them into every export, so photo apps such as Lightroom show your film gear, not your scanner.
 
-**Metadata Preview** is at the top. Under it, **Shot** holds Analog Gear, Capture and Exposure, and **Process** holds Process and Scanning. The icon tab is **Presets**. Your gear list is the **Gear Bag** on the **Inventory** tab ([§14](#14-inventory-tab)). These cards apply to the whole roll at first ([§1](#frame-or-roll)); the frame number is always per frame.
+**Metadata Preview** is at the top. Under it, **Shot** holds Analog Gear, Capture, Exposure and Archive and Notes, and **Process** holds Process and Scanning. The icon tab is **Presets**. Your gear list is the **Gear Bag** on the **Inventory** tab ([§15](#15-inventory-tab)). These cards apply to the whole roll at first ([§1](#frame-or-roll)); the frame number is always per frame.
 
 <!-- panel:metadata_gear -->
 ### Analog Gear
 
-*   **Camera / Lens / Flash unit / Filter / Film stock**: pick from your own gear (the **Gear Bag** on the Inventory tab). **Other…** opens the full built-in catalog, or starts a new item where there is none.
+*   **Camera / Lens / Flash unit / Filter / Film stock**: pick from the built-in catalog or from your own gear. Your last five picks come first, and typing filters the list. **Add Custom…** at the end of a list adds an item that the list does not have to your **Gear Bag**, and picks it.
 *   **Clear**: empties the card.
 *   **Infer from Folder Name**: fills empty fields (camera, film, ISO, date) from the folder name.
 
@@ -662,7 +646,7 @@ Details about how you took and developed the picture: camera, lens, film and pro
 How the film was developed.
 
 *   **Saved process**: a recipe from the Gear Bag that fills the fields below. Typing over a field unlinks it.
-*   **Film format**: the film size, such as `35mm`, `120` or `4×5`.
+*   **Film format**: the film size, such as `35mm`, `120` or `4×5`. For a size that is not in the list, choose Other and type the size in **Other format**.
 *   **Developer** and **Dilution**: for example `D-76` and `1+1`.
 *   **Push / Pull**: from `Push +3` to `Pull -3`.
 *   **Time** and **Temperature (°C)**: time as `9:30` or in minutes.
@@ -682,6 +666,15 @@ How the film was developed.
 
 The shutter speed, aperture, ISO and the camera's exposure bias (EV) of the original shot, if you know them. Click the lock to type free text such as `1/125s f/2.8 ISO 400 -1/3ev`. A bias is stops before `ev`, and sums like `1+2/3ev` add up.
 
+<!-- panel:metadata_archive -->
+### Archive and Notes
+
+Where the roll is filed, and your own notes on it. The filter finds them with `sheet:A-0123` and `note:lisbon`.
+
+*   **Archive sheet**: the file number of the sleeve page that holds the roll in your negative archive. **+** adds a second number for a roll that fills two pages. A file name can use it (`{{ archive_sheet }}`).
+*   **Roll note**: a note on the whole roll, such as the subject or the place. The Library filter finds it too.
+*   **Frame note**: a note on this frame alone. It never follows the roll.
+
 <!-- panel:metadata_preview -->
 ### Metadata Preview
 
@@ -697,7 +690,7 @@ Saved sets of metadata, such as one camera, lens and film. They are saved in `~/
 *   **Apply to This Frame**: writes the preset's fields onto this frame; other fields stay.
 *   **+**: saves the current frame's metadata under a name.
 *   **⋮** or right-click a preset: apply, duplicate, edit or delete it.
-*   **Details**: edit the preset's fields. **Notes** is free text.
+*   **Details**: edit the preset's fields. The gear lists hold the built-in catalog and your own gear, as on the Analog Gear card. **Notes** is free text.
 
 A film stock sets the format, so set a format such as `6×7` after the stock.
 
@@ -786,7 +779,7 @@ Scan film straight into Emulsion Film Lab. The **Scanner** card picks the scanne
 <!-- panel:scan_device -->
 ### Device
 
-*   **Backend**: **SANE** (Linux and macOS), **Nikon Coolscan (nkscan)** or **pyOpticfilm (Plustek)**. The controls follow what the scanner reports.
+*   **Backend**: **SANE** (Linux and macOS), **Nikon Coolscan** or **pyOpticfilm (Plustek)**. The controls follow what the scanner reports.
 *   **Device**: the scanner; the arrows refresh the list. The eject menu has **Eject Now** and, on a strip feeder, **Eject When Done**, which returns the strip after a batch.
 *   **Debug log** (Coolscan): writes `nkscan.log` in the Emulsion Film Lab folder. For a bug report, set **Trace**, repeat the problem and attach the file.
 
@@ -871,73 +864,167 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 
 ---
 
-## 14. Inventory tab
+## 14. Develop tab
 
-What you own and what you have in stock: your gear, your unexposed film and your chemistry. The three tabs share one gear list. A camera in the **Gear Bag** is the camera a roll in the **Film Fridge** is loaded in, and the camera the **Metadata** tab offers. Nothing on this tab changes the picture.
+A helper for developing film at home. It works out the amounts to mix, the developer time and each step, and counts the run on your chemistry. Every time and volume comes from a maker's own data sheet, and each one shows its source. A value that no maker document gives stays empty for you to type. The cards run from top to bottom in the order you work.
+
+<!-- panel:develop_session -->
+### Session
+
+What you develop in this run: the process, the rolls and how far you pushed them.
+
+*   **Process**: the chemistry the films need. B&W is black and white, C-41 is color negative and E-6 is color slide.
+*   **Push / Pull**: how many stops under or over the film speed you exposed the rolls. Normal is the speed on the box.
+*   **Rolls**: each Film Fridge line that holds film, with its format and the count in stock. Type how many rolls of the line go into the tank.
+*   **Other films**: how many films of this run are not in the Film Fridge.
+*   **Film format** and **Film**: the format and the name of those other films. The format sets the volume an upright tank needs, and the name goes into the use log.
+
+<!-- panel:develop_tank -->
+### Tank and Agitation
+
+The tank, how the developer moves over the film, and how much solution each bath takes.
+
+*   **Tank**: your developing tank.
+*   **By Hand / AGO / Other Rotary**: how the film is agitated. By Hand is an upright tank that you invert, and also the AGO in stick mode. AGO is the AGO Film Processor in roll mode, with the tank on its side. Other Rotary is another processor that turns the tank all the time.
+*   **Reduction** (Other Rotary): the percent you take off a black-and-white developer time for rotation. It starts at 0: Ilford says up to 15% without a pre-rinse, and Kodak prints the same time for a rotary tube. Stop bath, fixer and color times are never reduced.
+*   **Volume**: the solution each bath takes. It follows the least volume the tank needs until you type another, and the arrow button goes back to it. In AGO roll mode the tank sets that volume, not the number of films.
+
+The lines under Volume show the number of films, what the tank needs and the source of the figure. No verified figure exists for 120 film in an upright Paterson tank: read the volume under the tank and type it.
+
+With AGO, the AGO applies its own rotation and temperature compensation. Enter the time from the Time card as it is.
+
+<!-- panel:develop_chemistry -->
+### Chemistry
+
+The developer of the run, and how much of it to measure.
+
+*   **Fresh Mix / Shelf Batch**: Fresh Mix is developer you mix for this run. Shelf Batch is a batch on the Chemistry shelf, which counts the film it develops.
+*   **Shelf batch**: the developer batch. The card shows the rolls it has developed, the rolls it has left and its reuse step.
+*   **Developer** or **Kit**: the product, which brings the dilutions and the rules of its maker. Choose Other for a product that is not in the list, and type its **Name** for the log.
+*   **Dilution**: the working strength. `1+31` and `1:31` both mean 1 part of developer to 31 parts of water.
+*   **Amounts**: what to measure for the volume on the Tank and Agitation card. A warning shows when the mix holds less developer for each roll than the maker asks for, with the volume that is enough.
+*   **Add to Chemistry Shelf**: keeps a mix that can be used again as a batch. Makers state capacity and added time for one liter, so a smaller batch gets a smaller capacity and an earlier reuse step.
+*   **Source**: the data sheet the figures come from.
+
+<!-- panel:develop_time -->
+### Time
+
+The development time, with each change on its own line.
+
+*   **Base time**: where the starting time comes from. **Data Sheet** is the time the maker lists for the film and the developer. **Saved Process** is a recipe from your Gear Bag. **Shelf Batch** is the base time of the batch. **Typed** is your own time.
+*   **Film** and **Listed time**: the film and the exposure index to look up. The row follows Push / Pull. Black and white has no general push factor, so a push needs the time the maker lists for that exposure index.
+*   **Time** and **Time is for**: your own time, and the temperature it is for.
+*   **Temperature (°C)**: the temperature of the developer when you pour it in.
+*   **Compensate for Temperature**: changes the time when the developer is warmer or colder than the base time assumes. Black and white uses Ilford's chart and suggests no time outside it. Color uses only the times a kit prints.
+*   **Add Time for Reuse**: adds the time the batch asks for after the film it has developed.
+*   **Add Time for Small Volume**: adds the time a maker asks for when each roll gets less developer than the full amount.
+
+The plan lists the base time, then each change with its amount, then the result. With an AGO the card shows no temperature. The plan holds the base time and the time the batch adds at its rate for the rolls it has developed, and the result is the time to enter in the AGO.
+
+<!-- panel:develop_steps -->
+### Steps and Timer
+
+The baths of the run, and a countdown for each one.
+
+*   **Steps**: the step list, from a data sheet. It follows the developer or the kit until you choose another.
+*   **Step times**: each bath with its time. Type over a time to change it. A line under a step gives the range and the notes of the maker. With an AGO, the card shows the times and ranges only.
+*   **Start Timer**: runs the countdown of the step.
+*   **Pause**: holds the countdown.
+*   **Next Step**: starts the next step.
+*   **Reset** (the round arrow): stops the timer and goes back to the first step.
+
+The timer rings when a step ends, then shows the time over with a plus sign. By hand, the card shows the agitation the base time assumes and **Agitate now** when it is due: Ilford times assume 10 seconds each minute, Kodak times 5 seconds every 30 seconds.
+
+<!-- panel:develop_mixing -->
+### Mixing Calculator
+
+Amounts for any chemical and any volume. This card does not change the run.
+
+*   **Dilution / Kit**: mix one chemical with water, or cut a kit of several parts to a smaller volume.
+*   **Chemical**: a product from the list, or Any chemical.
+*   **Dilution**: the working strength, for example `1+31`, `1:31`, `1+1+100` or `stock`.
+*   **Volume**: how much working solution you want.
+*   **I have**: an amount of the undiluted chemical. The card shows how much solution it makes.
+*   **Kit makes** and **I want**: the volume the whole kit makes, and the smaller volume you mix now.
+*   **Part A** to **Part D**: how much of each part the kit takes for its whole volume. The card shows each part for your volume, and the water that fills it up.
+
+Amounts of 5 mL and more are rounded to the milliliter, smaller amounts to a tenth of a milliliter.
+
+<!-- panel:develop_finish -->
+### Log the Run
+
+Logs the run after you develop.
+
+*   **Also Used**: the other baths of the same process on the Chemistry shelf. Turn off a bath you did not use.
+*   **Log Development**: counts the films on the developer batch and on each bath, and takes each roll off its Film Fridge line. The roll becomes a developed roll with its film, cost and push, and the developer, dilution, time and temperature. A fresh mix needs no batch.
+
+---
+
+## 15. Inventory tab
+
+What you own and what you have in stock: your gear, your unexposed film and your chemistry. The three tabs share one gear list. A camera in the **Gear Bag** is the camera the **Metadata** tab offers. Nothing on this tab changes the picture.
 
 <!-- panel:gear_items -->
 ### Gear Bag
 
-The gear you own, used by every gear picker. **Category** picks **Cameras**, **Lenses**, **Flashes**, **Filters**, **Accessories** (a light meter, a film back), **Film Stocks**, **Processes** (development recipes) or **Scan Setups**. It is saved in `~/Emulsion Film Lab/gear/`.
+The built-in catalog, and the gear you add yourself. Every gear list in the app offers both, so you pick a built-in item where you need it and never copy it here first. **Category** picks **Cameras**, **Lenses**, **Flashes**, **Filters**, **Accessories** (a light meter, a film back), **Film Stocks**, **Processes** (development recipes) or **Scan Setups**. Your own gear is saved in `~/Emulsion Film Lab/gear/`.
 
-*   **+**: copy an item from the built-in catalog, or **Add Custom** to type one in. Flashes, filters and accessories have no catalog.
-*   **Catalog**: also show the built-in models.
-*   **Copy / Trash**: duplicate or delete the selected item. Built-in items cannot be deleted.
+*   **Search**: filters both lists by name.
+*   **Built-in**: the cameras, lenses and film stocks the app knows, with discontinued film stocks last. **Processes** holds a recipe for each time that the makers list for a film and a developer, the **Data Sheet** times of the **Develop** tab. Click an item to read its details. A recipe also links the maker's document. Flashes, filters, accessories and scan setups have no built-in list.
+*   **Your cameras** (or lenses, film stocks and so on): the items you added. **Add Custom** adds a blank one to fill in.
+*   **Copy / Trash**: duplicate or delete the item in **Details**. A copy of a built-in item is yours to change. Built-in items cannot be deleted.
 *   **Serial**: the serial number, which tells two copies of one model apart.
-
-A camera, lens, flash or filter in the bag is what **Metadata › Shot** and **Roll Settings** offer for a frame.
+*   **Film**, **EI** and **Agitation**: the film that one of your processes is for, the speed you rated it at, and how you turn the tank.
 
 <!-- panel:film_fridge -->
 ### Film Fridge
 
-The unexposed film you have in stock, one line per film and format.
+The unexposed film you have in stock, one line per film and format. A roll stays on its line until you log its run on the **Develop** tab.
 
-*   **+ / Copy / Trash**: add, duplicate or remove a line.
-*   **Film stock**: a film stock from your Gear Bag. **Other…** opens the built-in catalog.
-*   **Film format**, **In stock** and **Expires**: the size, how many rolls or sheets are left, and the date on the box as `2027`, `2027-03` or `2027-03-15`. A line shows a warning sign once the film is past that date.
+*   **+ / Copy / Trash** (on the **Details** row): add, duplicate or remove a line. Click a line in the list to see its details.
+*   **Film stock**: every built-in film stock and your own, your last five picks first. **Add Custom…** adds one that the list does not have.
+*   **Film format**, **In stock** and **Expires**: the size, how many rolls or sheets are left, and the date on the box as `2027`, `2027-03` or `2027-03-15`. A line shows a warning sign when the film is close to or past that date, and a line above the list counts them.
 *   **Stored in**: **Fridge**, **Freezer** or **Shelf**.
-*   **Load Film**: takes one roll off the line and starts its record under **Out of the Fridge**.
+*   **Price per roll**: what one roll or sheet cost. The line shows its cost per roll and per frame, and a developed roll keeps that cost. The value of the film in stock shows under the list.
+*   **Exposures**: the frames on one roll, when that is not the usual number for the format.
+*   **Expiry alert** (in **Alerts and Cost**): how many days before its date a film shows a warning. Film in the Freezer shows none before that date.
+*   **Currency**: the symbol or code shown with every price.
 
-**Out of the Fridge** lists the rolls in use.
-
-*   **Status**: **Loaded** (in the camera), **Exposed** (shot, not developed) or **Developed**. Set **Developed** by hand for a roll that a lab developed.
-*   **Camera**: the camera from your Gear Bag that holds the roll. **Loaded on** is the date, and **Push / Pull** the stops you rate the film above or below box speed.
-*   **Develop…**: opens **Log Development** on the Chemistry tab for this roll.
-*   **Return** (the arrow): puts an unused roll back in stock. **Trash** deletes its record.
-*   **Developed**: also lists the developed rolls.
-
-In **Roll Settings**, **Load from a roll out of the Film Fridge…** fills Analog Gear from the record of a roll, and Process once the roll is developed.
+A logged run takes its rolls off their lines. Each roll becomes a developed roll with its film, cost and development. The Roll Film sheet and **Roll Settings** offer these rolls, to fill the film and the process of a scanned roll.
 
 <!-- panel:chemistry -->
 ### Chemistry
 
 The chemistry you have mixed, one line per batch. A line shows how many rolls the batch has developed, and a warning sign when it is near or past its capacity or its shelf life.
 
-*   **+ / Copy / Trash**: add a batch, mix a fresh one with the same settings, or delete one with its log.
+*   **+** (on the **Details** row): add a batch. Pick the **Product** from the makers' list, its **Dilution** and the **Volume** you mixed: the batch gets the maker's shelf life, capacity and reuse step for that volume. A color kit gives its developer. **Add Custom** adds a blank batch for chemistry that is not in the list.
+*   **Copy / Trash**: mix a fresh batch with the same settings, or delete one with its log.
 *   **Kind** and **Process**: what the bath does (developer, fixer, blix) and the process it belongs to (B&W, C-41, E-6).
 *   **Mixed on** and **Shelf life**: start the age of the batch and set the day it expires.
 *   **Capacity**: how many rolls the batch develops, from its data sheet. One roll is a 36-exposure 35mm roll, a 120 roll, one 8×10 sheet or four 4×5 sheets. **One-Shot** is for chemistry you use once and discard.
 *   **Base time** and **Temperature**: the time fresh developer needs, and the temperature you develop at.
-*   **Added time**: how the time grows with use. **Percent** or **Seconds** adds the **Add** amount for every step of **For every** rolls. For a kit that adds 2% per roll, set Percent, `2` and `1`. For one that adds 15 seconds per four rolls, set Seconds, `15` and `4`.
+*   **Added time**: how the time grows with use. **Percent** or **Seconds** adds the **Add** amount for every step of **For every** rolls. For a kit that adds 2% per roll, set Percent, `2` and `1`. For one that adds 15 seconds per four rolls, set Seconds, `15` and `4`. **Compound Steps** makes each percent step work on the time the step before it gave, as Kodak XTOL asks.
 *   **Next development**: the time the next run needs, with the reason under it.
-*   **Log Development…**: pick the developer and the film, set the number of rolls, and read **Develop for**. **Saved process** fills the base time from a recipe. **Also Used** counts the run on the other baths of the same process. **Save** adds the run to each batch and marks the roll Developed.
-*   **Use Log**: every run on the batch. **Trash** removes a run logged by mistake.
-*   **Retired**: for a batch that is used up or poured out. The **Retired** toggle beside the list shows those batches again.
+*   **Develop**: opens the **Develop** tab, where you time a run and log it on your chemistry.
+*   **Use Log**: every run on the batch. **Trash** removes a run logged by mistake and puts its roll back in the Film Fridge.
+*   **Retired** and **Show Retired**: Retired is for a batch that is used up or poured out. Show Retired, above the list, shows those batches again.
 
 ---
 
-## 15. Preferences
+## 16. Preferences
 
 **⋯** menu → **Preferences…** (`Ctrl+,`). Changes apply at once; a row says when it needs a restart.
 
 ### Interface
 
-*   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
 *   **Library**: **Left Side** (the default) gives the Library a panel of its own on the left of the window. **Controls Panel** shows it as the first tab of the Controls panel. A change applies after a restart.
 *   **UI scale**: 80% to 120%, after a restart.
 *   **Canvas background**: from black to white. Mid gray is best for judging a print.
 *   **Sticky Zoom**: keeps the zoom when you change frames. **Reverse Scroll Zoom**: scroll up zooms out.
 *   **Shortcut Hints** (on at first): after you use a control with the mouse, a toast on the canvas shows its keyboard shortcut, once per session.
+*   **Keep Cards Open**: every card and group stays open, with no fold buttons, after a restart.
+*   **Ask for Film on New Rolls** (on at first): opens the Roll Film sheet the first time a roll opens.
+*   **Favorites Tab** (on at first): shows the star tab on the Frame tab. Off, the tab goes away and its Presets card moves to the top of the History tab.
 *   **Customize Shortcuts…**, **Edit Toolbar…** and **Reset Panel Layout**.
 
 ### Accessibility
@@ -984,7 +1071,7 @@ The memory rows of Preferences can be set here too (`max_texture_size`, `preview
 
 ---
 
-## 16. Updating Emulsion Film Lab
+## 17. Updating Emulsion Film Lab
 
 Emulsion Film Lab checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
 

@@ -7,7 +7,6 @@ from PyQt6.QtWidgets import (
     QApplication,
     QHBoxLayout,
     QScrollArea,
-    QSplitter,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -16,6 +15,7 @@ from PyQt6.QtWidgets import (
 from negpy.desktop.controller import AppController
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
 from negpy.desktop.view.sidebar.controls_panel import ControlsPanel
+from negpy.desktop.view.sidebar.develop import DevelopSidebar
 from negpy.desktop.view.sidebar.export import ExportSidebar
 from negpy.desktop.view.sidebar.favourites import FavouritesSidebar
 from negpy.desktop.view.sidebar.history import HistoryPanel
@@ -23,7 +23,19 @@ from negpy.desktop.view.sidebar.inventory import InventorySidebar
 from negpy.desktop.view.sidebar.library_tree import LibraryTree
 from negpy.desktop.view.sidebar.metadata import MetadataSidebar
 from negpy.desktop.view.styles.color_vision import palette_for
-from negpy.desktop.view.styles.templates import ICON_BUTTON_WIDTH, clipping_sweep, gradient_icon, icon_button, tool_toggle
+from negpy.desktop.view.styles.templates import (
+    SCROLL_BAR_WIDTH,
+    ICON_BUTTON_WIDTH,
+    clipping_sweep,
+    gradient_icon,
+    BAR_BUTTON_HEIGHT,
+    header_row,
+    hint_label,
+    icon_button,
+    labeled_action,
+    section_subheader,
+    tool_toggle,
+)
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.sliders import align_slider_columns
@@ -36,17 +48,21 @@ from negpy.desktop.view.widgets.charts import (
     ZoneStripWidget,
 )
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, fit_pane, make_section
-from negpy.desktop.view.widgets.fold import Fold, group_fold
+from negpy.desktop.view.widgets.fold import Fold
 from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 from negpy.desktop.view.widgets.tab_header import TabHeader
 from negpy.features.process.path import is_mono
 from negpy.desktop.view.widgets.stats import NegativeStatsWidget, ZonePlacementRows
-from negpy.desktop.view.widgets.overflow_bar import OverflowBar
+from negpy.desktop.view.widgets.overflow_bar import TAB_STRIP_HEIGHT, OverflowBar
 from negpy.desktop.view.widgets.panel_tab import PanelTab
+from negpy.desktop.view.widgets.panel_editor import PanelEditor
+from negpy.desktop.view.widgets.sub_tabs import above_pages, page_scroll
+from negpy.desktop.view.widgets.grip_splitter import GripSplitter
 
 _FILM_BASE_TIP = tr(
     "Film Base: click the clear film between frames to set the base these readouts measure from, for the open roll or this frame."
 )
+_EDIT_PANELS_TIP = tr("Edit Panels: take the cards, tools and settings you never use out of this panel, or bring them back.")
 _SCAN_BASE_TIP = tr("Base Relative: line up each channel at its film base, so the channels compare at one height.")
 
 # ControlsPanel sections built into the Roll tab (_build_roll_page): reveal_section routes them to the Roll group.
@@ -70,6 +86,7 @@ _TAB_ICONS = {
     "metadata": "mdi6.tag-outline",
     "export": "mdi6.export-variant",
     "scan": "mdi6.scanner",
+    "develop": "mdi6.beaker-outline",
     "inventory": "mdi6.archive-outline",
     "geometry": "mdi6.crop",
     "tone": "mdi6.brightness-6",
@@ -81,6 +98,9 @@ _TAB_ICONS = {
 
 # Frame tabs that show only their icon, after the workflow tabs.
 _ICON_TABS = ("favourites", "history")
+
+# Whether the Frame tab shows its Favorites tab. While it does not, the Presets card leads the History tab.
+FAVOURITES_TAB_KEY = "show_favourites_tab"
 
 # Where the Library shows: "left" (a panel of its own, which MainWindow docks) or "controls" (the first tab).
 LIBRARY_POSITION_KEY = "library_position"
@@ -108,7 +128,7 @@ def default_analysis_split(screen) -> list[int]:
 
 class RightPanel(QWidget):
     """Right sidebar panel: a flat tab switcher across Library / Roll / Frame / Metadata / Export /
-    Scan, in the order an edit moves through them, then Inventory. Analysis is pinned above Roll and
+    Scan, in the order an edit moves through them, then Develop and Inventory. Analysis is pinned above Roll and
     Frame. Metadata pins its Preview above its own sub-tabs, and Export pins its Export button below its own."""
 
     analysis_overlay_changed = pyqtSignal()
@@ -129,10 +149,7 @@ class RightPanel(QWidget):
         layout.setSpacing(0)
 
         def wrap_scroll(widget: QWidget) -> QScrollArea:
-            scroll = QScrollArea()
-            scroll.setWidgetResizable(True)
-            scroll.setWidget(widget)
-            return scroll
+            return page_scroll(widget)
 
         frame_page = self._build_frame_page(wrap_scroll)
         roll_page = self._build_roll_page()
@@ -145,6 +162,13 @@ class RightPanel(QWidget):
         self.inventory_sidebar.gear_library_saved.connect(self.metadata_sidebar._on_library_changed)
         self.metadata_sidebar.gear_edit_requested.connect(self.edit_gear_item)
         self.metadata_sidebar.gear_library_saved.connect(self.inventory_sidebar.fridge.refresh_gear)
+        # One inventory and one gear library: a run logged on Develop shows on the Inventory tab, and the other way round.
+        self.develop_sidebar = DevelopSidebar(self.controller.session.repo, self.inventory_sidebar.inventory, self.gear_panel.library)
+        self.develop_sidebar.inventory_saved.connect(self.inventory_sidebar.refresh_inventory)
+        self.inventory_sidebar.fridge.inventory_changed.connect(self.develop_sidebar.refresh_inventory)
+        self.inventory_sidebar.chemistry.inventory_changed.connect(self.develop_sidebar.refresh_inventory)
+        self.gear_panel.library_changed.connect(self.develop_sidebar.refresh_library)
+        self.inventory_sidebar.develop_requested.connect(self.develop_fridge_roll)
 
         from negpy.desktop.view.sidebar.scan import ScanSidebar
         from negpy.desktop.view.sidebar.scan_output import ScanOutputPanel
@@ -170,13 +194,13 @@ class RightPanel(QWidget):
             ("metadata", tr("Metadata"), self.metadata_sidebar),
             ("export", tr("Export"), self.export_sidebar),
             ("scan", tr("Scan"), self.scan_page),
+            ("develop", tr("Develop"), self.develop_sidebar),
             ("inventory", tr("Inventory"), self.inventory_sidebar),
         ]
         if self.library_on_left:
             group_specs = [spec for spec in group_specs if spec[0] != "library"]
 
-        # Spills into a » menu when the panel is narrowed
-        self.group_switcher = OverflowBar(height=58, min_item=PanelTab.min_width([spec[1] for spec in group_specs], stacked=True))
+        self.group_switcher = OverflowBar(height=TAB_STRIP_HEIGHT, min_item=PanelTab.min_width([spec[1] for spec in group_specs]))
         self.group_stack = QStackedWidget()
         self.group_stack.setContentsMargins(0, 0, 0, 0)
 
@@ -187,10 +211,10 @@ class RightPanel(QWidget):
         self._scan_group_index = -1
 
         for i, (key, tooltip, content) in enumerate(group_specs):
-            btn = PanelTab(_TAB_ICONS[key], tooltip, stacked=True)
+            btn = PanelTab(_TAB_ICONS[key], tooltip)
             btn.setToolTip(tooltip)
             btn.clicked.connect(lambda _checked=False, idx=i: self._switch_group(idx))
-            self.group_switcher.add_button(btn, tooltip)
+            self.group_switcher.add_button(btn)
 
             # These pages scroll inside, beside a pinned part; every other page scrolls whole.
             page = content if key in ("library", "frame", "metadata", "export", "scan", "inventory") else wrap_scroll(content)
@@ -202,7 +226,9 @@ class RightPanel(QWidget):
                 self._scan_group_index = i
 
         # Vertical splitter lets the user resize Analysis vs. the tabs below
-        self.splitter = QSplitter(Qt.Orientation.Vertical)
+        self.splitter = GripSplitter(Qt.Orientation.Vertical)
+        # The cards below keep a gutter for their scroll bar; the pinned card ends on their edge.
+        self.analysis_section.setContentsMargins(0, 0, SCROLL_BAR_WIDTH, 0)
         self.splitter.addWidget(self.analysis_section)
         self.splitter.addWidget(self.group_stack)
         self.splitter.setCollapsible(0, False)
@@ -225,13 +251,34 @@ class RightPanel(QWidget):
         self._analysis_split_shown = False
         self.analysis_section.expanded_changed.connect(self._resize_splitter_for_analysis)
 
-        layout.addWidget(self.group_switcher)
+        layout.addWidget(self._build_edit_bar())
+        layout.addLayout(above_pages(self.group_switcher))
         layout.addSpacing(THEME.space_sm)
         layout.addWidget(self.splitter, 1)
 
         self.apply_shortcut_tooltips()
+        self.panel_editor.apply_saved()
 
         self._switch_group(self._group_keys.index(saved_group_key(repo.get_global_setting("right_panel_group", "roll"), self._group_keys)))
+
+    def _build_edit_bar(self) -> QWidget:
+        """Edit Panels: its toggle, which the Find row carries, and the bar that says what the boxes do while it is on."""
+        self.panel_editor = PanelEditor(self, self.controller.session.repo, self.controller.config_updated.emit)
+        self.edit_panels_btn = tool_toggle("mdi6.pencil-outline", "", _EDIT_PANELS_TIP)
+        self.edit_panels_btn.setFixedSize(ICON_BUTTON_WIDTH, BAR_BUTTON_HEIGHT)
+        self.edit_panels_btn.toggled.connect(self.panel_editor.set_editing)
+
+        self.edit_bar = QWidget()
+        row = QHBoxLayout(self.edit_bar)
+        row.setContentsMargins(THEME.space_2xl, THEME.space_sm, SCROLL_BAR_WIDTH, THEME.space_lg)
+        row.setSpacing(THEME.space_lg)
+        row.addWidget(hint_label(tr("Click × to take a card, a tool or a setting out of this panel. Click + to bring it back.")), 1)
+        done = labeled_action("", tr("Done"), tr("Leave Edit Panels"), primary=True)
+        done.clicked.connect(lambda: self.edit_panels_btn.setChecked(False))
+        row.addWidget(done)
+        self.edit_bar.setVisible(False)
+        self.panel_editor.editing_changed.connect(self.edit_bar.setVisible)
+        return self.edit_bar
 
     def _build_frame_page(self, wrap_scroll) -> QWidget:
         """The Analysis section, and a second, inner tab switcher for the per-image
@@ -302,10 +349,12 @@ class RightPanel(QWidget):
         self.chart_stack.setCurrentIndex(self.view_btn.currentIndex())
         self._sync_scale_btn()
 
-        self.parade_overlay_btn = tool_toggle("fa5s.layer-group", "", tr("Parade Overlay: R, G and B on one plot, white where they agree"))
+        self.parade_overlay_btn = tool_toggle(
+            "mdi6.layers-outline", "", tr("Parade Overlay: R, G and B on one plot, white where they agree")
+        )
         self.parade_overlay_btn.setChecked(bool(repo.get_global_setting("parade_overlay", False)))
         self.parade_overlay_btn.toggled.connect(self._on_parade_overlay)
-        self.scan_base_btn = tool_toggle("fa5s.ruler-vertical", "", _SCAN_BASE_TIP)
+        self.scan_base_btn = tool_toggle("mdi6.ruler", "", _SCAN_BASE_TIP)
         self.scan_base_btn.setChecked(bool(repo.get_global_setting("scan_parade_base_relative", False)))
         self.scan_base_btn.toggled.connect(self._on_scan_base)
         self.parade_widget.set_base_relative(self.scan_base_btn.isChecked())
@@ -325,26 +374,24 @@ class RightPanel(QWidget):
         self.chart_well = ChartWell(self.chart_stack, self.step_wedge, self.zone_strip)
         analysis_layout.addWidget(self.chart_well, 1)
         analysis_layout.addWidget(self.zone_placement, 0)
-        self.film_base_btn = tool_toggle("fa5s.crosshairs", "", _FILM_BASE_TIP)
+        self.film_base_btn = tool_toggle("mdi6.crosshairs", "", _FILM_BASE_TIP)
         self.film_base_btn.setFixedWidth(ICON_BUTTON_WIDTH)
-        self.clear_film_base_btn = icon_button("fa5s.times", tr("Clear Film Base: forget the film base this frame uses."))
-        readouts_header, self.readouts_fold = group_fold(
-            "analysis_readouts", tr("Readouts"), self.stats_widget, buttons=(self.clear_film_base_btn, self.film_base_btn)
-        )
-        self.stats_widget.warning_changed.connect(self.readouts_fold.set_warning)
-        analysis_layout.addLayout(readouts_header)
-        analysis_layout.addWidget(self.readouts_fold, 0)
+        self.clear_film_base_btn = icon_button("mdi6.close", tr("Clear Film Base: forget the film base this frame uses."))
+        # Always open: the chart above gives up the height the readouts take.
+        self.readouts_label = section_subheader(tr("Readouts"))
+        analysis_layout.addLayout(header_row(self.readouts_label, self.clear_film_base_btn, self.film_base_btn))
+        analysis_layout.addWidget(self.stats_widget, 0)
 
         repo = self.controller.session.repo
         # Roll and Frame each keep their own expanded state; _switch_group restores it.
-        self.analysis_section = make_section(repo, tr("Analysis"), "analysis", analysis_content, "fa5s.chart-bar", persist=False)
+        self.analysis_section = make_section(repo, tr("Analysis"), "analysis", analysis_content, "mdi6.chart-bar", persist=False)
         self.analysis_section.expanded_changed.connect(lambda checked: repo.save_global_setting(self._analysis_expanded_setting(), checked))
-        self.clipping_btn = self.analysis_section.add_header_toggle("fa5s.adjust", tr("Clipping Overlay"))
+        self.clipping_btn = self.analysis_section.add_header_toggle("mdi6.circle-half-full", tr("Clipping Overlay"))
         self._sync_chart_colors()
         self.controller.session.color_vision_changed.connect(self._sync_chart_colors)
         self.clipping_btn.setChecked(self.controller.state.clipping_overlay)
         self.clipping_btn.toggled.connect(self.controller.toggle_clipping_overlay)
-        self.zone_highlight_btn = self.analysis_section.add_header_toggle("fa5s.highlighter", tr("Zone Highlight"))
+        self.zone_highlight_btn = self.analysis_section.add_header_toggle("mdi6.marker", tr("Zone Highlight"))
         self.zone_highlight_btn.setChecked(self.controller.state.zone_hover_highlight)
         self.zone_highlight_btn.toggled.connect(self.controller.toggle_zone_hover_highlight)
         self.analysis_overlay_btn = self.analysis_section.add_header_toggle("mdi6.picture-in-picture-bottom-right", tr("Analysis Overlay"))
@@ -358,26 +405,31 @@ class RightPanel(QWidget):
         self.favourites_sidebar = FavouritesSidebar(self.controller, self.controls_panel)
         self.history_panel = HistoryPanel(self.controller)
 
-        favourites_page = QWidget()
-        favourites_layout = QVBoxLayout(favourites_page)
+        self._favourites_page = QWidget()
+        favourites_layout = QVBoxLayout(self._favourites_page)
         favourites_layout.setContentsMargins(0, 0, 0, 0)
         favourites_layout.setSpacing(THEME.space_lg)
         favourites_layout.addWidget(self.favourites_sidebar)
         favourites_layout.addWidget(self.controls_panel.presets_section)
         favourites_layout.addStretch(1)
 
+        self._history_page = QWidget()
+        history_layout = QVBoxLayout(self._history_page)
+        history_layout.setContentsMargins(0, 0, 0, 0)
+        history_layout.setSpacing(THEME.space_lg)
+        history_layout.addWidget(self.history_panel)
+
         # Tab descriptors: the workflow control-group pages, then Favorites and History.
         # (key, label, tooltip, content_widget, [section_attrs])
         tab_specs = [(page["key"], page["label"], page["tooltip"], page["widget"], page["sections"]) for page in self.controls_panel.pages]
         self._frame_tab_headers = {page["key"]: page["header"] for page in self.controls_panel.pages if page["header"]}
         tab_specs += [
-            ("favourites", tr("Favorites"), tr("Favorites"), favourites_page, ["presets_section"]),
-            ("history", tr("History"), tr("History"), self.history_panel, []),
+            ("favourites", tr("Favorites"), tr("Favorites"), self._favourites_page, ["presets_section"]),
+            ("history", tr("History"), tr("History"), self._history_page, []),
         ]
 
-        # Spills into a » menu when the panel is narrowed
         labels = [spec[1] for spec in tab_specs if spec[0] not in _ICON_TABS]
-        self.switcher = OverflowBar(height=38, min_item=PanelTab.min_width(labels, stacked=False))
+        self.switcher = OverflowBar(height=TAB_STRIP_HEIGHT, min_item=PanelTab.min_width(labels))
 
         self.stack = QStackedWidget()
         self.stack.setContentsMargins(0, THEME.space_lg, 0, 0)
@@ -391,10 +443,10 @@ class RightPanel(QWidget):
         self._active_index = 0
 
         for i, (key, label, tooltip, content, section_attrs) in enumerate(tab_specs):
-            btn = PanelTab(_TAB_ICONS[key], label, icon_only=key in _ICON_TABS, divider=key == _ICON_TABS[0])
+            btn = PanelTab(_TAB_ICONS[key], label, icon_only=key in _ICON_TABS)
             btn.setToolTip(tooltip)
             btn.clicked.connect(lambda _checked=False, idx=i: self._switch_tab(idx))
-            self.switcher.add_button(btn, tooltip)
+            self.switcher.add_button(btn)
 
             # One label column across the tab's cards, so every slider track starts at the same x.
             align_slider_columns(content)
@@ -408,13 +460,33 @@ class RightPanel(QWidget):
             for attr in section_attrs:
                 self._section_tab_index[attr] = i
 
-        page_layout.addWidget(self.switcher)
+        page_layout.addLayout(above_pages(self.switcher))
         page_layout.addWidget(self.stack, 1)
 
+        self.set_favourites_shown(bool(repo.get_global_setting(FAVOURITES_TAB_KEY, True)))
         saved_tab = repo.get_global_setting("right_panel_tab", 0)
-        self._switch_tab(saved_tab if isinstance(saved_tab, int) and 0 <= saved_tab < len(self._tab_buttons) else 0)
+        shown = isinstance(saved_tab, int) and 0 <= saved_tab < len(self._tab_buttons) and self.switcher.is_shown(saved_tab)
+        self._switch_tab(saved_tab if shown else 0)
 
         return page
+
+    def set_favourites_shown(self, shown: bool) -> None:
+        """Show or hide the Favorites tab. While it is hidden, its Presets card leads the History tab."""
+        favourites, history = self._tab_keys.index("favourites"), self._tab_keys.index("history")
+        presets = self.controls_panel.presets_section
+        page = self._favourites_page if shown else self._history_page
+        if not page.isAncestorOf(presets):
+            presets.parentWidget().layout().removeWidget(presets)
+            # Under the Favorites card, or above the History tab's cards.
+            page.layout().insertWidget(1 if shown else 0, presets)
+        holder, other = (favourites, history) if shown else (history, favourites)
+        self._tab_sections.pop(other, None)
+        self._tab_sections[holder] = ["presets_section"]
+        self._section_tab_index["presets_section"] = holder
+        self.switcher.set_shown(favourites, shown)
+        if not shown and self._active_index == favourites:
+            self._switch_tab(history)
+        self._sync_tab_edited()
 
     def _build_roll_page(self) -> QWidget:
         """The cards for facts the whole roll shares, not one frame's own edit. Setup leads, since it
@@ -456,6 +528,8 @@ class RightPanel(QWidget):
         ):
             page_layout.addWidget(section)
         page_layout.addStretch(1)
+        # One label column across the tab's cards, as on the Frame tab.
+        align_slider_columns(page)
         return page
 
     def active_tab_header(self):
@@ -476,26 +550,26 @@ class RightPanel(QWidget):
         scan, cam = self.scan_sidebar, self.scanlight_sidebar
 
         self.scan_source_btn = SegmentedChoice(
-            (("fa5s.camera-retro", tr("Film Scanner")), ("fa5s.camera", tr("Camera"))),
+            (("mdi6.scanner", tr("Film Scanner")), ("mdi6.camera-outline", tr("Camera"))),
             tr("Scan with a film scanner or a camera on a copy stand"),
             data=("film", "camera"),
         )
         self.scan_source_btn.setCurrentIndex(max(self.scan_source_btn.findData(repo.get_global_setting("scan_source", "camera")), 0))
         self.scan_source_section = make_section(
-            repo, tr("Scanner"), "scan_source", self.scan_source_btn, "fa5s.exchange-alt", collapsible=False
+            repo, tr("Scanner"), "scan_source", self.scan_source_btn, "mdi6.swap-horizontal", collapsible=False
         )
-        self.scan_device_section = make_section(repo, tr("Device"), "scan_device", scan.device_body, "fa5s.plug", True)
-        self.scan_quality_section = make_section(repo, tr("Film & Quality"), "scan_quality", scan.quality_body, "fa5s.sliders-h", True)
-        self.scan_framing_section = make_section(repo, tr("Framing"), "scan_framing", scan.framing_body, "fa5s.crop-alt", True)
-        self.scan_camera_section = make_section(repo, tr("Camera"), "scan_camera", cam.camera_body, "fa5s.camera", True)
-        self.scan_light_section = make_section(repo, tr("Preset"), "scan_light", cam.light_body, "fa5s.lightbulb", True)
+        self.scan_device_section = make_section(repo, tr("Device"), "scan_device", scan.device_body, "mdi6.power-plug-outline", True)
+        self.scan_quality_section = make_section(repo, tr("Film & Quality"), "scan_quality", scan.quality_body, "mdi6.tune", True)
+        self.scan_framing_section = make_section(repo, tr("Framing"), "scan_framing", scan.framing_body, "mdi6.crop", True)
+        self.scan_camera_section = make_section(repo, tr("Camera"), "scan_camera", cam.camera_body, "mdi6.camera-outline", True)
+        self.scan_light_section = make_section(repo, tr("Preset"), "scan_light", cam.light_body, "mdi6.lightbulb-outline", True)
         output_body = QWidget()
         output_layout = QVBoxLayout(output_body)
         output_layout.setContentsMargins(0, 0, 0, 0)
         output_layout.setSpacing(THEME.space_md)
         output_layout.addWidget(self.scan_output)
         output_layout.addWidget(scan.output_body)
-        self.scan_output_section = make_section(repo, tr("Output"), "scan_output", output_body, "fa5s.folder-open", True)
+        self.scan_output_section = make_section(repo, tr("Output"), "scan_output", output_body, "mdi6.folder-open-outline", True)
 
         cards = QWidget()
         cards_layout = QVBoxLayout(cards)
@@ -512,9 +586,7 @@ class RightPanel(QWidget):
             self.scan_output_section,
         ):
             cards_layout.addWidget(section)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(cards)
+        scroll = page_scroll(cards)
 
         page = QWidget()
         page_layout = QVBoxLayout(page)
@@ -603,6 +675,7 @@ class RightPanel(QWidget):
         self._refresh_zone_strip_hint()
         self._sync_parade_overlay()
         self.scan_base_btn.setToolTip(tooltip_with_shortcut(_SCAN_BASE_TIP, "toggle_scan_parade_base"))
+        self.edit_panels_btn.setToolTip(tooltip_with_shortcut(_EDIT_PANELS_TIP, "edit_panels"))
         self.metadata_sidebar.apply_shortcut_tooltips()
         self.export_sidebar.apply_shortcut_tooltips()
         self.gear_panel.apply_shortcut_tooltips()
@@ -745,7 +818,7 @@ class RightPanel(QWidget):
         self.waveform_widget.set_clip_colors(*palette.pair)
         self.parade_widget.set_clip_colors(*palette.pair)
         self.zone_strip.set_clip_colors(*palette.pair)
-        self.clipping_btn.setIcon(gradient_icon("fa5s.adjust", clipping_sweep(palette.pair)))
+        self.clipping_btn.setIcon(gradient_icon("mdi6.circle-half-full", clipping_sweep(palette.pair)))
 
     def _refresh_zone_strip_hint(self) -> None:
         self.zone_strip.set_overlay_hint(tooltip_with_shortcut(tr("Double-click: Zone Overlay on or off"), "toggle_zones"))
@@ -817,7 +890,8 @@ class RightPanel(QWidget):
 
     def _sync_tab_edited(self) -> None:
         """Mark control-group tabs whose sections have edits (corner dot, like edited sliders)."""
-        for i, attrs in self._tab_sections.items():
+        for i in range(len(self._tab_edited)):
+            attrs = self._tab_sections.get(i, ())
             self._tab_edited[i] = any(getattr(getattr(self.controls_panel, a), "modified_count", 0) for a in attrs)
         self._refresh_tab_dots()
 
@@ -826,12 +900,14 @@ class RightPanel(QWidget):
             btn.set_marked(self._tab_edited[i])
 
     def _switch_tab(self, index: int) -> None:
+        # A hidden tab (Favorites, turned off in Preferences) never opens.
+        if not self.switcher.is_shown(index):
+            return
         self._active_index = index
         self.controller.session.repo.save_global_setting("right_panel_tab", index)
         self.stack.setCurrentIndex(index)
         for i, btn in enumerate(self._tab_buttons):
             btn.setChecked(i == index)
-        self.switcher.set_pinned(index)
         self._sync_local_masks()
 
         # The heal and scratch tools live on the tab hosting the Retouch section. Navigating to
@@ -863,7 +939,6 @@ class RightPanel(QWidget):
             self.analysis_section.set_expanded(THEME.sidebar_expanded_defaults["analysis"] if saved is None else bool(saved))
         for i, btn in enumerate(self._group_buttons):
             btn.setChecked(i == index)
-        self.group_switcher.set_pinned(index)
         self._sync_local_masks()
         self.analysis_overlay_changed.emit()
 
@@ -895,7 +970,7 @@ class RightPanel(QWidget):
         if key in self._group_keys:
             self._switch_group(self._group_keys.index(key))
             return
-        if key in self._tab_keys:
+        if key in self._tab_keys and self.switcher.is_shown(self._tab_keys.index(key)):
             self._switch_group(self._group_keys.index("frame"))
             self._switch_tab(self._tab_keys.index(key))
 
@@ -905,6 +980,11 @@ class RightPanel(QWidget):
             self.metadata_sidebar.show_tab("presets")
         else:
             self.show_inventory_tab("gear")
+
+    def develop_fridge_roll(self, film_record_id: str) -> None:
+        """Open the Develop tab with one Film Fridge roll in the run."""
+        self._switch_group(self._group_keys.index("develop"))
+        self.develop_sidebar.develop_roll(film_record_id)
 
     def show_inventory_tab(self, key: str) -> None:
         self._switch_group(self._group_keys.index("inventory"))

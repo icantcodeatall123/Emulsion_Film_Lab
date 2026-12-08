@@ -28,6 +28,7 @@ from negpy.services.assets.half_frame import (
     slice_for_asset,
     slice_half,
     slice_half_dimensions,
+    split_scans,
 )
 from negpy.features.local.models import LocalAdjustmentsConfig, LocalMask
 from negpy.features.retouch.models import RetouchConfig
@@ -904,6 +905,108 @@ class TestDiptychAsset:
         assert "Diptych" in composite_summary(asset)
         # A half still reads as a half while the mode is on.
         assert composite_kind({"hash": "ha#1", "half": 1, "diptych": True}) == "half"
+
+
+class TestResetClearsTheSplit:
+    """A reset returns a scan to a fresh import: a whole scan unsplits, both halves take the roll's split."""
+
+    _OWN_SPLIT = {"crop_rect": [0.1, 0.0, 0.9, 1.0], "split_x": 0.45, "gutter_thickness": 0.02, "split_axis": "x"}
+
+    def _session(self, tmp_path, assets):
+        from negpy.desktop.session import DesktopSessionManager
+        from negpy.infrastructure.storage.repository import StorageRepository
+
+        repo = StorageRepository(str(tmp_path / "edits.db"), str(tmp_path / "settings.db"))
+        repo.initialize()
+        session = DesktopSessionManager(repo)
+        session.state.uploaded_files = assets
+        session.state.selected_file_idx = 0
+        session.state.selected_indices = list(range(len(assets)))
+        session.state.current_file_hash = assets[0]["hash"]
+        session.state.current_file_path = assets[0]["path"]
+        session.asset_model = MagicMock()
+        session.asset_model.visible_actual_indices_ordered.return_value = list(range(len(assets)))
+        emitted = []
+        session.scan_splits_reset.connect(emitted.append)
+        return session, repo, emitted
+
+    def _split(self, repo, base="ha"):
+        remember_split_scans(repo, {base})
+        repo.save_global_setting("half_frame_overrides", {base: self._OWN_SPLIT})
+        edited = replace(WorkspaceConfig(), exposure=replace(WorkspaceConfig().exposure, density=1.7))
+        for n in (1, 2):
+            repo.save_file_settings(half_hash(base, n), edited, file_path=f"/r/{base}.tif")
+        return edited
+
+    def test_resetting_a_diptych_makes_it_one_plain_scan(self, tmp_path):
+        session, repo, emitted = self._session(tmp_path, [{"name": "a.tif", "path": "/r/ha.tif", "hash": "ha", "diptych": True}])
+        self._split(repo)
+
+        session.reset_roll_settings(scope="selection")
+
+        assert diptych_configs(repo, "ha") is None
+        assert repo.load_file_settings("ha#1") is None and repo.load_file_settings("ha#2") is None
+        assert "ha" not in repo.get_global_setting("half_frame_overrides", {})
+        assert emitted == [["ha"]]
+
+    def test_undo_puts_the_diptych_back(self, tmp_path):
+        session, repo, emitted = self._session(tmp_path, [{"name": "a.tif", "path": "/r/ha.tif", "hash": "ha", "diptych": True}])
+        edited = self._split(repo)
+        session.reset_roll(session.state.uploaded_files)
+
+        session.undo_last_batch()
+
+        assert diptych_configs(repo, "ha") == (edited, edited)
+        assert repo.get_global_setting("half_frame_overrides", {})["ha"] == self._OWN_SPLIT
+        assert emitted == [["ha"], ["ha"]]
+
+    def test_reset_settings_on_a_diptych_can_be_undone(self, tmp_path):
+        session, repo, _ = self._session(tmp_path, [{"name": "a.tif", "path": "/r/ha.tif", "hash": "ha", "diptych": True}])
+        self._split(repo)
+
+        session.reset_settings()
+        assert diptych_configs(repo, "ha") is None
+        assert session.last_batch is not None
+
+        session.undo_last_batch()
+        assert diptych_configs(repo, "ha") is not None
+
+    def test_reset_settings_on_a_plain_scan_is_one_ordinary_undo_step(self, tmp_path):
+        session, _repo, emitted = self._session(tmp_path, [{"name": "a.tif", "path": "/r/ha.tif", "hash": "ha"}])
+        session.reset_settings()
+        assert session.last_batch is None and emitted == []
+
+    def test_resetting_both_halves_takes_the_rolls_split(self, tmp_path):
+        halves = [{"name": f"a [{n}]", "path": "/r/ha.tif", "hash": f"ha#{n}", "half": n} for n in (1, 2)]
+        session, repo, emitted = self._session(tmp_path, halves)
+        self._split(repo)
+
+        session.reset_roll_settings(scope="selection")
+
+        assert "ha" not in repo.get_global_setting("half_frame_overrides", {})
+        assert "ha" in split_scans(repo)  # Half Frame Mode still splits it
+        assert repo.load_file_settings("ha#2").exposure.density == WorkspaceConfig().exposure.density
+        assert emitted == [["ha"]]
+
+    def test_resetting_one_half_keeps_the_scans_split(self, tmp_path):
+        halves = [{"name": f"a [{n}]", "path": "/r/ha.tif", "hash": f"ha#{n}", "half": n} for n in (1, 2)]
+        session, repo, emitted = self._session(tmp_path, halves)
+        self._split(repo)
+        session.state.selected_indices = [0]
+
+        session.reset_roll_settings(scope="selection")
+
+        assert repo.get_global_setting("half_frame_overrides", {})["ha"] == self._OWN_SPLIT
+        assert emitted == []
+
+    def test_a_composite_keeps_its_primarys_split(self, tmp_path):
+        triplet = {"name": "a.cr3", "path": "/r/ha.cr3", "hash": "ha", "green_path": "/r/g.cr3", "blue_path": "/r/b.cr3"}
+        session, repo, emitted = self._session(tmp_path, [triplet])
+        self._split(repo)
+
+        session.reset_roll_settings(scope="selection")
+
+        assert "ha" in split_scans(repo) and emitted == []
 
 
 class TestSplitAxisY:

@@ -85,6 +85,7 @@ GEAR_FIELDS: tuple[str, ...] = (
     "film_manufacturer",
     "film_iso",
     "film_color_type",
+    "film_process",
     # The stock carries the film's format, so it travels with the pick: split off, a preset
     # for a 120 stock would leave a 35mm frame claiming 35mm while naming the 120 stock.
     "format",
@@ -94,6 +95,23 @@ GEAR_FIELDS: tuple[str, ...] = (
     "gear_filter_id",
     "gear_filter",
 )
+# The roll's place in the negative archive and its note. frame_note belongs to one frame, so no card holds it.
+ARCHIVE_FIELDS: tuple[str, ...] = ("archive_sheet", "roll_note")
+
+ARCHIVE_SHEET_SEP = " / "
+ARCHIVE_SHEET_MAX = 2
+
+
+def split_archive_sheets(value: str) -> tuple[str, ...]:
+    """The sheet numbers a stored archive_sheet holds: blanks dropped, at most two."""
+    numbers = (part.strip() for part in (value or "").split(ARCHIVE_SHEET_SEP))
+    return tuple(n for n in numbers if n)[:ARCHIVE_SHEET_MAX]
+
+
+def join_archive_sheets(*numbers: str) -> str:
+    """The stored archive_sheet for the typed sheet numbers: blanks dropped, at most two."""
+    kept = [n for number in numbers for n in split_archive_sheets(number)]
+    return ARCHIVE_SHEET_SEP.join(kept[:ARCHIVE_SHEET_MAX])
 
 
 def normalize_description_fields(fields: object) -> tuple[str, ...]:
@@ -141,6 +159,7 @@ class MetadataConfig:
     film_iso: Optional[int] = None
     film_manufacturer: str = ""
     film_color_type: str = ""
+    film_process: str = ""  # the stock's process: "C-41", "E-6", "B&W", "ECN-2", "K-14", "Instant"
 
     # Flash and lens filter from the Gear Bag: the id links the item, the text is what export writes.
     gear_flash_id: str = ""
@@ -180,6 +199,12 @@ class MetadataConfig:
     protect_original_metadata: bool = False
 
     exposure_override: str = ""  # free-text e.g. "1/125s f/2.8 ISO 400"; empty = use source EXIF
+
+    # The file number of the archive sheet (sleeve page) that holds the roll: one number, or two joined by " / ".
+    archive_sheet: str = ""
+    # Free text: one note for the whole roll, and one for this frame alone.
+    roll_note: str = ""
+    frame_note: str = ""
 
     # EXIF ImageDescription field set. None inherits the sticky roll choice on open. An
     # explicit tuple is per-frame and is not overwritten by sticky.

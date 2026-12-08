@@ -647,6 +647,49 @@ class TestAppController(unittest.TestCase):
             {"crop_rect": [0.0, 0.0, 1.0, 1.0], "split_x": 0.5, "gutter_thickness": 0.0, "split_axis": "x"},
         )
 
+    def test_apply_to_all_reaches_every_frame_that_holds_a_detected_split(self):
+        """Turning Half Frame on saves each scan's detected split as its own; a horizon read as
+        the gap splits that scan top/bottom. Apply to All gives every frame the user's split."""
+        from negpy.desktop.workers.render import AssetDiscoveryWorker
+
+        scans = [{"name": f"{n}.tif", "path": f"/p/{n}.tif", "hash": f"h{n}"} for n in "ab"]
+        self.controller.session.state.uploaded_files = [{**s, "hash": f"{s['hash']}#{n}", "half": n} for s in scans for n in (1, 2)]
+        self._fake_settings_store()
+        self.controller.session.repo.load_file_settings.return_value = None
+        self.controller.request_asset_discovery = MagicMock()
+        self.controller._on_splits_detected({"/p/a.tif": (0.5, 0.01, None, "x"), "/p/b.tif": (0.45, 0.0, None, "y")})
+
+        self._patch_dialog(crop_rect=(0.05, 0.0, 0.95, 1.0), split_x=0.52, gutter=0.01, scope="all")
+        self.controller.open_half_frame_dialog("/p/a.tif", "ha")
+
+        halves = AssetDiscoveryWorker()._expand_half_frames(
+            scans, profile=self.controller.half_frame_profile(), overrides=self.controller.half_frame_overrides()
+        )
+        self.assertEqual([(h["split_axis"], h["split_x"]) for h in halves], [("x", 0.52)] * 4)
+        self.assertIsNone(self.controller.half_frame_override("hb"))
+
+    def test_apply_to_all_re_anchors_the_edits_of_a_frame_with_its_own_split(self):
+        """The edits move from the frame's own split, not from the profile it now follows."""
+        from negpy.domain.models import WorkspaceConfig
+        from negpy.features.retouch.models import RetouchConfig
+
+        self.controller.session.state.uploaded_files = [{"path": "/p/b.tif", "hash": "hb#1", "half": 1}]
+        store = self._fake_settings_store()
+        store["half_frame_overrides"] = {
+            "hb": {"crop_rect": [0.0, 0.0, 1.0, 1.0], "split_x": 0.5, "gutter_thickness": 0.0, "split_axis": "y"}
+        }
+        half1 = WorkspaceConfig(retouch=RetouchConfig(manual_dust_spots=[(0.25, 0.5, 4.0)]))
+        self.controller.session.repo.load_file_settings.side_effect = lambda h: half1 if h == "hb#1" else None
+
+        self._patch_dialog(crop_rect=(0.0, 0.0, 1.0, 1.0), split_x=0.5, gutter=0.0, scope="all")
+        self.controller.open_half_frame_dialog("/p/b.tif", "hb")
+
+        save_call = next(c for c in self.controller.session.repo.save_file_settings.call_args_list if c.args[0] == "hb#1")
+        # (0.25, 0.5) of the top half is (0.25, 0.25) of the scan: the middle of the left half's top quarter.
+        x, y, _size = save_call.args[1].retouch.manual_dust_spots[0]
+        self.assertAlmostEqual(x, 0.5)
+        self.assertAlmostEqual(y, 0.25)
+
     def test_open_half_frame_dialog_selected_scope_saves_an_override_on_each_hash(self):
         """Each save reads the settings store before writing, so a real repo (unlike
         a bare Mock) sees the prior hash's override still there for the next one."""
@@ -721,6 +764,19 @@ class TestAppController(unittest.TestCase):
 
         self.assertEqual(len(requests), 1)
         self.assertEqual(set(requests[0].paths), {"/p/a.tif", "/p/b.tif"})
+
+    def test_turning_half_frame_on_again_keeps_the_split_a_scan_has(self):
+        """The toggle detects only a scan never split before; Detect All finds every split again."""
+        store = self._fake_settings_store()
+        store["half_frame_scans"] = ["ha"]
+        self.controller.session.state.uploaded_files = [{"path": "/p/a.tif", "hash": "ha"}, {"path": "/p/b.tif", "hash": "hb"}]
+        requests = []
+        self.controller.auto_detect_all_splits_requested.connect(requests.append)
+
+        self.controller.auto_detect_all_half_frame_splits(keep_split=True)
+        self.controller.auto_detect_all_half_frame_splits()
+
+        self.assertEqual([r.paths for r in requests], [["/p/b.tif"], ["/p/a.tif", "/p/b.tif"]])
 
     def test_auto_detect_all_half_frame_splits_no_op_with_nothing_loaded(self):
         self.controller.session.state.uploaded_files = []

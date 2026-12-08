@@ -191,12 +191,16 @@ def _build_custom_exif(payload: MetadataPayload) -> dict:
 
     if flags.film_iso and payload.iso is not None:
         exif[piexif.ExifIFD.ISOSpeedRatings] = payload.iso
+        if payload.exposure_index is not None and payload.exposure_index != payload.iso:
+            exif[piexif.ExifIFD.ExposureIndex] = (payload.exposure_index, 1)
 
     user_comment_parts: dict[str, str] = {}
     if payload.film_stock:
         user_comment_parts["film"] = payload.film_stock
     if payload.film_format:
         user_comment_parts["format"] = payload.film_format
+    if payload.film_process:
+        user_comment_parts["film_process"] = payload.film_process
     if payload.developer:
         user_comment_parts["developer"] = payload.developer
     if payload.dilution:
@@ -562,6 +566,9 @@ def _merged_exif_and_payload(
 
     if payload.exif_flags.strip_scan_residuals:
         strip_scan_exif_for_capture(merged)
+        # The scan rig's exposure index would read as the film's.
+        if isinstance(merged.get("Exif"), dict):
+            merged["Exif"].pop(piexif.ExifIFD.ExposureIndex, None)
 
     if payload.capture_date is not None:
         _demote_scan_datetime(merged)

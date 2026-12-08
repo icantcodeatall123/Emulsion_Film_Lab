@@ -70,6 +70,8 @@ def build_xmp_xml(payload: MetadataPayload, *, standalone: bool = True) -> str:
         _sub(desc, "negpy", "CaptureDatePrecision", payload.capture_date.precision)
     if payload.iso is not None:
         _sub(desc, "negpy", "CaptureFilmISO", str(payload.iso))
+    if payload.exposure_index is not None:
+        _sub(desc, "negpy", "ExposureIndex", str(payload.exposure_index))
     if payload.film_stock:
         _sub(desc, "negpy", "CaptureFilmStock", payload.film_stock)
     if payload.film_manufacturer:
@@ -78,6 +80,8 @@ def build_xmp_xml(payload: MetadataPayload, *, standalone: bool = True) -> str:
         _sub(desc, "negpy", "CaptureFilmFormat", payload.film_format)
     if payload.film_color_type:
         _sub(desc, "negpy", "CaptureFilmColorType", payload.film_color_type)
+    if payload.film_process:
+        _sub(desc, "negpy", "FilmProcess", payload.film_process)
     if payload.developer:
         _sub(desc, "negpy", "Developer", payload.developer)
     if payload.dilution:
@@ -88,6 +92,8 @@ def build_xmp_xml(payload: MetadataPayload, *, standalone: bool = True) -> str:
         _sub(desc, "negpy", "DevelopmentTime", payload.development_time)
     if payload.development_temperature:
         _sub(desc, "negpy", "DevelopmentTemperature", payload.development_temperature)
+    if payload.archive_sheet:
+        _sub(desc, "negpy", "ArchiveSheet", payload.archive_sheet)
     if payload.notes:
         _sub(desc, "negpy", "Notes", payload.notes)
     if payload.location_city:

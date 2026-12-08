@@ -181,8 +181,8 @@ def test_trichrome_merge_needs_three_selected_single_frames(trichrome):
 
 
 def test_half_frame_toggle_on_auto_detects_without_opening_a_dialog(half_frame):
-    """A plain toggle: turning it on runs the same batch detection Auto-detect All
-    Splits does, never the rectangle editor."""
+    """A plain toggle: turning it on runs the batch detection Detect All runs, never the
+    rectangle editor, and a scan split before keeps the split it has."""
     sidebar, controller = half_frame
 
     with patch("negpy.desktop.view.sidebar.half_frame.confirm_assembly_mode", return_value=True):
@@ -190,7 +190,7 @@ def test_half_frame_toggle_on_auto_detects_without_opening_a_dialog(half_frame):
 
     controller.open_half_frame_dialog.assert_not_called()
     controller.set_half_frame_mode.assert_called_once_with(True)
-    controller.auto_detect_all_half_frame_splits.assert_called_once_with()
+    controller.auto_detect_all_half_frame_splits.assert_called_once_with(keep_split=True)
 
 
 def test_half_frame_toggle_off_does_not_auto_detect(half_frame):

@@ -15,6 +15,7 @@ from negpy.desktop.view.confirm import confirm_reset_tab
 from negpy.desktop.view.styles.templates import header_button, wrap_tooltip
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, roll_revert_icon
+from negpy.desktop.view.widgets.expand_policy import always_open
 from negpy.kernel.system.text import count_of
 
 
@@ -35,21 +36,23 @@ class TabHeader(CollapsibleSection):
         self._sections: tuple = ()
 
         self.apply_btn = header_button(
-            qta.icon("fa5s.film" if linked else "fa5s.clone", color=THEME.text_hint, color_disabled=THEME.text_muted),
+            qta.icon("mdi6.filmstrip" if linked else "mdi6.content-duplicate", color=THEME.text_hint, color_disabled=THEME.text_muted),
             tr("Give the roll every {title} card this frame changed", title=title)
             if linked
             else tr("Apply to Frames: copy every {title} setting to the selected frames or the whole roll…", title=title),
         )
         self.apply_btn.clicked.connect(self.apply_requested)
-        self.cards_btn = header_button(qta.icon("fa5s.angle-double-up", color=THEME.text_hint), "")
+        self.cards_btn = header_button(qta.icon("mdi6.chevron-double-up", color=THEME.text_hint), "")
         self.cards_btn.clicked.connect(self._toggle_cards)
+        # Keep Cards Open holds every card open, so the button would do nothing.
+        self.cards_btn.setVisible(not always_open())
         self.roll_revert_btn.setIcon(roll_revert_icon(THEME.text_hint, cutout=THEME.bg_input))
         for widget in (self.reset_btn, self.roll_revert_btn):
             self._header_row.removeWidget(widget)
         self._lead_track = _Track()
         self._set_lead_visible(False)
         self.edited_dot = QLabel()
-        self.edited_dot.setPixmap(qta.icon("fa5s.circle", color=THEME.mark_edited).pixmap(6, 6))
+        self.edited_dot.setPixmap(qta.icon("mdi6.circle", color=THEME.mark_edited).pixmap(6, 6))
         self._header_row.insertWidget(0, self._lead_track)
         self._header_row.insertWidget(1, self.edited_dot)
         self._header_row.addWidget(_Track(self.reset_btn, self.roll_revert_btn, self.apply_btn, self.cards_btn))
@@ -126,7 +129,7 @@ class TabHeader(CollapsibleSection):
 
     def _sync_cards_button(self) -> None:
         collapse = self._any_expanded()
-        self.cards_btn.setIcon(qta.icon("fa5s.angle-double-up" if collapse else "fa5s.angle-double-down", color=THEME.text_hint))
+        self.cards_btn.setIcon(qta.icon("mdi6.chevron-double-up" if collapse else "mdi6.chevron-double-down", color=THEME.text_hint))
         self.cards_btn.setToolTip(wrap_tooltip(tr("Collapse every card on this tab") if collapse else tr("Expand every card on this tab")))
 
 

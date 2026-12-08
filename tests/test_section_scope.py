@@ -137,6 +137,13 @@ def test_limit_to_rows_keeps_a_dropped_row_from_enabling_apply(qapp):
     assert dlg.selected() == []
 
 
+def test_no_catalog_row_carries_an_alternative_process():
+    """No card sets one, so Copy, Paste, Apply, Presets and Persistent Settings offer none."""
+    assert "altproc" not in FRAME_CARD_FIELDS
+    assert not [row.id for row in all_rows() if row.section == "altproc"]
+    assert "Alternative Processes" not in {title for title, _rows in CATALOG}
+
+
 def test_every_catalog_row_a_frame_card_claims_exists():
     known = {r.id for r in all_rows()}
     for key in FRAME_CARD_FIELDS:

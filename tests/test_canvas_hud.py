@@ -281,12 +281,6 @@ def test_the_strip_and_the_find_row_share_one_height(qapp):
     assert _hud().minimumHeight() == FindField(lambda: None).height() == TOP_ROW_HEIGHT
 
 
-def test_a_bar_track_is_as_tall_as_a_bar_field():
-    from negpy.desktop.view.styles.templates import BAR_BUTTON_HEIGHT, BAR_TRACK_BUTTON_HEIGHT, BAR_TRACK_PAD
-
-    assert BAR_TRACK_BUTTON_HEIGHT + 2 * BAR_TRACK_PAD == BAR_BUTTON_HEIGHT
-
-
 def test_undo_is_offered_beside_a_batch_message_and_withdrawn_on_click(qapp):
     hud = _hud()
     fired = []

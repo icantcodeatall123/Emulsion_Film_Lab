@@ -1,13 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
+from negpy.infrastructure.storage.repository import StorageRepository
 from negpy.kernel.image.logic import calculate_file_hash
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.logging import get_logger
-from negpy.services.assets.library import LibraryWalkCache, search_library
+from negpy.services.assets.library import LibraryWalkCache, RollConfigs, search_library
 from negpy.services.assets.search import parse_query
 
 logger = get_logger(__name__)
@@ -27,6 +28,16 @@ class LibrarySearchTask:
     load_configs: Callable[[], dict[str, Any]] = dict
     load_marks: Callable[[], dict[str, str]] = dict
     rewalk: bool = False  # drop the cached traversal first (folders changed on disk)
+    # The rolls' defaults, so a file is found by its roll's film. None reads the rolls of the
+    # repository whose edits load_configs reads.
+    load_rolls: Optional[Callable[[], Optional[RollConfigs]]] = None
+
+
+def _roll_configs(task: LibrarySearchTask) -> Optional[RollConfigs]:
+    if task.load_rolls is not None:
+        return task.load_rolls()
+    repo = getattr(task.load_configs, "__self__", None)
+    return RollConfigs.from_repo(repo, by_path=True) if isinstance(repo, StorageRepository) else None
 
 
 class LibrarySearchWorker(QObject):
@@ -59,7 +70,8 @@ class LibrarySearchWorker(QObject):
             if task.rewalk:
                 self._cache.invalidate()
             files = self._cache.files(list(task.roots), progress=self.progress.emit)
-            self.finished.emit(search_library(files, parse_query(task.query), task.load_configs(), task.load_marks()))
+            terms = parse_query(task.query)
+            self.finished.emit(search_library(files, terms, task.load_configs(), task.load_marks(), _roll_configs(task)))
         except Exception as exc:
             logger.exception("Library search failed")
             self.error.emit(str(exc))

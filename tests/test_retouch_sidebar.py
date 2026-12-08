@@ -80,6 +80,19 @@ def test_ir_buttons_unchecked_without_ir(qapp):
     assert not sb.ir_dust_btn.isHidden() and not sb.ir_rail.isHidden()
 
 
+def test_ir_removal_hides_on_silver_film_and_stays_on_chromogenic_bw(qapp):
+    controller, sb = _sidebar()
+    controller.state.has_ir = True
+    meta = controller.state.config.metadata
+    controller.state.config = replace(controller.state.config, metadata=replace(meta, film_color_type="B&W Negative", film_process="B&W"))
+    sb.sync_ui()
+    assert sb.ir_dust_btn.isHidden() and not sb.ir_film_hint.isHidden()
+
+    controller.state.config = replace(controller.state.config, metadata=replace(meta, film_color_type="B&W Negative", film_process="C-41"))
+    sb.sync_ui()
+    assert not sb.ir_dust_btn.isHidden() and sb.ir_film_hint.isHidden()
+
+
 def test_manual_heal_count_label(qapp):
     controller, sb = _sidebar()
     controller.state.config = replace(
@@ -116,6 +129,37 @@ def test_a_tool_shows_its_rail_while_armed(qapp):
     assert not sb.clone_rail.isHidden() and not sb.manual_size_slider.isHidden()
 
 
+def test_the_heal_rail_hides_with_both_its_sliders(qapp):
+    """An empty rail still takes a spacing slot, so the gap above CLONE would grow."""
+    controller, sb = _sidebar()
+    cfg = controller.state.config
+    controller.state.config = replace(cfg, retouch=replace(cfg.retouch, dust_remove=False))
+    sb.sync_ui()
+    assert sb.heal_rail.isHidden()
+
+    sb.pick_line_btn.setChecked(True)
+    assert not sb.heal_rail.isHidden() and sb.manual_size_slider.isHidden()
+    sb.pick_line_btn.setChecked(False)
+    assert sb.heal_rail.isHidden()
+
+
+def test_undo_and_clear_line_up_over_the_tools_below(qapp):
+    from PyQt6.QtCore import QPoint
+
+    _, sb = _sidebar()
+    sb.resize(480, 800)
+    sb.show()
+    qapp.processEvents()
+
+    def span(widget):
+        return widget.mapTo(sb, QPoint(0, 0)).x(), widget.mapTo(sb, QPoint(widget.width(), 0)).x()
+
+    assert span(sb.undo_btn) == span(sb.pick_scratch_btn) and span(sb.clear_btn) == span(sb.pick_line_btn)
+    assert span(sb.clone_undo_btn) == span(sb.clone_source_btn) and span(sb.clone_clear_btn) == span(sb.clone_match_btn)
+    assert sb.heals_subheader.height() < 2 * sb.heals_subheader.fontMetrics().height(), "the header stays on one line"
+    sb.hide()
+
+
 def test_brush_size_spans_the_shared_range(qapp):
     """One range for the slider, the canvas wheel and the pinch, so none can leave the
     others' bounds."""
@@ -150,7 +194,9 @@ def test_undo_and_clear_sit_on_the_manual_heal_header(qapp):
         if (lay := sb.layout.itemAt(i).layout()) is not None
         and any(lay.itemAt(j).widget() is sb.heals_subheader for j in range(lay.count()))
     )
-    assert [row.itemAt(j).widget() for j in range(row.count())] == [sb.heals_subheader, sb.undo_btn, sb.clear_btn]
+    from conftest import row_widgets
+
+    assert row_widgets(row) == [sb.heals_subheader, sb.undo_btn, sb.clear_btn]
 
 
 def test_removal_toggles_share_a_left_aligned_label_column(qapp):

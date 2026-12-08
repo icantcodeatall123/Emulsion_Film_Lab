@@ -1,0 +1,5358 @@
+{
+ "version": 1,
+ "tanks": [
+  {
+   "id": "paterson-35mm",
+   "name": "Paterson 35mm Tank (1 reel)",
+   "maker": "Paterson",
+   "films35mm": 1,
+   "uprightMlPer35mm": 290,
+   "agoRollMl": 250,
+   "sourceName": "AGO Film Processor user manual, firmware 6.5.5",
+   "source": "https://cdn.shopify.com/s/files/1/1020/2346/3261/files/AGO-complete-user-manual_nov2026_A4.pdf?v=1794314032",
+   "uprightSourceName": "Vintage Visual, slide film guide (the AGO maker's figure for upright use)",
+   "uprightSource": "https://vintagevisual.eu/pages/how-to-develop-slide-film-at-home-e6-guide"
+  },
+  {
+   "id": "paterson-universal",
+   "name": "Paterson Universal Tank (2 reels)",
+   "maker": "Paterson",
+   "films35mm": 2,
+   "uprightMlPer35mm": 290,
+   "agoRollMl": 350,
+   "sourceName": "AGO Film Processor user manual, firmware 6.5.5",
+   "source": "https://cdn.shopify.com/s/files/1/1020/2346/3261/files/AGO-complete-user-manual_nov2026_A4.pdf?v=1794314032",
+   "uprightSourceName": "Vintage Visual, slide film guide (the AGO maker's figure for upright use)",
+   "uprightSource": "https://vintagevisual.eu/pages/how-to-develop-slide-film-at-home-e6-guide"
+  },
+  {
+   "id": "paterson-multi-3",
+   "name": "Paterson Multi-Reel 3",
+   "maker": "Paterson",
+   "films35mm": 3,
+   "uprightMlPer35mm": 290,
+   "agoRollMl": 450,
+   "sourceName": "AGO Film Processor user manual, firmware 6.5.5",
+   "source": "https://cdn.shopify.com/s/files/1/1020/2346/3261/files/AGO-complete-user-manual_nov2026_A4.pdf?v=1794314032",
+   "uprightSourceName": "Vintage Visual, slide film guide (the AGO maker's figure for upright use)",
+   "uprightSource": "https://vintagevisual.eu/pages/how-to-develop-slide-film-at-home-e6-guide"
+  },
+  {
+   "id": "paterson-multi-5",
+   "name": "Paterson Multi-Reel 5",
+   "maker": "Paterson",
+   "films35mm": 5,
+   "uprightMlPer35mm": 290,
+   "agoRollMl": 650,
+   "sourceName": "AGO Film Processor user manual, firmware 6.5.5",
+   "source": "https://cdn.shopify.com/s/files/1/1020/2346/3261/files/AGO-complete-user-manual_nov2026_A4.pdf?v=1794314032",
+   "uprightSourceName": "Vintage Visual, slide film guide (the AGO maker's figure for upright use)",
+   "uprightSource": "https://vintagevisual.eu/pages/how-to-develop-slide-film-at-home-e6-guide"
+  },
+  {
+   "id": "paterson-multi-8",
+   "name": "Paterson Multi-Reel 8",
+   "maker": "Paterson",
+   "films35mm": 8,
+   "films120": 5,
+   "uprightMlPer35mm": 290,
+   "agoRollMl": 950,
+   "note": "AGO's maker: put Paterson reels at the bottom, and run 4 rolls of 120 or use spacers for the most even development.",
+   "sourceName": "AGO Film Processor user manual, firmware 6.5.5",
+   "source": "https://cdn.shopify.com/s/files/1/1020/2346/3261/files/AGO-complete-user-manual_nov2026_A4.pdf?v=1794314032",
+   "uprightSourceName": "Vintage Visual, slide film guide (the AGO maker's figure for upright use)",
+   "uprightSource": "https://vintagevisual.eu/pages/how-to-develop-slide-film-at-home-e6-guide"
+  },
+  {
+   "id": "jobo-1510",
+   "name": "Jobo 1510",
+   "maker": "Jobo",
+   "films35mm": 1,
+   "films120": 0,
+   "uprightMl": 250,
+   "rotaryMl": 140,
+   "note": "Jobo: the chemistry maker's minimum per film still applies.",
+   "sourceName": "Jobo Tanksystem 1500 leaflet",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Tanksystem1500.pdf"
+  },
+  {
+   "id": "jobo-1520",
+   "name": "Jobo 1520",
+   "maker": "Jobo",
+   "films35mm": 2,
+   "films120": 2,
+   "uprightMl": 485,
+   "rotaryMl": 240,
+   "note": "Jobo: the chemistry maker's minimum per film still applies.",
+   "sourceName": "Jobo Tanksystem 1500 leaflet",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Tanksystem1500.pdf"
+  },
+  {
+   "id": "jobo-1540",
+   "name": "Jobo 1540",
+   "maker": "Jobo",
+   "films35mm": 4,
+   "films120": 4,
+   "uprightMl": 975,
+   "rotaryMl": 470,
+   "note": "Jobo: the chemistry maker's minimum per film still applies.",
+   "sourceName": "Jobo Tanksystem 1500 leaflet",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Tanksystem1500.pdf"
+  },
+  {
+   "id": "jobo-1520-1530",
+   "name": "Jobo 1520 + 1530",
+   "maker": "Jobo",
+   "films35mm": 5,
+   "films120": 6,
+   "uprightMl": 1210,
+   "rotaryMl": 570,
+   "note": "Jobo: the chemistry maker's minimum per film still applies.",
+   "sourceName": "Jobo Tanksystem 1500 leaflet",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Tanksystem1500.pdf"
+  }
+ ],
+ "agitation": [
+  {
+   "id": "ilford",
+   "name": "Ilford",
+   "text": "Invert the tank 4 times in the first 10 seconds, then 4 times in the first 10 seconds of each minute.",
+   "everySeconds": 60,
+   "forSeconds": 10,
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf"
+  },
+  {
+   "id": "kodak",
+   "name": "Kodak",
+   "text": "Make 5 to 7 inversions in 5 seconds at the start, then again every 30 seconds.",
+   "everySeconds": 30,
+   "forSeconds": 5,
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf"
+  },
+  {
+   "id": "foma",
+   "name": "Foma",
+   "text": "Agitate without a stop for the first 30 seconds, then for the first 10 seconds of every minute.",
+   "initialSeconds": 30,
+   "everySeconds": 60,
+   "forSeconds": 10,
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100"
+  },
+  {
+   "id": "cinestill-color",
+   "name": "CineStill",
+   "text": "At 35 to 39 °C: agitate for the first 10 seconds, then 4 inversions every 30 seconds. At 29 to 32 °C: the first 30 seconds, then 4 inversions every minute. At 22 to 27 °C: the first minute, then 4 inversions every 2 minutes.",
+   "sourceName": "CineStill Cs41 instructions, Rev 1/19 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/0a/4b/0e/CS41P1_Datenblatt_e.pdf"
+  },
+  {
+   "id": "adox-color",
+   "name": "Adox",
+   "text": "Agitate for the first 30 seconds, then tilt the tank once every 15 seconds.",
+   "initialSeconds": 30,
+   "everySeconds": 15,
+   "forSeconds": 2,
+   "sourceName": "Adox C-TEC 41 instructions, version 9/2026",
+   "source": "https://www.fotoimpex.com/shop/images/products/media/70131_5_PDF-Datasheet.pdf"
+  },
+  {
+   "id": "bellini",
+   "name": "Bellini",
+   "text": "Agitate for the first 15 seconds, then for 5 seconds every 30 seconds.",
+   "initialSeconds": 15,
+   "everySeconds": 30,
+   "forSeconds": 5,
+   "sourceName": "Bellini C-41 kit sheet, 2020 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/3d/ce/e5/BEC41K1_Datenblatt_e.pdf"
+  }
+ ],
+ "products": [
+  {
+   "id": "ilford-id11",
+   "name": "Ilford ID-11",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "stock",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityRolls": 10,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every",
+      "note": "Ilford: add 10% for each film already developed in 1 liter. Used developer goes back into the bottle."
+     }
+    },
+    {
+     "ratio": "1+1",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    },
+    {
+     "ratio": "1+3",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    }
+   ],
+   "shelfLifeDays": 180,
+   "note": "Stock keeps 6 months in a full capped bottle, 1 month half full.",
+   "sourceName": "Ilford Perceptol, ID-11 and Microphen fact sheet, August 2004 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Powder_Developer.pdf"
+  },
+  {
+   "id": "ilford-microphen",
+   "name": "Ilford Microphen",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "stock",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityRolls": 10,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every",
+      "note": "Ilford: add 10% for each film already developed in 1 liter. Used developer goes back into the bottle."
+     }
+    },
+    {
+     "ratio": "1+1",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    },
+    {
+     "ratio": "1+3",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    }
+   ],
+   "shelfLifeDays": 180,
+   "sourceName": "Ilford Perceptol, ID-11 and Microphen fact sheet, August 2004 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Powder_Developer.pdf"
+  },
+  {
+   "id": "ilford-perceptol",
+   "name": "Ilford Perceptol",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "stock",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityRolls": 4,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every",
+      "note": "Ilford: add 10% for each film already developed in 1 liter. Used developer goes back into the bottle."
+     },
+     "note": "Ilford does not recommend a fifth film in 1 liter."
+    },
+    {
+     "ratio": "1+1",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    },
+    {
+     "ratio": "1+3",
+     "oneShot": true,
+     "note": "Ilford does not recommend reuse of the diluted developer."
+    }
+   ],
+   "shelfLifeDays": 180,
+   "sourceName": "Ilford Perceptol, ID-11 and Microphen fact sheet, August 2004 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Powder_Developer.pdf"
+  },
+  {
+   "id": "ilford-ddx",
+   "name": "Ilford Ilfotec DD-X",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+4",
+     "oneShot": false,
+     "capacityRolls": 10,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every",
+      "note": "Ilford: add 10% for each film already developed in 1 liter."
+     },
+     "note": "Ilford: use it once for the highest image quality, or reuse it for economy."
+    }
+   ],
+   "sourceName": "Ilford Ilfotec DD-X fact sheet, June 2010 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/bc/c9/ce/ILC20_datenblatt_e.pdf"
+  },
+  {
+   "id": "ilford-ilfotec-hc",
+   "name": "Ilford Ilfotec HC",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+15",
+     "oneShot": false,
+     "capacityRolls": 10,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every"
+     }
+    },
+    {
+     "ratio": "1+31",
+     "oneShot": false,
+     "capacityRolls": 5,
+     "reuse": {
+      "mode": "percent",
+      "amount": 10,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "every"
+     }
+    },
+    {
+     "ratio": "1+47",
+     "oneShot": true,
+     "note": "Ilford lists 1+47 for one-shot use in a small tank."
+    }
+   ],
+   "sourceName": "Ilford Ilfotec HC fact sheet, June 2010 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/88/9c/67/ILHC11_datenblatt_e.pdf"
+  },
+  {
+   "id": "ilford-ilfosol-3",
+   "name": "Ilford Ilfosol 3",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+9",
+     "oneShot": true
+    },
+    {
+     "ratio": "1+14",
+     "oneShot": true
+    }
+   ],
+   "note": "Ilford: use it once, then discard it.",
+   "sourceName": "Ilford Ilfosol 3 fact sheet (copy)",
+   "source": "https://www.freestylephoto.com/pdf/product_pdfs/ilford/IlfordI_Ilfosol3.pdf"
+  },
+  {
+   "id": "kentmere-developer",
+   "name": "Kentmere Film Developer",
+   "maker": "Harman",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+9",
+     "oneShot": true
+    }
+   ],
+   "minPerMixMl": 10,
+   "note": "Harman: do not measure less than 10 mL of concentrate. Use it once.",
+   "sourceName": "Harman Kentmere film photochemicals F26B",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2026/06/KENTMERE-FILM-PHOTOCHEMICALS-F26B.pdf"
+  },
+  {
+   "id": "kodak-d76",
+   "name": "Kodak D-76",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "stock",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityRolls": 16,
+     "capacityPerMl": 3785,
+     "reuse": {
+      "mode": "percent",
+      "amount": 15,
+      "everyRolls": 4,
+      "perMl": 3785,
+      "scale": "every",
+      "note": "Kodak: add 15% after every 4 rolls per gallon. Kodak does not say if the steps add or compound; the batch adds them."
+     }
+    },
+    {
+     "ratio": "1:1",
+     "oneShot": true,
+     "capacityNote": "Kodak: 2 rolls per liter of diluted developer, used once."
+    }
+   ],
+   "minPerRoll": {
+    "ml": 236.5,
+    "ratio": "1:1",
+    "reducedMl": 118.25,
+    "reducedPercent": 10,
+    "note": "Kodak: one roll in 473 mL of 1:1. One roll in 237 mL of 1:1 takes 10% more time."
+   },
+   "shelfLifeDays": 180,
+   "note": "Stock keeps 6 months in a full bottle, 2 months half full.",
+   "sourceName": "Kodak J-78, D-76, December 2017",
+   "source": "https://business.kodakmoments.com/sites/default/files/files/resources/j78.pdf"
+  },
+  {
+   "id": "kodak-xtol",
+   "name": "Kodak XTOL",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "stock",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityNote": "Kodak J-109: about 15 rolls per liter with added time. Kodak E-103CF lists 5 rolls per liter.",
+     "reuse": {
+      "mode": "percent",
+      "amount": 15,
+      "everyRolls": 5,
+      "perMl": 1000,
+      "scale": "every",
+      "compound": true,
+      "note": "Kodak J-109: rolls 1 to 5 per liter take the normal time, 6 to 10 take 15% more, 11 to 15 take 15% more again."
+     }
+    },
+    {
+     "ratio": "1:1",
+     "oneShot": true,
+     "note": "Kodak: use diluted XTOL once."
+    }
+   ],
+   "minPerRoll": {
+    "ml": 100,
+    "note": "Kodak: start with at least 100 mL of full-strength XTOL for each roll."
+   },
+   "shelfLifeDays": 180,
+   "note": "Stock keeps 6 months in a full bottle, at least 2 months part full.",
+   "sourceName": "Kodak J-109, XTOL, February 2018 (copy)",
+   "source": "https://125px.com/docs/techpubs/kodak/J-109_Feb_2018.pdf"
+  },
+  {
+   "id": "kodak-hc110",
+   "name": "Kodak HC-110",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1:15",
+     "name": "A",
+     "oneShot": false,
+     "capacityRolls": 10
+    },
+    {
+     "ratio": "1:31",
+     "name": "B",
+     "oneShot": false,
+     "capacityRolls": 5
+    },
+    {
+     "ratio": "1:19",
+     "name": "C",
+     "oneShot": false,
+     "capacityRolls": 8
+    },
+    {
+     "ratio": "1:39",
+     "name": "D",
+     "oneShot": false,
+     "capacityRolls": 4
+    },
+    {
+     "ratio": "1:47",
+     "name": "E",
+     "oneShot": false,
+     "capacityRolls": 3
+    },
+    {
+     "ratio": "1:79",
+     "name": "F",
+     "oneShot": true,
+     "capacityNote": "Kodak does not recommend dilution F in a tank without replenishment."
+    }
+   ],
+   "minPerRoll": {
+    "ml": 6.25,
+    "derived": true,
+    "note": "Derived: Kodak prints no minimum. 5 rolls per liter of dilution B is 6.25 mL of concentrate per roll."
+   },
+   "note": "Kodak adds no time for reuse: discard the developer at its capacity.",
+   "sourceName": "Kodak J-24, HC-110, December 2017",
+   "source": "https://business.kodakmoments.com/sites/default/files/files/resources/j24.pdf"
+  },
+  {
+   "id": "kodak-tmax",
+   "name": "Kodak T-MAX Developer",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1:4",
+     "oneShot": false,
+     "capacityNote": "Kodak J-86: about 48 rolls per gallon with added time. Kodak E-103CF lists 8 rolls per gallon.",
+     "reuse": {
+      "mode": "seconds",
+      "amount": 60,
+      "everyRolls": 16,
+      "perMl": 3785,
+      "scale": "every",
+      "note": "Kodak J-86: rolls 17 to 32 per gallon take 1 minute more, rolls 33 to 48 take 2 minutes more."
+     },
+     "note": "Kodak: discard it after one batch of film when you push."
+    }
+   ],
+   "shelfLifeDays": 180,
+   "sourceName": "Kodak J-86, T-MAX developers, December 2017",
+   "source": "https://business.kodakmoments.com/sites/default/files/files/resources/j86.pdf"
+  },
+  {
+   "id": "adox-rodinal",
+   "name": "Adox Rodinal",
+   "maker": "Adox",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+25",
+     "oneShot": true
+    },
+    {
+     "ratio": "1+50",
+     "oneShot": true
+    }
+   ],
+   "minPerRoll": {
+    "ml": 5,
+    "note": "Adox: use at least 5 mL of concentrate for each 35mm or 120 film."
+   },
+   "note": "Adox: a one-shot developer. It lists dilutions from 1+25 to 1+500.",
+   "sourceName": "Adox Rodinal product page",
+   "source": "https://www.adox.de/?p=2037"
+  },
+  {
+   "id": "cinestill-df96",
+   "name": "CineStill Df96 Monobath",
+   "maker": "CineStill",
+   "process": "B&W",
+   "kind": "Developer",
+   "dilutesFrom": "ready",
+   "dilutions": [
+    {
+     "ratio": "stock",
+     "oneShot": false,
+     "capacityRolls": 16,
+     "reuse": {
+      "mode": "seconds",
+      "amount": 15,
+      "everyRolls": 1,
+      "perMl": 1000,
+      "scale": "amount",
+      "note": "CineStill: add 15 seconds for each roll already processed, up to 8 minutes."
+     }
+    }
+   ],
+   "rotaryReduction": false,
+   "temperatureTable": false,
+   "shortTimeWarning": false,
+   "note": "It develops and fixes in one bath. Tabular-grain films need double the time. AGO does not reduce its time.",
+   "sourceName": "CineStill Df96 instructions, December 2018",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Df96_instructions_Instructions_Complete.pdf?97"
+  },
+  {
+   "id": "ilford-ilfostop",
+   "name": "Ilford Ilfostop",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Stop Bath",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+19",
+     "oneShot": false,
+     "capacityRolls": 15
+    }
+   ],
+   "note": "10 seconds at 18 to 24 °C.",
+   "sourceName": "Ilford Perceptol, ID-11 and Microphen fact sheet, August 2004 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Powder_Developer.pdf"
+  },
+  {
+   "id": "ilford-rapid-fixer",
+   "name": "Ilford Rapid Fixer",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Fixer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+4",
+     "oneShot": false,
+     "capacityRolls": 24
+    }
+   ],
+   "note": "2 to 5 minutes at 20 °C.",
+   "sourceName": "Ilford Rapid Fixer fact sheet, August 2002 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Rapid_Fixer.pdf"
+  },
+  {
+   "id": "ilford-hypam",
+   "name": "Ilford Hypam",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Fixer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+4",
+     "oneShot": false,
+     "capacityRolls": 24
+    }
+   ],
+   "note": "2 to 5 minutes at 20 °C without hardener.",
+   "sourceName": "Ilford Hypam fact sheet, 2010 (copy)",
+   "source": "https://www.freestylephoto.com/pdf/product_pdfs/ilford/Ilford_Hypam.pdf"
+  },
+  {
+   "id": "ilford-ilfotol",
+   "name": "Ilford Ilfotol",
+   "maker": "Ilford",
+   "process": "B&W",
+   "kind": "Other",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+200",
+     "oneShot": true
+    }
+   ],
+   "note": "A wetting agent for the last rinse: 5 mL per liter of water. The sheet prints no time.",
+   "sourceName": "Ilford Perceptol, ID-11 and Microphen fact sheet, August 2004 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Powder_Developer.pdf"
+  },
+  {
+   "id": "kentmere-stop",
+   "name": "Kentmere Stop Bath",
+   "maker": "Harman",
+   "process": "B&W",
+   "kind": "Stop Bath",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+9",
+     "oneShot": true
+    }
+   ],
+   "note": "About 10 seconds.",
+   "sourceName": "Harman Kentmere film photochemicals F26B",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2026/06/KENTMERE-FILM-PHOTOCHEMICALS-F26B.pdf"
+  },
+  {
+   "id": "kentmere-fixer",
+   "name": "Kentmere Fixer",
+   "maker": "Harman",
+   "process": "B&W",
+   "kind": "Fixer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1+9",
+     "oneShot": false,
+     "capacityNote": "Harman: a 500 mL bottle fixes up to 60 films when it is reused in a session."
+    },
+    {
+     "ratio": "1+4",
+     "oneShot": false,
+     "note": "Harman: 1+4 for Delta films."
+    }
+   ],
+   "note": "3 to 5 minutes at 20 °C.",
+   "sourceName": "Harman Kentmere film photochemicals F26B",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2026/06/KENTMERE-FILM-PHOTOCHEMICALS-F26B.pdf"
+  },
+  {
+   "id": "kodak-indicator-stop",
+   "name": "Kodak Indicator Stop Bath",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Stop Bath",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1:63",
+     "oneShot": false,
+     "capacityNote": "Kodak: discard it when its color changes to purple-blue."
+    }
+   ],
+   "note": "30 seconds at 18 to 21 °C.",
+   "sourceName": "Kodak E-103CF, chemicals matrix, 2018",
+   "source": "https://business.kodakmoments.com/sites/default/files/wysiwyg/pro/chemistry/E103CF_0.pdf"
+  },
+  {
+   "id": "kodak-rapid-fixer",
+   "name": "Kodak Rapid Fixer",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Fixer",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1:3",
+     "oneShot": false,
+     "capacityRolls": 32,
+     "note": "Kodak: 1:3 plus Part B, the hardener. Take the Part B amount from the label."
+    }
+   ],
+   "note": "2 to 4 minutes. 3 to 5 minutes with vigorous agitation for T-MAX films, which exhaust fixer faster.",
+   "sourceName": "Kodak E-103CF, chemicals matrix, 2018",
+   "source": "https://business.kodakmoments.com/sites/default/files/wysiwyg/pro/chemistry/E103CF_0.pdf"
+  },
+  {
+   "id": "kodak-photo-flo",
+   "name": "Kodak Photo-Flo",
+   "maker": "Kodak",
+   "process": "B&W",
+   "kind": "Other",
+   "dilutesFrom": "concentrate",
+   "dilutions": [
+    {
+     "ratio": "1:200",
+     "oneShot": true
+    }
+   ],
+   "note": "A wetting agent for the last rinse: 30 seconds.",
+   "sourceName": "Kodak E-103CF, chemicals matrix, 2018",
+   "source": "https://business.kodakmoments.com/sites/default/files/wysiwyg/pro/chemistry/E103CF_0.pdf"
+  }
+ ],
+ "kits": [
+  {
+   "id": "ilford-bw",
+   "name": "Ilford B&W",
+   "maker": "Ilford",
+   "process": "B&W",
+   "referenceC": 20,
+   "agitation": "ilford",
+   "steps": [
+    {
+     "name": "Developer",
+     "role": "developer"
+    },
+    {
+     "name": "Stop Bath",
+     "seconds": 10,
+     "note": "Ilfostop 1+19, or a water rinse after a one-shot developer."
+    },
+    {
+     "name": "Fixer",
+     "seconds": 300,
+     "minSeconds": 120,
+     "note": "Ilford Rapid Fixer 1+4: 2 to 5 minutes."
+    },
+    {
+     "name": "Wash",
+     "seconds": 600,
+     "minSeconds": 300,
+     "note": "Running water within 5 °C of the process for 5 to 10 minutes. Or fill the tank and invert it 5, 10 and 20 times, with fresh water each time."
+    },
+    {
+     "name": "Final Rinse",
+     "note": "Ilfotol 1+200. The sheet prints no time."
+    }
+   ],
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf"
+  },
+  {
+   "id": "kodak-bw",
+   "name": "Kodak B&W",
+   "maker": "Kodak",
+   "process": "B&W",
+   "referenceC": 20,
+   "agitation": "kodak",
+   "steps": [
+    {
+     "name": "Developer",
+     "role": "developer"
+    },
+    {
+     "name": "Stop Bath",
+     "seconds": 30,
+     "note": "Kodak Indicator Stop Bath at 18 to 21 °C."
+    },
+    {
+     "name": "Fixer",
+     "seconds": 240,
+     "minSeconds": 120,
+     "note": "Kodak Rapid Fixer: 2 to 4 minutes. T-MAX films: 3 to 5 minutes with vigorous agitation."
+    },
+    {
+     "name": "Wash",
+     "seconds": 1800,
+     "minSeconds": 1200,
+     "note": "Running water for 20 to 30 minutes. Or rinse 30 seconds, Hypo Clearing Agent 1 to 2 minutes, then wash 5 minutes."
+    },
+    {
+     "name": "Final Rinse",
+     "seconds": 30,
+     "note": "Kodak Photo-Flo 1:200."
+    }
+   ],
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf"
+  },
+  {
+   "id": "foma-bw",
+   "name": "Foma B&W",
+   "maker": "Foma",
+   "process": "B&W",
+   "referenceC": 20,
+   "agitation": "foma",
+   "steps": [
+    {
+     "name": "Developer",
+     "role": "developer"
+    },
+    {
+     "name": "Stop Bath",
+     "seconds": 10,
+     "note": "Water or 2% acetic acid."
+    },
+    {
+     "name": "Fixer",
+     "seconds": 600,
+     "minSeconds": 180,
+     "note": "10 minutes in an acid fixer, or at least 3 minutes in Fomafix rapid fixer."
+    },
+    {
+     "name": "Wash",
+     "seconds": 1800,
+     "minSeconds": 900,
+     "note": "30 minutes below 15 °C, 15 minutes above."
+    }
+   ],
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100"
+  },
+  {
+   "id": "cinestill-df96",
+   "name": "CineStill Df96 Monobath",
+   "maker": "CineStill",
+   "process": "B&W",
+   "productId": "cinestill-df96",
+   "steps": [
+    {
+     "name": "Developer",
+     "role": "developer",
+     "note": "One bath develops and fixes. A longer time does not develop more."
+    },
+    {
+     "name": "Wash",
+     "seconds": 300,
+     "note": "Running water for 5 minutes, or fill and empty the tank at least 10 times."
+    }
+   ],
+   "sourceName": "CineStill Df96 instructions, December 2018",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Df96_instructions_Instructions_Complete.pdf?97"
+  },
+  {
+   "id": "kodak-flexicolor-c41",
+   "name": "Kodak Flexicolor C-41",
+   "maker": "Kodak",
+   "process": "C-41",
+   "referenceC": 37.8,
+   "toleranceC": 0.15,
+   "push": {
+    "addSeconds": {
+     "1": 30,
+     "2": 60
+    },
+    "note": "Kodak: starting points. Keep the times of the other baths."
+   },
+   "capacityNote": "Kodak, 135-36 per liter of developer without replenishment: 4 rolls of ISO 200 and slower, 3 of ISO 400 and faster. No time is added for reuse. In a rotary tube use developer, fixer and stabilizer once.",
+   "steps": [
+    {
+     "name": "Warm-Up",
+     "seconds": 360,
+     "minSeconds": 120,
+     "only": "rotary",
+     "note": "Warm the outside of the tube. Kodak: no warm water pre-soak."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 195,
+     "note": "37.8 °C. Times include 10 seconds to drain."
+    },
+    {
+     "name": "Bleach Bath",
+     "seconds": 390,
+     "note": "Bleach III, 24 to 38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 195,
+     "only": "hand"
+    },
+    {
+     "name": "Fixer",
+     "seconds": 390
+    },
+    {
+     "name": "Wash",
+     "seconds": 195,
+     "rotarySeconds": 180
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 90,
+     "note": "Stabilizer III."
+    }
+   ],
+   "note": "Kodak prints no time for another temperature. In a tube that loses heat, the adjusted time is between 3:15 and 3:45.",
+   "sourceName": "Kodak Z-131, Using Flexicolor Chemicals, section 3",
+   "source": "https://business.kodakmoments.com/sites/default/files/wysiwyg/pro/chemistry/z131.pdf"
+  },
+  {
+   "id": "cinestill-cs41",
+   "name": "CineStill Cs41",
+   "maker": "CineStill",
+   "process": "C-41",
+   "referenceC": 39,
+   "toleranceC": 0.5,
+   "agitation": "cinestill-color",
+   "push": {
+    "factor": {
+     "1": 1.3,
+     "2": 1.75,
+     "3": 2.5
+    },
+    "note": "CineStill: for the developer only."
+   },
+   "chart": [
+    {
+     "c": 22,
+     "push": 0,
+     "seconds": 3000
+    },
+    {
+     "c": 24,
+     "push": 0,
+     "seconds": 2100
+    },
+    {
+     "c": 27,
+     "push": 0,
+     "seconds": 1260
+    },
+    {
+     "c": 29.5,
+     "push": 0,
+     "seconds": 780
+    },
+    {
+     "c": 32,
+     "push": 0,
+     "seconds": 510
+    },
+    {
+     "c": 35,
+     "push": 0,
+     "seconds": 345
+    },
+    {
+     "c": 39,
+     "push": 0,
+     "seconds": 210
+    },
+    {
+     "c": 24,
+     "push": 1,
+     "seconds": 3000
+    },
+    {
+     "c": 27,
+     "push": 1,
+     "seconds": 1680
+    },
+    {
+     "c": 29.5,
+     "push": 1,
+     "seconds": 1020
+    },
+    {
+     "c": 32,
+     "push": 1,
+     "seconds": 660
+    },
+    {
+     "c": 35,
+     "push": 1,
+     "seconds": 450
+    },
+    {
+     "c": 39,
+     "push": 1,
+     "seconds": 273
+    },
+    {
+     "c": 27,
+     "push": 2,
+     "seconds": 2220
+    },
+    {
+     "c": 29.5,
+     "push": 2,
+     "seconds": 1500
+    },
+    {
+     "c": 32,
+     "push": 2,
+     "seconds": 885
+    },
+    {
+     "c": 35,
+     "push": 2,
+     "seconds": 600
+    },
+    {
+     "c": 39,
+     "push": 2,
+     "seconds": 368
+    },
+    {
+     "c": 29.5,
+     "push": 3,
+     "seconds": 2100
+    },
+    {
+     "c": 32,
+     "push": 3,
+     "seconds": 1260
+    },
+    {
+     "c": 35,
+     "push": 3,
+     "seconds": 860
+    },
+    {
+     "c": 39,
+     "push": 3,
+     "seconds": 525
+    },
+    {
+     "c": 24,
+     "push": -1,
+     "seconds": 1620
+    },
+    {
+     "c": 27,
+     "push": -1,
+     "seconds": 975
+    },
+    {
+     "c": 29.5,
+     "push": -1,
+     "seconds": 600
+    },
+    {
+     "c": 32,
+     "push": -1,
+     "seconds": 390
+    },
+    {
+     "c": 35,
+     "push": -1,
+     "seconds": 270
+    },
+    {
+     "c": 39,
+     "push": -1,
+     "seconds": 165
+    }
+   ],
+   "capacityNote": "CineStill: 8 rolls of 135-36 or 120 per liter in its capacity chart, and up to 24 rolls with reuse and added time.",
+   "reuse": {
+    "mode": "percent",
+    "amount": 2,
+    "everyRolls": 1,
+    "perMl": 1000,
+    "scale": "amount",
+    "note": "CineStill: add 2% for each roll already processed in 1 liter, 4% in 500 mL, 1% in 2 liters. Reuse of the blix adds no time."
+   },
+   "steps": [
+    {
+     "name": "Pre-Soak",
+     "seconds": 60,
+     "note": "Optional, at the developer temperature."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 210,
+     "note": "39 °C (102 °F). CineStill: add 2 °F, about 1 °C, before inversions without a water bath."
+    },
+    {
+     "name": "Blix",
+     "seconds": 480,
+     "note": "24 to 40 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 180,
+     "note": "24 to 40 °C."
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60,
+     "minSeconds": 30,
+     "note": "Room temperature."
+    }
+   ],
+   "note": "One time for inversion and rotation. Lower temperatures give less contrast and color separation. CineStill does not recommend reused developer for push processing.",
+   "sourceName": "CineStill Cs41 instructions, Rev 1/19 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/0a/4b/0e/CS41P1_Datenblatt_e.pdf"
+  },
+  {
+   "id": "tetenal-colortec-c41",
+   "name": "Tetenal Colortec C-41 Rapid",
+   "maker": "Tetenal",
+   "process": "C-41",
+   "referenceC": 38,
+   "toleranceC": 0.5,
+   "push": {
+    "addSeconds": {
+     "1": 30,
+     "2": 60,
+     "3": 90
+    },
+    "note": "Tetenal: 30 seconds for each stop at 38 °C."
+   },
+   "chart": [
+    {
+     "c": 30,
+     "push": 0,
+     "use": 0,
+     "seconds": 480
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 1,
+     "seconds": 540
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 2,
+     "seconds": 600
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 3,
+     "seconds": 660
+    }
+   ],
+   "capacityRolls": 16,
+   "capacityNote": "Tetenal: 16 films of ISO 200 and slower per liter, 12 of ISO 400 and faster.",
+   "reuse": {
+    "mode": "seconds",
+    "amount": 15,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Tetenal: films 1 to 4 per liter take 3:15, then 15 seconds more for each group of 4."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 300,
+     "note": "Warm the drum at 38 °C."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 195
+    },
+    {
+     "name": "Blix",
+     "seconds": 240,
+     "byUse": [
+      240,
+      360,
+      600,
+      900
+     ],
+     "atTemperature": [
+      {
+       "c": 30,
+       "byUse": [
+        360,
+        480,
+        720,
+        1200
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Wash",
+     "seconds": 180,
+     "atTemperature": [
+      {
+       "c": 30,
+       "seconds": 360
+      }
+     ],
+     "note": "30 to 40 °C."
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60
+    }
+   ],
+   "note": "The times are for rotary processing and include 10 seconds to pour out. Use 30 °C when 38 °C gives uneven results.",
+   "sourceName": "Tetenal Colortec C-41 instructions (copy)",
+   "source": "https://www.macodirect.de/media/pdf/1d/e0/01/TCC11K_datenblatt_e.pdf"
+  },
+  {
+   "id": "adox-ctec-c41",
+   "name": "Adox C-TEC 41",
+   "maker": "Adox",
+   "process": "C-41",
+   "referenceC": 38,
+   "toleranceC": 0.5,
+   "agitation": "adox-color",
+   "push": {
+    "addSeconds": {
+     "1": 30,
+     "2": 60,
+     "3": 90
+    },
+    "note": "Adox: 30 seconds for each stop at 38 °C."
+   },
+   "chart": [
+    {
+     "c": 30,
+     "push": 0,
+     "use": 0,
+     "seconds": 480
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 1,
+     "seconds": 540
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 2,
+     "seconds": 600
+    },
+    {
+     "c": 30,
+     "push": 0,
+     "use": 3,
+     "seconds": 660
+    }
+   ],
+   "capacityRolls": 16,
+   "reuse": {
+    "mode": "seconds",
+    "amount": 15,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Adox: films 1 to 4 per liter take 3:15, then 15 seconds more for each group of 4."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 300,
+     "note": "Warm water."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 195
+    },
+    {
+     "name": "Wash",
+     "seconds": 30
+    },
+    {
+     "name": "Blix",
+     "seconds": 240,
+     "byUse": [
+      240,
+      360,
+      600,
+      900
+     ],
+     "atTemperature": [
+      {
+       "c": 30,
+       "byUse": [
+        360,
+        480,
+        720,
+        1200
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Wash",
+     "seconds": 360
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60
+    }
+   ],
+   "note": "One time for inversion and rotation. Adox advises at most two rolls in one tank. Its chart for 24 to 38 °C is not bundled.",
+   "sourceName": "Adox C-TEC 41 instructions, version 9/2026",
+   "source": "https://www.fotoimpex.com/shop/images/products/media/70131_5_PDF-Datasheet.pdf"
+  },
+  {
+   "id": "bellini-c41",
+   "name": "Bellini C-41",
+   "maker": "Bellini",
+   "process": "C-41",
+   "referenceC": 38,
+   "toleranceC": 0.2,
+   "agitation": "bellini",
+   "capacityRolls": 16,
+   "capacityNote": "Bellini counts films of 24 exposures: a 36-exposure roll counts as 1.5.",
+   "reuse": {
+    "mode": "seconds",
+    "amount": 15,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Bellini: films 1 to 4 per liter take 3:15, then 15 seconds more for each group of 4."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 180,
+     "note": "38 °C."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 195,
+     "note": "38 °C."
+    },
+    {
+     "name": "Bleach Bath",
+     "seconds": 60,
+     "minSeconds": 45,
+     "note": "32 to 38 °C."
+    },
+    {
+     "name": "Fixer",
+     "seconds": 120,
+     "minSeconds": 90,
+     "note": "32 to 38 °C."
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 180,
+     "note": "32 to 38 °C."
+    }
+   ],
+   "note": "The sheet prints no push time and no time for a lower temperature.",
+   "sourceName": "Bellini C-41 kit sheet, 2020 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/3d/ce/e5/BEC41K1_Datenblatt_e.pdf"
+  },
+  {
+   "id": "unicolor-c41",
+   "name": "Unicolor C-41",
+   "maker": "Unicolor",
+   "process": "C-41",
+   "referenceC": 38.9,
+   "rotaryReferenceC": 38,
+   "toleranceC": 0.5,
+   "push": {
+    "factor": {
+     "1": 1.25,
+     "2": 1.5
+    }
+   },
+   "capacityRolls": 8,
+   "capacityPerMl": 960,
+   "capacityNote": "Unicolor: 8 rolls of 135-36 or 120 per 960 mL. The pages read give no added time for reuse.",
+   "steps": [
+    {
+     "name": "Pre-Soak",
+     "seconds": 60,
+     "rotarySeconds": 300,
+     "note": "By hand: 1 minute at 38.9 °C. Automatic rotary processor: warm for 5 minutes."
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 210,
+     "rotarySeconds": 195,
+     "note": "By hand: 38.9 °C (102 °F). Automatic rotary processor: 38 °C (100.4 °F)."
+    },
+    {
+     "name": "Blix",
+     "seconds": 390,
+     "rotarySeconds": 360,
+     "note": "35 to 40 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 180,
+     "rotarySeconds": 240
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60,
+     "minSeconds": 30
+    }
+   ],
+   "note": "The times for Unicolor's own drum at lower temperatures are not bundled.",
+   "sourceName": "Unicolor C-41 powder kit instructions, Rev 4/07 (copy)",
+   "source": "https://www.freestylephoto.com/static/pdf/product_pdfs/unicolor/unicolor-c-41-powder-1-liter-instructions.pdf"
+  },
+  {
+   "id": "calbe-c41",
+   "name": "Calbe Color Kit C-41",
+   "maker": "Calbe",
+   "process": "C-41",
+   "referenceC": 38,
+   "toleranceC": 0.5,
+   "chart": [
+    {
+     "c": 30,
+     "push": 0,
+     "use": 0,
+     "seconds": 530
+    }
+   ],
+   "capacityRolls": 18,
+   "capacityPerMl": 1200,
+   "capacityNote": "Calbe: 18 films per 1.2 liter kit. At most 3 runs with films of ISO 400 and faster.",
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 300
+    },
+    {
+     "name": "Developer",
+     "role": "developer",
+     "seconds": 210,
+     "note": "38 °C."
+    },
+    {
+     "name": "Blix",
+     "seconds": 240,
+     "note": "4 minutes for runs 1 and 2, 6 minutes for runs 3 and 4."
+    },
+    {
+     "name": "Wash",
+     "seconds": 180
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60
+    }
+   ],
+   "note": "Calbe lists the developer time by run and load, for example 3:30, 3:50, 4:15 and 4:40 for 2 films in 500 mL. Read the sheet for a reused bath.",
+   "sourceName": "Calbe Chemie Color Kit C-41 instructions, October 2023",
+   "source": "https://cdn.shopify.com/s/files/1/0052/4369/9249/files/Instruction_Color_Kits_C-41_281123.pdf"
+  },
+  {
+   "id": "kodak-e6",
+   "name": "Kodak Process E-6",
+   "maker": "Kodak",
+   "process": "E-6",
+   "referenceC": 38,
+   "toleranceC": 0.3,
+   "capacityNote": "Kodak: about 1.7 square meters of film per 3.8 liters of each developer. Read the sheet for a reused bath.",
+   "steps": [
+    {
+     "name": "Warm-Up",
+     "seconds": 240,
+     "only": "rotary",
+     "note": "38 °C. Set the time for your processor."
+    },
+    {
+     "name": "First Developer",
+     "role": "developer",
+     "seconds": 375,
+     "rotarySeconds": 420,
+     "note": "By hand on reels: 6:00 plus 15 seconds. Rotary tube: 7:00, held within 5 seconds."
+    },
+    {
+     "name": "Wash",
+     "seconds": 120
+    },
+    {
+     "name": "Reversal Bath",
+     "seconds": 120,
+     "note": "Rotary tube: mix it at 60% strength."
+    },
+    {
+     "name": "Color Developer",
+     "seconds": 360,
+     "rotarySeconds": 240
+    },
+    {
+     "name": "Pre-Bleach",
+     "seconds": 120
+    },
+    {
+     "name": "Bleach Bath",
+     "seconds": 360
+    },
+    {
+     "name": "Fixer",
+     "seconds": 240
+    },
+    {
+     "name": "Wash",
+     "seconds": 240,
+     "rotarySeconds": 180
+    },
+    {
+     "name": "Final Rinse",
+     "seconds": 60,
+     "rotarySeconds": 30
+    }
+   ],
+   "note": "Kodak's push and pull times were not found in a Kodak document. All times include 10 seconds to drain. The rotary-tube times are from chapter 10: https://125px.com/docs/techpubs/kodak/z119-10.pdf",
+   "sourceName": "Kodak Z-119, Process E-6, chapters 9 and 10, July 2004 (copy)",
+   "source": "https://125px.com/docs/techpubs/kodak/z119-9.pdf"
+  },
+  {
+   "id": "tetenal-colortec-e6",
+   "name": "Tetenal Colortec E-6 3-Bath",
+   "maker": "Tetenal",
+   "process": "E-6",
+   "referenceC": 38,
+   "toleranceC": 0.3,
+   "push": {
+    "addSeconds": {
+     "1": 120,
+     "2": 330,
+     "-1": -120
+    },
+    "setTemperatureC": {
+     "-2": 31,
+     "-3": 29
+    },
+    "note": "Tetenal: for the first developer only."
+   },
+   "capacityRolls": 12,
+   "capacityNote": "Tetenal: per 500 mL, 4 films with Push 1 and 3 films with Push 2.",
+   "reuse": {
+    "mode": "seconds",
+    "amount": 15,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Tetenal: films 1 to 4 per liter take 6:15, then 15 seconds more for each group of 4."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 120,
+     "note": "38 °C. A 2 minute pre-wash with warm water also works."
+    },
+    {
+     "name": "First Developer",
+     "role": "developer",
+     "seconds": 375,
+     "note": "38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 150,
+     "note": "38 °C."
+    },
+    {
+     "name": "Color Developer",
+     "seconds": 360,
+     "byUse": [
+      360,
+      420,
+      480
+     ],
+     "note": "38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 150
+    },
+    {
+     "name": "Blix",
+     "seconds": 360,
+     "byUse": [
+      360,
+      420,
+      480
+     ]
+    },
+    {
+     "name": "Wash",
+     "seconds": 240
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60
+    }
+   ],
+   "note": "One table for inversion and rotation. Each time runs to the first contact with the next bath.",
+   "sourceName": "Tetenal Colortec E-6 3-Bath instructions, May 2021 (copy)",
+   "source": "https://parallaxphotographic.coop/wp-content/uploads/2021/06/Tetenal-Colortec-E6-3-Bath-Instruction-EN.pdf"
+  },
+  {
+   "id": "adox-ctec-e6",
+   "name": "Adox C-TEC E-6",
+   "maker": "Adox",
+   "process": "E-6",
+   "referenceC": 38,
+   "toleranceC": 0.3,
+   "agitation": "adox-color",
+   "push": {
+    "addSeconds": {
+     "1": 120,
+     "2": 330,
+     "-1": -120
+    },
+    "setTemperatureC": {
+     "-2": 31
+    },
+    "note": "Adox: for the first developer only."
+   },
+   "capacityRolls": 12,
+   "reuse": {
+    "mode": "seconds",
+    "amount": 15,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Adox: films 1 to 4 per liter take 6:15, then 15 seconds more for each group of 4."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 120,
+     "note": "38 °C."
+    },
+    {
+     "name": "First Developer",
+     "role": "developer",
+     "seconds": 375,
+     "note": "38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 150
+    },
+    {
+     "name": "Color Developer",
+     "seconds": 360,
+     "byUse": [
+      360,
+      420,
+      480
+     ],
+     "note": "38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 150
+    },
+    {
+     "name": "Blix",
+     "seconds": 360,
+     "byUse": [
+      360,
+      420,
+      480
+     ]
+    },
+    {
+     "name": "Wash",
+     "seconds": 240
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 60
+    }
+   ],
+   "note": "Adox recommends at most two films in one tank.",
+   "sourceName": "Adox C-TEC E-6 instructions, 2024",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/ADOX_C-TEC_E-6_Instructions.pdf"
+  },
+  {
+   "id": "cinestill-cs6-d6",
+   "name": "CineStill Cs6, D6 first developer 1+1",
+   "maker": "CineStill",
+   "process": "E-6",
+   "referenceC": 40,
+   "toleranceC": 0.5,
+   "chart": [
+    {
+     "c": 22.2,
+     "push": 0,
+     "seconds": 1560
+    },
+    {
+     "c": 23.9,
+     "push": 0,
+     "seconds": 1380
+    },
+    {
+     "c": 26.7,
+     "push": 0,
+     "seconds": 1140
+    },
+    {
+     "c": 29.4,
+     "push": 0,
+     "seconds": 900
+    },
+    {
+     "c": 32.2,
+     "push": 0,
+     "seconds": 720
+    },
+    {
+     "c": 35,
+     "push": 0,
+     "seconds": 540
+    },
+    {
+     "c": 40,
+     "push": 0,
+     "seconds": 360
+    },
+    {
+     "c": 26.7,
+     "push": 1,
+     "seconds": 1500
+    },
+    {
+     "c": 29.4,
+     "push": 1,
+     "seconds": 1200
+    },
+    {
+     "c": 32.2,
+     "push": 1,
+     "seconds": 960
+    },
+    {
+     "c": 35,
+     "push": 1,
+     "seconds": 720
+    },
+    {
+     "c": 40,
+     "push": 1,
+     "seconds": 480
+    },
+    {
+     "c": 29.4,
+     "push": 2,
+     "seconds": 1590
+    },
+    {
+     "c": 32.2,
+     "push": 2,
+     "seconds": 1275
+    },
+    {
+     "c": 35,
+     "push": 2,
+     "seconds": 960
+    },
+    {
+     "c": 40,
+     "push": 2,
+     "seconds": 630
+    },
+    {
+     "c": 22.2,
+     "push": -1,
+     "seconds": 1320
+    },
+    {
+     "c": 23.9,
+     "push": -1,
+     "seconds": 1080
+    },
+    {
+     "c": 26.7,
+     "push": -1,
+     "seconds": 840
+    },
+    {
+     "c": 29.4,
+     "push": -1,
+     "seconds": 660
+    },
+    {
+     "c": 32.2,
+     "push": -1,
+     "seconds": 540
+    },
+    {
+     "c": 35,
+     "push": -1,
+     "seconds": 420
+    },
+    {
+     "c": 40,
+     "push": -1,
+     "seconds": 270
+    },
+    {
+     "c": 22.2,
+     "push": -2,
+     "seconds": 1020
+    },
+    {
+     "c": 23.9,
+     "push": -2,
+     "seconds": 840
+    },
+    {
+     "c": 26.7,
+     "push": -2,
+     "seconds": 660
+    },
+    {
+     "c": 29.4,
+     "push": -2,
+     "seconds": 510
+    },
+    {
+     "c": 32.2,
+     "push": -2,
+     "seconds": 420
+    },
+    {
+     "c": 35,
+     "push": -2,
+     "seconds": 330
+    },
+    {
+     "c": 40,
+     "push": -2,
+     "seconds": 210
+    }
+   ],
+   "capacityNote": "CineStill: the first developer is single use, up to 16 rolls. The other baths are reused for 16 and 24 rolls.",
+   "steps": [
+    {
+     "name": "First Developer",
+     "role": "developer",
+     "seconds": 360,
+     "note": "40 °C (104 °F)."
+    },
+    {
+     "name": "Wash",
+     "seconds": 60,
+     "note": "39 °C."
+    },
+    {
+     "name": "Color Developer",
+     "seconds": 360,
+     "note": "Color and reversal bath, 27 to 40 °C, 6 minutes or more."
+    },
+    {
+     "name": "Wash",
+     "seconds": 60
+    },
+    {
+     "name": "Blix",
+     "seconds": 600,
+     "minSeconds": 360,
+     "note": "Bleach and fixer, 24 to 40 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 360,
+     "note": "6 minutes or more."
+    }
+   ],
+   "note": "One time for inversion and rotation. The reference is 40 °C, not 38 °C.",
+   "sourceName": "CineStill Cs6 instructions, December 2021",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Cs6_Instruction.pdf"
+  },
+  {
+   "id": "bellini-e6",
+   "name": "Bellini E6",
+   "maker": "Bellini",
+   "process": "E-6",
+   "referenceC": 38,
+   "toleranceC": 0.3,
+   "agitation": "bellini",
+   "capacityRolls": 8,
+   "reuse": {
+    "mode": "seconds",
+    "amount": 30,
+    "everyRolls": 4,
+    "perMl": 1000,
+    "scale": "every",
+    "note": "Bellini: films 1 to 4 per liter take 6:00, films 5 to 8 take 6:30."
+   },
+   "steps": [
+    {
+     "name": "Pre-Heat",
+     "seconds": 180,
+     "note": "38 °C."
+    },
+    {
+     "name": "First Developer",
+     "role": "developer",
+     "seconds": 360,
+     "note": "38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 120,
+     "note": "38 °C."
+    },
+    {
+     "name": "Reversal Bath",
+     "seconds": 120
+    },
+    {
+     "name": "Color Developer",
+     "seconds": 360,
+     "byUse": [
+      360,
+      390
+     ],
+     "note": "38 °C."
+    },
+    {
+     "name": "Pre-Bleach",
+     "seconds": 120
+    },
+    {
+     "name": "Bleach Bath",
+     "seconds": 360
+    },
+    {
+     "name": "Fixer",
+     "seconds": 240,
+     "note": "33 to 38 °C."
+    },
+    {
+     "name": "Wash",
+     "seconds": 120
+    },
+    {
+     "name": "Stabilizer",
+     "seconds": 30,
+     "note": "Room temperature."
+    }
+   ],
+   "note": "The sheet prints no push or pull time.",
+   "sourceName": "Bellini E6 kit sheet, September 2018 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/73/96/5b/BE6KIT1_Datenblatt_e.pdf"
+  }
+ ],
+ "temperatureTables": [
+  {
+   "id": "ilford",
+   "name": "Ilford time and temperature chart",
+   "baseC": 20,
+   "columnsC": [
+    18,
+    19,
+    21,
+    22,
+    24,
+    25,
+    27
+   ],
+   "roundSeconds": 15,
+   "rows": [
+    {
+     "baseSeconds": 300,
+     "seconds": [
+      360,
+      330,
+      270,
+      240,
+      195,
+      null,
+      null
+     ]
+    },
+    {
+     "baseSeconds": 360,
+     "seconds": [
+      435,
+      390,
+      330,
+      300,
+      240,
+      225,
+      null
+     ]
+    },
+    {
+     "baseSeconds": 480,
+     "seconds": [
+      585,
+      525,
+      435,
+      390,
+      330,
+      300,
+      255
+     ]
+    },
+    {
+     "baseSeconds": 600,
+     "seconds": [
+      750,
+      675,
+      540,
+      480,
+      420,
+      375,
+      330
+     ]
+    },
+    {
+     "baseSeconds": 720,
+     "seconds": [
+      885,
+      795,
+      645,
+      585,
+      495,
+      450,
+      390
+     ]
+    },
+    {
+     "baseSeconds": 900,
+     "seconds": [
+      1110,
+      1005,
+      810,
+      735,
+      630,
+      570,
+      480
+     ]
+    },
+    {
+     "baseSeconds": 1200,
+     "seconds": [
+      1485,
+      1335,
+      1080,
+      975,
+      825,
+      750,
+      645
+     ]
+    }
+   ],
+   "note": "Seven of the chart's rows are bundled. Ilford rounds its times to 15 seconds.",
+   "sourceName": "Ilford time and temperature compensation chart, April 2002 (copy)",
+   "source": "https://pages.physics.wisc.edu/instructional/phys109/yoshi/Photography_Lab/ILFORD_Info/ILFORD_Temperature_Chart.pdf"
+  }
+ ],
+ "times": [
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford ID-11|stock|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford ID-11|1+1|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford Ilfotec DD-X|1+4|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+14",
+   "seconds": 270,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford Ilfosol 3|1+14|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 240,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford Ilfotec HC|1+31|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Adox Rodinal|1+25|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 50,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Adox Rodinal|1+50|50|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 25,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 270,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford ID-11|stock|25|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 25,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford ID-11|1+1|25|20"
+  },
+  {
+   "film": "Ilford Pan F Plus",
+   "filmMaker": "Ilford",
+   "iso": 50,
+   "ei": 25,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Pan F Plus|Ilford Ilfotec DD-X|1+4|25|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|stock|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|1+1|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec DD-X|1+4|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 255,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfosol 3|1+9|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec HC|1+31|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Adox Rodinal|1+25|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 125,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 900,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Adox Rodinal|1+50|125|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|stock|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 900,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|1+1|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 720,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec DD-X|1+4|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec HC|1+31|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Adox Rodinal|1+25|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 200,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 1200,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Adox Rodinal|1+50|200|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|stock|50|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford ID-11|1+1|50|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 50,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec DD-X|1+4|50|20"
+  },
+  {
+   "film": "Ilford FP4 Plus",
+   "filmMaker": "Ilford",
+   "iso": 125,
+   "ei": 50,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford FP4 Plus|Ilford Ilfotec HC|1+31|50|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford ID-11|stock|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford ID-11|1+1|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec DD-X|1+4|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfosol 3|1+9|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec HC|1+31|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Adox Rodinal|1+25|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Adox Rodinal|1+50|400|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford ID-11|stock|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 990,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford ID-11|1+1|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec DD-X|1+4|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 810,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfosol 3|1+9|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec HC|1+31|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Adox Rodinal|1+25|800|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford ID-11|stock|1600|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec DD-X|1+4|1600|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec HC|1+31|1600|20"
+  },
+  {
+   "film": "Ilford HP5 Plus",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 3200,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 1200,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford HP5 Plus|Ilford Ilfotec DD-X|1+4|3200|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|stock|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|1+1|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec DD-X|1+4|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 300,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfosol 3|1+9|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec HC|1+31|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Adox Rodinal|1+25|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Adox Rodinal|1+50|100|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|stock|200|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|1+1|200|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 750,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec DD-X|1+4|200|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec HC|1+31|200|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|stock|50|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford ID-11|1+1|50|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec DD-X|1+4|50|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 300,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Ilford Ilfotec HC|1+31|50|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Adox Rodinal|1+25|50|20"
+  },
+  {
+   "film": "Ilford Delta 100",
+   "filmMaker": "Ilford",
+   "iso": 100,
+   "ei": 50,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 100|Adox Rodinal|1+50|50|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford ID-11|stock|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford ID-11|1+1|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec DD-X|1+4|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfosol 3|1+9|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec HC|1+31|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Adox Rodinal|1+25|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+50",
+   "seconds": 1200,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Adox Rodinal|1+50|400|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford ID-11|stock|800|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 1050,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford ID-11|1+1|800|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec DD-X|1+4|800|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfosol 3|1+9|800|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec HC|1+31|800|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 870,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford ID-11|stock|1600|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 810,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec DD-X|1+4|1600|20"
+  },
+  {
+   "film": "Ilford Delta 400",
+   "filmMaker": "Ilford",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 810,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 400|Ilford Ilfotec HC|1+31|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford ID-11|stock|3200|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfotec DD-X|1+4|3200|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfosol 3|1+9|3200|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 870,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfotec HC|1+31|3200|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Adox Rodinal|1+25|3200|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford ID-11|stock|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfotec DD-X|1+4|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 600,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfosol 3|1+9|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfotec HC|1+31|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Adox Rodinal|1+25|1600|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford ID-11|stock|6400|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 750,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfotec DD-X|1+4|6400|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 1080,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Ilford Ilfosol 3|1+9|6400|20"
+  },
+  {
+   "film": "Ilford Delta 3200",
+   "filmMaker": "Ilford",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Adox Rodinal",
+   "productId": "adox-rodinal",
+   "dilution": "1+25",
+   "seconds": 1200,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Ilford film processing chart, 2015",
+   "source": "https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf",
+   "id": "Ilford Delta 3200|Adox Rodinal|1+25|6400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford ID-11|stock|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 990,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford ID-11|1+1|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfotec DD-X|1+4|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfosol 3|1+9|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfotec HC|1+31|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kentmere Film Developer",
+   "productId": "kentmere-developer",
+   "dilution": "1+9",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Kentmere Film Developer|1+9|400|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford ID-11|stock|800|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 1230,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford ID-11|1+1|800|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 780,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfotec DD-X|1+4|800|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 900,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfosol 3|1+9|800|20"
+  },
+  {
+   "film": "Kentmere Pan 400",
+   "filmMaker": "Harman",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 750,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "sourceName": "Kentmere Pan 400 data sheet, July 2022 (copy)",
+   "source": "https://cdn.shopify.com/s/files/1/0561/2185/2101/files/KENTMERE_PAN_400_technical_data_sheet.pdf",
+   "id": "Kentmere Pan 400|Ilford Ilfotec HC|1+31|800|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford ID-11|stock|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford ID-11|1+1|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford Ilfotec DD-X|1+4|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfosol 3",
+   "productId": "ilford-ilfosol-3",
+   "dilution": "1+9",
+   "seconds": 300,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford Ilfosol 3|1+9|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford Ilfotec HC|1+31|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kentmere Film Developer",
+   "productId": "kentmere-developer",
+   "dilution": "1+9",
+   "seconds": 300,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Kentmere Film Developer|1+9|100|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford ID-11|stock|200|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "1+1",
+   "seconds": 930,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford ID-11|1+1|200|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford Ilfotec DD-X",
+   "productId": "ilford-ddx",
+   "dilution": "1+4",
+   "seconds": 750,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford Ilfotec DD-X|1+4|200|20"
+  },
+  {
+   "film": "Kentmere 100",
+   "filmMaker": "Harman",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Ilford Ilfotec HC",
+   "productId": "ilford-ilfotec-hc",
+   "dilution": "1+31",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "ilford",
+   "note": "From the 2009 sheet.",
+   "sourceName": "Kentmere 100 data sheet, January 2009 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/af/2c/94/KF1030_Datenblatt_e.pdf",
+   "id": "Kentmere 100|Ilford Ilfotec HC|1+31|200|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 405,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "byTemperature": {
+    "18": 480,
+    "21": 375,
+    "22": 330,
+    "24": 285
+   },
+   "id": "Kodak Tri-X 400|Kodak D-76|stock|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 405,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "byTemperature": {
+    "18": 480,
+    "21": 375,
+    "22": 330,
+    "24": 285
+   },
+   "id": "Kodak Tri-X 400|Kodak D-76|stock|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 585,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|1:1|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 585,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|1:1|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "byTemperature": {
+    "18": 480,
+    "21": 375,
+    "22": 345,
+    "24": 285
+   },
+   "id": "Kodak Tri-X 400|Kodak XTOL|stock|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "byTemperature": {
+    "18": 480,
+    "21": 375,
+    "22": 345,
+    "24": 285
+   },
+   "id": "Kodak Tri-X 400|Kodak XTOL|stock|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|1:1|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 540,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|1:1|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 225,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak HC-110|1:31|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 225,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak HC-110|1:31|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak T-MAX Developer|1:4|400|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the normal time for a 1-stop push.",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak T-MAX Developer|1:4|800|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|stock|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 795,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|1:1|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 585,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|stock|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 795,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|1:1|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak HC-110|1:31|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 525,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak T-MAX Developer|1:4|1600|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 3200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 660,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|stock|3200|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 3200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 960,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak D-76|1:1|3200|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 3200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|stock|3200|20"
+  },
+  {
+   "film": "Kodak Tri-X 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 3200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 930,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4017, Tri-X, October 2021",
+   "source": "https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf",
+   "id": "Kodak Tri-X 400|Kodak XTOL|1:1|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "byTemperature": {
+    "18": 450,
+    "21": 330,
+    "22": 300,
+    "24": 255
+   },
+   "id": "Kodak T-MAX 100|Kodak D-76|stock|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "byTemperature": {
+    "18": 450,
+    "21": 330,
+    "22": 300,
+    "24": 255
+   },
+   "id": "Kodak T-MAX 100|Kodak D-76|stock|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak D-76|1:1|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak D-76|1:1|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|stock|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|stock|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|1:1|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|1:1|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak HC-110|1:31|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak HC-110|1:31|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak T-MAX Developer|1:4|100|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 200,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: the same times at EI 200.",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak T-MAX Developer|1:4|200|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 495,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak D-76|stock|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|stock|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 735,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak XTOL|1:1|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 400,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak HC-110|1:31|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 100",
+   "filmMaker": "Kodak",
+   "iso": 100,
+   "ei": 400,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 735,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4016, T-MAX 100, June 2018 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4016_tmax_100-2018.pdf",
+   "id": "Kodak T-MAX 100|Kodak T-MAX Developer|1:4|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "byTemperature": {
+    "18": 495,
+    "21": 405,
+    "22": 375,
+    "24": 330
+   },
+   "id": "Kodak T-MAX 400|Kodak D-76|stock|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "byTemperature": {
+    "18": 495,
+    "21": 405,
+    "22": 375,
+    "24": 330
+   },
+   "id": "Kodak T-MAX 400|Kodak D-76|stock|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 615,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak D-76|1:1|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "1:1",
+   "seconds": 615,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak D-76|1:1|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|stock|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 390,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|stock|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 555,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|1:1|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 555,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|1:1|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 330,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak HC-110|1:31|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 330,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak HC-110|1:31|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 405,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak T-MAX Developer|1:4|400|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 800,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 405,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "note": "Kodak: no increase for a 1-stop push.",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak T-MAX Developer|1:4|800|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 555,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak D-76|stock|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|stock|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 735,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak XTOL|1:1|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 450,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak HC-110|1:31|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX 400",
+   "filmMaker": "Kodak",
+   "iso": 400,
+   "ei": 1600,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4043, T-MAX 400, February 2016 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4043_TMax_400-2016.pdf",
+   "id": "Kodak T-MAX 400|Kodak T-MAX Developer|1:4|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak D-76|stock|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 810,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|stock|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 1110,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|1:1|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak HC-110|1:31|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 3200,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 720,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak T-MAX Developer|1:4|3200|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 750,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak D-76|stock|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|stock|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 960,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|1:1|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 555,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak HC-110|1:31|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 1600,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak T-MAX Developer|1:4|1600|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 800,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 690,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak D-76|stock|800|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 630,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|stock|800|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 800,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 840,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|1:1|800|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 800,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 510,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak HC-110|1:31|800|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 800,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 570,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak T-MAX Developer|1:4|800|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 930,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak D-76|stock|6400|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 915,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|stock|6400|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "1:1",
+   "seconds": 1230,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak XTOL|1:1|6400|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Kodak HC-110",
+   "productId": "kodak-hc110",
+   "dilution": "1:31",
+   "seconds": 720,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak HC-110|1:31|6400|20"
+  },
+  {
+   "film": "Kodak T-MAX P3200",
+   "filmMaker": "Kodak",
+   "iso": 3200,
+   "ei": 6400,
+   "developer": "Kodak T-MAX Developer",
+   "productId": "kodak-tmax",
+   "dilution": "1:4",
+   "seconds": 810,
+   "temperatureC": 20,
+   "agitation": "kodak",
+   "sourceName": "Kodak F-4001, T-MAX P3200, April 2019 (copy)",
+   "source": "https://125px.com/docs/film/kodak/f4001-P3200TMZ-2019.pdf",
+   "id": "Kodak T-MAX P3200|Kodak T-MAX Developer|1:4|6400|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Fomadon LQN",
+   "dilution": "1+10",
+   "seconds": 420,
+   "maxSeconds": 480,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Fomadon LQN|1+10|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Fomadon R09",
+   "dilution": "1+50",
+   "seconds": 480,
+   "maxSeconds": 540,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Fomadon R09|1+50|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 300,
+   "maxSeconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Kodak XTOL|stock|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Microphen",
+   "productId": "ilford-microphen",
+   "dilution": "stock",
+   "seconds": 300,
+   "maxSeconds": 420,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Ilford Microphen|stock|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford Perceptol",
+   "productId": "ilford-perceptol",
+   "dilution": "stock",
+   "seconds": 480,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Ilford Perceptol|stock|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 360,
+   "maxSeconds": 420,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Ilford ID-11|stock|100|20"
+  },
+  {
+   "film": "Foma Fomapan 100 Classic",
+   "filmMaker": "Foma",
+   "iso": 100,
+   "ei": 100,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 360,
+   "maxSeconds": 420,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 100 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-100",
+   "id": "Foma Fomapan 100 Classic|Kodak D-76|stock|100|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Fomadon LQN",
+   "dilution": "1+10",
+   "seconds": 300,
+   "maxSeconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Fomadon LQN|1+10|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Fomadon R09",
+   "dilution": "1+50",
+   "seconds": 540,
+   "maxSeconds": 600,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Fomadon R09|1+50|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 360,
+   "maxSeconds": 420,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Kodak XTOL|stock|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Ilford Microphen",
+   "productId": "ilford-microphen",
+   "dilution": "stock",
+   "seconds": 300,
+   "maxSeconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Ilford Microphen|stock|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Ilford Perceptol",
+   "productId": "ilford-perceptol",
+   "dilution": "stock",
+   "seconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Ilford Perceptol|stock|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 300,
+   "maxSeconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Ilford ID-11|stock|200|20"
+  },
+  {
+   "film": "Foma Fomapan 200 Creative",
+   "filmMaker": "Foma",
+   "iso": 200,
+   "ei": 200,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 300,
+   "maxSeconds": 360,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 200 data sheet",
+   "source": "https://www.foma.cz/en/fomapan-200",
+   "id": "Foma Fomapan 200 Creative|Kodak D-76|stock|200|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Fomadon LQN",
+   "dilution": "1+10",
+   "seconds": 540,
+   "maxSeconds": 600,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Fomadon LQN|1+10|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Fomadon R09",
+   "dilution": "1+50",
+   "seconds": 660,
+   "maxSeconds": 720,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Fomadon R09|1+50|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak XTOL",
+   "productId": "kodak-xtol",
+   "dilution": "stock",
+   "seconds": 420,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Kodak XTOL|stock|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Microphen",
+   "productId": "ilford-microphen",
+   "dilution": "stock",
+   "seconds": 480,
+   "maxSeconds": 540,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Ilford Microphen|stock|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford Perceptol",
+   "productId": "ilford-perceptol",
+   "dilution": "stock",
+   "seconds": 540,
+   "maxSeconds": 600,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Ilford Perceptol|stock|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Ilford ID-11",
+   "productId": "ilford-id11",
+   "dilution": "stock",
+   "seconds": 420,
+   "maxSeconds": 480,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Ilford ID-11|stock|400|20"
+  },
+  {
+   "film": "Foma Fomapan 400 Action",
+   "filmMaker": "Foma",
+   "iso": 400,
+   "ei": 400,
+   "developer": "Kodak D-76",
+   "productId": "kodak-d76",
+   "dilution": "stock",
+   "seconds": 420,
+   "maxSeconds": 480,
+   "temperatureC": 20,
+   "agitation": "foma",
+   "sourceName": "Foma Fomapan 400 data sheet, 2013 (copy)",
+   "source": "https://www.macodirect.de/media/pdf/99/d1/24/FP409_Datenblatt_e.pdf",
+   "id": "Foma Fomapan 400 Action|Kodak D-76|stock|400|20"
+  },
+  {
+   "film": "*",
+   "developer": "CineStill Df96 Monobath",
+   "productId": "cinestill-df96",
+   "dilution": "stock",
+   "seconds": 180,
+   "temperatureC": 27,
+   "note": "Constant agitation. Tabular-grain films need double the time.",
+   "sourceName": "CineStill Df96 instructions, December 2018",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Df96_instructions_Instructions_Complete.pdf?97",
+   "id": "*|CineStill Df96 Monobath|stock||27"
+  },
+  {
+   "film": "*",
+   "developer": "CineStill Df96 Monobath",
+   "productId": "cinestill-df96",
+   "dilution": "stock",
+   "seconds": 240,
+   "temperatureC": 24,
+   "note": "Intermittent agitation. Tabular-grain films need double the time.",
+   "sourceName": "CineStill Df96 instructions, December 2018",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Df96_instructions_Instructions_Complete.pdf?97",
+   "id": "*|CineStill Df96 Monobath|stock||24"
+  },
+  {
+   "film": "*",
+   "developer": "CineStill Df96 Monobath",
+   "productId": "cinestill-df96",
+   "dilution": "stock",
+   "seconds": 360,
+   "temperatureC": 21,
+   "note": "Minimal agitation. Tabular-grain films need double the time.",
+   "sourceName": "CineStill Df96 instructions, December 2018",
+   "source": "https://cdn.shopify.com/s/files/1/0339/5113/files/Df96_instructions_Instructions_Complete.pdf?97",
+   "id": "*|CineStill Df96 Monobath|stock||21"
+  }
+ ]
+}

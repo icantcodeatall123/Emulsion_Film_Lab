@@ -3,7 +3,7 @@ from typing import Any, Optional
 
 import qtawesome as qta
 from PyQt6.QtCore import QPoint, QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QComboBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 from negpy.desktop.view.styles.templates import HEADER_BUTTON_SIZE, default_button_height, wrap_tooltip
@@ -11,7 +11,8 @@ from negpy.desktop.view.styles.theme import THEME
 
 _HEADER_ROLE = Qt.ItemDataRole.UserRole + 1
 _ICON = 14
-_CHEVRON = 11
+_CHEVRON = 10
+_CARET = 10
 _CHECK = 14
 
 
@@ -72,11 +73,14 @@ class _ChoiceDelegate(QStyledItemDelegate):
 
 
 class StepCombo(QComboBox):
-    """A dropdown drawn as one outlined button split into ‹ | choice | ›. The arrows step to the
+    """A dropdown drawn as a filled face with a caret, and ‹ › beside it. The arrows step to the
     neighbor choice, past headers, separators and grayed rows, and wrap past the ends; the face
     opens the list. The QComboBox API is unchanged."""
 
     _ARROW_W = HEADER_BUTTON_SIZE
+    _GAP = THEME.space_md
+    # The face opens a list, so it carries a caret.
+    HAS_LIST = True
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -140,16 +144,16 @@ class StepCombo(QComboBox):
 
     def _cells(self) -> dict[str, QRectF]:
         w, h, a = float(self.width()), float(self.height()), float(self._ARROW_W)
-        return {"prev": QRectF(0, 0, a, h), "face": QRectF(a, 0, w - 2 * a, h), "next": QRectF(w - a, 0, a, h)}
+        return {"face": QRectF(0, 0, w - 2 * a - self._GAP, h), "prev": QRectF(w - 2 * a, 0, a, h), "next": QRectF(w - a, 0, a, h)}
 
     def _zone_at(self, pos: QPointF) -> str | None:
         return next((zone for zone, r in self._cells().items() if r.contains(pos)), None)
 
     def sizeHint(self) -> QSize:  # noqa: N802
-        return QSize(super().sizeHint().width() + 2 * self._ARROW_W, default_button_height())
+        return QSize(super().sizeHint().width() + 2 * self._ARROW_W + self._GAP, default_button_height())
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
-        return QSize(super().minimumSizeHint().width() + 2 * self._ARROW_W, default_button_height())
+        return QSize(super().minimumSizeHint().width() + 2 * self._ARROW_W + self._GAP, default_button_height())
 
     def mouseMoveEvent(self, e) -> None:  # noqa: N802
         self._hover = self._zone_at(e.position())
@@ -176,13 +180,16 @@ class StepCombo(QComboBox):
             self.activated.emit(target)
             self.textActivated.emit(self.itemText(target))
 
-    def _draw_arrow(self, p: QPainter, rect: QRectF, name: str, usable: bool) -> None:
-        pix = qta.icon(name, color=THEME.text_secondary if usable else THEME.text_muted).pixmap(_CHEVRON, _CHEVRON)
+    def _draw_arrow(self, p: QPainter, rect: QRectF, name: str, usable: bool, hover: bool) -> None:
+        color = THEME.text_muted if not usable else (THEME.text_primary if hover else THEME.text_hint)
+        pix = qta.icon(name, color=color).pixmap(_CHEVRON, _CHEVRON)
         p.drawPixmap(QPoint(int(rect.center().x() - _CHEVRON / 2), int(rect.center().y() - _CHEVRON / 2)), pix)
 
     def _draw_face(self, p: QPainter, rect: QRectF, live: bool) -> None:
         i = self.currentIndex()
-        x, right = rect.left() + THEME.space_lg, rect.right() - THEME.space_md
+        x, right = rect.left() + THEME.space_lg, rect.right() - THEME.space_lg
+        if self.HAS_LIST:
+            right -= _CARET + THEME.space_sm
         icon = self.itemIcon(i) if i >= 0 else None
         if icon is not None and not icon.isNull():
             mode = icon.Mode.Normal if live else icon.Mode.Disabled
@@ -195,6 +202,9 @@ class StepCombo(QComboBox):
         p.setPen(QColor(color if live else THEME.text_muted))
         text = QFontMetrics(font).elidedText(text, Qt.TextElideMode.ElideRight, int(right - x))
         p.drawText(QRectF(x, rect.top(), right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        if self.HAS_LIST:
+            caret = qta.icon("mdi6.menu-down", color=THEME.text_hint if live else THEME.text_muted).pixmap(_CARET, _CARET)
+            p.drawPixmap(QPoint(int(rect.right() - THEME.space_lg - _CARET), int(rect.center().y() - _CARET / 2)), caret)
 
     def paintEvent(self, e) -> None:  # noqa: N802
         p = QPainter(self)
@@ -202,30 +212,16 @@ class StepCombo(QComboBox):
         live = self.isEnabled()
         hover = self._hover if live else None
         cells = self._cells()
-        outline = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-
         if hover in ("prev", "next") and self._step_target(-1 if hover == "prev" else 1) < 0:
             hover = None
-        clip = QPainterPath()
-        clip.addRoundedRect(outline, THEME.radius_md, THEME.radius_md)
-        p.save()
-        p.setClipPath(clip)
-        p.fillRect(outline, QColor(THEME.bg_input))
-        if hover:
-            p.fillRect(cells[hover], QColor(THEME.border_primary))
-        p.restore()
 
-        border = THEME.border_focus if self.hasFocus() else (THEME.border_hover if hover else THEME.border_primary)
+        face = cells["face"].adjusted(0.5, 0.5, -0.5, -0.5)
+        fill = THEME.bg_button if not live else (THEME.border_color if hover == "face" else THEME.bg_input)
+        border = THEME.border_focus if self.hasFocus() else fill
         p.setPen(QPen(QColor(border), 1))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawRoundedRect(outline, THEME.radius_md, THEME.radius_md)
-        # Short dividers, as between a segmented control's choices; one beside a hovered cell goes.
-        p.setPen(QPen(QColor(THEME.border_primary), 1))
-        inset = THEME.space_md + 1
-        for cell, x in (("prev", cells["prev"].right()), ("next", cells["next"].left())):
-            if hover not in (cell, "face"):
-                p.drawLine(QPointF(x, inset), QPointF(x, self.height() - inset))
+        p.setBrush(QColor(fill))
+        p.drawRoundedRect(face, THEME.radius_md, THEME.radius_md)
 
         self._draw_face(p, cells["face"], live)
-        self._draw_arrow(p, cells["prev"], "fa5s.chevron-left", live and self._step_target(-1) >= 0)
-        self._draw_arrow(p, cells["next"], "fa5s.chevron-right", live and self._step_target(1) >= 0)
+        self._draw_arrow(p, cells["prev"], "mdi6.chevron-left", live and self._step_target(-1) >= 0, hover == "prev")
+        self._draw_arrow(p, cells["next"], "mdi6.chevron-right", live and self._step_target(1) >= 0, hover == "next")

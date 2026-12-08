@@ -17,7 +17,7 @@ FIXED_SIZE = {"CommandPalette"}
 # A dialog that keeps its size in memory only: an app exit drops it, so it does not persist geometry.
 IN_MEMORY_ONLY = {"PickBetterWindow"}
 # Callables that pass the store on to a dialog they build.
-FORWARDERS = {"resolve_other_gear_pick", "GearItemsPanel", "GearPresetsPanel"}
+FORWARDERS = {"add_custom_gear", "GearItemsPanel", "GearPresetsPanel"}
 SIZING = {"resize", "setMinimumSize", "setMinimumWidth", "setWindowFlags", "float_over_app"}
 
 

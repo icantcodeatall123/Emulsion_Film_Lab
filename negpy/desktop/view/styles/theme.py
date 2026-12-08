@@ -16,49 +16,67 @@ class ThemeConfig:
     font_size_title: int = 16
     # Chart axis and swatch captions only: the one size below the reading scale.
     font_size_micro: int = 9
+    # Capitals with wide tracking: a card's name, a button, a segment, a sub-header. The stylesheet sets
+    # them with `text-transform: uppercase`, so every string stays as written.
+    font_size_caps: int = 11
+    caps_tracking: int = 2
+    button_tracking: int = 1
 
-    # Colors. Every surface is black: hover, selection and edges take tints of the warm accent, never a gray.
+    # Colors. One warm charcoal ground and neutral grays: a control reads by its fill and its text
+    # weight, never by a hue. Hue is kept for meaning only: a channel, a filter, a warning, an error.
     # bg_dark is also the macOS window background (view/mac_window.py): an alternate theme updates that fix.
-    bg_dark: str = "#000000"
-    bg_panel: str = "#000000"
-    bg_input: str = "#000000"
-    bg_card: str = "#000000"
-    bg_header: str = "#000000"
-    bg_selected: str = "#2A1717"
-    bg_hover: str = "#1F1111"
-    bg_menu_selected: str = "#3A1F1F"
+    bg_dark: str = "#151312"
+    bg_panel: str = "#151312"
+    # A field or dropdown face.
+    bg_input: str = "#262422"
+    # A button face, the tab in front and a segmented control's track.
+    bg_button: str = "#1F1D1B"
+    bg_card: str = "#151312"
+    bg_header: str = "#151312"
+    # A menu, a tooltip and a dropdown list: one step above the ground.
+    bg_popup: str = "#1F1D1B"
+    bg_selected: str = "#1F1D1B"
+    bg_hover: str = "#1B1917"
+    bg_menu_selected: str = "#2E2B29"
     # A checked toggle and a segmented control's current choice; also the Scan button's tint
     # while it cannot start or while it reads Stop.
-    bg_checked: str = "#4B3535"
-    bg_checked_hover: str = "#573A39"
-    border_checked: str = "#734848"
-    border_checked_hover: str = "#8A5252"
-    # The primary action: the strongest button on a panel.
-    bg_primary: str = "#7A4140"
-    bg_primary_hover: str = "#8A4847"
+    bg_checked: str = "#2E2B29"
+    bg_checked_hover: str = "#383532"
+    border_checked: str = "#55524F"
+    border_checked_hover: str = "#A3A09D"
+    # The primary action: the one light button on a panel.
+    bg_primary: str = "#E8E6E4"
+    bg_primary_hover: str = "#FFFFFF"
     # An edited card's frame-scope stripe and lit Frame icon; a roll-scope card takes border_checked_hover.
-    border_scope_frame: str = "#5D4B24"
+    border_scope_frame: str = "#8A6A24"
     # The dot on an edited control. A warning takes a sign in warn_amber, never a dot.
-    mark_edited: str = "#C79A3A"
-    # The canvas strip's job bar: the one warm red bright enough to read as progress.
-    progress_fill: str = "#9C3B3B"
-    bg_accent_muted: str = "#221414"
-    border_input: str = "#2E1C1C"
-    border_primary: str = "#3A2424"
-    border_color: str = "#4A2C2C"
-    border_hover: str = "#6A3C3C"
-    # Keyboard focus: a lighter accent edge than hover and the arrow-key row.
-    border_focus: str = "#9A5A5A"
-    border_indicator: str = "#6A3C3C"
-    slider_disabled: str = "#4A3030"
+    mark_edited: str = "#E8E6E4"
+    # The canvas strip's job bar.
+    progress_fill: str = "#B4B2B0"
+    bg_accent_muted: str = "#1B1917"
+    border_input: str = "#1E1C1A"
+    # The hairline: between cards, round a button, under a header.
+    border_primary: str = "#2A2826"
+    border_color: str = "#34312F"
+    border_hover: str = "#4A4744"
+    # Keyboard focus: a lighter edge than hover and the arrow-key row.
+    border_focus: str = "#A3A09D"
+    border_indicator: str = "#4A4744"
+    slider_disabled: str = "#3A3735"
+    # A slider's track, its ticks, the run from the reset value to the handle, and the handle.
+    slider_track: str = "#3A3735"
+    slider_fill: str = "#6E6B68"
+    slider_handle: str = "#A9A6A3"
     text_on_accent: str = "#FFFFFF"
-    text_primary: str = "#E6E6E6"
-    text_secondary: str = "#BDBDBD"
+    # Text and icons on the light primary fill.
+    text_on_primary: str = "#151312"
+    text_primary: str = "#E8E6E4"
+    text_secondary: str = "#B4B2B0"
     # hint = readable secondary copy, above 4.5:1 on bg_panel and bg_card; muted = disabled
     # widgets only, under that ratio and too dim for text a user must read.
-    text_hint: str = "#A4A4A4"
-    text_muted: str = "#707070"
-    text_unit: str = "#8A8A8A"
+    text_hint: str = "#8E8C8A"
+    text_muted: str = "#5C5A58"
+    text_unit: str = "#7A7876"
     warn_amber: str = "#C79A3A"
     # Marks drawn over the photo: white on a dark edge or plate, which reads on any picture.
     mark_photo: str = "#FFFFFF"
@@ -77,27 +95,26 @@ class ThemeConfig:
     space_xl: int = 12
     space_2xl: int = 16
 
-    # Radius scale (px)
-    radius_sm: int = 3
-    radius_md: int = 6
-    radius_lg: int = 8
+    # Radius scale (px): corners are nearly square.
+    radius_sm: int = 2
+    radius_md: int = 3
+    radius_lg: int = 3
 
     # Surface overlay tokens (rgba). Integer alpha where a widget sheet reads it.
     surface_scrim: str = "rgba(5, 5, 5, 115)"
     surface_pill: str = "rgba(0, 0, 0, 140)"
-    surface_reveal_flash: str = "rgba(138, 82, 82, 0.35)"  # border_checked_hover, faint
-    surface_hover_faint: str = "#14C25050"  # #AARRGGBB, a faint accent: QColor reads it, not rgba()
-    surface_overlay: str = "rgba(0,0,0,0.88)"
+    surface_reveal_flash: str = "rgba(163, 160, 157, 0.35)"  # border_checked_hover, faint
+    surface_hover_faint: str = "#14E8E6E4"  # #AARRGGBB, a faint white: QColor reads it, not rgba()
+    surface_overlay: str = "rgba(21,19,18,0.88)"
     # A card header over its chart: light enough for the chart to read through.
-    header_veil: str = "rgba(0,0,0,0.55)"
-    header_veil_hover: str = "rgba(40,20,20,0.62)"
-    surface_overlay_hover: str = "rgba(40,20,20,0.88)"
+    header_veil: str = "rgba(21,19,18,0.55)"
+    header_veil_hover: str = "rgba(31,29,27,0.62)"
+    surface_overlay_hover: str = "rgba(31,29,27,0.88)"
 
     # Font weight scale
     weight_regular: int = 400
     weight_medium: int = 500
     weight_semibold: int = 600
-    weight_bold: int = 700
 
     # Channel colors: fills (histogram, chart bands) and a lighter tier for text, dots and
     # slider handles, where the fill tier falls under 4.5:1 on the panel.

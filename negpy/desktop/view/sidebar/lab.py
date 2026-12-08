@@ -6,6 +6,7 @@ from negpy.desktop.view.widgets.sliders import CompactSlider
 from negpy.desktop.view.sidebar.base import BaseSidebar
 from negpy.desktop.auto_sliders import auto_masking_share, shown_masking, stored_masking
 from negpy.desktop.view.styles.templates import ICON_BUTTON_WIDTH, field_label, hint_label, section_subheader
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.features.lab.logic import NEUTRAL_MASKING
 from negpy.features.lab.models import SharpenMethod
@@ -39,6 +40,8 @@ class LabSidebar(BaseSidebar):
         self.layout.addWidget(self.sharpen_slider)
 
         method_row = QHBoxLayout()
+        # A row inside the rail takes the rail's tight spacing unless it sets the field row's own.
+        method_row.setSpacing(THEME.space_md)
         method_row.addWidget(field_label(tr("Method")))
         self.sharpen_method_combo = StepCombo()
         self.sharpen_method_combo.addItem(tr("Unsharp Mask"), SharpenMethod.USM.value)
@@ -46,7 +49,7 @@ class LabSidebar(BaseSidebar):
         self.sharpen_method_combo.setCurrentIndex(self.sharpen_method_combo.findData(str(conf.sharpen_method)))
         method_row.addWidget(self.sharpen_method_combo, 1)
         self.auto_masking_btn = self._small_toggle(
-            "fa5s.magic",
+            "mdi6.auto-fix",
             "",
             conf.sharpen_auto_masking,
             tr("Auto Masking: sets Masking from the grain of each frame, so grain stays smooth."),

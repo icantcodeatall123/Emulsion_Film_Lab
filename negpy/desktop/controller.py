@@ -5,7 +5,7 @@ import os
 import time
 from collections import Counter
 from dataclasses import dataclass, fields, replace
-from typing import Any, Callable, Collection, Dict, List, NamedTuple, Optional, Set, Tuple, Union
+from typing import Any, Callable, Collection, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 import negpy_core
 import numpy as np
@@ -45,6 +45,7 @@ from negpy.desktop.workers.export import (
     resolve_output_dir,
 )
 from negpy.desktop.workers.fade_roll import FadeRollResult, FadeRollTask, FadeRollWorker
+from negpy.desktop.workers.prepare_roll import PrepareFrame, PrepareRollTask, PrepareRollWorker
 from negpy.services.export.launch_recipe import LaunchRecipe, apply_recipe, recipe_intent, recipe_key
 from negpy.desktop.workers.render import (
     _THUMBNAIL_WORKERS,
@@ -120,6 +121,11 @@ from negpy.services.assets.capture_modes import BLEND, SINGLE, record_capture_mo
 from negpy.services.assets.composites import forget_composite, frame_count, part_paths, restore_maps, saved_composites, source_files
 from negpy.services.assets.triplets import applied_triplets, forget_triplets, saved_triplets
 from negpy.services.assets import rolls
+from negpy.services.assets.gear import GearProfiles
+from negpy.services.assets.library import folder_label
+from negpy.services.film import registration as film_registration
+from negpy.services.film.kind import process_mode_for
+from negpy.services.film.registration import REGISTRATION_CARDS, RollFilm, with_roll_film
 from negpy.services.assets.rehome import (
     folder_roll_missing,
     gone_member_paths,
@@ -142,7 +148,9 @@ from negpy.services.export.contact_sheet_roll import (
 from negpy.services.assets.half_frame import (
     HalfGeometry,
     base_hash,
+    SPLIT_OVERRIDES_KEY,
     diptych_configs,
+    drop_split_overrides,
     forget_split_scan,
     half_hash,
     half_of,
@@ -150,6 +158,7 @@ from negpy.services.assets.half_frame import (
     remap_workspace_config,
     remember_split_scans,
     saved_crop_rect,
+    split_overrides,
     split_scans,
 )
 from negpy.services.export.templating import render_export_filename
@@ -597,6 +606,11 @@ class AppController(QObject):
     fade_roll_hint = pyqtSignal(str, str, str)
     batch_autocrop_requested = pyqtSignal(BatchAutoCropTask)
     thumbnail_render_requested = pyqtSignal(ThumbnailRenderTask)
+    prepare_roll_requested = pyqtSignal(object)  # PrepareRollTask
+    # True while Prepare Roll runs.
+    prepare_roll_state_changed = pyqtSignal(bool)
+    roll_registration_requested = pyqtSignal(str, bool)  # roll id, first open (prefill from the folder)
+    file_registration_requested = pyqtSignal(list)  # the paths of loose frames with no film stated
     thumbnail_refresh_state_changed = pyqtSignal(bool)  # a background refresh started/stopped running
     analysis_buffer_preview_requested = pyqtSignal(float)
     analysis_buffer_drag_changed = pyqtSignal(bool)
@@ -777,6 +791,9 @@ class AppController(QObject):
         self._announce_rgb = False
         self._user_add_after_discovery = False
         self._extras_notice: Optional[str] = None
+        # A roll opened for the first time: its first loaded frame measures the film, then the sheet asks.
+        self._registration_roll: Optional[str] = None
+        self._registration_paths: set = set()
         self._pending_capture_imports: Dict[str, _PendingCaptureImport] = {}
         self._pending_asset_discoveries: List[_DiscoveryRequest] = []
         self._active_discovery_keys: frozenset[str] = frozenset()
@@ -914,6 +931,14 @@ class AppController(QObject):
         self.preview_load_worker = PreviewLoadWorker(self.preview_service, state=self.preview_load_state)
         self.preview_load_worker.moveToThread(self.preview_load_thread)
         self.preview_load_thread.start()
+
+        # Own thread, beside every batch: Prepare Roll is long, and runs in the background core pool.
+        # Started on first use, like the capture thread: a running QThread aborts if destroyed unstopped.
+        self.prepare_thread = QThread()
+        self.prepare_roll_worker = PrepareRollWorker()
+        self.prepare_roll_worker.moveToThread(self.prepare_thread)
+        self._prepare_generation = 0
+        self._prepare_running = False
 
         # Own thread: LibRaw cannot stop an unpack mid-read, and a click must not queue behind it.
         self.prefetch_load_thread = QThread()
@@ -1223,6 +1248,11 @@ class AppController(QObject):
         self.batch_autocrop_worker.error.connect(self._on_batch_autocrop_error)
 
         self.thumbnail_render_requested.connect(self.thumbnail_render_worker.process)
+        self.prepare_roll_requested.connect(self.prepare_roll_worker.process)
+        self.prepare_roll_worker.progress.connect(self._on_prepare_roll_progress)
+        self.prepare_roll_worker.finished.connect(self._on_prepare_roll_finished)
+        self.prepare_roll_worker.cancelled.connect(self._on_prepare_roll_cancelled)
+        self.prepare_roll_worker.error.connect(self._on_prepare_roll_error)
         self.thumbnail_render_worker.frame_started.connect(self._on_thumbnail_render_frame_started)
         self.thumbnail_render_worker.progress.connect(self._on_thumbnail_render_progress)
         self.thumbnail_render_worker.rendered.connect(self._on_thumbnail_rendered)
@@ -1230,6 +1260,7 @@ class AppController(QObject):
         self.thumbnail_render_worker.cancelled.connect(self._on_thumbnail_render_cancelled)
         self.thumbnail_render_worker.error.connect(self._on_thumbnail_render_error)
         self.session.frames_edited_offscreen.connect(self._on_frames_edited_offscreen)
+        self.session.scan_splits_reset.connect(self._on_scan_splits_reset)
         self.session.auto_thumbnail_refresh_changed.connect(self._on_auto_thumbnail_refresh_changed)
         self.session.auto_roll_average_changed.connect(self._on_auto_roll_average_changed)
 
@@ -1884,6 +1915,8 @@ class AppController(QObject):
         self.thumbnail_cancel_requested.emit()
         self._announce_rgb = announce_rgb
         active_roll_id = self.state.active_roll_id
+        if user_add and paths and not any(os.path.isdir(p) for p in paths):
+            self._registration_paths = {os.path.normcase(os.path.abspath(p)) for p in paths}
         request = _DiscoveryRequest(
             paths=tuple(paths),
             auto_open=auto_open,
@@ -2099,8 +2132,13 @@ class AppController(QObject):
         if not add_to_session:
             # Recognizing every opened folder is independent of which one, if any,
             # becomes the active roll -- that only makes sense for a single one.
+            new = any(rolls.folder_roll_id_for_path(self.session.repo, f) is None for f in present)
             recognized = [rolls.recognize_folder(self.session.repo, f) for f in present]
             self.state.active_roll_id = recognized[0] if len(recognized) == 1 else None
+            self._ask_film_on_first_open(self.state.active_roll_id)
+            if new:
+                # Add Folder and a drop open a folder no Library row made: the Library lists the new roll.
+                self.library_cleared.emit()
             self._announce_roll_modes(self.state.active_roll_id)
             self._register_library_roots(present)
         self.request_asset_discovery(
@@ -2136,6 +2174,7 @@ class AppController(QObject):
             return
         self.state.active_roll_id = roll_id
         self._announce_roll_modes(roll_id)
+        self._ask_film_on_first_open(roll_id)
         self.request_asset_discovery(paths, auto_open=True, replace_existing=True)
 
     def create_roll_from_session(self, name: str) -> Optional[str]:
@@ -2523,7 +2562,6 @@ class AppController(QObject):
     # ── half-frame split & crop profile ─────────────────────────────────
 
     _HALF_FRAME_PROFILE_KEY = "half_frame_profile"
-    _HALF_FRAME_OVERRIDES_KEY = "half_frame_overrides"
 
     def half_frame_profile(self) -> dict | None:
         """Saved ``(crop_rect, split_x, gutter_thickness)`` profile, shared across
@@ -2547,7 +2585,7 @@ class AppController(QObject):
         """Per-file ``(crop_rect, split_x, gutter_thickness)`` overrides, keyed by
         base file hash — for the odd frame the roll-wide profile (auto-detected or
         fixed) still gets wrong."""
-        return dict(self.session.repo.get_global_setting(self._HALF_FRAME_OVERRIDES_KEY, default=None) or {})
+        return split_overrides(self.session.repo)
 
     def half_frame_override(self, file_hash: str) -> dict | None:
         return self.half_frame_overrides().get(file_hash)
@@ -2560,13 +2598,21 @@ class AppController(QObject):
             "gutter_thickness": float(gutter_thickness),
             "split_axis": str(split_axis),
         }
-        self.session.repo.save_global_setting(self._HALF_FRAME_OVERRIDES_KEY, overrides)
+        self.session.repo.save_global_setting(SPLIT_OVERRIDES_KEY, overrides)
 
     def clear_half_frame_override(self, file_hash: str) -> None:
-        overrides = self.half_frame_overrides()
-        if file_hash in overrides:
-            del overrides[file_hash]
-            self.session.repo.save_global_setting(self._HALF_FRAME_OVERRIDES_KEY, overrides)
+        self.clear_half_frame_overrides((file_hash,))
+
+    def clear_half_frame_overrides(self, file_hashes) -> None:
+        drop_split_overrides(self.session.repo, file_hashes)
+
+    def _on_scan_splits_reset(self, bases: list[str]) -> None:
+        """A reset or its undo changed these scans' split: discovery marks diptychs and cuts halves again."""
+        for base in bases:
+            self._measured_half_rows.difference_update(half_hash(base, n) for n in (1, 2))
+        self._active_diptych_memo = ("", None)
+        if self.session.state.uploaded_files:
+            self.reload_after_half_frame_change()
 
     def _path_for_base_hash(self, file_hash: str) -> str:
         return next((a["path"] for a in self.session.state.uploaded_files if base_hash(a.get("hash", "")) == file_hash), "")
@@ -2676,7 +2722,7 @@ class AppController(QObject):
         The dialog's own Apply split-button picks what gets written: its current
         choice — ``"current"`` (``file_hash``'s own override), ``"selected"`` (the
         same override on every hash in ``selected_hashes``) or ``"all"`` (the
-        roll-wide profile, which every file without its own override inherits) —
+        roll-wide profile, with every loaded file's own override dropped) —
         is read back after Apply and remembered as the next default, unless
         ``initial_scope`` pins one (the per-frame context menu always starts at
         ``"current"``, regardless of what was last used elsewhere). Either way,
@@ -2725,15 +2771,12 @@ class AppController(QObject):
         new_geom = HalfGeometry((cx1, cy1, cx2, cy2), result["split_x"], result["gutter_thickness"], result["split_axis"])
 
         if scope == "all":
-            overrides = self.half_frame_overrides()
-            targets: set[str] = set()
-            for a in self.session.state.uploaded_files:
-                h = None if is_composite(a) else base_hash(a["hash"])
-                if h and h not in overrides:
-                    targets.add(h)
+            targets = {h for a in self.session.state.uploaded_files if (h := None if is_composite(a) else base_hash(a["hash"]))}
             for h in targets:
                 self._remap_half_frame_edits(h, new_geom)
             self.save_half_frame_profile(result["crop_rect"], result["split_x"], result["gutter_thickness"], result["split_axis"])
+            # Every loaded scan has its own split once Half Frame Mode detects it, and that one outranks the profile.
+            self.clear_half_frame_overrides(targets)
         else:
             scoped_targets = selected_hashes if scope == "selected" and selected_hashes else [file_hash]
             for h in scoped_targets:
@@ -2741,14 +2784,16 @@ class AppController(QObject):
                 self.save_half_frame_override(h, result["crop_rect"], result["split_x"], result["gutter_thickness"], result["split_axis"])
         return result
 
-    def auto_detect_all_half_frame_splits(self) -> None:
+    def auto_detect_all_half_frame_splits(self, *, keep_split: bool = False) -> None:
         """Re-find the gutter on every loaded scan, off the GUI thread — a one-shot
         batch instead of adjusting each odd frame by hand. ``_on_splits_detected``
-        saves the results once detection finishes."""
+        saves the results once detection finishes. ``keep_split`` skips a scan split
+        before, whose split may be the one the user set."""
+        known = split_scans(self.session.repo) if keep_split else set()
         targets: dict[str, str] = {}
         for a in self.session.state.uploaded_files:
             h = None if is_composite(a) else base_hash(a["hash"])
-            if h:
+            if h and h not in known:
                 targets[h] = a["path"]
         paths = list(targets.values())
         if not paths:
@@ -3508,8 +3553,10 @@ class AppController(QObject):
         self.state.original_res = dims
         self.state.current_file_path = file_path
         self.state.source_cs = source_cs
+        registering = self._registering_roll()
         self._apply_detected_mode(detected_mode)
         self._store_source_color(source_color)
+        self.state.measured_color = self.state.config.process.source_color
         self.preview_loaded.emit()
         self.config_updated.emit()
         self._first_render_t0 = time.perf_counter()
@@ -3518,6 +3565,7 @@ class AppController(QObject):
         else:
             self.request_render()
         self._neighbor_prefetch_generation = self._prefetch_gen
+        self._ask_film_after_load(registering, file_path)
 
     def _schedule_prefetch_neighbors(self) -> None:
         generation = self._prefetch_gen
@@ -3627,6 +3675,136 @@ class AppController(QObject):
         if positive_decode(self.state.config.process) and path:
             # The buffer was decoded for the transfer; a finished image's Positive decodes by its encoding.
             QTimer.singleShot(0, lambda: self._reload_if_open(path))
+
+    ASK_FILM_KEY = film_registration.ASK_FILM_KEY
+
+    def ask_film_on_new_rolls(self) -> bool:
+        return bool(self.session.repo.get_global_setting(self.ASK_FILM_KEY, default=True))
+
+    def _ask_film_on_first_open(self, roll_id: Optional[str]) -> None:
+        """A roll with no registration asks for its film once its first frame has loaded."""
+        unasked = roll_id is not None and not film_registration.is_registered(self.session.repo, roll_id)
+        self._registration_roll = roll_id if unasked else None
+
+    def _registering_roll(self) -> Optional[str]:
+        roll_id = self._registration_roll
+        return roll_id if roll_id is not None and roll_id == self.state.active_roll_id else None
+
+    def _ask_film_after_load(self, registering: Optional[str], file_path: str) -> None:
+        repo = self.session.repo
+        if registering is not None:
+            self._registration_roll = None
+            if self.ask_film_on_new_rolls():
+                QTimer.singleShot(0, lambda: self.roll_registration_requested.emit(registering, True))
+            else:
+                film_registration.mark_registered(repo, registering, skipped=True)
+            return
+        key = os.path.normcase(os.path.abspath(file_path)) if file_path else ""
+        if not self._registration_paths or key not in self._registration_paths:
+            return
+        wanted, self._registration_paths = self._registration_paths, set()
+        meta = self.state.config.metadata
+        if self._open_frame_roll() is not None or meta.film_stock_id or meta.film_color_type or not self.ask_film_on_new_rolls():
+            return
+        loose = [f for f in self.state.uploaded_files if os.path.normcase(os.path.abspath(f.get("path", ""))) in wanted]
+        unasked = set(film_registration.unasked_files(repo, [rolls.unforked_hash(f["hash"]) for f in loose]))
+        paths = [f["path"] for f in loose if rolls.unforked_hash(f["hash"]) in unasked]
+        if paths:
+            QTimer.singleShot(0, lambda: self.file_registration_requested.emit(paths))
+
+    def open_roll_film(self) -> None:
+        """Change Film: the open frame's roll, or the open frame alone when it is in no roll."""
+        roll_id = self._open_frame_roll()
+        if roll_id is not None:
+            self.roll_registration_requested.emit(roll_id, False)
+        elif self.state.current_file_path:
+            self.file_registration_requested.emit([self.state.current_file_path])
+
+    def roll_film_start(self, roll_id: str, first: bool) -> RollFilm:
+        """The sheet's starting values: the open frame's film, and on a first open what the folder name states."""
+        config = self.state.config
+        film = film_registration.film_from_config(config)
+        if not first:
+            return film
+        entry = rolls.roll_for_id(self.session.repo, roll_id) or {}
+        name = folder_label(entry.get("folder_path", "")) if entry.get("kind") == "folder" else str(entry.get("name", ""))
+        # A scan with no color in it suggests B&W film; whether a color scan is a negative or a slide is the user's to say.
+        mono = self.state.measured_color is False and not config.metadata.film_color_type and config.process.process_mode == ProcessMode.C41
+        return film_registration.prefill(name, GearProfiles.load_library(), str(ProcessMode.BW) if mono else "", base=film)
+
+    def roll_film_name(self, roll_id: str) -> str:
+        entry = rolls.roll_for_id(self.session.repo, roll_id) or {}
+        return str(entry.get("name", ""))
+
+    def apply_roll_film(self, roll_id: str, film: RollFilm) -> None:
+        """Make *film* the roll's film: its type, gear and push/pull become roll defaults, and the
+        rig cards of the stock's last roll come along when asked."""
+        repo = self.session.repo
+        library = GearProfiles.load_library()
+        if roll_id == self.state.active_roll_id and self._open_frame_roll() == roll_id:
+            before = self.state.config
+            config = with_roll_film(before, film, library)
+            if config.process.process_mode != before.process.process_mode:
+                config = with_scanner_positive_default(config, self.state.current_file_path or "")
+            self.apply_config(config, persist=True)
+            self._push_cards_to_roll(list(REGISTRATION_CARDS))
+        else:
+            base = rolls.resolve_roll_config(repo, roll_id, "", WorkspaceConfig())
+            config = with_roll_film(base, film, library)
+            rolls.set_roll_defaults(
+                repo, roll_id, **{k: v for card in REGISTRATION_CARDS for k, v in self._card_values(config, card).items()}
+            )
+        if film.copy_from_roll_id:
+            film_registration.copy_memory(repo, film.copy_from_roll_id, roll_id)
+            if roll_id == self.state.active_roll_id and self.state.current_file_path:
+                self.load_file(self.state.current_file_path, preserve_zoom=True)
+        self._roll_defaults_changed(roll_id, set(REGISTRATION_CARDS) | set(film_registration.MEMORY_CARDS))
+        film_registration.mark_registered(repo, roll_id, skipped=False, fridge_film_id=film.fridge_film_id)
+        self.set_status(tr("Roll film saved: {value}", value=self._film_label(config)), 4000)
+        self.library_cleared.emit()
+
+    def apply_file_film(self, paths: Sequence[str], film: RollFilm) -> None:
+        """Give each loose frame in *paths* the film, saved in its own edit."""
+        library = GearProfiles.load_library()
+        wanted = {os.path.normcase(os.path.abspath(p)) for p in paths}
+        config = self.state.config
+        for asset in self.state.uploaded_files:
+            if os.path.normcase(os.path.abspath(asset.get("path", ""))) not in wanted:
+                continue
+            if asset["hash"] == self.state.current_file_hash:
+                before = self.state.config
+                config = with_roll_film(before, film, library)
+                if config.process.process_mode != before.process.process_mode:
+                    config = with_scanner_positive_default(config, asset["path"])
+                self.apply_config(config, persist=True)
+                continue
+            saved = self.session.config_for_asset(asset)
+            updated = with_roll_film(saved, film, library)
+            self.session.push_external_history(asset["hash"], saved, updated)
+            self.session.repo.save_file_settings(asset["hash"], updated, file_path=asset["path"])
+            self.state.stale_thumbnails.add(asset_thumbnail_key(asset))
+        self.session.asset_model.refresh()
+        self.set_status(tr("Film saved: {value}", value=self._film_label(config)), 4000)
+        self.config_updated.emit()
+
+    def skip_registration(self, roll_id: str = "", paths: Sequence[str] = ()) -> None:
+        """Cancel on the sheet: the roll, or these loose frames, are not asked again."""
+        repo = self.session.repo
+        if roll_id and not film_registration.is_registered(repo, roll_id):
+            film_registration.mark_registered(repo, roll_id, skipped=True)
+        wanted = {os.path.normcase(os.path.abspath(p)) for p in paths}
+        hashes = [
+            rolls.unforked_hash(f["hash"])
+            for f in self.state.uploaded_files
+            if os.path.normcase(os.path.abspath(f.get("path", ""))) in wanted
+        ]
+        if hashes:
+            film_registration.skip_files(repo, hashes)
+
+    @staticmethod
+    def _film_label(config: WorkspaceConfig) -> str:
+        meta = config.metadata
+        return meta.film or meta.film_color_type or tr("Film not set")
 
     def _reload_if_open(self, path: str) -> None:
         """A deferred reload that a frame change since has made stale does nothing."""
@@ -5218,6 +5396,88 @@ class AppController(QObject):
             self.state.stale_thumbnails |= keys
             self.session.asset_model.refresh_thumbnails(keys)
 
+    @property
+    def prepare_roll_running(self) -> bool:
+        return self._prepare_running
+
+    def prepare_roll(self) -> None:
+        """Decode every plain frame in the Film Strip and run its film detection and dust and IR
+        repairs now, so each frame opens without that wait. A second call stops the run."""
+        if self._prepare_running:
+            self.prepare_roll_worker.cancel(self._prepare_generation)
+            return
+        frames = self._prepare_roll_frames()
+        if not frames:
+            self.set_status(tr("No frames to prepare"), 3000)
+            return
+        if not self.prepare_thread.isRunning():
+            self.prepare_thread.start()
+        self._prepare_generation += 1
+        self._prepare_running = True
+        self.prepare_roll_state_changed.emit(True)
+        self.set_status(tr("Preparing {value}…", value=count_of(len(frames), "frame")))
+        self.status_progress_requested.emit(0, len(frames))
+        self.prepare_roll_requested.emit(PrepareRollTask(frames=tuple(frames), generation=self._prepare_generation))
+
+    def _prepare_roll_frames(self) -> list[PrepareFrame]:
+        """One entry per plain frame, in strip order, built the way load_file builds the frame's decode.
+        Composites and diptych scans decode another way, so they open as before."""
+        frames: list[PrepareFrame] = []
+        files = self.state.uploaded_files
+        for index in self.session.asset_model.visible_actual_indices_ordered():
+            if not 0 <= index < len(files):
+                continue
+            asset = files[index]
+            path, asset_hash = asset.get("path"), asset.get("hash")
+            if not path or not asset_hash or is_composite(asset) or self.diptych_pair(asset) is not None:
+                continue
+            config = self._config_for_batch_asset(asset)
+            half = self._half_slice_for_asset(path, asset_hash)
+            load = PreviewLoadTask(
+                file_path=path,
+                workspace_color_space=self.state.workspace_color_space,
+                use_camera_wb=not effective_linear_raw(config.process),
+                generation=0,
+                positive_decode=positive_decode(config.process),
+                highlight_mode=effective_highlight_reconstruction(config.process),
+                bake_camera_wb=highlight_reconstruction_bakes_wb(config.process),
+                full_resolution=False,
+                file_hash=asset_hash,
+                use_splash=False,
+                detect_source=config.process.source_color is None,
+                half_slice=half,
+                demosaic=config.process.demosaic_preview,
+                lens_corrections=metadata_lens_corrections(config),
+                lens_flatfield=config.flatfield,
+            )
+            name = str(asset.get("name") or os.path.basename(path))
+            frames.append(
+                PrepareFrame(name=name, load=load, config=config, source_hash=asset_hash, gain_slices=() if half is None else (half,))
+            )
+        return frames
+
+    def _on_prepare_roll_progress(self, generation: int, done: int, total: int, _name: str) -> None:
+        if generation == self._prepare_generation and self._prepare_running:
+            self.status_progress_requested.emit(done, total)
+
+    def _end_prepare_roll(self, message: str, kind: str = "info") -> None:
+        self._prepare_running = False
+        self.status_progress_requested.emit(0, 0)
+        self.prepare_roll_state_changed.emit(False)
+        self.set_status(message, 4000, kind=kind)
+
+    def _on_prepare_roll_finished(self, generation: int, prepared: int) -> None:
+        if generation == self._prepare_generation and self._prepare_running:
+            self._end_prepare_roll(tr("Roll prepared: {value}", value=count_of(prepared, "frame")))
+
+    def _on_prepare_roll_cancelled(self, generation: int) -> None:
+        if generation == self._prepare_generation and self._prepare_running:
+            self._end_prepare_roll(tr("Prepare Roll stopped"))
+
+    def _on_prepare_roll_error(self, generation: int, message: str) -> None:
+        if generation == self._prepare_generation and self._prepare_running:
+            self._end_prepare_roll(tr("Prepare Roll failed: {message}", message=message), kind="error")
+
     def refresh_thumbnails_for(self, hashes: list[str]) -> None:
         """Re-render the filmstrip thumbnails of frames a bulk settings write touched
         without opening them. Runs off the shared batch lane so it never blocks Export
@@ -6731,9 +6991,17 @@ class AppController(QObject):
         "metadata_process",
         "metadata_scanning",
         "metadata_exposure",
+        "metadata_archive",
     )
     _ROLL_CARD_LABELS = ROLL_CARD_LABELS
-    METADATA_CARDS = ("metadata_gear", "metadata_capture", "metadata_process", "metadata_scanning", "metadata_exposure")
+    METADATA_CARDS = (
+        "metadata_gear",
+        "metadata_capture",
+        "metadata_process",
+        "metadata_scanning",
+        "metadata_exposure",
+        "metadata_archive",
+    )
 
     @staticmethod
     def _card_values(config, card_key: str) -> dict:
@@ -7183,7 +7451,25 @@ class AppController(QObject):
         """Re-reads every Metadata card's lock after a write that touched several at once.
         The Metadata panel commits its fields in one go rather than control by control, so
         no single edit knows which cards it moved."""
+        self._follow_stated_film(before)
         self.sync_roll_card_locks(self.METADATA_CARDS, before)
+
+    def _follow_stated_film(self, before: Optional[WorkspaceConfig]) -> None:
+        """A newly picked film stock sets the frame's film type, and silver film turns IR Removal off."""
+        config = self.state.config
+        picked = before is not None and config.metadata.film_stock_id and before.metadata.film_stock_id != config.metadata.film_stock_id
+        mode = process_mode_for(config.metadata.film_color_type) if picked else None
+        if mode is not None and (
+            mode[0] != config.process.process_mode or (mode[0] == ProcessMode.E6 and mode[1] != config.process.slide_bw)
+        ):
+            changed = with_slide_bw(with_process_mode(config, mode[0]), mode[1])
+            if changed.process.process_mode != config.process.process_mode:
+                changed = with_scanner_positive_default(changed, self.state.current_file_path or "")
+            self.apply_config(changed, persist=True)
+            self._lock_roll_card("film", config)
+        fixed = film_registration.without_blocked_ir(self.state.config)
+        if fixed is not self.state.config:
+            self.apply_config(fixed, persist=True)
 
     def sync_roll_card_locks(self, card_keys: Collection[str], before: Optional[WorkspaceConfig] = None) -> None:
         """Locks each of *card_keys* where the active frame now differs from the roll, and
@@ -10949,6 +11235,10 @@ class AppController(QObject):
         self._autocrop_cancel_requested = True
         self.batch_autocrop_worker.cancel(self._autocrop_batch_token)
         self.thumbnail_render_worker.cancel(self._thumbnail_render_generation)
+        self.prepare_roll_worker.cancel(self._prepare_generation)
+        if self.prepare_thread.isRunning():
+            self.prepare_thread.quit()
+            self.prepare_thread.wait()
         if self.norm_thread.isRunning():
             self.norm_worker.cancel()
             self.bg_norm_worker.cancel()

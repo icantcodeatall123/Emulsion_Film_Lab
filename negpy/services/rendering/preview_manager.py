@@ -41,6 +41,7 @@ from negpy.kernel.system.logging import get_logger
 from negpy.kernel.system.memory import available_system_memory_bytes
 from negpy.features.process.logic import highlight_reconstruction_bright_gain
 from negpy.features.process.models import DemosaicMode
+from negpy.services.rendering.prepared_store import prepared_store
 from negpy.services.rendering.preview_cache import PreviewBufferCache, PreviewCacheKey
 from negpy.services.rendering.prefetch_policy import decide_prefetch
 
@@ -107,6 +108,11 @@ def _linear_preview_key(
     )
 
 
+def _prepared_key(key: PreviewCacheKey) -> tuple:
+    """A stored decode also depends on the preview size it was resized to."""
+    return (key.as_tuple(), int(APP_CONFIG.preview_render_size))
+
+
 class PreviewManager:
     """
     Loads RAW (and other) files for UI preview, with in-memory LRU and fast decode.
@@ -114,6 +120,75 @@ class PreviewManager:
 
     def __init__(self) -> None:
         self._cache = PreviewBufferCache(APP_CONFIG)
+
+    def _cached(self, key: PreviewCacheKey) -> Optional[Tuple[ImageBuffer, Dimensions, dict]]:
+        """The memory cache, then the decodes Prepare Roll stored on disk."""
+        hit = self._cache.get(key)
+        if hit is not None or key.full_resolution:
+            return hit
+        stored = prepared_store().get("decode", key.file_hash, _prepared_key(key))
+        if stored is None:
+            return None
+        arrays, values = stored
+        buffer = ensure_image(arrays.pop("buffer"))
+        metadata = dict(values.get("meta", {}))
+        metadata.update({name[2:]: arr for name, arr in arrays.items() if name.startswith("m_")})
+        dims = (int(values["dims"][0]), int(values["dims"][1]))
+        self._cache.put(key, buffer, dims, metadata)
+        return buffer, dims, metadata
+
+    def persist_linear_preview(
+        self,
+        color_space: str,
+        *,
+        use_camera_wb: bool,
+        file_hash: str,
+        half_slice: tuple[int, float, tuple[float, float, float, float] | None, float, str] | None = None,
+        demosaic: str = DemosaicMode.AUTO,
+        positive_decode: str = "",
+        highlight_mode: int = 0,
+        bake_camera_wb: bool = False,
+        lens_corrections: LensCorrections = LensCorrections(),
+        lens_flatfield: FlatFieldConfig = FlatFieldConfig(),
+    ) -> bool:
+        """Store a decode the memory cache holds for Prepare Roll. The full-resolution IR plane stays
+        out: past the load, only its preview-sized copy is read."""
+        key = _linear_preview_key(
+            file_hash,
+            color_space=color_space,
+            use_camera_wb=use_camera_wb,
+            full_resolution=False,
+            half_slice=half_slice,
+            demosaic=demosaic,
+            positive_decode=positive_decode,
+            highlight_mode=highlight_mode,
+            bake_camera_wb=bake_camera_wb,
+            lens_corrections=lens_corrections,
+            lens_flatfield=lens_flatfield,
+        )
+        store = prepared_store()
+        if store.exists("decode", file_hash, _prepared_key(key)):
+            return True
+        hit = self._cache.peek(key)
+        if hit is None:
+            return False
+        buffer, dims, metadata = hit
+        arrays = {"buffer": buffer}
+        plain = {}
+        for name, value in metadata.items():
+            if name == "ir":
+                continue
+            if isinstance(value, np.ndarray):
+                arrays["m_" + name] = value
+            else:
+                plain[name] = value
+        values = {"dims": [int(dims[0]), int(dims[1])], "meta": plain}
+        return store.put("decode", file_hash, _prepared_key(key), arrays, values)
+
+    def forget(self, file_hash: Optional[str]) -> None:
+        """Drop a frame's decodes from the memory cache."""
+        if file_hash:
+            self._cache.invalidate_path_hash(file_hash)
 
     def prefetch_linear_preview(
         self,
@@ -599,7 +674,7 @@ class PreviewManager:
                 lens_corrections=lens_corrections,
                 lens_flatfield=lens_flatfield,
             )
-            hit = self._cache.get(ck)
+            hit = self._cached(ck)
             if hit is not None:
                 logger.debug("preview cache hit %.3fs for %s", time.perf_counter() - t_all, file_path)
                 return hit  # cache hit — caller must not mutate this buffer
@@ -629,7 +704,7 @@ class PreviewManager:
                     lens_corrections=lens_corrections,
                     lens_flatfield=lens_flatfield,
                 )
-                hit = self._cache.get(ck)
+                hit = self._cached(ck)
                 if hit is not None:
                     logger.debug("preview cache hit %.3fs for %s", time.perf_counter() - t_all, file_path)
                     return hit  # cache hit — caller must not mutate this buffer
@@ -993,7 +1068,7 @@ class PreviewManager:
                 lens_corrections=lens_corrections,
                 lens_flatfield=lens_flatfield,
             )
-            hit = self._cache.get(ck)
+            hit = self._cached(ck)
             if hit is not None:
                 logger.debug("preview cache hit %.3fs for %s", time.perf_counter() - t_all, file_path)
                 return None, hit  # no splash on cache hit — linear is already fast
@@ -1027,7 +1102,7 @@ class PreviewManager:
                     lens_corrections=lens_corrections,
                     lens_flatfield=lens_flatfield,
                 )
-                hit = self._cache.get(ck)
+                hit = self._cached(ck)
                 if hit is not None:
                     logger.debug("preview cache hit %.3fs for %s", time.perf_counter() - t_all, file_path)
                     return None, hit  # no splash on cache hit — linear is already fast

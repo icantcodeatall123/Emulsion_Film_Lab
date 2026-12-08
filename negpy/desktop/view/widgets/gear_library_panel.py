@@ -2,9 +2,9 @@
 library is reference data you build up over time, reached exactly as often as Export
 or Metadata, not something opened, changed once and dismissed.
 
-Two sections: Gear Bag (physical gear) and Presets (saved metadata field sets). They share
-one GearLibrary but otherwise diverge -- Gear Bag has categories and a bundled/personal
-Catalog toggle that a preset has no equivalent for -- so each gets its own widget."""
+Two sections: Gear Bag (the built-in catalog and the gear the user adds) and Presets (saved
+metadata field sets). They share one GearLibrary but otherwise diverge -- Gear Bag has
+categories and a catalog a preset has no equivalent for -- so each gets its own widget."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from negpy.desktop.view.styles.templates import add_choice_items
 
 from negpy.kernel.system.i18n import tr
 
+import html
 from dataclasses import fields, replace
 from typing import Callable, Optional
 
@@ -20,7 +21,6 @@ from PyQt6.QtCore import QRect, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PyQt6.QtWidgets import (
     QDialog,
-    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QMessageBox,
-    QSpinBox,
+    QSizePolicy,
     QStyle,
     QStyledItemDelegate,
     QVBoxLayout,
@@ -46,50 +46,58 @@ from negpy.desktop.settings_catalog import (
 from negpy.desktop.view.confirm import confirm_delete_named
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
 from negpy.desktop.view.styles.templates import (
-    field_label,
+    choice_label,
+    default_button_height,
+    field_label_qss,
     field_row,
     header_actions,
+    header_row,
     hint_label,
     icon_button,
     labeled_action,
     section_subheader,
-    tool_toggle,
     wrap_tooltip,
 )
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
 from negpy.desktop.view.widgets.flat_rows import ICON, RowList, more_rect, paint_fill, paint_more, two_line_rects
-from negpy.desktop.view.widgets.gear_catalog_dialog import GearCatalogDialog, resolve_other_gear_pick
+from negpy.desktop.view.widgets.fold import group_fold
+from negpy.desktop.view.widgets.gear_item_form import GearItemForm, add_custom_gear
 from negpy.desktop.view.widgets.granular_settings_dialog import GranularSettingsDialog
 from negpy.desktop.view.widgets.inventory_common import fit_list_height
+from negpy.desktop.view.widgets.searchable_gear_combo import KIND_ROLE, GearListDelegate, SearchableGearCombo
+from negpy.desktop.view.widgets.sliders import align_slider_columns
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.domain.models import WorkspaceConfig
 from negpy.features.metadata.gear_logic import (
+    ANY_FILM_LABEL,
     CATEGORY_SEARCH_PLACEHOLDER,
     CATEGORY_SINGULAR,
-    OTHER_ID,
+    CATEGORY_YOURS,
+    ROW_HEADER,
+    ROW_ITEM,
+    GearItem,
+    GearRow,
     blank_gear_item,
+    catalog_rows,
     clone_into_personal,
     matches_gear_filter,
     metadata_from_gear,
     metadata_from_process,
     metadata_from_scan_setup,
-    own_gear_entries,
+    own_items,
 )
 from negpy.features.metadata.capture import DEV_TIME_HINT, format_dev_time, format_temperature, parse_dev_time, parse_temperature
 from negpy.features.metadata.gear_models import (
     Accessory,
     Camera,
     DevelopmentProcess,
-    FilmColorType,
-    FilmFormat,
     FilmStock,
     GearLibrary,
     Lens,
     ScanSetup,
 )
 from negpy.features.metadata.models import FORMAT_OPTIONS, PUSH_PULL_LABELS, PUSH_PULL_VALUES, format_label, format_value
-from negpy.desktop.view.widgets.searchable_gear_combo import SearchableGearCombo
 from negpy.services.assets.gear import GearProfiles
 from negpy.services.assets.presets import MetadataPresets, is_valid_preset_name, preset_fields, preset_notes, with_preset_notes
 
@@ -105,25 +113,14 @@ _CATEGORIES = [
 ]
 
 _CATEGORY_ICONS: dict[str, str] = {
-    "cameras": "fa5s.camera",
+    "cameras": "mdi6.camera-outline",
     "lenses": "mdi6.camera-iris",
     "flashes": "mdi6.flash",
     "filters": "mdi6.circle-opacity",
     "accessories": "mdi6.bag-personal-outline",
-    "film_stocks": "fa5s.film",
-    "processes": "fa5s.flask",
+    "film_stocks": "mdi6.filmstrip",
+    "processes": "mdi6.flask-outline",
     "scan_setups": "mdi6.scanner",
-}
-
-_CATEGORY_FIELDS: dict[str, frozenset[str]] = {
-    "cameras": frozenset({"display_name", "make", "model", "serial", "notes"}),
-    "lenses": frozenset({"display_name", "make", "lens_model", "focal", "aperture", "serial", "notes"}),
-    "flashes": frozenset({"display_name", "make", "model", "serial", "notes"}),
-    "filters": frozenset({"display_name", "make", "model", "notes"}),
-    "accessories": frozenset({"display_name", "make", "model", "serial", "notes"}),
-    "film_stocks": frozenset({"display_name", "manufacturer", "stock_name", "iso", "format", "color_type", "notes"}),
-    "processes": frozenset({"display_name", "developer", "dilution", "push_pull", "dev_time", "dev_temp", "notes"}),
-    "scan_setups": frozenset({"display_name", "scanning", "notes"}),
 }
 
 _CATEGORY_PLURAL_NOUN = {
@@ -138,14 +135,14 @@ _CATEGORY_PLURAL_NOUN = {
 }
 
 _ADD_TOOLTIPS = {
-    "cameras": tr("Add a camera you own: pick one from the built-in list, or enter your own"),
-    "lenses": tr("Add a lens you own: pick one from the built-in list, or enter your own"),
-    "flashes": tr("Add a flash you own"),
-    "filters": tr("Add a lens filter you own"),
+    "cameras": tr("Add a camera the built-in list does not have, and fill it in by hand"),
+    "lenses": tr("Add a lens the built-in list does not have, and fill it in by hand"),
+    "flashes": tr("Add a flash you own, and fill it in by hand"),
+    "filters": tr("Add a lens filter you own, and fill it in by hand"),
     "accessories": tr("Add another item you own, such as a light meter or a film back"),
-    "film_stocks": tr("Add a film stock you use: pick one from the built-in list, or enter your own"),
-    "processes": tr("Add a development process: pick one from the built-in list, or enter your own"),
-    "scan_setups": tr("Add a scan setup: pick one from the built-in list, or enter your own"),
+    "film_stocks": tr("Add a film stock the built-in list does not have, and fill it in by hand"),
+    "processes": tr("Add a development process of your own, and fill it in by hand"),
+    "scan_setups": tr("Add a scan setup, and fill it in by hand"),
 }
 
 _DELETE_TOOLTIPS = {
@@ -159,6 +156,8 @@ _DELETE_TOOLTIPS = {
     "scan_setups": tr("Remove this scan setup from your gear"),
 }
 _DELETE_BUNDLED_TOOLTIP = tr("Built-in gear cannot be removed, only duplicated")
+_DUPLICATE_TOOLTIP = tr("Duplicate this item")
+_DUPLICATE_BUNDLED_TOOLTIP = tr("Copy this built-in item into your own gear, to change it")
 
 
 _PRESET_ROW_WIDGETS: dict[str, tuple[str, ...]] = {
@@ -181,6 +180,90 @@ _LIST_MAX_HEIGHT = 160
 _PRESET_ROW = 46
 _DETAIL_ROLE = Qt.ItemDataRole.UserRole
 _APPLY_TOOLTIP = tr("Write the selected preset's fields onto this frame")
+
+
+def _details(item: GearItem) -> list[tuple[str, str]]:
+    """A built-in item's fields as (label, value) rows, in the form's words; an empty field has no row."""
+    rows = [(tr("Display name"), item.resolved_display_name)]
+    if isinstance(item, (Camera, Accessory)):
+        rows += [(tr("Make"), item.make), (tr("Model"), item.model)]
+    elif isinstance(item, Lens):
+        rows += [
+            (tr("Make"), item.make),
+            (tr("Lens model"), item.lens_model),
+            (tr("Focal length"), f"{item.focal_length_mm:g} mm" if item.focal_length_mm else ""),
+            (tr("Max aperture"), f"f/{item.max_aperture:g}" if item.max_aperture else ""),
+        ]
+    elif isinstance(item, FilmStock):
+        rows += [
+            (tr("Manufacturer"), item.manufacturer),
+            (tr("Stock name"), item.stock_name),
+            (tr("ISO"), str(item.iso)),
+            (tr("Film format"), ", ".join(choice_label(f.value) for f in item.all_formats)),
+            (tr("Color type"), choice_label(item.color_type.value)),
+            (tr("Process"), item.process),
+            (tr("Status"), tr("Discontinued") if item.discontinued else tr("Still made")),
+        ]
+    elif isinstance(item, DevelopmentProcess):
+        rows += [
+            (tr("Film"), item.film or tr(ANY_FILM_LABEL)),
+            (tr("Developer"), item.developer),
+            (tr("Dilution"), item.dilution),
+            (tr("EI"), str(item.ei) if item.ei else ""),
+            (tr("Push / Pull"), choice_label(PUSH_PULL_LABELS.get(item.push_pull, ""))),
+            (tr("Time"), format_dev_time(item.time_seconds)),
+            (tr("Temperature (°C)"), format_temperature(item.temperature_c)),
+            (tr("Agitation"), item.agitation),
+        ]
+    elif isinstance(item, ScanSetup):
+        rows.append((tr("Scanning"), item.scanning))
+    rows.append((tr("Notes"), item.notes))
+    return [(label, value) for label, value in rows if value]
+
+
+class _ItemDetails(QWidget):
+    """A built-in item's fields, read-only, and the maker's document a built-in recipe comes from."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._body: Optional[QWidget] = None
+
+    def show_item(self, item: GearItem) -> None:
+        if self._body is not None:
+            self._layout.removeWidget(self._body)
+            self._body.deleteLater()
+        self._body = QWidget()
+        rows = QVBoxLayout(self._body)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(THEME.space_md)
+        for label, value in _details(item):
+            value_label = QLabel(value)
+            value_label.setTextFormat(Qt.TextFormat.PlainText)
+            value_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            rows.addLayout(self._row(label, value_label))
+        if isinstance(item, DevelopmentProcess) and item.source:
+            # The Develop tab's source line: the document's name as a link to it.
+            link = f'<a href="{html.escape(item.source, quote=True)}">{html.escape(item.source_name or item.source)}</a>'
+            source = hint_label(tr("Source: {link}", link=link))
+            source.setTextFormat(Qt.TextFormat.RichText)
+            source.setOpenExternalLinks(True)
+            source.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            source.setToolTip(item.source)
+            rows.addWidget(source)
+        self._layout.addWidget(self._body)
+
+    @staticmethod
+    def _row(label: str, value: QLabel) -> QHBoxLayout:
+        value.setWordWrap(True)
+        row = field_row(label, value)
+        # A value that wraps keeps its name level with its first line.
+        for i in range(row.count()):
+            widget = row.itemAt(i).widget()
+            if widget is not None:
+                row.setAlignment(widget, Qt.AlignmentFlag.AlignTop)
+        return row
 
 
 class _PresetDelegate(QStyledItemDelegate):
@@ -225,10 +308,9 @@ class _PresetDelegate(QStyledItemDelegate):
 
 
 class GearItemsPanel(QWidget):
-    """Cameras, lenses, film stocks, processes and scan setups: one searchable,
-    user-extendable list per category, shared by Roll Settings, Metadata and every
-    other picker in the app that offers gear. The item list defaults to what the user
-    has added; the Catalog toggle brings the shipped reference models back into view."""
+    """One gear category at a time: the built-in catalog to browse and read, and the items of the user's
+    own to edit. Every gear picker in the app lists both, so a built-in item needs no copy; Add Custom adds
+    what the catalog does not have."""
 
     library_changed = pyqtSignal()
 
@@ -237,11 +319,11 @@ class GearItemsPanel(QWidget):
         self._repo = repo
         self._library = library
         self._category = "cameras"
-        self._selected_idx = -1
-        self._list_items: list = []
-        self._updating = False
-        # Off by default: the list shows personal gear only until this is switched on.
-        self._show_bundled = False
+        self._selected_id = ""
+        self._catalog_ids: list[str] = []
+        self._own_ids: list[str] = []
+        # The gear files as this panel last read or wrote them: a newer save elsewhere is read before an edit here.
+        self._stamp = GearProfiles.files_stamp()
 
         self._init_ui()
         self._select_category("cameras")
@@ -254,162 +336,85 @@ class GearItemsPanel(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(THEME.space_lg)
 
-        root.addWidget(hint_label(tr("The gear you own, and the film stocks and processes you use. Catalog shows the full shipped list.")))
+        root.addWidget(
+            hint_label(tr("The built-in catalog first, then the gear you add yourself. Every gear list in the app offers both."))
+        )
 
         self.category_list = StepCombo()
         self.category_list.setToolTip(wrap_tooltip(tr("Which kind of gear this pane lists")))
         for key, label in _CATEGORIES:
             self.category_list.addItem(qta.icon(_CATEGORY_ICONS[key], color=THEME.text_primary), label, key)
-        root.addLayout(field_row(tr("Category"), self.category_list))
+        category_row = field_row(tr("Category"), self.category_list)
+        # The item form's gap, so Category starts on the same field column as the form below.
+        category_row.setSpacing(THEME.space_md)
+        root.addLayout(category_row)
 
         self.item_search = QLineEdit()
         self.item_search.setPlaceholderText(tr("Search cameras…"))
-        self.item_search.setToolTip(wrap_tooltip(tr("Filter the list below by name")))
-        self.item_search.textChanged.connect(self._on_item_search_changed)
+        self.item_search.setToolTip(wrap_tooltip(tr("Filter both lists below by name")))
+        self.item_search.textChanged.connect(lambda _text: self._rebuild_lists())
+        self.item_search.setFixedHeight(default_button_height())
         root.addWidget(self.item_search)
+
+        self.catalog_list = QListWidget()
+        self._catalog_delegate = GearListDelegate(self.catalog_list)
+        self.catalog_list.setItemDelegate(self._catalog_delegate)
+        self.catalog_list.setMaximumHeight(_LIST_MAX_HEIGHT)
+        # The list sizes to its rows, so the fold around it never takes the panel's spare height.
+        self.catalog_list.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.catalog_list.setToolTip(wrap_tooltip(tr("The gear the app knows. Click an item to read its details")))
+        self.catalog_list.currentRowChanged.connect(self._on_catalog_row)
+        self.catalog_hint = hint_label()
+        self.catalog_hint.setVisible(False)
+        catalog_row, self.catalog_fold = group_fold("gear_catalog", tr("Built-in"), self.catalog_list, self.catalog_hint, default_open=True)
+        if self._repo is not None:
+            self.catalog_fold.bind(self._repo)
+        root.addLayout(catalog_row)
+        root.addWidget(self.catalog_fold)
+        # The gear catalog shortcut folds the built-in list away, and back.
+        self.show_catalog_btn = self.catalog_fold.button
+
+        self.own_header = section_subheader(tr("Your cameras"))
+        self.add_custom_btn = labeled_action("mdi6.plus", tr("Add Custom"), _ADD_TOOLTIPS["cameras"])
+        self.add_custom_btn.clicked.connect(self._add_custom_item)
+        root.addLayout(header_actions(self.own_header, self.add_custom_btn))
 
         self.item_list = QListWidget()
         self.item_list.setMaximumHeight(_LIST_MAX_HEIGHT)
-        self.item_list.currentRowChanged.connect(self._on_item_changed)
+        self.item_list.currentRowChanged.connect(self._on_own_row)
         root.addWidget(self.item_list)
 
         self.empty_hint = hint_label()
         self.empty_hint.setVisible(False)
         root.addWidget(self.empty_hint)
 
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(THEME.space_sm)
-        self.add_btn = icon_button("fa5s.plus", tr("Add item"))
-        self.add_btn.clicked.connect(self._add_item)
-        self.dup_btn = icon_button("fa5s.copy", tr("Duplicate"))
+        self.dup_btn = icon_button("mdi6.content-copy", _DUPLICATE_TOOLTIP)
         self.dup_btn.clicked.connect(self._duplicate_item)
-        self.del_btn = icon_button("fa5s.trash-alt", tr("Delete"))
+        self.del_btn = icon_button("mdi6.trash-can-outline", tr("Delete"))
         self.del_btn.clicked.connect(self._delete_item)
-        for b in (self.add_btn, self.dup_btn, self.del_btn):
-            btn_row.addWidget(b)
-        btn_row.addStretch()
-        self.show_catalog_btn = tool_toggle("fa5s.list-ul", tr("Catalog"), tr("Show the built-in catalog alongside your own gear"))
-        self.show_catalog_btn.toggled.connect(self._on_show_catalog_toggled)
-        btn_row.addWidget(self.show_catalog_btn)
-        root.addLayout(btn_row)
+        root.addLayout(header_row(section_subheader(tr("DETAILS")), self.dup_btn, self.del_btn))
 
-        # Form: a single layout, with rows shown and hidden per category, never removed.
-        root.addWidget(section_subheader(tr("DETAILS")))
-
-        self.display_name_edit = QLineEdit()
-        self.make_edit = QLineEdit()
-        self.model_edit = QLineEdit()
-        self.lens_model_edit = QLineEdit()
-        self.focal_spin = QDoubleSpinBox()
-        self.focal_spin.setRange(0, 2000)
-        self.focal_spin.setSuffix(" mm")
-        self.focal_spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
-        self.aperture_spin = QDoubleSpinBox()
-        self.aperture_spin.setRange(0, 64)
-        self.aperture_spin.setDecimals(1)
-        self.aperture_spin.setPrefix("f/")
-        self.aperture_spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
-        self.manufacturer_edit = QLineEdit()
-        self.stock_name_edit = QLineEdit()
-        self.iso_spin = QSpinBox()
-        self.iso_spin.setRange(1, 12800)
-        self.iso_spin.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
-        self.format_combo = StepCombo()
-        add_choice_items(self.format_combo, [e.value for e in FilmFormat])
-        self.color_combo = StepCombo()
-        add_choice_items(self.color_combo, [e.value for e in FilmColorType])
-        self.developer_edit = QLineEdit()
-        self.developer_edit.setPlaceholderText(tr("e.g. D-76"))
-        self.push_pull_combo = StepCombo()
-        add_choice_items(self.push_pull_combo, [PUSH_PULL_LABELS[v] for v in PUSH_PULL_VALUES])
-        self.dilution_edit = QLineEdit()
-        self.dilution_edit.setPlaceholderText(tr("e.g. 1+50, stock"))
-        self.dev_time_edit = QLineEdit()
-        self.dev_time_edit.setPlaceholderText(tr(DEV_TIME_HINT))
-        self.dev_temp_edit = QLineEdit()
-        self.dev_temp_edit.setPlaceholderText(tr("e.g. 20"))
-        self.scanning_edit = QLineEdit()
-        self.scanning_edit.setPlaceholderText(tr("e.g. DSLR copy-stand scan"))
-        self.serial_edit = QLineEdit()
-        self.notes_edit = QLineEdit()
-
-        for w in (
-            self.display_name_edit,
-            self.make_edit,
-            self.model_edit,
-            self.lens_model_edit,
-            self.manufacturer_edit,
-            self.stock_name_edit,
-            self.developer_edit,
-            self.dilution_edit,
-            self.dev_time_edit,
-            self.dev_temp_edit,
-            self.scanning_edit,
-            self.serial_edit,
-            self.notes_edit,
-        ):
-            w.textChanged.connect(self._on_form_changed)
-        self.focal_spin.valueChanged.connect(self._on_form_changed)
-        self.aperture_spin.valueChanged.connect(self._on_form_changed)
-        self.iso_spin.valueChanged.connect(self._on_form_changed)
-        self.format_combo.currentIndexChanged.connect(self._on_form_changed)
-        self.color_combo.currentIndexChanged.connect(self._on_form_changed)
-        self.push_pull_combo.currentIndexChanged.connect(self._on_form_changed)
-
-        self.form_panel = QWidget()
-        self.form_layout = QVBoxLayout(self.form_panel)
-        self.form_layout.setContentsMargins(0, 0, 0, 0)
-        self.form_layout.setSpacing(THEME.space_md)
-        self._form_rows: dict[str, tuple[QLabel, QWidget]] = {}
-        row = self._register_form_row
-        row("display_name", tr("Display name"), self.display_name_edit, tooltip=tr("The name this item shows in every gear list"))
-        row("make", tr("Make"), self.make_edit, tooltip=tr("The maker of the item, written to the photo's metadata for a camera or a lens"))
-        row("model", tr("Model"), self.model_edit, tooltip=tr("The model of the item, written to the photo's metadata for a camera"))
-        row("lens_model", tr("Lens model"), self.lens_model_edit, tooltip=tr("The lens model, written to the photo's metadata"))
-        row("focal", tr("Focal length"), self.focal_spin, tooltip=tr("The focal length of the lens"))
-        row("aperture", tr("Max aperture"), self.aperture_spin, tooltip=tr("The widest aperture of the lens"))
-        row("manufacturer", tr("Manufacturer"), self.manufacturer_edit, tooltip=tr("The company that makes the film"))
-        row("stock_name", tr("Stock name"), self.stock_name_edit, tooltip=tr("The name of the film, for example Portra 400"))
-        row("iso", tr("ISO"), self.iso_spin, tooltip=tr("The box speed of the film"))
-        row("format", tr("Film format"), self.format_combo, tooltip=tr("The film size this stock comes in"))
-        row("color_type", tr("Color type"), self.color_combo, tooltip=tr("Color or black and white, negative or slide"))
-        row("developer", tr("Developer"), self.developer_edit, tooltip=tr("The developer this process uses"))
-        row("dilution", tr("Dilution"), self.dilution_edit, tooltip=tr("Working strength, for example 1+1, 1+50 or stock"))
-        row("push_pull", tr("Push / Pull"), self.push_pull_combo, tooltip=tr("How many stops this process pushes or pulls the film"))
-        row("dev_time", tr("Time"), self.dev_time_edit, tooltip=tr("Development time, as mm:ss or plain minutes"))
-        row("dev_temp", tr("Temperature (°C)"), self.dev_temp_edit, tooltip=tr("Developer temperature in degrees Celsius"))
-        row("scanning", tr("Scanning"), self.scanning_edit, tooltip=tr("How the film is digitized, for example a DSLR on a copy stand"))
-        row(
-            "serial",
-            tr("Serial"),
-            self.serial_edit,
-            tooltip=tr("The serial number of your copy, which tells two of the same model apart"),
-        )
-        row("notes", tr("Notes"), self.notes_edit, tooltip=tr("Your own notes on this item"))
-
-        root.addWidget(self.form_panel)
+        self.details_hint = hint_label(tr("Click an item in a list to see its details."))
+        root.addWidget(self.details_hint)
+        self.details = _ItemDetails()
+        root.addWidget(self.details)
+        self.form = GearItemForm()
+        self.form.changed.connect(self._on_form_changed)
+        root.addWidget(self.form)
         root.addStretch()
 
         self.category_list.currentIndexChanged.connect(self._on_category_changed)
-
-    def _register_form_row(self, key: str, label_text: str, widget: QWidget, *, tooltip: str) -> None:
-        widget.setToolTip(wrap_tooltip(tooltip))
-        row = field_row(label_text, widget)
-        self.form_layout.addLayout(row)
-        self._form_rows[key] = (row.itemAt(0).widget(), widget)
-
-    def _show_form_for_category(self, category: str) -> None:
-        visible = _CATEGORY_FIELDS[category]
-        for key, (label, widget) in self._form_rows.items():
-            show = key in visible
-            label.setVisible(show)
-            widget.setVisible(show)
 
     def _current_items(self) -> list:
         return getattr(self._library, self._category)
 
     def _set_current_items(self, items: list) -> None:
         setattr(self._library, self._category, items)
+
+    def _selected_item(self) -> Optional[GearItem]:
+        if not self._selected_id:
+            return None
+        return next((item for item in self._current_items() if item.id == self._selected_id), None)
 
     def _select_category(self, key: str) -> None:
         idx = self.category_list.findData(key)
@@ -424,330 +429,192 @@ class GearItemsPanel(QWidget):
         if index < 0:
             return
         self._category = self.category_list.itemData(index)
-        self._show_bundled = False
-        self.show_catalog_btn.blockSignals(True)
-        self.show_catalog_btn.setChecked(False)
-        self.show_catalog_btn.blockSignals(False)
+        self._selected_id = ""
         self.item_search.blockSignals(True)
         self.item_search.clear()
         self.item_search.setPlaceholderText(tr(CATEGORY_SEARCH_PLACEHOLDER[self._category]))
         self.item_search.blockSignals(False)
-        self._rebuild_item_list()
-        self._show_form_for_category(self._category)
-        self._update_del_tooltip()
-        self.add_btn.setToolTip(wrap_tooltip(_ADD_TOOLTIPS.get(self._category, tr("Add item"))))
+        self.own_header.setText(tr(CATEGORY_YOURS[self._category]).upper())
+        self.add_custom_btn.setToolTip(wrap_tooltip(_ADD_TOOLTIPS[self._category]))
+        self.form.set_category(self._category)
+        # Flashes, filters, accessories and scan setups have no catalog, and show no Built-in group.
+        self.catalog_fold.content.setVisible(any(item.is_bundled for item in self._current_items()))
+        self._rebuild_lists()
 
-    def _on_show_catalog_toggled(self, checked: bool) -> None:
-        self._show_bundled = checked
-        self._rebuild_item_list()
+    def _fill_list(self, view: QListWidget, rows: list[GearRow]) -> list[str]:
+        """Fill one list; returns each row's item id, "" for a caption."""
+        view.blockSignals(True)
+        view.clear()
+        for row in rows:
+            entry = QListWidgetItem(row.label)
+            if row.kind == ROW_HEADER:
+                entry.setFlags(Qt.ItemFlag.NoItemFlags)
+                entry.setData(KIND_ROLE, ROW_HEADER)
+            view.addItem(entry)
+        view.blockSignals(False)
+        fit_list_height(view, _LIST_MAX_HEIGHT)
+        return [row.item_id for row in rows]
 
-    def _on_item_search_changed(self, _text: str) -> None:
-        self._rebuild_item_list()
-
-    def _visible_items(self, all_items: list) -> list:
-        """The default list is personal gear only; the catalog toggle brings the
-        bundled reference entries back in."""
-        return all_items if self._show_bundled else [item for item in all_items if not item.is_bundled]
-
-    def _rebuild_item_list(self, *, select_id: str | None = None) -> None:
-        all_items = self._current_items()
-        selected_id = select_id
-        if selected_id is None and 0 <= self._selected_idx < len(all_items):
-            selected_id = all_items[self._selected_idx].id
-
+    def _rebuild_lists(self, *, select_id: Optional[str] = None) -> None:
+        """Both lists under the search. The item in Details stays there when the search hides its row."""
+        if select_id is not None:
+            self._selected_id = select_id
         query = self.item_search.text().strip()
-        candidates = self._visible_items(all_items)
-        visible = [item for item in candidates if matches_gear_filter(item, query)]
-
-        self._list_items = visible
-        self.item_list.blockSignals(True)
-        self.item_list.clear()
-        for item in visible:
-            self.item_list.addItem(QListWidgetItem(item.resolved_display_name))
-
-        row = -1
-        if visible:
-            if selected_id:
-                row = next((i for i, item in enumerate(visible) if item.id == selected_id), -1)
-            if row < 0 and select_id is not None:
-                row = next((i for i, item in enumerate(visible) if item.id == select_id), 0)
-            elif row < 0 and not query:
-                row = 0
-        self.item_list.setCurrentRow(row)
-        self.item_list.blockSignals(False)
-        fit_list_height(self.item_list, _LIST_MAX_HEIGHT)
-
-        # An empty personal list reads as "nothing here yet", not a blank box.
-        no_personal_gear = not candidates and not query
-        self.empty_hint.setVisible(no_personal_gear)
-        if no_personal_gear:
-            self.empty_hint.setText(tr("You have not added any {value} yet.", value=_CATEGORY_PLURAL_NOUN[self._category]))
-        self.item_list.setVisible(not no_personal_gear)
-
-        if not visible and not query:
-            self._selected_idx = -1
-            self._clear_form()
-        elif row >= 0:
-            self._on_item_changed(row)
-
-    def _on_item_changed(self, row: int) -> None:
-        if row < 0 or row >= len(self._list_items):
-            self._selected_idx = -1
-            self._set_form_editable(True)
-            self._clear_form()
-            self._update_del_tooltip()
-            return
-        item = self._list_items[row]
-        all_items = self._current_items()
-        self._selected_idx = next(i for i, candidate in enumerate(all_items) if candidate.id == item.id)
-        self._set_form_editable(not item.is_bundled)
-        self._populate_form(item)
-        self._update_del_tooltip()
-
-    def _update_del_tooltip(self) -> None:
-        item = self._selected_item()
-        bundled = item is not None and item.is_bundled
-        text = _DELETE_BUNDLED_TOOLTIP if bundled else _DELETE_TOOLTIPS.get(self._category, tr("Delete"))
-        self.del_btn.setToolTip(wrap_tooltip(text))
-
-    def _selected_item(self):
         items = self._current_items()
-        return items[self._selected_idx] if 0 <= self._selected_idx < len(items) else None
+        built_in = [item for item in items if item.is_bundled and matches_gear_filter(item, query)]
+        own = [item for item in own_items(items) if matches_gear_filter(item, query)]
+        self._catalog_ids = self._fill_list(self.catalog_list, catalog_rows(built_in))
+        self._own_ids = self._fill_list(self.item_list, [GearRow(ROW_ITEM, item.resolved_display_name, item.id) for item in own])
 
-    def _parsed_or_kept(self, edit: QLineEdit, parse, current):
-        """Every keystroke saves, so a half-typed "9:" must not erase the stored value.
-        Blank is an explicit clear; unreadable text keeps what is stored and marks the field."""
-        text = edit.text().strip()
-        if not text:
-            self._mark_invalid(edit, False)
-            return None
-        value = parse(text)
-        self._mark_invalid(edit, value is None)
-        return current if value is None else value
+        plural = _CATEGORY_PLURAL_NOUN[self._category]
+        self.catalog_list.setVisible(bool(built_in))
+        self.catalog_hint.setText(tr("No built-in {value} match the search.", value=plural))
+        self.catalog_hint.setVisible(not built_in)
+        has_own = any(not item.is_bundled for item in items)
+        self.item_list.setVisible(bool(own))
+        self.empty_hint.setText(
+            tr("None of your {value} match the search.", value=plural)
+            if has_own
+            else tr("You have not added any {value} yet.", value=plural)
+        )
+        self.empty_hint.setVisible(not own)
 
-    def _mark_invalid(self, edit: QLineEdit, invalid: bool) -> None:
-        edit.setStyleSheet(f"border: 1px solid {THEME.error};" if invalid else "")
+        if self._selected_item() is None:
+            self._selected_id = own[0].id if own and not query else ""
+        self._show_selection()
 
-    def _set_form_editable(self, enabled: bool) -> None:
-        for _label, widget in self._form_rows.values():
-            widget.setEnabled(enabled)
-        self.del_btn.setEnabled(enabled)
+    def _show_selection(self) -> None:
+        item = self._selected_item()
+        for view, ids in ((self.catalog_list, self._catalog_ids), (self.item_list, self._own_ids)):
+            row = ids.index(item.id) if item is not None and item.id in ids else -1
+            view.blockSignals(True)
+            view.setCurrentRow(row)
+            if row < 0:
+                view.clearSelection()
+            view.blockSignals(False)
+        built_in = item is not None and item.is_bundled
+        self.details_hint.setVisible(item is None)
+        self.details.setVisible(built_in)
+        self.form.setVisible(item is not None and not built_in)
+        if item is not None and built_in:
+            self.details.show_item(item)
+            # Rows made after the card aligned its label column take that column too.
+            align_slider_columns(self)
+        elif item is not None:
+            self.form.populate(item)
+        self.dup_btn.setEnabled(item is not None)
+        self.del_btn.setEnabled(item is not None and not built_in)
+        self.dup_btn.setToolTip(wrap_tooltip(_DUPLICATE_BUNDLED_TOOLTIP if built_in else _DUPLICATE_TOOLTIP))
+        self.del_btn.setToolTip(wrap_tooltip(_DELETE_BUNDLED_TOOLTIP if built_in else _DELETE_TOOLTIPS[self._category]))
 
-    def _populate_form(self, item) -> None:
-        self._updating = True
-        try:
-            if isinstance(item, Camera):
-                self.display_name_edit.setText(item.display_name)
-                self.make_edit.setText(item.make)
-                self.model_edit.setText(item.model)
-                self.serial_edit.setText(item.serial_number)
-                self.notes_edit.setText(item.notes)
-            elif isinstance(item, Lens):
-                self.display_name_edit.setText(item.display_name)
-                self.make_edit.setText(item.make)
-                self.lens_model_edit.setText(item.lens_model)
-                self.focal_spin.setValue(item.focal_length_mm or 0)
-                self.aperture_spin.setValue(item.max_aperture or 0)
-                self.serial_edit.setText(item.serial_number)
-                self.notes_edit.setText(item.notes)
-            elif isinstance(item, Accessory):
-                self.display_name_edit.setText(item.display_name)
-                self.make_edit.setText(item.make)
-                self.model_edit.setText(item.model)
-                self.serial_edit.setText(item.serial_number)
-                self.notes_edit.setText(item.notes)
-            elif isinstance(item, DevelopmentProcess):
-                self.display_name_edit.setText(item.display_name)
-                self.developer_edit.setText(item.developer)
-                self.dilution_edit.setText(item.dilution)
-                self.push_pull_combo.setCurrentIndex(_push_pull_index(item.push_pull))
-                self.dev_time_edit.setText(format_dev_time(item.time_seconds))
-                self.dev_temp_edit.setText(format_temperature(item.temperature_c))
-                self._mark_invalid(self.dev_time_edit, False)
-                self._mark_invalid(self.dev_temp_edit, False)
-                self.notes_edit.setText(item.notes)
-            elif isinstance(item, ScanSetup):
-                self.display_name_edit.setText(item.display_name)
-                self.scanning_edit.setText(item.scanning)
-                self.notes_edit.setText(item.notes)
-            elif isinstance(item, FilmStock):
-                self.display_name_edit.setText(item.display_name)
-                self.manufacturer_edit.setText(item.manufacturer)
-                self.stock_name_edit.setText(item.stock_name)
-                self.iso_spin.setValue(item.iso)
-                idx = self.format_combo.findData(item.format.value)
-                if idx >= 0:
-                    self.format_combo.setCurrentIndex(idx)
-                idx = self.color_combo.findData(item.color_type.value)
-                if idx >= 0:
-                    self.color_combo.setCurrentIndex(idx)
-                self.notes_edit.setText(item.notes)
-        finally:
-            self._updating = False
+    def _on_catalog_row(self, row: int) -> None:
+        item_id = self._catalog_ids[row] if 0 <= row < len(self._catalog_ids) else ""
+        if item_id:
+            self._selected_id = item_id
+            self._show_selection()
 
-    def _clear_form(self) -> None:
-        self._updating = True
-        try:
-            for w in (
-                self.display_name_edit,
-                self.make_edit,
-                self.model_edit,
-                self.lens_model_edit,
-                self.manufacturer_edit,
-                self.stock_name_edit,
-                self.developer_edit,
-                self.dilution_edit,
-                self.dev_time_edit,
-                self.dev_temp_edit,
-                self.scanning_edit,
-                self.serial_edit,
-                self.notes_edit,
-            ):
-                w.clear()
-            self.focal_spin.setValue(0)
-            self.aperture_spin.setValue(0)
-            self.iso_spin.setValue(100)
-        finally:
-            self._updating = False
+    def _on_own_row(self, row: int) -> None:
+        item_id = self._own_ids[row] if 0 <= row < len(self._own_ids) else ""
+        if item_id:
+            self._selected_id = item_id
+            self._show_selection()
 
-    def _on_form_changed(self, *_args) -> None:
-        if self._updating or self._selected_idx < 0:
-            return
-        items = list(self._current_items())
-        item = items[self._selected_idx]
+    def _take_library(self, fresh: GearLibrary) -> None:
+        if fresh is not self._library:
+            for f in fields(GearLibrary):
+                setattr(self._library, f.name, list(getattr(fresh, f.name)))
 
-        if isinstance(item, Camera):
-            item.display_name = self.display_name_edit.text().strip()
-            item.make = self.make_edit.text().strip()
-            item.model = self.model_edit.text().strip()
-            item.serial_number = self.serial_edit.text().strip()
-            item.notes = self.notes_edit.text().strip()
-        elif isinstance(item, Lens):
-            item.display_name = self.display_name_edit.text().strip()
-            item.make = self.make_edit.text().strip()
-            item.lens_model = self.lens_model_edit.text().strip()
-            item.focal_length_mm = self.focal_spin.value() or None
-            item.max_aperture = self.aperture_spin.value() or None
-            item.serial_number = self.serial_edit.text().strip()
-            item.notes = self.notes_edit.text().strip()
-        elif isinstance(item, Accessory):
-            item.display_name = self.display_name_edit.text().strip()
-            item.make = self.make_edit.text().strip()
-            item.model = self.model_edit.text().strip()
-            item.serial_number = self.serial_edit.text().strip()
-            item.notes = self.notes_edit.text().strip()
-        elif isinstance(item, DevelopmentProcess):
-            item.display_name = self.display_name_edit.text().strip()
-            item.developer = self.developer_edit.text().strip()
-            item.dilution = self.dilution_edit.text().strip()
-            item.push_pull = PUSH_PULL_VALUES[self.push_pull_combo.currentIndex()]
-            item.time_seconds = self._parsed_or_kept(self.dev_time_edit, parse_dev_time, item.time_seconds)
-            item.temperature_c = self._parsed_or_kept(self.dev_temp_edit, parse_temperature, item.temperature_c)
-            item.notes = self.notes_edit.text().strip()
-        elif isinstance(item, ScanSetup):
-            item.display_name = self.display_name_edit.text().strip()
-            item.scanning = self.scanning_edit.text().strip()
-            item.notes = self.notes_edit.text().strip()
-        elif isinstance(item, FilmStock):
-            item.display_name = self.display_name_edit.text().strip()
-            item.manufacturer = self.manufacturer_edit.text().strip()
-            item.stock_name = self.stock_name_edit.text().strip()
-            item.iso = self.iso_spin.value()
-            item.format = FilmFormat(self.format_combo.currentData())
-            item.color_type = FilmColorType(self.color_combo.currentData())
-            item.notes = self.notes_edit.text().strip()
+    def _sync_from_disk(self) -> bool:
+        """Read the gear again when a save elsewhere, such as a picker's Add Custom…, is newer than this
+        panel's last read or write, so that its next write keeps that gear. True when it read."""
+        stamp = GearProfiles.files_stamp()
+        if stamp == self._stamp:
+            return False
+        self._stamp = stamp
+        self._take_library(GearProfiles.load_library())
+        return True
 
-        items[self._selected_idx] = item
-        self._set_current_items(items)
-        list_row = next((i for i, visible in enumerate(self._list_items) if visible.id == item.id), -1)
-        list_entry = self.item_list.item(list_row) if list_row >= 0 else None
-        if list_entry is not None:
-            list_entry.setText(item.resolved_display_name)
+    def reload_from_disk(self) -> None:
+        """Take the gear saved elsewhere, in place: every panel holds this one library object."""
+        self._take_library(GearProfiles.load_library())
+        self._stamp = GearProfiles.files_stamp()
+        self._rebuild_lists()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        if self._sync_from_disk():
+            self._rebuild_lists()
+            self.library_changed.emit()
+
+    def _save(self) -> None:
         GearProfiles.save_library(self._library)
+        self._stamp = GearProfiles.files_stamp()
         self.library_changed.emit()
 
-    def _add_item(self) -> None:
-        catalog = [item for item in self._current_items() if item.is_bundled]
-        if not catalog:
-            self._add_custom_item()
+    def _on_form_changed(self) -> None:
+        # The form keeps what is typed, and writes it over the item as the disk holds it now.
+        self._sync_from_disk()
+        item = self._selected_item()
+        if item is None or item.is_bundled:
             return
-        dlg = GearCatalogDialog(
-            self,
-            tr(CATEGORY_SINGULAR[self._category]),
-            catalog,
-            lambda item: item.resolved_display_name,
-            tr(CATEGORY_SEARCH_PLACEHOLDER[self._category]),
-            repo=self._repo,
-        )
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-        if dlg.wants_custom():
-            self._add_custom_item()
-            return
-        picked = next((c for c in catalog if c.id == dlg.selected_id()), None)
-        if picked is not None:
-            self._clone_into_personal(picked)
+        self.form.write_into(item)
+        self._save()
+        if item.id in self._own_ids:
+            entry = self.item_list.item(self._own_ids.index(item.id))
+            if entry is not None:
+                entry.setText(item.resolved_display_name)
 
     def _add_custom_item(self) -> None:
-        """Blank-record escape hatch, offered by the catalog dialog when the user's own
-        gear isn't in the shipped list."""
+        """A blank item of the user's own, shown in the form with its name selected."""
+        self._sync_from_disk()
         item = blank_gear_item(self._category)
-        items = list(self._current_items())
-        items.append(item)
-        self._set_current_items(items)
-        GearProfiles.save_library(self._library)
-        self.library_changed.emit()
+        self._set_current_items([*self._current_items(), item])
+        self._save()
         self.edit_item(self._category, item.id)
 
     def edit_item(self, category: str, item_id: str) -> None:
         """Show one item's form with its name selected, ready to type over."""
+        self._sync_from_disk()
         self._select_category(category)
-        self._rebuild_item_list(select_id=item_id)
-        self.display_name_edit.setFocus()
-        self.display_name_edit.selectAll()
-
-    def _clone_into_personal(self, source) -> None:
-        dup = clone_into_personal(source)
-        items = list(self._current_items())
-        items.append(dup)
-        self._set_current_items(items)
-        GearProfiles.save_library(self._library)
-        self._rebuild_item_list(select_id=dup.id)
-        self.library_changed.emit()
+        self._rebuild_lists(select_id=item_id)
+        self.form.display_name_edit.setFocus()
+        self.form.display_name_edit.selectAll()
 
     def _duplicate_item(self) -> None:
-        if self._selected_idx < 0:
+        self._sync_from_disk()
+        source = self._selected_item()
+        if source is None:
             return
-        items = self._current_items()
-        self._clone_into_personal(items[self._selected_idx])
+        dup = clone_into_personal(source)
+        self._set_current_items([*self._current_items(), dup])
+        self._save()
+        self.item_search.blockSignals(True)
+        self.item_search.clear()
+        self.item_search.blockSignals(False)
+        self._rebuild_lists(select_id=dup.id)
 
     def _delete_item(self) -> None:
-        if self._selected_idx < 0:
-            return
-        items = self._current_items()
-        item = items[self._selected_idx]
-        if item.is_bundled:
+        item = self._selected_item()
+        if item is None or item.is_bundled:
             return
         if not confirm_delete_named(self, tr(CATEGORY_SINGULAR[self._category]), item.resolved_display_name):
             return
-        items = list(self._current_items())
-        del items[self._selected_idx]
-        self._set_current_items(items)
-        GearProfiles.save_library(self._library)
-        self._rebuild_item_list()
-        self.library_changed.emit()
+        self._sync_from_disk()
+        self._set_current_items([other for other in self._current_items() if other.id != item.id])
+        self._save()
+        self._selected_id = ""
+        self._rebuild_lists()
 
 
 class GearPresetsPanel(QWidget):
     """Saved metadata field sets, stored as files rather than library records: the form
-    pane shows what one holds and the field picker edits it. Its gear combos default to
-    personal gear, same as the Metadata tab, with Other… reaching the full catalog."""
+    pane shows what one holds and the field picker edits it. Its gear pickers list the
+    built-in catalog and the user's own gear, as the Metadata tab's do."""
 
+    # An Add Custom… pick saved a new item of the user's own.
     library_changed = pyqtSignal()
     presets_changed = pyqtSignal()
     apply_requested = pyqtSignal(str)
-    # (category, item id): a blank item made by Other… needs the Gear Bag form.
-    edit_requested = pyqtSignal(str, str)
 
     def __init__(
         self,
@@ -782,13 +649,14 @@ class GearPresetsPanel(QWidget):
         root.addWidget(hint_label(tr("Saved sets of metadata values. Apply one to write its fields onto this frame.")))
 
         search_row = QHBoxLayout()
-        search_row.setSpacing(THEME.space_sm)
+        search_row.setSpacing(THEME.space_md)
         self.item_search = QLineEdit()
         self.item_search.setPlaceholderText(tr("Search presets…"))
         self.item_search.setToolTip(wrap_tooltip(tr("Filter the list below by name")))
         self.item_search.textChanged.connect(self._on_item_search_changed)
+        self.item_search.setFixedHeight(default_button_height())
         search_row.addWidget(self.item_search, 1)
-        self.add_btn = icon_button("fa5s.plus", tr("Store the current frame's metadata as a preset"))
+        self.add_btn = icon_button("mdi6.plus", tr("Store the current frame's metadata as a preset"))
         self.add_btn.clicked.connect(self._add_item)
         search_row.addWidget(self.add_btn)
         root.addLayout(search_row)
@@ -803,15 +671,12 @@ class GearPresetsPanel(QWidget):
         self.empty_hint.setVisible(False)
         root.addWidget(self.empty_hint)
 
-        apply_row = QHBoxLayout()
-        apply_row.addStretch()
         self.apply_btn = labeled_action("mdi6.auto-fix", tr("Apply to This Frame"), _APPLY_TOOLTIP, primary=True)
         self.apply_btn.clicked.connect(lambda: self.apply_requested.emit(self._selected_preset()))
-        apply_row.addWidget(self.apply_btn)
-        root.addLayout(apply_row)
+        root.addWidget(self.apply_btn)
         self._apply_allowed = True
 
-        self.edit_btn = labeled_action("fa5s.pen", tr("Edit"), tr("Rename the preset, or change which fields it stores"))
+        self.edit_btn = labeled_action("mdi6.pencil-outline", tr("Edit"), tr("Rename the preset, or change which fields it stores"))
         self.edit_btn.clicked.connect(self._edit_preset)
         root.addLayout(header_actions(section_subheader(tr("DETAILS")), self.edit_btn))
 
@@ -820,7 +685,7 @@ class GearPresetsPanel(QWidget):
         preset_layout.setContentsMargins(0, 0, 0, 0)
         preset_layout.setSpacing(THEME.space_lg)
         self.preset_name_label = QLabel()
-        self.preset_name_label.setStyleSheet(f"color: {THEME.text_primary}; font-weight: bold;")
+        self.preset_name_label.setStyleSheet(f"color: {THEME.text_primary}; font-weight: {THEME.weight_semibold};")
         self.preset_form_layout = QVBoxLayout()
         self.preset_form_layout.setSpacing(THEME.space_md)
         self._preset_rows: dict[str, tuple[QLabel, QWidget]] = {}
@@ -833,11 +698,13 @@ class GearPresetsPanel(QWidget):
         preset_layout.addLayout(self.preset_form_layout)
         preset_layout.addLayout(self.preset_fields_layout)
         preset_layout.addWidget(self.preset_empty_label)
-        preset_layout.addWidget(field_label(tr("Notes")))
         self.preset_notes_edit = QLineEdit()
         self.preset_notes_edit.setPlaceholderText(tr("Notes for this preset"))
         self.preset_notes_edit.textChanged.connect(self._on_preset_notes_changed)
-        preset_layout.addWidget(self.preset_notes_edit)
+        notes_row = field_row(tr("Notes"), self.preset_notes_edit)
+        # The form's gap, not this layout's wider one, so Notes starts on the form's field column.
+        notes_row.setSpacing(self.preset_form_layout.spacing())
+        preset_layout.addLayout(notes_row)
         preset_layout.addWidget(hint_label(tr("The pen chooses which fields a preset stores; these edit their values.")))
         root.addWidget(self.preset_panel)
         root.addStretch()
@@ -885,7 +752,7 @@ class GearPresetsPanel(QWidget):
                 "process",
                 tr("Saved process"),
                 self.preset_process_combo,
-                tr("A saved development recipe that fills Developer and Push / Pull"),
+                tr("A development recipe, built-in or your own, which fills the fields below"),
             ),
             ("developer", tr("Developer"), self.preset_developer_edit, tr("The developer the film was processed in")),
             ("dilution", tr("Dilution"), self.preset_dilution_edit, tr("Working strength, for example 1+1, 1+50 or stock")),
@@ -903,10 +770,9 @@ class GearPresetsPanel(QWidget):
             ),
         ):
             widget.setToolTip(wrap_tooltip(tip))
-            row_label = field_label(label)
-            self.preset_form_layout.addWidget(row_label)
-            self.preset_form_layout.addWidget(widget)
-            self._preset_rows[key] = (row_label, widget)
+            row = field_row(label, widget)
+            self.preset_form_layout.addLayout(row)
+            self._preset_rows[key] = (row.itemAt(0).widget(), widget)
 
         self._preset_combo_category = {
             id(self.preset_camera_combo): "cameras",
@@ -916,15 +782,6 @@ class GearPresetsPanel(QWidget):
             id(self.preset_film_combo): "film_stocks",
             id(self.preset_process_combo): "processes",
             id(self.preset_scan_combo): "scan_setups",
-        }
-        self._preset_combo_field = {
-            id(self.preset_camera_combo): lambda meta: meta.camera_id,
-            id(self.preset_lens_combo): lambda meta: meta.lens_id,
-            id(self.preset_flash_combo): lambda meta: meta.gear_flash_id,
-            id(self.preset_filter_combo): lambda meta: meta.gear_filter_id,
-            id(self.preset_film_combo): lambda meta: meta.film_stock_id,
-            id(self.preset_process_combo): lambda meta: meta.process_id,
-            id(self.preset_scan_combo): lambda meta: meta.scanning_id,
         }
 
         # A library pick re-resolves everything read from it; a typed value unlinks the pick,
@@ -939,6 +796,7 @@ class GearPresetsPanel(QWidget):
             (self.preset_scan_combo, self._on_preset_scan_picked),
         ):
             combo.selection_changed.connect(handler)
+            combo.add_custom_requested.connect(lambda c=combo: self._add_custom_gear(c))
         for edit in (
             self.preset_format_other_edit,
             self.preset_developer_edit,
@@ -1084,13 +942,16 @@ class GearPresetsPanel(QWidget):
         try:
             self.preset_name_label.setText(name)
             self.preset_notes_edit.setText(preset_notes(data))
-            self._set_own_gear_items(self.preset_camera_combo, self._library.cameras, meta.camera_id)
-            self._set_own_gear_items(self.preset_lens_combo, self._library.lenses, meta.lens_id)
-            self._set_own_gear_items(self.preset_flash_combo, self._library.flashes, meta.gear_flash_id)
-            self._set_own_gear_items(self.preset_filter_combo, self._library.filters, meta.gear_filter_id)
-            self._set_own_gear_items(self.preset_film_combo, self._library.film_stocks, meta.film_stock_id)
-            self._set_own_gear_items(self.preset_process_combo, self._library.processes, meta.process_id)
-            self._set_own_gear_items(self.preset_scan_combo, self._library.scan_setups, meta.scanning_id)
+            for combo, selected_id in (
+                (self.preset_camera_combo, meta.camera_id),
+                (self.preset_lens_combo, meta.lens_id),
+                (self.preset_flash_combo, meta.gear_flash_id),
+                (self.preset_filter_combo, meta.gear_filter_id),
+                (self.preset_film_combo, meta.film_stock_id),
+                (self.preset_process_combo, meta.process_id),
+                (self.preset_scan_combo, meta.scanning_id),
+            ):
+                self._fill_gear_combo(combo, selected_id)
             self.preset_format_combo.setCurrentIndex(max(0, self.preset_format_combo.findData(format_label(meta.format))))
             self.preset_format_other_edit.setText(meta.format_other)
             self.preset_developer_edit.setText(meta.developer)
@@ -1117,7 +978,10 @@ class GearPresetsPanel(QWidget):
             value_label = QLabel(value)
             value_label.setWordWrap(True)
             value_label.setStyleSheet(f"color: {THEME.text_secondary};")
-            self.preset_fields_layout.addWidget(field_label(label))
+            # A field label's look, not its type: a long stored name must not widen the form's label column.
+            name_label = QLabel(tr(label))
+            name_label.setStyleSheet(field_label_qss())
+            self.preset_fields_layout.addWidget(name_label)
             self.preset_fields_layout.addWidget(value_label)
         self.preset_empty_label.setVisible(not stored)
 
@@ -1163,14 +1027,6 @@ class GearPresetsPanel(QWidget):
     def _on_preset_gear_changed(self, *_args) -> None:
         # No sender-based dispatch: called directly (no live signal) by callers that
         # just set a combo's id and want the write-through, not just a real pick.
-        for combo in (
-            self.preset_camera_combo,
-            self.preset_lens_combo,
-            self.preset_flash_combo,
-            self.preset_filter_combo,
-            self.preset_film_combo,
-        ):
-            self._resolve_other_preset_pick(combo)
         meta = None if self._updating else self._preset_meta()
         if meta is None:
             return
@@ -1187,50 +1043,29 @@ class GearPresetsPanel(QWidget):
         )
 
     def _on_preset_process_picked(self, *_args) -> None:
-        self._resolve_other_preset_pick(self.preset_process_combo)
         meta = None if self._updating else self._preset_meta()
         if meta is not None:
             self._write_preset(metadata_from_process(meta, self._library, self.preset_process_combo.selected_id()))
 
     def _on_preset_scan_picked(self, *_args) -> None:
-        self._resolve_other_preset_pick(self.preset_scan_combo)
         meta = None if self._updating else self._preset_meta()
         if meta is not None:
             self._write_preset(metadata_from_scan_setup(meta, self._library, self.preset_scan_combo.selected_id()))
 
-    def _set_own_gear_items(self, combo: SearchableGearCombo, items, selected_id: str) -> None:
-        """Personal gear only, plus the currently selected item even if it is a bundled
-        catalog pick made before this filter existed. Other… is the escape hatch back to
-        the full catalog, so the default search never returns gear the user doesn't own."""
-        entries, search_text = own_gear_entries(items, selected_id)
-        combo.set_labeled_items(
-            entries,
-            selected_id,
-            search_fn=lambda label, item_id: search_text.get(item_id, label.casefold()),
-        )
-
-    def _resolve_other_preset_pick(self, combo: SearchableGearCombo) -> None:
-        """Other… resolves to a real personal item before the caller writes the
-        selection: picking a catalog model clones it into the user's own gear, Add
-        Custom starts a blank one, cancelling reverts to what was selected before."""
-        if combo.selected_id() != OTHER_ID or self._updating:
-            return
+    def _fill_gear_combo(self, combo: SearchableGearCombo, selected_id: str) -> None:
         category = self._preset_combo_category[id(combo)]
-        meta = self._preset_meta()
-        previous = self._preset_combo_field[id(combo)](meta) if meta is not None else ""
-        picked = resolve_other_gear_pick(self, category, self._library, repo=self._repo)
-        if picked is None:
-            self._set_own_gear_items(combo, getattr(self._library, category), previous)
+        combo.set_gear_catalog(category, getattr(self._library, category), selected_id, repo=self._repo)
+
+    def _add_custom_gear(self, combo: SearchableGearCombo) -> None:
+        """Add Custom…: a new item of the user's own, picked for the preset."""
+        item = add_custom_gear(self, self._preset_combo_category[id(combo)], self._library, repo=self._repo)
+        if item is None:
             return
-        new_item, blank = picked
-        items = list(getattr(self._library, category))
-        items.append(new_item)
-        setattr(self._library, category, items)
-        GearProfiles.save_library(self._library)
+        name = self._selected_preset()
+        if name:
+            self._populate_preset(name)
         self.library_changed.emit()
-        self._set_own_gear_items(combo, getattr(self._library, category), new_item.id)
-        if blank:
-            self.edit_requested.emit(category, new_item.id)
+        combo.pick(item.id)
 
     def _on_preset_value_changed(self, *_args) -> None:
         meta = None if self._updating else self._preset_meta()
@@ -1385,13 +1220,12 @@ class GearPresetsPanel(QWidget):
 
 class GearLibraryPanel(QWidget):
     """Gear Bag and Presets over one gear library, each a card: the Inventory tab shows the Gear
-    Bag, the Metadata tab the Presets. Gear Bag holds the gear, film stocks, processes and scan
-    setups, with a bundled/personal Catalog toggle; Presets holds saved metadata field sets,
-    which have no bundled counterpart."""
+    Bag, the Metadata tab the Presets. Gear Bag holds the built-in catalog and the user's own gear,
+    film stocks, processes and scan setups; Presets holds saved metadata field sets, which have no
+    built-in counterpart."""
 
     library_changed = pyqtSignal()
     presets_changed = pyqtSignal()
-    edit_requested = pyqtSignal(str, str)
 
     def __init__(
         self,
@@ -1408,13 +1242,12 @@ class GearLibraryPanel(QWidget):
         self.presets = GearPresetsPanel(self._library, current_config_fn, repo=self._repo)
         self.items.library_changed.connect(self.library_changed.emit)
         self.items.library_changed.connect(self.presets.refresh_gear_combos)
-        self.presets.library_changed.connect(self.library_changed.emit)
+        self.presets.library_changed.connect(self._on_presets_added_gear)
         self.presets.presets_changed.connect(self.presets_changed.emit)
-        self.presets.edit_requested.connect(self.edit_requested.emit)
 
         self.sections: dict[str, CollapsibleSection] = {
-            "items": make_section(self._repo, tr("Gear Bag"), "gear_items", self.items, "mdi6.bag-personal-outline", collapsible=False),
-            "presets": make_section(self._repo, tr("Presets"), "gear_presets", self.presets, "fa5s.magic", collapsible=False),
+            "items": make_section(self._repo, tr("Gear Bag"), "gear_items", self.items, "mdi6.briefcase-outline", collapsible=False),
+            "presets": make_section(self._repo, tr("Presets"), "gear_presets", self.presets, "mdi6.auto-fix", collapsible=False),
         }
         self.apply_shortcut_tooltips()
 
@@ -1423,12 +1256,12 @@ class GearLibraryPanel(QWidget):
 
     def reload_library(self) -> None:
         """Re-read the library saved elsewhere, in place: both panels hold this one object."""
-        fresh = GearProfiles.load_library()
-        for f in fields(GearLibrary):
-            setattr(self._library, f.name, getattr(fresh, f.name))
-        selected = self.items._selected_item()
-        self.items._rebuild_item_list(select_id=selected.id if selected is not None else None)
+        self.items.reload_from_disk()
         self.presets.refresh_gear_combos()
+
+    def _on_presets_added_gear(self) -> None:
+        self.items.reload_from_disk()
+        self.library_changed.emit()
 
     def apply_shortcut_tooltips(self) -> None:
         self.presets.apply_btn.setToolTip(tooltip_with_shortcut(_APPLY_TOOLTIP, "metadata_preset_load"))

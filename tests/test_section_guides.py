@@ -15,6 +15,7 @@ DYNAMIC_KEYS = {
     "metadata_process",
     "metadata_scanning",
     "metadata_exposure",
+    "metadata_archive",
     "metadata_preview",
     "scan_strip",
     "frames",

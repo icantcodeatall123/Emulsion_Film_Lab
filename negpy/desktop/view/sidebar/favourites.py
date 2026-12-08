@@ -38,9 +38,7 @@ class FavouritesSidebar(BaseSidebar):
 
     def _init_ui(self) -> None:
         row = QHBoxLayout()
-        self.edit_btn = self._labeled_action(
-            "fa5s.sliders-h", tr("Edit Favorites"), tr("Choose which sliders appear here, and in what order")
-        )
+        self.edit_btn = self._labeled_action("mdi6.tune", tr("Edit Favorites"), tr("Choose which sliders appear here, and in what order"))
         self.edit_btn.clicked.connect(self._open_editor)
         row.addWidget(self.edit_btn)
         row.addStretch()
@@ -104,3 +102,5 @@ class FavouritesSidebar(BaseSidebar):
             # not. B&W hides the whole Filtration card, so isHidden() alone misses it.
             clone.setVisible(not hidden_by_gating(src))
             clone.setEnabled(src.isEnabled())
+        # Empty, the container would still take a spacing slot above the Presets card.
+        self._container.setVisible(any(not clone.isHidden() for clone, _src in self._mirrors))

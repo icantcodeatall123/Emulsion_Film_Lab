@@ -246,7 +246,9 @@ class StripPreviewDialog(RollPreviewSignalsMixin, QDialog):
         self.help_lbl = hint_label(_DISCOVERY_HELP if self._discovers else _FEEDER_HELP)
         help_row.addWidget(self.help_lbl)
         help_row.addStretch()
-        self.help_btn = header_button(qta.icon("fa5s.info-circle", color=THEME.text_hint), tr("Offset, Drift and cropping, in full"))
+        self.help_btn = header_button(
+            qta.icon("mdi6.information-outline", color=THEME.text_hint), tr("Offset, Drift and cropping, in full")
+        )
         self.help_btn.setVisible(has_guide(_GUIDE_KEY))
         self.help_btn.clicked.connect(lambda: SectionHelpDialog(_GUIDE_KEY, tr("Strip Preview"), self, repo=self._repo).exec())
         help_row.addWidget(self.help_btn)
@@ -311,10 +313,12 @@ class StripPreviewDialog(RollPreviewSignalsMixin, QDialog):
         self.preview_dpi_combo.setVisible(not self._discovers)
         top.addLayout(dpi_row)
         if self._discovers:
-            self.preview_all_btn = labeled_action("fa5s.eye", tr("Detect Frames"), tr("Find the frames on the strip and preview each one."))
+            self.preview_all_btn = labeled_action(
+                "mdi6.eye-outline", tr("Detect Frames"), tr("Find the frames on the strip and preview each one.")
+            )
         else:
             self.preview_all_btn = labeled_action(
-                "fa5s.eye", tr("Preview All"), tr("Preview every frame position at the preview resolution.")
+                "mdi6.eye-outline", tr("Preview All"), tr("Preview every frame position at the preview resolution.")
             )
         self.preview_all_btn.clicked.connect(self._on_preview_all)
         top.addWidget(self.preview_all_btn)
@@ -378,7 +382,7 @@ class StripPreviewDialog(RollPreviewSignalsMixin, QDialog):
         self.ok_btn.setToolTip(tr("Keep this framing and selection, and return to the Scan panel"))
         self.ok_btn.clicked.connect(self.accept)
         btns.addWidget(self.ok_btn)
-        self.scan_btn = QPushButton(qta.icon("fa5s.play", color=THEME.text_primary), icon_text(tr("Scan")))
+        self.scan_btn = QPushButton(qta.icon("mdi6.play", color=THEME.text_primary), icon_text(tr("Scan")))
         self.scan_btn.setToolTip(tr("Scan the frames that are on now, with the current settings"))
         self.scan_btn.setProperty("primary", True)
         self.scan_btn.clicked.connect(self._on_scan_clicked)
@@ -438,10 +442,10 @@ class StripPreviewDialog(RollPreviewSignalsMixin, QDialog):
         oh = QHBoxLayout(overlay)
         oh.setContentsMargins(7, 4, 7, 4)
         oh.setSpacing(THEME.space_md)
-        toggle = tool_toggle("fa5s.check", str(frame), tr("Scan frame {frame}", frame=frame))
+        toggle = tool_toggle("mdi6.check", str(frame), tr("Scan frame {frame}", frame=frame))
         toggle.setChecked(checked)
         oh.addWidget(toggle)
-        preview_btn = header_button(qta.icon("fa5s.eye", color=THEME.text_secondary), tr("Preview frame {frame}", frame=frame))
+        preview_btn = header_button(qta.icon("mdi6.eye-outline", color=THEME.text_secondary), tr("Preview frame {frame}", frame=frame))
         preview_btn.clicked.connect(lambda _checked=False, f=frame: self._on_preview_one(f))
         preview_btn.setVisible(not self._caps.strip_pass)
         oh.addWidget(preview_btn)

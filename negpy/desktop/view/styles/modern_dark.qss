@@ -17,37 +17,44 @@ QDockWidget {
     titlebar-close-icon: none;
     titlebar-normal-icon: none;
     background-color: @bg_dark;
-    border: 1px solid @border_primary;
-    margin: 8px;
-    border-radius: @radius_mdpx;
+    border: none;
 }
 
 QDockWidget::title {
     background-color: @bg_dark;
-    padding: 5px;
-    font-weight: bold;
+    padding: 4px;
+    font-weight: 600;
     color: @text_on_accent;
 }
 
-/* A button sits on the surface of a segmented control's track and a dropdown's face. */
+/* A button: a dark face with a hairline edge, its name in small tracked capitals. The capitals are
+   the sheet's (text-transform), so the strings stay Title Case. */
 QPushButton {
-    background-color: @bg_input;
-    color: @text_primary;
+    background-color: @bg_button;
+    color: @text_secondary;
     border: 1px solid @border_primary;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
     padding: 6px 12px;
+    font-size: @font_size_capspx;
+    font-weight: 600;
+    letter-spacing: @button_trackingpx;
+    text-transform: uppercase;
 }
 
-/* setFlat: a sub-header row's icons, and the canvas bar's buttons, which sit in their
-   group's track (ActionToolbar.paintEvent). */
+/* setFlat: a card header's icons and the canvas bar's buttons. A flat button's name reads as text. */
 QPushButton:flat {
     background-color: transparent;
     border: 1px solid transparent;
+    font-size: @font_size_basepx;
+    font-weight: 400;
+    letter-spacing: 0px;
+    text-transform: none;
 }
 
 QPushButton:hover {
     background-color: @border_primary;
     border: 1px solid @border_hover;
+    color: @text_primary;
 }
 
 QPushButton:pressed {
@@ -56,12 +63,16 @@ QPushButton:pressed {
     color: @text_on_accent;
 }
 
-/* A checked toggle takes the chip of a segmented control's current choice; its icon
-   brightens from text_hint to text_primary (templates._button_icon). */
+/* A toggle that is off reads dimmer than an action; on, it takes the lighter fill and white text of a
+   segmented control's current choice, and its icon brightens (templates._button_icon). */
+QPushButton[checkable="true"] {
+    color: @text_hint;
+}
+
 QPushButton:checked {
     background-color: @bg_checked;
     border: 1px solid @border_checked;
-    font-weight: 600;
+    color: @text_primary;
 }
 
 QPushButton:checked:hover {
@@ -71,8 +82,9 @@ QPushButton:checked:hover {
 
 /* The fill means checked, so hover on a toggle that is off brightens only the border. */
 QPushButton[checkable="true"]:hover:!checked {
-    background-color: @bg_input;
+    background-color: @bg_button;
     border: 1px solid @border_indicator;
+    color: @text_secondary;
 }
 
 QPushButton[checkable="true"]:flat:hover:!checked {
@@ -84,15 +96,16 @@ QPushButton[checkable="true"]:flat:hover:!checked {
    reads "Stop" and takes the chip of a toggle that is on; a click turns it off. */
 QPushButton#scan_btn {
     background-color: @bg_primary;
-    color: @text_on_accent;
-    border: 1px solid @border_checked_hover;
-    border-radius: @radius_mdpx;
+    color: @text_on_primary;
+    border: 1px solid @bg_primary;
+    border-radius: @radius_smpx;
     font-weight: 600;
 }
 
 QPushButton#scan_btn:hover {
     background-color: @bg_primary_hover;
-    border: 1px solid @border_checked_hover;
+    border: 1px solid @bg_primary_hover;
+    color: @text_on_primary;
 }
 
 QPushButton#scan_btn:pressed {
@@ -119,8 +132,9 @@ QPushButton#scan_btn[scanning="true"]:hover {
 
 QToolButton {
     background-color: transparent;
+    color: @text_secondary;
     border: 1px solid transparent;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
     padding: 4px;
 }
 
@@ -143,62 +157,16 @@ QSlider {
     background: transparent;
 }
 
-QSlider::groove:horizontal {
-    border: none;
-    height: 4px;
-    background: @border_primary;
-    margin: 0;
-    border-radius: 2px;
-}
-
-QSlider#neutral_slider::groove:horizontal,
-QSlider#cyan_slider::groove:horizontal,
-QSlider#magenta_slider::groove:horizontal,
-QSlider#yellow_slider::groove:horizontal {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 @border_primary, stop:0.49 @border_primary, stop:0.5 @slider_disabled, stop:0.51 @border_primary, stop:1 @border_primary);
-}
-
-QSlider#cyan_slider::handle:horizontal { background: @filter_cyan; }
-QSlider#magenta_slider::handle:horizontal { background: @filter_magenta; }
-QSlider#yellow_slider::handle:horizontal { background: @filter_yellow; }
-
-QSlider::handle:horizontal {
-    background: @text_secondary;
-    border: none;
-    width: 12px;
-    height: 12px;
-    margin: -4px 0;
-    border-radius: 6px;
-}
-
-QSlider::handle:horizontal:hover { background: @text_primary; }
-QSlider::handle:horizontal:pressed { background: @text_primary; }
-
-/* An even track: the handle and the value say where it is. */
-QSlider::sub-page:horizontal {
-    background: transparent;
-}
-
-/* Disabled state — grey out locked/overridden controls. Relies entirely on
-   Qt's automatic isEnabled()-driven :disabled propagation from a parent
-   widget.setEnabled(False); no per-callsite changes needed. */
-QSlider::handle:horizontal:disabled { background: @slider_disabled; }
-QSlider::groove:horizontal:disabled { background: @border_input; }
-
-QSlider#cyan_slider::handle:horizontal:disabled,
-QSlider#magenta_slider::handle:horizontal:disabled,
-QSlider#yellow_slider::handle:horizontal:disabled { background: @slider_disabled; }
-
 QListView {
     background-color: @bg_dark;
     border: 1px solid @border_primary;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
 }
 
 QListView::item {
-    border: 1px solid @border_color;
-    border-radius: @radius_mdpx;
-    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: @radius_smpx;
+    padding: 4px;
     margin: 4px;
 }
 
@@ -208,33 +176,33 @@ QListView::item:selected {
     color: @text_primary;
 }
 
+/* A field: a lighter face with no edge of its own; focus draws one. */
 QComboBox, QLineEdit, QDoubleSpinBox, QSpinBox, QTextEdit {
     background-color: @bg_input;
     color: @text_primary;
-    border: 1px solid @border_input;
+    border: 1px solid @bg_input;
     border-radius: @radius_mdpx;
     padding: 4px;
 }
 
 QComboBox:focus, QLineEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus, QTextEdit:focus {
-    border: 1px solid @slider_disabled;
-    background-color: @bg_dark;
+    border: 1px solid @border_hover;
 }
 
 QComboBox:disabled, QLineEdit:disabled, QDoubleSpinBox:disabled, QSpinBox:disabled, QTextEdit:disabled {
     color: @text_muted;
-    border: 1px solid @border_input;
+    background-color: @bg_button;
+    border: 1px solid @bg_button;
 }
 
 /* An editable combo (Scan › Resolution) wears the dropdown face, its chevron inside. StepCombo
    paints itself, so none of this reaches it. */
 QComboBox:editable {
-    border: 1px solid @border_primary;
     padding-left: 8px;
 }
 
 QComboBox:editable:focus {
-    border: 1px solid @slider_disabled;
+    border: 1px solid @border_hover;
 }
 
 QComboBox::drop-down {
@@ -258,7 +226,7 @@ QComboBox QLineEdit, QComboBox QLineEdit:focus {
    inherits the generic (faint) QListView::item highlight. Match the QMenu
    highlight so hovering a dropdown item reads the same as a right-click menu. */
 QComboBox QAbstractItemView {
-    background-color: @bg_header;
+    background-color: @bg_popup;
     border: 1px solid @border_color;
     border-radius: @radius_mdpx;
     padding: 4px;
@@ -272,7 +240,7 @@ QComboBox QAbstractItemView::item {
     color: @text_primary;
     border: none;
     border-radius: @radius_smpx;
-    padding: 5px 12px;
+    padding: 4px 12px;
     margin: 0;
 }
 
@@ -290,11 +258,11 @@ QCheckBox:disabled { color: @text_muted; }
 
 /* The filled part is the chip of a checked toggle, growing. */
 QProgressBar {
-    border: 1px solid @border_primary;
+    border: 1px solid @bg_input;
     background-color: @bg_input;
     color: @text_primary;
     text-align: center;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
 }
 
 QProgressBar::chunk {
@@ -308,17 +276,20 @@ QScrollArea {
     background-color: @bg_dark;
 }
 
+/* A thin handle with an equal gap on every side. The gap takes the bar's own background, so a view
+   that sets that background (the Film Strip) fills it too. */
 QScrollBar:vertical {
     border: none;
     background: @bg_dark;
-    width: 10px;
-    margin: 0px 0 0px 0;
+    width: 12px;
+    margin: 0px;
+    padding: 4px;
 }
 
 QScrollBar::handle:vertical {
     background: @border_color;
     min-height: 20px;
-    border-radius: 5px;
+    border-radius: 2px;
 }
 
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
@@ -328,14 +299,24 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 QScrollBar:horizontal {
     border: none;
     background: @bg_dark;
-    height: 10px;
-    margin: 0 0px 0 0px;
+    height: 12px;
+    margin: 0px;
+    padding: 4px;
 }
 
 QScrollBar::handle:horizontal {
     background: @border_color;
     min-width: 20px;
-    border-radius: 5px;
+    border-radius: 2px;
+}
+
+QScrollBar::handle:hover, QScrollBar::handle:pressed {
+    background: @border_hover;
+}
+
+/* A page that fits keeps the bar's gutter (widgets/sub_tabs.page_scroll), so card edges hold from tab to tab. */
+QScrollBar[idle="true"]::handle, QScrollBar[idle="true"]::handle:hover {
+    background: transparent;
 }
 
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
@@ -347,7 +328,7 @@ QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
    users can't tell the options are clickable. Give the hovered/selected item a
    clear highlight fill. */
 QMenu {
-    background-color: @bg_header;
+    background-color: @bg_popup;
     border: 1px solid @border_color;
     border-radius: @radius_mdpx;
     padding: 4px;
@@ -357,7 +338,7 @@ QMenu::item {
     background-color: transparent;
     color: @text_primary;
     border: 1px solid transparent;
-    padding: 4px 23px 4px 11px;
+    padding: 4px 24px 4px 12px;
     border-radius: @radius_smpx;
 }
 
@@ -390,21 +371,19 @@ QMenu::separator {
 /* Tooltip box — match the panel surface and give it a subtle border so the
    rich-text keycap chips sit on a consistent backdrop. */
 QToolTip {
-    background-color: @bg_header;
+    background-color: @bg_popup;
     color: @text_primary;
     border: 1px solid @border_color;
     border-radius: @radius_mdpx;
-    padding: 4px 6px;
+    padding: 4px 8px;
 }
 
 /* Phase 2A — objectName-based rules */
 
+/* A card is a flat section of the panel: no box, a hairline over and under its header. */
 QFrame#collapsible_content {
     background-color: @bg_card;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
-    border: 1px solid @border_primary;
-    border-top: none;
+    border: none;
 }
 
 /* A card's scope (widgets/collapsible.py set_scope_buttons), as a dim stripe on the header
@@ -455,6 +434,7 @@ QLabel[hint="success"] {
 QPushButton#collapsible_reset_btn {
     background: transparent;
     border: none;
+    padding: 0;
 }
 QPushButton#collapsible_reset_btn:hover {
     background: @bg_selected;
@@ -469,7 +449,7 @@ QPushButton#icon_menu_btn::menu-indicator {
 
 QWidget#action_bar {
     background-color: @bg_dark;
-    border-top: 1px solid @border_color;
+    border-top: 1px solid @border_primary;
 }
 
 QFrame#toolbar_separator {
@@ -510,7 +490,7 @@ QToolButton[dropdown="true"]::menu-indicator {
 /* A QToolButton in a panel (the Library row) sits on the track surface, as a QPushButton does.
    The plain QToolButton stays flat for the canvas bar, which draws its own tracks. */
 QToolButton[boxed="true"] {
-    background-color: @bg_input;
+    background-color: @bg_button;
     border: 1px solid @border_primary;
 }
 
@@ -543,23 +523,25 @@ QFrame#shortcut_editor_row[highlighted="true"], QFrame#reveal_flash {
     border-radius: @radius_mdpx;
 }
 
-/* Primary action (Export in the Export panel): a dark red fill with a dim edge, so it reads
-   as the one call-to-action, not a disabled outline. */
+/* Primary action (Export in the Export panel): the accent at full strength with dark text,
+   so it reads as the one call-to-action, not a disabled outline. */
 QPushButton[primary="true"], QToolButton[primary="true"] {
     background-color: @bg_primary;
-    border: 1px solid @border_checked_hover;
-    color: @text_on_accent;
+    border: 1px solid @bg_primary;
+    color: @text_on_primary;
     font-weight: 600;
 }
 
 QPushButton[primary="true"]:hover, QToolButton[primary="true"]:hover {
     background-color: @bg_primary_hover;
-    border: 1px solid @border_checked_hover;
+    border: 1px solid @bg_primary_hover;
+    color: @text_on_primary;
 }
 
 QPushButton[primary="true"]:pressed, QToolButton[primary="true"]:pressed {
-    background-color: @bg_checked_hover;
+    background-color: @border_checked_hover;
     border: 1px solid @border_checked_hover;
+    color: @text_on_primary;
 }
 
 QPushButton[primary="true"]:disabled, QToolButton[primary="true"]:disabled {
@@ -568,31 +550,42 @@ QPushButton[primary="true"]:disabled, QToolButton[primary="true"]:disabled {
     color: @text_muted;
 }
 
-/* Collapsible section header (see widgets/collapsible.py). [overlay="true"] =
-   header stacked over a preview widget (Tone/Color histogram strip). Its outline runs on into
-   the content frame's, so an open card has square bottom corners; only a collapsed one rounds them. */
+/* Collapsible section header (see widgets/collapsible.py): a band between two hairlines, the name
+   in tracked capitals (the title label's own sheet). [overlay="true"] = header stacked over a preview
+   widget (Tone/Color histogram strip). A folded card keeps only the hairline over it. */
 QPushButton#collapsible_header {
     text-align: left;
     background-color: @bg_header;
-    border: 1px solid @border_primary;
+    border: none;
+    border-top: 1px solid @border_primary;
+    border-bottom: 1px solid @border_primary;
     border-radius: 0;
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
     color: @text_on_accent;
     padding: 0;
+    font-size: @font_size_basepx;
+    font-weight: 400;
+    letter-spacing: 0px;
+    text-transform: none;
 }
 
 QPushButton#collapsible_header[checkable="true"]:!checked {
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
+    border-bottom: 1px solid transparent;
 }
 
 QPushButton#collapsible_header:hover {
-    background-color: @bg_selected;
+    background-color: @bg_hover;
+    border-top: 1px solid @border_primary;
+    border-bottom: 1px solid @border_primary;
 }
 
 QPushButton#collapsible_header:checked {
     background-color: @bg_header;
+    border-top: 1px solid @border_primary;
+    border-bottom: 1px solid @border_primary;
+}
+
+QPushButton#collapsible_header:checked:hover {
+    background-color: @bg_hover;
 }
 
 QPushButton#collapsible_header[overlay="true"] {
@@ -619,9 +612,9 @@ QPushButton#collapsible_header[bar="true"], QPushButton#collapsible_header[bar="
 }
 
 QFrame#header_track {
-    background-color: @bg_input;
+    background-color: @bg_button;
     border: 1px solid @border_primary;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
 }
 
 /* A tab header toggle that is on takes the chip of a chosen item. */
@@ -638,13 +631,17 @@ QFrame#header_track QPushButton#collapsible_reset_btn:checked:hover {
 
 /* Preset lists: Export Presets dialog and the Presets sidebar. */
 /* The Library's roll rows (see sidebar/library_tree.py): the delegate paints them. */
+/* The indent left of a child row stays bare: only the row's own box shows the selection. */
 QTreeWidget#roll_tree {
     background: transparent;
     border: none;
     outline: none;
+    show-decoration-selected: 0;
+    selection-background-color: transparent;
 }
 
-QTreeWidget#roll_tree::item:selected, QTreeWidget#roll_tree::branch:selected, QTreeWidget#roll_tree::item:hover {
+QTreeWidget#roll_tree::item:selected, QTreeWidget#roll_tree::item:hover,
+QTreeWidget#roll_tree::branch:selected {
     background: transparent;
 }
 
@@ -662,7 +659,7 @@ QListWidget#preset_list {
 }
 
 QListWidget#preset_list::item {
-    padding: 7px;
+    padding: 8px;
     border: 1px solid transparent;
     border-radius: @radius_mdpx;
     color: @text_primary;
@@ -682,12 +679,12 @@ QListWidget#preset_list::item:selected {
    one dropdown face; the face takes a text field's focus edge. */
 QWidget#gear_combo {
     background-color: @bg_input;
-    border: 1px solid @border_primary;
+    border: 1px solid @bg_input;
     border-radius: @radius_mdpx;
 }
 
 QWidget#gear_combo[focused="true"] {
-    border: 1px solid @slider_disabled;
+    border: 1px solid @border_hover;
 }
 
 QWidget#gear_combo QLineEdit, QWidget#gear_combo QLineEdit:focus {
@@ -704,7 +701,7 @@ QToolButton#gear_combo_arrow {
    Covers the gear combo and the shortcut-dialog search fields. */
 QAbstractItemView#gear_combo_popup,
 QAbstractItemView#shortcut_editor_search_popup {
-    background: @bg_header;
+    background: @bg_popup;
     color: @text_primary;
     border: 1px solid @border_color;
     border-radius: @radius_mdpx;
@@ -717,7 +714,7 @@ QAbstractItemView#shortcut_editor_search_popup::item {
     background: transparent;
     border: none;
     border-radius: @radius_smpx;
-    padding: 5px 12px;
+    padding: 4px 12px;
 }
 
 QAbstractItemView#gear_combo_popup::item:selected,
@@ -731,7 +728,7 @@ QAbstractItemView#shortcut_editor_search_popup::item:hover {
 
 /* A dim divider between the two halves of a primary split button. */
 QToolButton#split_menu_btn[primary="true"] {
-    border-left: 1px solid @border_checked_hover;
+    border-left: 1px solid @border_checked;
 }
 
 /* Fused split button (main action + menu arrow), see widgets/split_button.py. */
@@ -764,11 +761,16 @@ QToolButton#split_menu_btn::menu-arrow {
 /* templates.box_toggle: QMessageBox.setCheckBox takes only a QCheckBox, so this one is drawn as
    a labeled toggle, with no indicator. */
 QCheckBox#box_toggle {
-    background-color: @bg_input;
+    background-color: @bg_button;
+    color: @text_hint;
     border: 1px solid @border_primary;
-    border-radius: @radius_mdpx;
+    border-radius: @radius_smpx;
     padding: 0px 12px;
     spacing: 0px;
+    font-size: @font_size_capspx;
+    font-weight: 600;
+    letter-spacing: @button_trackingpx;
+    text-transform: uppercase;
 }
 
 QCheckBox#box_toggle:hover:!checked {
@@ -778,7 +780,7 @@ QCheckBox#box_toggle:hover:!checked {
 QCheckBox#box_toggle:checked {
     background-color: @bg_checked;
     border: 1px solid @border_checked;
-    font-weight: 600;
+    color: @text_primary;
 }
 
 QCheckBox#box_toggle:checked:hover {

@@ -183,12 +183,12 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             ROLL,
             tr("Setup"),
             tr(
-                "Start here. Pick the film (<b>Color</b>, <b>B&amp;W</b> or <b>Slide</b>), what you scanned with, "
-                "and the light. Emulsion Film Lab then shows only the controls your setup uses."
+                "Start here. <b>Film</b> shows the roll's film, which sets color, B&amp;W or slide. "
+                "<b>Change…</b> picks another. Emulsion Film Lab then shows only the controls your film and scanner use."
             ),
             lambda w: cp(w).film_section,
-            task=tr("Change the film mode, then set it back."),
-            watch=lambda w: w.state.config.process.process_mode,
+            task=tr("Open Change…, look at the film, then close it."),
+            watch=lambda w: w.state.config.metadata.film_stock_id,
             guide=("film", "Setup"),
             offer=_DEMO,
         ),
@@ -382,10 +382,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
         step(
             LOOK,
             tr("Toning"),
-            tr(
-                "<b>Toning</b> changes the color of a B&amp;W print, as darkroom toners do; <b>Split Toning</b> "
-                "tints any print. <b>Alternative Processes</b> gives lith, cyanotype and Sabattier looks."
-            ),
+            tr("<b>Toning</b> changes the color of a B&amp;W print, as darkroom toners do; <b>Split Toning</b> tints any print."),
             lambda w: cp(w).toning_section,
             task=tr("Drag Shadow Strength, then turn Shadow Hue."),
             watch=lambda w: w.state.config.toning,
@@ -456,7 +453,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("Presets"),
             tr(
                 "A <b>preset</b> keeps the settings you choose under a name. Apply it to this frame, the selected "
-                "frames or the whole roll. Presets are on the star tab, with your favorite sliders."
+                "frames or the whole roll. Presets sit beside your favorite sliders."
             ),
             lambda w: cp(w).presets_section,
             pre_hook=lambda w: rp(w).show_tab_by_key("favourites"),

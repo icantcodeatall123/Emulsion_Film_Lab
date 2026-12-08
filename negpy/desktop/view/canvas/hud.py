@@ -110,7 +110,7 @@ class CanvasHud(QWidget):
         self._undo_timer.setSingleShot(True)
         self._undo_timer.timeout.connect(self.withdraw_undo)
 
-        layout.addWidget(self.lbl_left, 1)
+        layout.addWidget(self.lbl_left)
         layout.addWidget(self.message, 2)
         layout.addWidget(self.abort_button)
         layout.addWidget(self.undo_button)

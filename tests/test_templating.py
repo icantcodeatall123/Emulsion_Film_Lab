@@ -1,7 +1,10 @@
 from datetime import datetime
+
+import pytest
+
 from negpy.domain.models import ExportConfig, ExportFormat, ExportResolutionMode
 from negpy.features.metadata.models import MetadataConfig
-from negpy.services.export.templating import parse_capture_stem, render_export_filename
+from negpy.services.export.templating import _metadata_context, parse_capture_stem, render_export_filename
 
 
 # ── Existing tests (unchanged behavior) ──────────────────────────────────────
@@ -307,4 +310,68 @@ def test_capture_date_vars():
 
 def test_capture_date_vars_empty_when_unset():
     conf = ExportConfig(filename_pattern="{{ capture_year }}_{{ original_name }}")
+    assert render_export_filename("shot.tif", conf, metadata=MetadataConfig()) == "shot"
+
+
+# ── Film stock registry variables ─────────────────────────────────────────────
+
+
+def _pushed_portra() -> MetadataConfig:
+    return MetadataConfig(film="Kodak Portra 400", film_manufacturer="Kodak", film_iso=400, film_process="C-41", push_pull=2)
+
+
+def test_film_registry_tokens():
+    context = _metadata_context("shot", _pushed_portra())
+    assert context["film_stock"] == "Portra 400"
+    assert context["film_ei"] == "1600"
+    assert context["film_process"] == "C-41"
+
+
+def test_film_registry_tokens_render_into_the_filename():
+    conf = ExportConfig(filename_pattern="{{ film_stock }}_EI{{ film_ei }}_{{ film_process }}_{{ original_name }}")
+    assert render_export_filename("DSC0123.tif", conf, metadata=_pushed_portra()) == "Portra_400_EI1600_C_41_DSC0123"
+
+
+@pytest.mark.parametrize(
+    ("film", "manufacturer", "expected"),
+    [
+        ("Kodak Portra 400", "", "Kodak Portra 400"),
+        ("Fujifilm Superia 400", "Fuji", "Fujifilm Superia 400"),
+        ("Portra 400", "Kodak", "Portra 400"),
+        ("kodak Gold 200", "Kodak", "Gold 200"),
+        ("Kodak", "Kodak", "Kodak"),
+        ("", "Kodak", ""),
+    ],
+)
+def test_film_stock_strips_only_a_whole_manufacturer_prefix(film, manufacturer, expected):
+    context = _metadata_context("shot", MetadataConfig(film=film, film_manufacturer=manufacturer))
+    assert context["film_stock"] == expected
+
+
+@pytest.mark.parametrize(
+    ("iso", "push_pull", "expected"),
+    [(400, 0, "400"), (400, -1, "200"), (3000, 0, "3000"), (125, 1, "250"), (None, 2, "")],
+)
+def test_film_ei_moves_the_box_iso_by_the_push_or_pull(iso, push_pull, expected):
+    context = _metadata_context("shot", MetadataConfig(film_iso=iso, push_pull=push_pull))
+    assert context["film_ei"] == expected
+
+
+# ── Archive sheet ─────────────────────────────────────────────────────────────
+
+
+def test_archive_sheet_token():
+    conf = ExportConfig(filename_pattern="{{ archive_sheet }}_{{ original_name }}")
+    assert render_export_filename("DSC0123.tif", conf, metadata=MetadataConfig(archive_sheet="A-0123")) == "A_0123_DSC0123"
+
+
+def test_archive_sheet_token_with_two_sheets_is_path_safe():
+    context = _metadata_context("shot", MetadataConfig(archive_sheet="A-0123 / A-0124"))
+    assert "/" not in context["archive_sheet"]
+    conf = ExportConfig(filename_pattern="{{ archive_sheet }}_{{ original_name }}")
+    assert render_export_filename("DSC0123.tif", conf, metadata=MetadataConfig(archive_sheet="A-0123 / A-0124")) == "A_0123_A_0124_DSC0123"
+
+
+def test_archive_sheet_token_is_empty_when_unset():
+    conf = ExportConfig(filename_pattern="{{ archive_sheet }}_{{ original_name }}")
     assert render_export_filename("shot.tif", conf, metadata=MetadataConfig()) == "shot"

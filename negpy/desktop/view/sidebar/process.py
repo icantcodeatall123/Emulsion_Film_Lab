@@ -5,6 +5,7 @@ import math
 import os
 
 import numpy as np
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
@@ -20,6 +21,7 @@ from negpy.desktop.view.styles.templates import (
     field_row,
     header_actions,
     hint_label,
+    labeled_action,
     section_subheader,
     set_hint_kind,
     wrap_tooltip,
@@ -28,14 +30,18 @@ from negpy.desktop.view.widgets.stats import CLIPPING_TOOLTIP
 from negpy.features.exposure.stats import clipping_row
 from negpy.services.assets import rolls
 from negpy.desktop.view.styles.theme import THEME
-from negpy.desktop.view.widgets.segmented_choice import RightClickToggleAll, SegmentedChoice
+from negpy.desktop.view.widgets.segmented_choice import RightClickToggleAll
+from negpy.desktop.view.widgets.elided_label import ElidedLabel
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.desktop.view.widgets.fold import group_fold, rail_fold
 from negpy.desktop.view.widgets.sliders import CompactSlider
 from negpy.features.exposure.models import EXPOSURE_CONSTANTS
 from negpy.features.hdr.logic import output_scale
 from negpy.features.hdr.models import ANCHOR_EV_UNSET, hdr_active
+from negpy.features.metadata.gear_models import FilmColorType
+from negpy.features.metadata.models import PUSH_PULL_LABELS
 from negpy.features.process.models import SOURCE_ENCODING_LABELS, ProcessMode, SourceEncoding, invalidate_local_bounds
+from negpy.services.film.kind import color_type_for, film_mismatch
 from negpy.infrastructure.loaders.constants import SUPPORTED_TIFF_EXTENSIONS
 
 # The files whose Positive decode follows Source Encoding.
@@ -60,13 +66,16 @@ _COLOR_CLIP_NEUTRAL = float(EXPOSURE_CONSTANTS["base_color_clip"])
 _COLOR_CLIP_MIN = 1e-6
 _COLOR_CLIP_MAX = 5.0
 
-# Mode bar: one film icon per mode, with the color carrying which one. Orange mask,
-# silver grey, slide blue.
-_MODES = (
-    (ProcessMode.C41, tr("Color"), THEME.mode_c41, tr("Color Negative (C-41): orange-masked negative")),
-    (ProcessMode.BW, tr("B&W"), THEME.mode_bw, tr("B&W: a black-and-white print, from a B&W negative or a color negative.")),
-    (ProcessMode.E6, tr("Slide"), THEME.mode_e6, tr("Transparency: slide or reversal film")),
-)
+_TYPE_LABELS = {
+    FilmColorType.COLOR_NEGATIVE: tr("Color Negative"),
+    FilmColorType.BW_NEGATIVE: tr("B&W Negative"),
+    FilmColorType.COLOR_SLIDE: tr("Color Slide"),
+    FilmColorType.BW_SLIDE: tr("B&W Slide"),
+}
+_MISMATCH_TEXT = {
+    "color": tr("This scan looks like color film, but the film is {film}."),
+    "mono": tr("This scan looks like black-and-white film, but the film is {film}."),
+}
 
 
 def _luma_range_slider_to_value(pos: float) -> float:
@@ -127,30 +136,42 @@ class ProcessSidebar(BaseSidebar):
         self.mode_bar = QWidget()
         mode_col = QVBoxLayout(self.mode_bar)
         mode_col.setContentsMargins(0, 0, 0, 0)
-        mode_col.setSpacing(THEME.space_sm)
+        mode_col.setSpacing(THEME.space_lg)
 
-        mode_row = QHBoxLayout()
-        mode_col.addLayout(mode_row)
-        self.mode_btn = SegmentedChoice(tuple(("mdi6.film", label, color) for _mode, label, color, _tip in _MODES), tr("Film process"))
-        for i, (*_rest, tip) in enumerate(_MODES):
-            self.mode_btn.set_choice_tooltip(i, tip)
-        mode_row.addWidget(self.mode_btn, 1)
+        # The roll's film sets the film type; Change… reopens the Roll Film sheet.
+        self.film_value = ElidedLabel()
+        self.film_value.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.film_change_btn = labeled_action("mdi6.film", tr("Change…"), tr("Change the film, camera and lens of this roll."))
+        film_row = field_row(tr("Film"), self.film_value, self.film_change_btn)
+        film_row.setContentsMargins(0, 0, 0, 0)
+        mode_col.addLayout(film_row)
+        self.film_warning = hint_label("", kind="warning")
+        self.film_warning.setWordWrap(True)
+        self.film_warning.setVisible(False)
+        mode_col.addWidget(self.film_warning)
 
         # Lives beside Film Mode, not inside Normalization: whether the source is
         # already a finished positive is a fact about the file, not a Normalization
         # setting to dig for.
         self.positive_source_btn = self._labeled_toggle(
-            "fa5s.image",
+            "mdi6.image-outline",
             tr("Positive"),
             conf.positive_source,
             (tr("Positive, slides only: the file is already a positive, such as a scanned print or another app's export.")),
+            align_left=True,
         )
         # "&&": QPushButton reads a single "&" as a mnemonic and hides it.
-        self.slide_bw_btn = self._labeled_toggle("fa5s.adjust", tr("B&W Slide").replace("&", "&&"), conf.slide_bw, "")
+        self.bw_print_btn = self._labeled_toggle(
+            "mdi6.circle-half-full",
+            tr("B&W Print").replace("&", "&&"),
+            conf.process_mode == ProcessMode.BW,
+            tr("B&W Print: make a black-and-white print from this color negative."),
+            align_left=True,
+        )
         slide_row = QHBoxLayout()
         slide_row.setSpacing(THEME.space_sm)
+        slide_row.addWidget(self.bw_print_btn, 1)
         slide_row.addWidget(self.positive_source_btn, 1)
-        slide_row.addWidget(self.slide_bw_btn, 1)
         mode_col.addLayout(slide_row)
 
         self.source_encoding_btn = StepCombo.of(
@@ -167,7 +188,7 @@ class ProcessSidebar(BaseSidebar):
         mode_col.addWidget(self.source_encoding_row)
 
         self.lock_bounds_btn = self._small_toggle(
-            "fa5s.lock",
+            "mdi6.lock-outline",
             tr("Lock"),
             False,
             tr("Lock Bounds: keep this frame's measured black and white points, even when the crop or Roll Analysis changes."),
@@ -184,7 +205,7 @@ class ProcessSidebar(BaseSidebar):
         analysis_col.setSpacing(THEME.space_sm)
         self.analysis_buffer_slider = CompactSlider(tr("Analysis Buffer"), 0.0, 0.25, default.analysis_buffer, value=conf.analysis_buffer)
         self.reanalyze_frame_btn = self._labeled_action(
-            "fa5s.redo",
+            "mdi6.redo",
             tr("Measure Alone"),
             tr("Measure Alone: take this frame off the roll average and measure it on its own, from its current crop."),
         )
@@ -196,7 +217,7 @@ class ProcessSidebar(BaseSidebar):
         self.set_clipping(None, None)
 
         self.analysis_region_btn = clearable_tool_toggle(
-            "fa5s.vector-square",
+            "mdi6.vector-square",
             tr("Draw Region"),
             tr("Draw a region on the picture for Emulsion Film Lab to measure, then double-click inside it to confirm."),
             tr("Clear Region: let Emulsion Film Lab pick the area to measure."),
@@ -231,17 +252,20 @@ class ProcessSidebar(BaseSidebar):
         analysis_col.addWidget(self.analysis_buffer_slider)
         analysis_col.addWidget(self.clip_fold)
 
+        # A dark and a light glyph, not an empty and a filled circle that read as a radio pair.
         self.dmin_btn = clearable_tool_toggle(
-            "mdi6.circle-outline",
+            "mdi6.weather-night",
             tr("Dmin: Thinnest Spot"),
             tr("Dmin: click the film base or the deepest shadow to set this frame's black point by hand."),
             tr("Clear Dmin: measure the black point automatically again."),
+            align_left=True,
         )
         self.dmax_btn = clearable_tool_toggle(
-            "mdi6.circle",
+            "mdi6.white-balance-sunny",
             tr("Dmax: Densest Spot"),
             tr("Dmax: click the brightest highlight to set this frame's white point by hand."),
             tr("Clear Dmax: measure the white point automatically again."),
+            align_left=True,
         )
         self.dmin_hint = hint_label("")
         self.dmax_hint = hint_label("")
@@ -317,13 +341,15 @@ class ProcessSidebar(BaseSidebar):
         self.render_ev_slider.valueChanged.connect(lambda v: self.controller.set_hdr_anchor_ev(float(v), persist=False))
         self.render_ev_slider.valueCommitted.connect(lambda v: self.controller.set_hdr_anchor_ev(float(v)))
         self.render_ev_slider.setVisible(False)
+        self.setVisible(False)
 
         self.layout.addWidget(self.render_ev_slider)
 
         self.layout.addStretch()
 
     def _connect_signals(self) -> None:
-        self.mode_btn.currentChanged.connect(lambda i: self._on_mode_changed(_MODES[i][0]))
+        self.film_change_btn.clicked.connect(self.controller.open_roll_film)
+        self.bw_print_btn.toggled.connect(self._on_bw_print_toggled)
         self.lock_bounds_btn.toggled.connect(self._on_lock_bounds_toggled)
 
         self.reanalyze_frame_btn.clicked.connect(self._on_reanalyze_frame)
@@ -344,7 +370,6 @@ class ProcessSidebar(BaseSidebar):
         self.color_range_clip_slider.valueCommitted.connect(lambda v: self._on_color_range_clip_changed(v, persist=True))
 
         self.positive_source_btn.toggled.connect(self._on_positive_source_toggled)
-        self.slide_bw_btn.toggled.connect(self.controller.set_slide_bw)
         self.source_encoding_btn.currentIndexChanged.connect(self._on_source_encoding_changed)
         self.use_luma_avg_btn.toggled.connect(self._on_use_luma_average_toggled)
         self.use_color_avg_btn.toggled.connect(self._on_use_color_average_toggled)
@@ -389,9 +414,37 @@ class ProcessSidebar(BaseSidebar):
         self.update_config_section("process", lock_bounds=checked, persist=True, render=False)
         self.sync_ui()
 
-    def _on_mode_changed(self, mode: str) -> None:
-        self.controller.set_process_mode(mode)
+    def _on_bw_print_toggled(self, checked: bool) -> None:
+        self.controller.set_process_mode(ProcessMode.BW if checked else ProcessMode.C41)
         self.sync_ui()
+
+    def _film_kind(self) -> FilmColorType:
+        """The stated film type, else the one the frame renders as."""
+        meta, conf = self.state.config.metadata, self.state.config.process
+        if meta.film_color_type:
+            kind = FilmColorType.from_storage(meta.film_color_type)
+            if kind in _TYPE_LABELS:
+                return kind
+        if conf.process_mode == ProcessMode.BW and conf.source_color:
+            return FilmColorType.COLOR_NEGATIVE
+        return color_type_for(conf.process_mode, conf.slide_bw)
+
+    def _sync_film_line(self) -> None:
+        meta = self.state.config.metadata
+        kind = self._film_kind()
+        parts = [meta.film.strip() or (tr("Film not set") if not meta.film_color_type else ""), _TYPE_LABELS[kind]]
+        if meta.push_pull:
+            parts.append(tr(PUSH_PULL_LABELS.get(meta.push_pull, "")))
+        self.film_value.setText(" · ".join(p for p in parts if p))
+        color_neg = kind == FilmColorType.COLOR_NEGATIVE
+        self.bw_print_btn.setVisible(color_neg)
+        self.bw_print_btn.setChecked(color_neg and self.state.config.process.process_mode == ProcessMode.BW)
+        mismatch = film_mismatch(meta, self.state.measured_color)
+        film = meta.film.strip() or _TYPE_LABELS[kind]
+        self.film_warning.setText(_MISMATCH_TEXT[mismatch].format(film=film) if mismatch else "")
+        self.film_warning.setVisible(bool(mismatch))
+        # The sheet needs a roll or a frame to write to.
+        self.film_change_btn.setEnabled(bool(self.state.current_file_path))
 
     def _on_positive_source_toggled(self, checked: bool) -> None:
         self.controller.set_positive_source(checked)
@@ -505,7 +558,7 @@ class ProcessSidebar(BaseSidebar):
         conf = self.state.config.process
         self.block_signals(True)
         try:
-            self.mode_btn.setCurrentIndex(next(i for i, (mode, *_rest) in enumerate(_MODES) if mode == conf.process_mode))
+            self._sync_film_line()
             self.analysis_buffer_slider.setValue(conf.analysis_buffer)
             self.luma_range_clip_slider.setValue(_luma_range_value_to_slider(conf.luma_range_clip))
             self.color_range_clip_slider.setValue(_color_value_to_slider(conf.color_range_clip))
@@ -526,8 +579,6 @@ class ProcessSidebar(BaseSidebar):
 
             self.positive_source_btn.setVisible(is_e6)
             self.positive_source_btn.setChecked(conf.positive_source)
-            self.slide_bw_btn.setVisible(is_e6)
-            self.slide_bw_btn.setChecked(conf.slide_bw)
             path = self.state.current_file_path or ""
             encodes = os.path.splitext(path)[1].lower() in _ENCODED_EXTENSIONS
             self.source_encoding_row.setVisible(is_e6 and conf.positive_source and encodes)
@@ -536,6 +587,8 @@ class ProcessSidebar(BaseSidebar):
             # Only a merge has a render exposure to choose, and only the transfer path uses a fixed
             # window for it to mean anything against.
             self.render_ev_slider.setVisible(merged and transfer)
+            # Its one control: an empty sidebar would still take a spacing slot in the Metering card.
+            self.setVisible(merged and transfer)
             if merged:
                 hdr = self.state.config.hdr
                 ev = float(hdr.hdr_anchor_ev)
@@ -624,7 +677,7 @@ class ProcessSidebar(BaseSidebar):
         Helper to block/unblock all sliders and buttons.
         """
         widgets = [
-            self.mode_btn,
+            self.bw_print_btn,
             self.lock_bounds_btn,
             self.analysis_buffer_slider,
             self.analysis_region_btn,
@@ -634,7 +687,6 @@ class ProcessSidebar(BaseSidebar):
             self.luma_range_clip_slider,
             self.color_range_clip_slider,
             self.positive_source_btn,
-            self.slide_bw_btn,
             self.source_encoding_btn,
             self.ch_btn,
             self.white_point_slider,

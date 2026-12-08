@@ -100,3 +100,36 @@ def test_apply_detected_gear_with_nothing_detected_is_a_noop(qapp):
     dlg = _dialog(_cfg())
     dlg.apply_detected_gear(camera_id="", film_stock_id="")
     assert not dlg._checks["Analog Gear"].isChecked()
+
+
+def test_the_archive_sheet_and_roll_note_groups_start_checked_with_data(qapp):
+    dlg = _dialog(_cfg(archive_sheet="A-0123 / A-0124", roll_note="Lisbon, spring"))
+    assert dlg._checks["Archive Sheet"].isChecked() and dlg._checks["Roll Note"].isChecked()
+    assert dlg.archive_sheet_field.second_shown()
+    out = dlg.selected_config().metadata
+    assert (out.archive_sheet, out.roll_note) == ("A-0123 / A-0124", "Lisbon, spring")
+    assert not _dialog(_cfg())._checks["Archive Sheet"].isChecked()
+
+
+def test_typing_an_archive_sheet_or_a_roll_note_turns_its_group_on(qapp):
+    from PyQt6.QtTest import QTest
+
+    dlg = _dialog(_cfg())
+    QTest.keyClicks(dlg.archive_sheet_field.first_edit, "A-0123")
+    QTest.keyClicks(dlg.roll_note_edit, "Lisbon")
+    assert {r.label for r in dlg.selected_rows()} == {"Archive Sheet", "Roll Note"}
+    out = dlg.selected_config().metadata
+    assert (out.archive_sheet, out.roll_note) == ("A-0123", "Lisbon")
+
+
+def test_load_preset_fills_the_archive_sheet_and_the_roll_note(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(APP_CONFIG, "presets_dir", str(tmp_path))
+    rows = [r for r in all_rows() if r.label in ("Archive Sheet", "Roll Note")]
+    MetadataPresets.save_preset("archive", selected_flat_dict(_cfg(archive_sheet="B-7 / B-8", roll_note="Porto"), rows))
+
+    dlg = _dialog(_cfg())
+    dlg.preset_combo.set_selected_id("archive")
+    dlg._on_load_preset()
+
+    assert dlg._checks["Archive Sheet"].isChecked() and dlg._checks["Roll Note"].isChecked()
+    assert dlg.archive_sheet_field.value() == "B-7 / B-8" and dlg.roll_note_edit.text() == "Porto"

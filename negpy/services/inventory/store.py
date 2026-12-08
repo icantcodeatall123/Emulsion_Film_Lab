@@ -8,6 +8,7 @@ import os
 from typing import Any
 
 from negpy.kernel.system.config import APP_CONFIG
+from negpy.services.inventory.logic import restock_undeveloped
 from negpy.services.inventory.models import ChemistryBatch, FilmRecord, FridgeItem, Inventory
 
 logger = logging.getLogger(__name__)
@@ -69,19 +70,34 @@ class InventoryStore:
 
     @staticmethod
     def load() -> Inventory:
+        """The inventory on disk. A roll the fridge file holds as not developed goes back in stock, and the file is saved once."""
         fridge = InventoryStore._read(_FRIDGE_FILE)
         chemistry = InventoryStore._read(_CHEMISTRY_FILE)
-        return Inventory(
+        inventory = Inventory(
             fridge=InventoryStore._records(fridge.get("stock"), FridgeItem),
             films=InventoryStore._records(fridge.get("films"), FilmRecord),
             chemistry=InventoryStore._records(chemistry.get("batches"), ChemistryBatch),
+            **Inventory.fridge_settings_from(fridge),
         )
+        restocked = restock_undeveloped(inventory)
+        if restocked:
+            logger.info("Put %d rolls that were not developed back in the Film Fridge.", restocked)
+            try:
+                InventoryStore.save_fridge(inventory)
+            except OSError as error:
+                # The next save writes the same stock: the fixup gives the same result on every load until then.
+                logger.warning("Could not save the Film Fridge after the restock: %s", error)
+        return inventory
 
     @staticmethod
     def save_fridge(inventory: Inventory) -> None:
         InventoryStore._write(
             _FRIDGE_FILE,
-            {"stock": [item.to_dict() for item in inventory.fridge], "films": [film.to_dict() for film in inventory.films]},
+            {
+                "stock": [item.to_dict() for item in inventory.fridge],
+                "films": [film.to_dict() for film in inventory.films],
+                **inventory.fridge_settings(),
+            },
         )
 
     @staticmethod

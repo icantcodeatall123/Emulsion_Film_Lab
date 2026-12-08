@@ -258,9 +258,9 @@ def test_kelvin_slider_handle_tracks_temperature(qapp):
 
     s = KelvinSlider("Temperature")
     s.setValue(3000)
-    warm_qss = s.slider.styleSheet()
+    warm_handle = s.slider.handle_color()
     s.setValue(12000)
-    assert s.slider.styleSheet() != warm_qss
+    assert s.slider.handle_color() != warm_handle
     s.timer.stop()
 
 
@@ -284,14 +284,14 @@ def test_compact_slider_edited_dot_and_locked_style(qapp):
 
 def test_kelvin_slider_locked_handle_is_muted(qapp):
     s = KelvinSlider("Temperature")
-    live_qss = s.slider.styleSheet()
+    live_handle = s.slider.handle_color()
 
     s.setEnabled(False)
-    assert THEME.text_muted in s.slider.styleSheet()
-    assert s.slider.styleSheet() != live_qss
+    assert s.slider.handle_color() == THEME.text_muted
+    assert s.slider.handle_color() != live_handle
 
     s.setEnabled(True)
-    assert s.slider.styleSheet() == live_qss
+    assert s.slider.handle_color() == live_handle
     s.timer.stop()
 
 
@@ -309,6 +309,30 @@ def test_value_box_prints_a_point_and_reads_a_comma(qapp):
     slider = CompactSlider("Print Density", -2.0, 2.0, 0.5)
     assert slider.spin.text() == "0.50"
     assert slider.spin.valueFromText("1,25") == 1.25
+
+
+def test_the_value_field_is_as_wide_as_its_widest_value(qapp):
+    for slider in (
+        KelvinSlider("Temperature"),
+        CompactSlider("Cyan", -1.0, 1.0, 0.0),
+        CompactSlider("Grade", 0, 200, 110, step=1.0, unit=" R"),
+    ):
+        spin = slider.spin
+        fm = spin.fontMetrics()
+        widest = max(
+            fm.horizontalAdvance(f"{spin.prefix()}{spin.textFromValue(v)}{spin.suffix()}") for v in (spin.minimum(), spin.maximum())
+        )
+        assert widest < spin.sizeHint().width() <= widest + 12
+
+
+def test_the_value_field_ends_the_row_with_no_buttons_after_it(qapp):
+    from PyQt6.QtWidgets import QAbstractButton
+
+    slider = CompactSlider("Grade", 0.0, 5.0, 2.0, step=0.05)
+    row = slider.layout()
+
+    assert row.itemAt(row.count() - 1).widget() is slider.spin
+    assert not slider.findChildren(QAbstractButton)
 
 
 def test_align_slider_columns_lines_up_label_and_value(qapp):
@@ -350,16 +374,20 @@ def test_align_slider_columns_starts_grouped_tracks_at_same_x(qapp):
     assert alone.slider.mapTo(root, alone.slider.rect().topLeft()).x() == grouped.slider.mapTo(root, grouped.slider.rect().topLeft()).x()
 
 
-def test_label_text_sits_against_the_track(qapp):
+def test_a_slider_label_is_set_against_its_track(qapp):
+    """Slider labels and field labels end on one edge, beside the track or the field."""
     slider = CompactSlider("Density", 0.0, 2.0, 1.0)
+    slider.resize(300, 30)
+    slider.show()
+    qapp.processEvents()
 
     assert slider.label.alignment() & Qt.AlignmentFlag.AlignRight
+    assert slider.label.mapTo(slider, slider.label.rect().topLeft()).x() == 0
 
 
-def test_field_label_right_aligns_only_in_a_column(qapp):
+def test_field_label_in_a_column_is_set_against_its_field(qapp):
     from negpy.desktop.view.styles.templates import field_label
 
-    assert not field_label("Camera").alignment() & Qt.AlignmentFlag.AlignRight
     assert field_label("Format", 90).alignment() & Qt.AlignmentFlag.AlignRight
 
 
@@ -385,6 +413,7 @@ def test_field_row_in_a_slider_card_spans_the_track(qapp):
     qapp.processEvents()
 
     assert label.alignment() & Qt.AlignmentFlag.AlignRight
+    assert label.x() == slider.x() + slider.label.x(), "one label column"
     assert combo.x() == slider.x() + slider.slider.x()
     assert combo.geometry().right() == slider.x() + slider.slider.geometry().right()
 

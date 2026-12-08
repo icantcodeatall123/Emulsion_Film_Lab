@@ -40,7 +40,7 @@ class BaseSidebar(QWidget):
     def _init_layout(self) -> None:
         """Sets up the default QVBoxLayout."""
         self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(self.SIDE_MARGIN, 0, self.SIDE_MARGIN, 5)
+        self.layout.setContentsMargins(self.SIDE_MARGIN, 0, self.SIDE_MARGIN, 0)
         self.layout.setSpacing(THEME.space_lg)
 
     def _init_ui(self) -> None:
@@ -75,8 +75,8 @@ class BaseSidebar(QWidget):
     def _icon_action(self, icon_name: str, tooltip: str, width: int | None = ICON_BUTTON_WIDTH) -> QPushButton:
         return icon_button(icon_name, tooltip, width)
 
-    def _labeled_toggle(self, icon_name: str, label: str, checked: bool, tooltip: str) -> QPushButton:
-        return labeled_toggle(icon_name, label, checked, tooltip)
+    def _labeled_toggle(self, icon_name: str, label: str, checked: bool, tooltip: str, align_left: bool = False) -> QPushButton:
+        return labeled_toggle(icon_name, label, checked, tooltip, align_left)
 
     def update_config_section(
         self,

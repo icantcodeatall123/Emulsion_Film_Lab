@@ -1,10 +1,27 @@
 import qtawesome as qta
-from PyQt6.QtCore import QEvent, QObject, QPoint, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QCursor, QFont, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QApplication, QMenu, QPushButton, QToolTip, QWidget
+from PyQt6.QtWidgets import QApplication, QMenu, QPushButton, QWidget
 
-from negpy.desktop.view.styles.templates import ICON_BUTTON_WIDTH, EditedDot, default_button_height, tool_toggle_qss, wrap_tooltip
+from negpy.desktop.view.styles.templates import (
+    ICON_BUTTON_WIDTH,
+    EditedDot,
+    caps,
+    caps_font,
+    default_button_height,
+    tool_toggle_qss,
+    wrap_tooltip,
+)
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.popups import show_below
+
+# A channel's icon steps down from its text tier to its fill while another choice is current, at
+# full strength: a dimmed channel color reads as mud on black. Any other color dims.
+_AT_REST = {
+    THEME.channel_red_text: THEME.channel_red,
+    THEME.channel_green_text: THEME.channel_green,
+    THEME.channel_blue_text: THEME.channel_blue,
+}
 
 
 class RightClickToggleAll(QObject):
@@ -78,13 +95,12 @@ class MenuButton(_MenuButton):
 
     def __init__(self, tooltip: str, parent=None):
         super().__init__(tooltip, parent)
-        self._chevron = qta.icon("fa5s.chevron-down", color=THEME.text_secondary, color_disabled=THEME.text_muted)
+        self._chevron = qta.icon("mdi6.chevron-down", color=THEME.text_secondary, color_disabled=THEME.text_muted)
         self._chevron_size = THEME.font_size_small
         # The chevron sits clear of the edited dot in the top-right corner.
         self._chevron_inset = THEME.space_2xl
         self.setStyleSheet(
-            f"QPushButton {{font-size: {THEME.font_size_base}px;"
-            f" padding: 6px {self._chevron_inset + self._chevron_size + THEME.space_md}px 6px {THEME.space_xl}px;"
+            f"QPushButton {{padding: 6px {self._chevron_inset + self._chevron_size + THEME.space_md}px 6px {THEME.space_xl}px;"
             " text-align: left;}"
         )
 
@@ -145,12 +161,12 @@ class ToggleMenuButton(_MenuButton):
 class SegmentedChoice(QWidget):
     """One choice out of two to four, all in view: a track whose current segment is filled. A choice
     is (icon, label) or (icon, label, icon color); an icon_only segment shows its label as a
-    tooltip. The colored icon of a choice dims while another one is current."""
+    tooltip. The colored icon of a choice steps down while another one is current (_AT_REST)."""
 
     currentChanged = pyqtSignal(int)
 
     _ICON = 14
-    _DOT = 5
+    _DOT = 4
     _SLIDE_MS = 120
 
     def __init__(
@@ -228,17 +244,14 @@ class SegmentedChoice(QWidget):
         self._tips[index] = tooltip
 
     def _font(self, current: bool) -> QFont:
-        font = QFont(self.font())
-        font.setPixelSize(THEME.font_size_base)
-        font.setWeight(QFont.Weight.DemiBold if current else QFont.Weight.Normal)
-        return font
+        return caps_font(tracking=THEME.button_tracking)
 
     def _natural(self, i: int, with_icon: bool) -> int:
         if i in self._icon_only:
             return ICON_BUTTON_WIDTH
         icon_name, label, *_ = self._choices[i]
         icon = self._ICON + THEME.space_md if (icon_name and with_icon) else 0
-        return 2 * THEME.space_lg + icon + QFontMetrics(self._font(True)).horizontalAdvance(label)
+        return 2 * THEME.space_lg + icon + QFontMetrics(self._font(True)).horizontalAdvance(caps(label))
 
     def sizeHint(self) -> QSize:  # noqa: N802
         return QSize(sum(self._natural(i, True) for i in range(len(self._choices))), default_button_height())
@@ -278,10 +291,10 @@ class SegmentedChoice(QWidget):
         if e.type() == QEvent.Type.ToolTip:
             i = self._segment_at(e.pos().toPointF())
             if i >= 0 and self._tips[i]:
-                QToolTip.showText(e.globalPos(), wrap_tooltip(self._tips[i]), self, self._segments()[i].toRect())
+                show_below(self, wrap_tooltip(self._tips[i]), self._segments()[i].toRect())
                 return True
             if i in self._icon_only:
-                QToolTip.showText(e.globalPos(), self._choices[i][1], self, self._segments()[i].toRect())
+                show_below(self, self._choices[i][1], self._segments()[i].toRect())
                 return True
         return super().event(e)
 
@@ -323,35 +336,28 @@ class SegmentedChoice(QWidget):
         if not self._choices:
             return
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         segments = self._segments()
         live = self.isEnabled()
-
-        border = THEME.border_focus if self.hasFocus() and self._tab_focus else THEME.border_primary
-        p.setPen(QPen(QColor(border), 1))
-        p.setBrush(QColor(THEME.bg_input))
-        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), THEME.radius_lg, THEME.radius_lg)
+        outline = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
 
         if live and 0 <= self._hover != self._index and self._enabled[self._hover]:
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(THEME.surface_hover_faint))
-            p.drawRoundedRect(segments[self._hover], THEME.radius_lg, THEME.radius_lg)
+            p.fillRect(segments[self._hover], QColor(THEME.bg_hover))
 
+        # The current choice is a lighter cell that fills its segment; a disabled control keeps a dimmer one.
         chip = QRectF(segments[self._index])
         if self._slide.state() == QVariantAnimation.State.Running:
             chip.moveLeft(self._chip_x)
-        # A disabled track keeps a gray chip, so the warm chip always means a live choice.
-        p.setPen(QPen(QColor(THEME.border_checked), 1) if live else Qt.PenStyle.NoPen)
-        p.setBrush(QColor(THEME.bg_checked if live else THEME.bg_selected))
-        pad = THEME.space_xs + 0.5
-        p.drawRoundedRect(chip.adjusted(pad, pad, -pad, -pad), THEME.radius_lg - pad / 2, THEME.radius_lg - pad / 2)
+        p.fillRect(chip, QColor(THEME.bg_checked if live else THEME.bg_selected))
 
         p.setPen(QPen(QColor(THEME.border_primary), 1))
-        inset = THEME.space_md + 1
         for i in range(len(segments) - 1):
-            if self._index not in (i, i + 1):
-                x = int(segments[i].right())
-                p.drawLine(x, inset, x, self.height() - inset)
+            x = int(segments[i].right()) + 0.5
+            p.drawLine(QPointF(x, 0), QPointF(x, self.height()))
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        border = THEME.border_focus if self.hasFocus() and self._tab_focus else THEME.border_primary
+        p.setPen(QPen(QColor(border), 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(outline, THEME.radius_sm, THEME.radius_sm)
 
         icons = self._show_icons()
         for i, (r, (icon_name, label, *color)) in enumerate(zip(segments, self._choices)):
@@ -359,22 +365,27 @@ class SegmentedChoice(QWidget):
             usable = live and self._enabled[i]
             font = self._font(current)
             p.setFont(font)
+            name = caps(label)
             show_label = i not in self._icon_only
             show_icon = bool(icon_name) and (icons or not show_label)
-            text_w = QFontMetrics(font).horizontalAdvance(label) if show_label else 0
+            text_w = QFontMetrics(font).horizontalAdvance(name) if show_label else 0
             icon_w = self._ICON if show_icon else 0
             gap = THEME.space_md if (show_icon and show_label) else 0
             x = r.center().x() - (icon_w + gap + text_w) / 2
             if show_icon:
-                tint = color[0] if color else (THEME.text_primary if current else THEME.text_hint)
-                p.setOpacity(1.0 if (current or not color or not usable) else 0.55)
+                if color:
+                    tint = color[0] if current else _AT_REST.get(color[0], color[0])
+                    dim = usable and not current and color[0] not in _AT_REST
+                else:
+                    tint, dim = (THEME.text_primary if current else THEME.text_hint), False
+                p.setOpacity(0.55 if dim else 1.0)
                 pix = qta.icon(icon_name, color=tint if usable else THEME.text_muted).pixmap(self._ICON, self._ICON)
                 p.drawPixmap(int(x), int(r.center().y() - self._ICON / 2), pix)
                 p.setOpacity(1.0)
             if show_label:
-                fg = THEME.text_muted if not usable else (THEME.text_primary if current else THEME.text_secondary)
+                fg = THEME.text_muted if not usable else (THEME.text_primary if current else THEME.text_hint)
                 p.setPen(QColor(fg))
-                p.drawText(QRectF(x + icon_w + gap, r.top(), text_w + 1, r.height()), Qt.AlignmentFlag.AlignVCenter, label)
+                p.drawText(QRectF(x + icon_w + gap, r.top(), text_w + THEME.space_sm, r.height()), Qt.AlignmentFlag.AlignVCenter, name)
             if self._edited[i]:
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(QColor(THEME.mark_edited))

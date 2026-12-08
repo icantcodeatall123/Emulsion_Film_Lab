@@ -1,10 +1,11 @@
-"""Resolve library selections into MetadataConfig updates."""
+"""Resolve library selections into MetadataConfig updates, and order the gear a picker lists."""
 
 from __future__ import annotations
 
 import copy
+import re
 import uuid
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Optional, Sequence, Union
 
 from negpy.features.metadata.gear_models import Accessory, Camera, DevelopmentProcess, FilmStock, GearLibrary, Lens, ScanSetup
@@ -35,27 +36,140 @@ CATEGORY_SEARCH_PLACEHOLDER: dict[str, str] = {
     "scan_setups": mark("Search scan setups…"),
 }
 
-# Sentinel row appended by own_gear_entries(): picking it means "not in my own gear",
-# so the caller should offer the full shipped catalog instead of searching it by default.
-OTHER_ID = "__other__"
-OTHER_LABEL = mark("Other…")
+CATEGORY_YOURS: dict[str, str] = {
+    "cameras": mark("Your cameras"),
+    "lenses": mark("Your lenses"),
+    "flashes": mark("Your flashes"),
+    "filters": mark("Your filters"),
+    "accessories": mark("Your accessories"),
+    "film_stocks": mark("Your film stocks"),
+    "processes": mark("Your processes"),
+    "scan_setups": mark("Your scan setups"),
+}
+
+RECENT_LIMIT = 5
+
+ROW_ITEM = "item"
+ROW_HEADER = "header"
+ROW_SEPARATOR = "separator"
+ROW_ACTION = "action"
+ADD_CUSTOM = "add_custom"
+ADD_CUSTOM_LABEL = mark("Add Custom…")
+ANY_FILM_LABEL = mark("Any film")
 
 
-def own_gear_entries(items: Sequence[GearItem], selected_id: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
-    """(label, id) rows for a gear combo that defaults to personal gear: bundled items
-    are left out, except one already selected (so a pre-existing pick, made before this
-    filter existed, never disappears), with a trailing Other… row for the rest of the
-    catalog. Returns the rows and an id -> search-text map, since Other…'s own search
-    text is just its label."""
-    own = [item for item in items if not item.is_bundled]
-    if selected_id and not any(item.id == selected_id for item in own):
-        legacy = next((item for item in items if item.id == selected_id), None)
-        if legacy is not None:
-            own = [*own, legacy]
-    search_text = {item.id: gear_search_text(item) for item in own}
-    entries = [(item.resolved_display_name, item.id) for item in own]
-    entries.append((tr(OTHER_LABEL), OTHER_ID))
-    return entries, search_text
+@dataclass(frozen=True)
+class GearRow:
+    """One row of a gear list: an item, a caption, a rule, or an action such as Add Custom… (`item_id` names the action)."""
+
+    kind: str
+    label: str = ""
+    item_id: str = ""
+    search: str = ""
+
+
+def recent_setting_key(category: str) -> str:
+    """The global setting that holds a category's recent picks, the newest first."""
+    return f"gear_recent_{category}"
+
+
+def with_recent(recent: Sequence[str], item_id: str, limit: int = RECENT_LIMIT) -> list[str]:
+    """`item_id` first, then the other recent ids, at most `limit`."""
+    return [item_id, *(other for other in recent if other != item_id)][:limit]
+
+
+_DIGITS = re.compile(r"(\d+)")
+
+
+def natural_key(text: str) -> tuple:
+    """A sort key that orders the numbers in a name by value: 24mm before 100mm, EI 400 before EI 1600."""
+    return tuple(int(part) if index % 2 else part for index, part in enumerate(_DIGITS.split(text.casefold())))
+
+
+def _maker(item: GearItem) -> str:
+    if isinstance(item, FilmStock):
+        return item.manufacturer
+    if isinstance(item, (Camera, Lens, Accessory)):
+        return item.make
+    return ""
+
+
+def catalog_items(items: Sequence[GearItem]) -> list[GearItem]:
+    """The built-in items by maker, then name; every film stock still made comes before the discontinued ones."""
+    built_in = [item for item in items if item.is_bundled]
+    return sorted(
+        built_in,
+        key=lambda item: (bool(getattr(item, "discontinued", False)), natural_key(_maker(item)), natural_key(item.resolved_display_name)),
+    )
+
+
+def own_items(items: Sequence[GearItem]) -> list[GearItem]:
+    """The user's own items by name."""
+    return sorted((item for item in items if not item.is_bundled), key=lambda item: natural_key(item.resolved_display_name))
+
+
+def _item_row(item: GearItem) -> GearRow:
+    return GearRow(ROW_ITEM, item.resolved_display_name, item.id, gear_search_text(item))
+
+
+def catalog_rows(items: Sequence[GearItem]) -> list[GearRow]:
+    """The built-in items of `items` in catalog order, with a Discontinued caption before the film stocks no longer made."""
+    rows: list[GearRow] = []
+    for item in catalog_items(items):
+        if getattr(item, "discontinued", False) and not any(row.kind == ROW_HEADER for row in rows):
+            rows.append(GearRow(ROW_HEADER, tr("Discontinued")))
+        rows.append(_item_row(item))
+    return rows
+
+
+def gear_picker_rows(category: str, items: Sequence[GearItem], recent_ids: Sequence[str] = ()) -> list[GearRow]:
+    """A gear picker's list: the recent picks, the built-in catalog, the user's own items, then Add Custom….
+    Each item shows once. A caption names each group when there is more than one."""
+    by_id = {item.id: item for item in items}
+    recent = [by_id[item_id] for item_id in dict.fromkeys(recent_ids) if item_id in by_id][:RECENT_LIMIT]
+    taken = {item.id for item in recent}
+    rest = [item for item in items if item.id not in taken]
+    groups = [
+        (tr("Recent"), [_item_row(item) for item in recent]),
+        (tr("Built-in"), catalog_rows(rest)),
+        (tr(CATEGORY_YOURS[category]), [_item_row(item) for item in own_items(rest)]),
+    ]
+    groups = [(title, rows) for title, rows in groups if rows]
+    out: list[GearRow] = []
+    for title, rows in groups:
+        if len(groups) > 1:
+            out.append(GearRow(ROW_HEADER, title))
+        out.extend(rows)
+    if out:
+        out.append(GearRow(ROW_SEPARATOR))
+    out.append(GearRow(ROW_ACTION, tr(ADD_CUSTOM_LABEL), ADD_CUSTOM))
+    return out
+
+
+def recipe_name(film: str, developer: str, dilution: str, ei: Optional[int], temperature_c: Optional[float]) -> str:
+    """A recipe's plain name: film · developer and dilution · EI, and the temperature when it is not 20 °C."""
+    parts = [film or tr(ANY_FILM_LABEL), " ".join(part for part in (developer, dilution) if part)]
+    if ei:
+        parts.append(f"EI {ei}")
+    if temperature_c is not None and temperature_c != 20:
+        parts.append(f"{temperature_c:g} °C")
+    return " · ".join(part for part in parts if part)
+
+
+def gear_has_name(item: GearItem) -> bool:
+    """True when the item has a name of its own or the fields its name is made of."""
+    parts = [item.display_name]
+    if isinstance(item, (Camera, Accessory)):
+        parts += [item.make, item.model]
+    elif isinstance(item, Lens):
+        parts.append(item.lens_model)
+    elif isinstance(item, FilmStock):
+        parts += [item.manufacturer, item.stock_name]
+    elif isinstance(item, DevelopmentProcess):
+        parts.append(item.developer)
+    elif isinstance(item, ScanSetup):
+        parts.append(item.scanning)
+    return any(part.strip() for part in parts)
 
 
 def blank_gear_item(category: str) -> GearItem:
@@ -111,7 +225,15 @@ def gear_search_text(item: GearItem) -> str:
             item.color_type.value,
         ]
     elif isinstance(item, DevelopmentProcess):
-        parts = [item.display_name, item.developer, item.dilution, item.notes, PUSH_PULL_LABELS.get(item.push_pull, "")]
+        parts = [
+            item.display_name,
+            item.film,
+            item.developer,
+            item.dilution,
+            f"EI {item.ei}" if item.ei else "",
+            item.notes,
+            PUSH_PULL_LABELS.get(item.push_pull, ""),
+        ]
     elif isinstance(item, ScanSetup):
         parts = [item.display_name, item.scanning, item.notes]
 
@@ -163,6 +285,7 @@ def metadata_from_gear(
     film_iso: Optional[int] = None
     film_format = config.format
     film_color_type = ""
+    film_process = ""
 
     if cam_id:
         cam = library.get_camera(cam_id)
@@ -184,8 +307,11 @@ def metadata_from_gear(
             film = stock.full_film_label
             film_manufacturer = stock.manufacturer
             film_iso = stock.iso
-            film_format = stock.format.value
+            # A frame already in one of the stock's formats keeps it: a 120 roll stays 120.
+            sold_in = {f.value for f in stock.all_formats}
+            film_format = config.format if config.format in sold_in else stock.format.value
             film_color_type = stock.color_type.value
+            film_process = stock.process
 
     return replace(
         config,
@@ -203,6 +329,7 @@ def metadata_from_gear(
         film_iso=film_iso,
         format=film_format if film_id else config.format,
         film_color_type=film_color_type,
+        film_process=film_process,
         gear_flash_id=flash_id_val,
         gear_flash=flash_name,
         gear_filter_id=filter_id_val,

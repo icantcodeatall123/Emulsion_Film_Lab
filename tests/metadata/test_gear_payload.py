@@ -2,14 +2,12 @@
 
 import json
 import os
-from unittest.mock import MagicMock, patch
 
 
 import piexif
 
 import pytest
 
-from PyQt6.QtWidgets import QDialog
 
 from negpy.features.metadata.gear_models import Camera, FilmEdge, FilmStock, GearLibrary, Lens
 
@@ -92,11 +90,9 @@ def test_duplicate_bundled_item_is_editable_and_persistable(gear_dir):
     library = GearLibrary(cameras=[Camera(id="cam-bundled", make="Leica", model="M6", is_bundled=True)])
     dlg = GearLibraryPanel(library)
 
-    # No personal cameras yet, so the default (personal-only) list is empty; the
-    # bundled item is reached through the catalog toggle, the behavior under test.
-    dlg.items.show_catalog_btn.setChecked(True)
-
-    assert dlg.items.display_name_edit.isEnabled() is False
+    # A built-in item reads in Details, which no edit reaches; Duplicate makes it the user's own.
+    dlg.items.catalog_list.setCurrentRow(0)
+    assert dlg.items.details.isVisibleTo(dlg.items) and not dlg.items.form.isVisibleTo(dlg.items)
     assert dlg.items.del_btn.isEnabled() is False
 
     dlg.items._duplicate_item()
@@ -104,13 +100,14 @@ def test_duplicate_bundled_item_is_editable_and_persistable(gear_dir):
     dup = dlg.library().cameras[-1]
     assert dup.is_bundled is False
     assert dup.id != "cam-bundled"
-    assert dlg.items.display_name_edit.isEnabled() is True
+    assert dlg.items.form.isVisibleTo(dlg.items) and dlg.items.form.display_name_edit.isEnabled()
+    assert dlg.items.item_list.currentRow() == 0
 
     on_disk = GearProfiles._read_list(os.path.join(gear_dir, "cameras.json"), Camera)
     assert [c.id for c in on_disk] == [dup.id]
 
 
-def test_default_list_shows_personal_gear_only(gear_dir):
+def test_the_catalog_and_your_own_gear_are_two_lists(gear_dir):
     from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 
     library = GearLibrary(
@@ -121,12 +118,8 @@ def test_default_list_shows_personal_gear_only(gear_dir):
     )
     dlg = GearLibraryPanel(library)
 
-    labels = [dlg.items.item_list.item(i).text() for i in range(dlg.items.item_list.count())]
-    assert labels == ["Pentax K1000"]
-
-    dlg.items.show_catalog_btn.setChecked(True)
-    labels = {dlg.items.item_list.item(i).text() for i in range(dlg.items.item_list.count())}
-    assert labels == {"Pentax K1000", "Leica M6"}
+    assert [dlg.items.catalog_list.item(i).text() for i in range(dlg.items.catalog_list.count())] == ["Leica M6"]
+    assert [dlg.items.item_list.item(i).text() for i in range(dlg.items.item_list.count())] == ["Pentax K1000"]
 
 
 def test_empty_personal_list_shows_a_hint_not_a_blank_box(gear_dir):
@@ -138,43 +131,16 @@ def test_empty_personal_list_shows_a_hint_not_a_blank_box(gear_dir):
     assert dlg.items.empty_hint.isVisibleTo(dlg.items) is True
     assert "cameras" in dlg.items.empty_hint.text()
     assert dlg.items.item_list.isVisibleTo(dlg.items) is False
-
-    dlg.items.show_catalog_btn.setChecked(True)
-    assert dlg.items.empty_hint.isVisibleTo(dlg.items) is False
-    assert dlg.items.item_list.isVisibleTo(dlg.items) is True
+    assert dlg.items.catalog_list.isVisibleTo(dlg.items) is True
 
 
-def test_add_item_opens_the_catalog_and_clones_the_pick(gear_dir):
+def test_add_custom_creates_a_blank_record(gear_dir):
     from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 
     library = GearLibrary(cameras=[Camera(id="cam-bundled", make="Leica", model="M6", is_bundled=True)])
     dlg = GearLibraryPanel(library)
 
-    fake_dlg = MagicMock()
-    fake_dlg.exec.return_value = QDialog.DialogCode.Accepted
-    fake_dlg.wants_custom.return_value = False
-    fake_dlg.selected_id.return_value = "cam-bundled"
-    with patch("negpy.desktop.view.widgets.gear_library_panel.GearCatalogDialog", return_value=fake_dlg):
-        dlg.items._add_item()
-
-    assert len(dlg.library().cameras) == 2
-    added = dlg.library().cameras[-1]
-    assert added.is_bundled is False
-    assert added.make == "Leica"
-    assert added.id != "cam-bundled"
-
-
-def test_add_item_custom_fallback_creates_a_blank_record(gear_dir):
-    from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
-
-    library = GearLibrary(cameras=[Camera(id="cam-bundled", make="Leica", model="M6", is_bundled=True)])
-    dlg = GearLibraryPanel(library)
-
-    fake_dlg = MagicMock()
-    fake_dlg.exec.return_value = QDialog.DialogCode.Accepted
-    fake_dlg.wants_custom.return_value = True
-    with patch("negpy.desktop.view.widgets.gear_library_panel.GearCatalogDialog", return_value=fake_dlg):
-        dlg.items._add_item()
+    dlg.items.add_custom_btn.click()
 
     added = dlg.library().cameras[-1]
     assert added.is_bundled is False
@@ -183,7 +149,8 @@ def test_add_item_custom_fallback_creates_a_blank_record(gear_dir):
     assert added.make == ""
     assert added.model == ""
     assert added.display_name == "New Camera"
-    assert dlg.items.display_name_edit.text() == "New Camera"
+    assert dlg.items.form.display_name_edit.text() == "New Camera"
+    assert [c.id for c in GearProfiles._read_list(os.path.join(gear_dir, "cameras.json"), Camera)] == [added.id]
 
 
 def test_delete_item_does_not_act_on_a_bundled_selection(gear_dir):
@@ -191,7 +158,7 @@ def test_delete_item_does_not_act_on_a_bundled_selection(gear_dir):
 
     library = GearLibrary(cameras=[Camera(id="cam-bundled", make="Leica", model="M6", is_bundled=True)])
     dlg = GearLibraryPanel(library)
-    dlg.items.show_catalog_btn.setChecked(True)
+    dlg.items.catalog_list.setCurrentRow(0)
 
     dlg.items._delete_item()
 
@@ -336,12 +303,11 @@ def test_gear_library_dialog_item_search_hides_non_matching_selection():
     dlg.items.item_list.setCurrentRow(0)  # Canon selected
 
     dlg.items.item_search.setText("nik")
-    dlg.items._rebuild_item_list()
 
     labels = [dlg.items.item_list.item(i).text() for i in range(dlg.items.item_list.count())]
     assert labels == ["Nikkor 50mm f/1.8 AI-S"]
     assert dlg.items.item_list.currentRow() == -1
-    assert dlg.items.lens_model_edit.text() == "FD 50mm f/1.4"
+    assert dlg.items.form.lens_model_edit.text() == "FD 50mm f/1.4"
 
 
 def test_metadata_from_gear_clearing_camera_id():

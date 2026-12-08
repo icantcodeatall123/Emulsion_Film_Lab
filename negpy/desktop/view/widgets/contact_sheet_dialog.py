@@ -340,10 +340,10 @@ class ContactSheetDialog(QDialog):
         left.addWidget(self.canvas, 1)
         nav = QHBoxLayout()
         nav.addStretch()
-        self.prev_btn = icon_button("fa5s.chevron-left", tr("Previous sheet"))
+        self.prev_btn = icon_button("mdi6.chevron-left", tr("Previous sheet"))
         self.prev_btn.clicked.connect(lambda: self._set_page(self._page - 1))
         self.page_label = hint_label()
-        self.next_btn = icon_button("fa5s.chevron-right", tr("Next sheet"))
+        self.next_btn = icon_button("mdi6.chevron-right", tr("Next sheet"))
         self.next_btn.clicked.connect(lambda: self._set_page(self._page + 1))
         for widget in (self.prev_btn, self.page_label, self.next_btn):
             # Keeps its height when hidden, so a drag into a second sheet does not resize the preview.
@@ -394,7 +394,7 @@ class ContactSheetDialog(QDialog):
         # Custom names a dragged or typed size; it is shown, never picked or stepped to.
         self.paper_btn.set_item_enabled(_CUSTOM_PAPER, False)
         self.paper_btn.currentIndexChanged.connect(self._on_paper_choice)
-        self.turn_btn = icon_button("fa5s.sync-alt", tr("Turn the paper (swap width and height)"))
+        self.turn_btn = icon_button("mdi6.sync", tr("Turn the paper (swap width and height)"))
         self.turn_btn.clicked.connect(lambda: self._set_paper(self._paper[1], self._paper[0], snap=False))
         col.addLayout(field_row(tr("Paper"), self.paper_btn, self.turn_btn))
 
@@ -438,7 +438,7 @@ class ContactSheetDialog(QDialog):
         col.addWidget(self.proof_label)
 
         self.pick_btn = tool_toggle(
-            "fa5s.times-circle",
+            "mdi6.close-circle-outline",
             tr("Pick Frames"),
             tr("Show every frame, and click one to leave it out or put it back."),
         )
@@ -446,7 +446,7 @@ class ContactSheetDialog(QDialog):
         col.addWidget(self.pick_btn)
 
         self.film_edges_btn = labeled_toggle(
-            "fa5s.film",
+            "mdi6.filmstrip",
             tr("Film Edges"),
             settings.film_edges,
             tr(
@@ -455,7 +455,7 @@ class ContactSheetDialog(QDialog):
         )
         self.film_edges_btn.toggled.connect(self._on_film_edges_toggled)
         self.edge_btn = labeled_toggle(
-            "fa5s.barcode",
+            "mdi6.barcode",
             tr("Edge Print"),
             settings.edge_print,
             tr("Print the maker's edge markings: stock name, frame numbers and the DX barcode"),
@@ -463,14 +463,17 @@ class ContactSheetDialog(QDialog):
         self.edge_btn.setEnabled(settings.film_edges)
         self.edge_btn.toggled.connect(lambda _checked: self._restyle())
         self.white_btn = labeled_toggle(
-            "fa5s.print",
+            "mdi6.printer-outline",
             tr("White Paper"),
             settings.white_paper,
             tr("Print on white paper with dark labels, to save ink on a home printer"),
         )
         self.white_btn.toggled.connect(lambda _checked: self._schedule_render())
         self.label_btn = labeled_toggle(
-            "fa5s.tag", tr("Roll Label"), settings.roll_label, tr("Print the roll name, film, developer, camera and date above the strips")
+            "mdi6.tag-outline",
+            tr("Roll Label"),
+            settings.roll_label,
+            tr("Print the roll name, film, developer, camera and date above the strips"),
         )
         self.label_btn.toggled.connect(self._on_label_toggled)
         for pair in ((self.film_edges_btn, self.edge_btn), (self.white_btn, self.label_btn)):
@@ -497,13 +500,13 @@ class ContactSheetDialog(QDialog):
         self.folder_edit.setPlaceholderText(self._default_dir or tr("Uses export destination"))
         self.folder_edit.setToolTip(wrap_tooltip(tr("The folder for contact sheets, or the export folder when this is empty.")))
         self.folder_edit.installEventFilter(self)
-        browse_btn = icon_button("fa5s.folder-open", tr("Choose contact sheet output folder"))
+        browse_btn = icon_button("mdi6.folder-open-outline", tr("Choose contact sheet output folder"))
         browse_btn.clicked.connect(self._browse_folder)
         col.addLayout(field_row(tr("Folder"), self.folder_edit, browse_btn))
         col.addStretch()
 
         footer = QHBoxLayout()
-        self.info_btn = icon_button("fa5s.info-circle", tr("How the contact sheet is laid out"))
+        self.info_btn = icon_button("mdi6.information-outline", tr("How the contact sheet is laid out"))
         self.info_btn.setVisible(has_guide(_GUIDE_KEY))
         self.info_btn.clicked.connect(lambda: SectionHelpDialog(_GUIDE_KEY, tr("Contact Sheet"), self, repo=self._repo).exec())
         footer.addWidget(self.info_btn)

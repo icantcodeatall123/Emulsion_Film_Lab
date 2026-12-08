@@ -48,5 +48,6 @@ def metadata_from_film(config: MetadataConfig, library: GearLibrary, record: Fil
 
 
 def film_summary(record: FilmRecord) -> str:
-    """One line that names a film record in a list: film, camera, and the date it was loaded."""
-    return " · ".join(part for part in (record.label, record.camera.strip(), record.loaded_on.strip()) if part)
+    """One line that names a film record in a list: film, format, camera, and the date it was developed or else loaded."""
+    day = record.developed_on.strip() or record.loaded_on.strip()
+    return " · ".join(part for part in (record.label, record.format.strip(), record.camera.strip(), day) if part)

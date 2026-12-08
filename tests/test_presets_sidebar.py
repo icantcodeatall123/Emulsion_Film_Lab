@@ -224,3 +224,34 @@ def test_presets_leave_out_raw_decode():
     from negpy.desktop.view.sidebar import presets
 
     assert "Raw Decode" in presets._PRESET_EXCLUDED_SECTIONS
+
+
+def test_with_no_presets_the_card_says_how_to_make_one(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(APP_CONFIG, "presets_dir", str(tmp_path))
+    sb = _sidebar()
+    assert sb.preset_list.isHidden() and not sb.empty_hint.isHidden()
+
+    Presets.save_preset("Portra", {"density": 1.5})
+    sb.sync_ui()
+    assert not sb.preset_list.isHidden() and sb.empty_hint.isHidden()
+
+
+def test_a_presets_menu_selects_it_and_offers_the_cards_actions(qapp, tmp_path, monkeypatch):
+    from PyQt6.QtWidgets import QMenu
+
+    monkeypatch.setattr(APP_CONFIG, "presets_dir", str(tmp_path))
+    Presets.save_preset("Portra", {"density": 1.5})
+    sb = _sidebar()
+    offered: list[str] = []
+
+    def pick_edit(menu, *_args):
+        offered.extend(a.text() for a in menu.actions())
+        return next(a for a in menu.actions() if a.text() == "Edit Preset…")
+
+    monkeypatch.setattr(QMenu, "exec", pick_edit)
+    sb._on_edit_clicked = MagicMock()
+    sb.preset_list.menu_requested.emit(sb.preset_list.visualItemRect(sb.preset_list.item(0)).center())
+
+    assert offered == ["Apply…", "Edit Preset…", "Delete…"]
+    assert sb._current_name() == "Portra"
+    sb._on_edit_clicked.assert_called_once()

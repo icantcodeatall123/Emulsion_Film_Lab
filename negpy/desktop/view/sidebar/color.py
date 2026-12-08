@@ -6,6 +6,7 @@ from negpy.desktop.session import ToolMode
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
 from negpy.desktop.view.sidebar.base import BaseSidebar, SliderPage
 from negpy.desktop.view.styles.templates import ICON_BUTTON_WIDTH, RING_AROUND_SWEEP, field_row, gradient_icon, wrap_tooltip
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import hidden_by_gating
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.sliders import CompactSlider, KelvinSlider
@@ -43,6 +44,8 @@ class ColorSidebar(BaseSidebar):
         self.filter_block.setObjectName("collapsible_content_body")
         filter_col = QVBoxLayout(self.filter_block)
         filter_col.setContentsMargins(0, 0, 0, 0)
+        # A nested layout takes the style's spacing, not the card's.
+        filter_col.setSpacing(THEME.space_lg)
         filter_col.addLayout(field_row(tr("Filter"), self.filter_combo))
         self.layout.addWidget(self.filter_block)
 
@@ -50,21 +53,22 @@ class ColorSidebar(BaseSidebar):
         self.color_block.setObjectName("collapsible_content_body")
         color_col = QVBoxLayout(self.color_block)
         color_col.setContentsMargins(0, 0, 0, 0)
+        color_col.setSpacing(THEME.space_lg)
 
         self.region_btn = SegmentedChoice(
-            (("fa5s.globe", tr("Global")), ("fa5s.moon", tr("Shadows")), ("fa5s.sun", tr("Highlights"))),
+            (("mdi6.earth", tr("Global")), ("mdi6.weather-night", tr("Shadows")), ("mdi6.white-balance-sunny", tr("Highlights"))),
             tr("Apply the color controls to the whole picture, or mostly to its dark or bright parts."),
         )
         self.pick_wb_btn = self._tool_toggle(
-            "fa5s.eye-dropper",
+            "mdi6.eyedropper",
             "",
             tooltip_with_shortcut(
                 tr("Click something in the picture that should be gray, and the color is corrected to make it gray."),
                 "pick_wb",
             ),
         )
-        self.ring_btn = self._tool_toggle("mdi.target", "", self._ring_tooltip())
-        self.ring_btn.setIcon(gradient_icon("mdi.target", RING_AROUND_SWEEP))
+        self.ring_btn = self._tool_toggle("mdi6.target", "", self._ring_tooltip())
+        self.ring_btn.setIcon(gradient_icon("mdi6.target", RING_AROUND_SWEEP))
         self.pick_wb_btn.setFixedWidth(ICON_BUTTON_WIDTH)
         self.ring_btn.setFixedWidth(ICON_BUTTON_WIDTH)
 
@@ -81,12 +85,11 @@ class ColorSidebar(BaseSidebar):
         color_col.addWidget(self.temp_slider)
 
         self.cyan_slider = CompactSlider(tr("Cyan"), -1.0, 1.0, default.wb_cyan, value=conf.wb_cyan, has_neutral=True)
-        self.cyan_slider.slider.setObjectName("cyan_slider")
         self.magenta_slider = CompactSlider(tr("Magenta"), -1.0, 1.0, default.wb_magenta, value=conf.wb_magenta, has_neutral=True)
-        self.magenta_slider.slider.setObjectName("magenta_slider")
         self.yellow_slider = CompactSlider(tr("Yellow"), -1.0, 1.0, default.wb_yellow, value=conf.wb_yellow, has_neutral=True)
-        self.yellow_slider.slider.setObjectName("yellow_slider")
-        for slider in (self.cyan_slider, self.magenta_slider, self.yellow_slider):
+        filters = (THEME.filter_cyan, THEME.filter_magenta, THEME.filter_yellow)
+        for slider, color in zip((self.cyan_slider, self.magenta_slider, self.yellow_slider), filters):
+            slider.slider.set_handle_color(color)
             color_col.addWidget(slider)
 
         # Balances each dye layer against the frame's own grays; no region scopes it.

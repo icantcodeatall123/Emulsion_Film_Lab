@@ -24,9 +24,9 @@ _TONE_TIPS = {
 _TONE_FULL_TIP = tr("{count} masks already carry a tone limit, so set one of them to All to limit this one.", count=MAX_KEYED_MASKS)
 
 _SHAPE_ICONS = {
-    MaskShape.POLYGON: "fa5s.draw-polygon",
-    MaskShape.OVAL: "fa5s.circle",
-    MaskShape.GRADIENT: "fa5s.grip-lines",
+    MaskShape.POLYGON: "mdi6.vector-polygon",
+    MaskShape.OVAL: "mdi6.circle-outline",
+    MaskShape.GRADIENT: "mdi6.drag-horizontal-variant",
 }
 
 
@@ -48,17 +48,17 @@ class LocalSidebar(BaseSidebar):
 
     def _init_ui(self) -> None:
         self.draw_btn = self._tool_toggle(
-            "fa5s.draw-polygon",
+            "mdi6.vector-polygon",
             tr("Draw"),
             tr("Draw Mask: click to place points, then double-click or press Enter to close the shape."),
         )
         self.oval_btn = self._tool_toggle(
-            "fa5s.circle",
+            "mdi6.circle-outline",
             tr("Oval"),
             tr("Oval: drag out an oval, then use its handles to move, stretch and turn it."),
         )
         self.gradient_btn = self._tool_toggle(
-            "fa5s.grip-lines",
+            "mdi6.drag-horizontal-variant",
             tr("Card"),
             tr("Card Edge: a burn that fades out, dragged from the full-strength edge to where it ends."),
         )
@@ -102,7 +102,7 @@ class LocalSidebar(BaseSidebar):
 
         self._tone_keys = (MaskKey.OFF, MaskKey.HIGHLIGHTS, MaskKey.SHADOWS)
         self.tone_btn = SegmentedChoice(
-            (("fa5s.adjust", tr("All")), ("fa5s.sun", tr("Highlights")), ("fa5s.moon", tr("Shadows"))),
+            (("mdi6.circle-half-full", tr("All")), ("mdi6.white-balance-sunny", tr("Highlights")), ("mdi6.weather-night", tr("Shadows"))),
             tr("Which tones inside the selected mask's shape it acts on"),
         )
 
@@ -196,17 +196,18 @@ class LocalSidebar(BaseSidebar):
         label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
         # Bright while on, like any toggle; the card itself instead of the hole cut in it.
-        invert = header_button(self._toggle_icon("fa5s.yin-yang", mask.invert), tr("Invert: act everywhere except inside this mask."))
+        invert = header_button(self._toggle_icon("mdi6.yin-yang", mask.invert), tr("Invert: act everywhere except inside this mask."))
         invert.setCheckable(True)
         invert.setChecked(mask.invert)
 
         visible = i not in self.state.local_hidden_masks
         eye = header_button(
-            self._toggle_icon("fa5s.eye" if visible else "fa5s.eye-slash", visible), tr("Show or hide this mask's outline on the canvas")
+            self._toggle_icon("mdi6.eye-outline" if visible else "mdi6.eye-off-outline", visible),
+            tr("Show or hide this mask's outline on the canvas"),
         )
         eye.setCheckable(True)
         eye.setChecked(visible)
-        delete = header_button(qta.icon("fa5s.trash-alt", color=THEME.text_primary), tr("Delete this mask"))
+        delete = header_button(qta.icon("mdi6.trash-can-outline", color=THEME.text_primary), tr("Delete this mask"))
 
         lay.addWidget(shape_btn)
         lay.addWidget(label)
@@ -223,7 +224,7 @@ class LocalSidebar(BaseSidebar):
         return row
 
     def _on_eye_toggled(self, i: int, checked: bool, btn: QPushButton) -> None:
-        btn.setIcon(self._toggle_icon("fa5s.eye" if checked else "fa5s.eye-slash", checked))
+        btn.setIcon(self._toggle_icon("mdi6.eye-outline" if checked else "mdi6.eye-off-outline", checked))
         self.controller.set_local_mask_visible(i, checked)
 
     def sync_ui(self) -> None:

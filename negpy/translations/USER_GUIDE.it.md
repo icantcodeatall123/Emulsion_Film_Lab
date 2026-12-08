@@ -143,7 +143,7 @@ Per un fotogramma di questo tipo, la scheda Esporta nasconde le impostazioni fis
 
 ## 2. Libreria e Striscia pellicola
 
-<!-- panel:library src:04bbce60 -->
+<!-- panel:library src:17e90545 -->
 ### Libreria
 
 La **Libreria** (`Ctrl+L`) elenca i tuoi **rullini**. Un rullino è un gruppo di fotogrammi con un nome, di solito una pellicola: un **rullino-cartella** o un **rullino virtuale**. L'importazione registra la cartella; Emulsion Film Lab non sposta, rinomina né elimina mai i tuoi file.
@@ -151,15 +151,28 @@ La **Libreria** (`Ctrl+L`) elenca i tuoi **rullini**. Un rullino è un gruppo di
 *   **+**: **Importa cartella come rullino…** crea un rullino da una cartella e lo apre. **Importa sottocartelle come rullini…** crea un rullino da ogni sottocartella che contiene immagini. Anche trascinare delle cartelle sulla Libreria le importa.
 *   **Fai doppio clic** su un rullino (o premi Invio) per aprirlo.
 *   **⋮** o clic destro su un rullino: **Apri**, **Chiudi tutti…** (il rullino aperto), **Analisi del rullino**, **Rinomina…**, **Individua cartella…**, **Rimuovi fotogrammi mancanti…**, **Salva nel rullino-cartella**, **Ripristina fotogrammi rimossi…**, **Reimposta rullino…** (con i suoi fotogrammi) ed **Elimina…**. Ripristina fotogrammi rimossi riporta i fotogrammi che Rimuovi dal rullino ha tolto. Elimina conserva i file e le modifiche condivise e dimentica il resto; Aggiorna non aggiunge di nuovo un rullino-cartella eliminato.
-*   **Filtra i rullini…** e **Ordina** ti aiutano a trovare un rullino. **Inizia con** (accanto al filtro) confronta solo l'inizio del nome del rullino, per esempio `S -`. **⋮ → Aggiorna** trova nuove sottocartelle e riconta i fotogrammi. **⋮ → Filtri di ricerca…** elenca i nomi di cartella da saltare (inizialmente `export`). Un filtro nasconde un rullino che salta, e le sue impostazioni restano.
+*   **Filtra i rullini…** e **Ordina** (**Pellicola** raggruppa i rullini per pellicola) ti aiutano a trovare un rullino. **Inizia con** (accanto al filtro) confronta solo l'inizio del nome del rullino, per esempio `S -`. **⋮ → Aggiorna** trova nuove sottocartelle e riconta i fotogrammi. **⋮ → Filtri di ricerca…** elenca i nomi di cartella da saltare (inizialmente `export`). Un filtro nasconde un rullino che salta, e le sue impostazioni restano.
 
-Un rullino la cui cartella o i cui fotogrammi sono stati spostati fuori da Emulsion Film Lab mostra **cartella mancante** o **file mancanti**. **Individua cartella…** trova la nuova cartella. Un nome di cartella che corrisponde alla tua attrezzatura ("penf" per "Pen F") apre le Impostazioni del rullino già compilate.
+Un rullino la cui cartella o i cui fotogrammi sono stati spostati fuori da Emulsion Film Lab mostra **cartella mancante** o **file mancanti**. **Individua cartella…** trova la nuova cartella. Un nuovo rullino chiede la sua pellicola ([Pellicola del rullino](#pellicola-del-rullino)).
 
 Un rullino-cartella contiene solo i file della propria cartella. Un file che aggiungi da un'altra cartella resta solo per questa sessione.
 
 Per salvare come rullino i fotogrammi della Striscia pellicola, usa la Striscia pellicola. **Salva nel rullino-cartella** rende i fotogrammi che provengono tutti da una cartella il rullino di quella cartella; gli altri suoi file risultano rimossi. **Salva come rullino virtuale…** conserva esattamente questi fotogrammi, da qualsiasi cartella. Il nuovo rullino parte con le impostazioni, i blocchi dei riquadri e le modifiche fatte solo nel rullino aperto. Un fotogramma ha un'unica modifica in ogni rullino che lo contiene; clic destro → **Modifica in modo indipendente in questo rullino** gli dà una modifica propria in un rullino.
 
-<!-- panel:frames src:c1f54a29 -->
+### Pellicola del rullino
+
+La prima volta che apri un rullino, la finestra **Pellicola del rullino** chiede quale pellicola è. Nulla è obbligatorio. **Annulla** apre il rullino così com'è, e la finestra non lo chiede più per quel rullino. **Configurazione → Cambia…** apre la finestra in seguito. Anche i file sciolti che aggiungi senza pellicola ricevono la stessa finestra. Preferenze → **Chiedi la pellicola per i nuovi rullini** la disattiva.
+
+*   **Dal Frigo pellicole**: compila pellicola, fotocamera e sovrasviluppo da un rullino che hai tolto dal Frigo pellicole, e collega il rullino a quella registrazione.
+*   **Marca** e **Pellicola**: ogni pellicola del catalogo, attuale e fuori produzione, in 35mm, 120, 110 e nei formati piani. La pellicola imposta il tipo di pellicola e gli ISO. Per una pellicola che l'elenco non ha, digita il suo **Nome della pellicola** e gli **ISO**. **Aggiungi alla Borsa fotografica** la conserva per il prossimo rullino.
+*   **Tipo di pellicola**: negativo a colori, B/N, diapositiva o diapositiva B/N. La pellicola lo imposta. Senza una pellicola, scegli tu il tipo.
+*   **Formato della pellicola** e **Sovra/Sottosviluppo**: la dimensione della pellicola, e gli stop di sovrasviluppo o sottosviluppo del rullino. L'indice di esposizione compare sotto Sovra/Sottosviluppo.
+*   **Fotocamera** e **Obiettivo (facoltativo)**: la fotocamera che ha scattato il rullino, e l'obiettivo quando un solo obiettivo lo ha scattato tutto.
+*   **Parti dall'ultimo rullino**: copia le impostazioni di scansione del tuo ultimo rullino di questa pellicola: separazione, sbiadimento, decodifica, base della pellicola, obiettivo e campo piatto.
+
+Il nome della cartella compila ciò che indica, come `35-0008 - PORTRA 400`. Il tipo di pellicola stabilisce come si stampa il rullino e quali controlli compaiono. La pellicola B/N nasconde i controlli del colore, e le pellicole B/N all'argento e la Kodachrome nascondono la Rimozione IR. Un nome di esportazione può usare `{{ film_stock }}`, `{{ film_ei }}` e `{{ film_process }}` ([TEMPLATING.md](TEMPLATING.md)). **Libreria → ⋮ → Statistiche pellicole…** conta i tuoi rullini e le tue foto per pellicola, produttore, fotocamera, formato, sovrasviluppo e anno.
+
+<!-- panel:frames src:0041225b -->
 ### Striscia pellicola
 
 La **Striscia pellicola** sotto l'area di lavoro mostra i fotogrammi aperti in una riga. Trascinane il bordo superiore per ingrandire i fotogrammi.
@@ -172,7 +185,7 @@ La riga **Rullino** della barra degli strumenti contiene:
 *   **Filtro foglio**: tutti i fotogrammi, solo da tenere, nascondi scartati, oppure solo non contrassegnati. Il pulsante è evidenziato mentre un filtro nasconde dei fotogrammi.
 *   **Impostazioni del rullino** (l'etichetta): attrezzatura e dettagli della pellicola per questo fotogramma, per la selezione o per il rullino.
 *   **Applica**: copia le impostazioni scelte di questo fotogramma sulla selezione o sul rullino.
-*   **⋮**: **Aggiungi file…**, **Aggiungi cartella…**, **Salva nel rullino-cartella**, **Salva come rullino virtuale…**, **Aggiorna miniature**, **Cartella monitorata** (carica i nuovi file che uno scanner salva nella cartella del fotogramma più recente), **Chiudi…**, **Chiudi tutti…** (svuota la Striscia pellicola; il rullino resta nella Libreria), **Reimposta i fotogrammi ai valori predefiniti…**, **Ripristina fotogrammi rimossi…** e **Guida alla Striscia pellicola…**.
+*   **⋮**: **Aggiungi file…**, **Aggiungi cartella…**, **Salva nel rullino-cartella**, **Salva come rullino virtuale…**, **Aggiorna miniature**, **Prepara rullino** (il fulmine), **Cartella monitorata** (carica i nuovi file che uno scanner salva nella cartella del fotogramma più recente), **Chiudi…**, **Chiudi tutti…** (svuota la Striscia pellicola; il rullino resta nella Libreria), **Reimposta i fotogrammi ai valori predefiniti…**, **Ripristina fotogrammi rimossi…** e **Guida alla Striscia pellicola…**.
 
 Il pulsante a griglia apre il **Tavolo luminoso** (`Maiusc+G`): l'intero rullino in righe, per lo smistamento. Un clic seleziona un fotogramma, un doppio clic o `Invio` lo apre. La barra degli strumenti agisce sui fotogrammi selezionati: **Tieni**, **Scarta**, ruota e rifletti, **Ritaglio automatico** ed **Esporta**, mentre ⋯ contiene il resto del menu del clic destro. Il cursore **Fotogrammi per riga**, `+` e `-`, oppure `Ctrl` con la rotellina cambiano la dimensione dei fotogrammi. `Esc` torna indietro, e così uno strumento dell'area di lavoro o una sbirciata.
 
@@ -212,7 +225,7 @@ Una scena è un gruppo di fotogrammi scattati con la stessa luce. Ha un proprio 
 
 ---
 
-<!-- panel:analysis src:5b150ea5 -->
+<!-- panel:analysis src:8f0321e2 -->
 ## 3. Lettura dell'analisi
 
 Questa lettura descrive il fotogramma corrente mentre lo modifichi.
@@ -240,7 +253,7 @@ Fai clic su una zona della striscia, poi su un punto dell'immagine, e Emulsion F
 
 #### Letture
 
-La sezione **Letture** contiene numeri sulla scansione. Un valore ambra è un avviso; passa sopra una riga per i dettagli.
+**Letture** mostra numeri sulla scansione. Un valore ambra è un avviso; passa sopra una riga per i dettagli.
 
 **Base della pellicola** (il mirino): fai clic sulla pellicola trasparente tra i fotogrammi per impostare la base da cui misurano le letture.
 
@@ -433,14 +446,14 @@ Su una stampa lith funzionano solo Selenio e Oro. Su una cianotipia non funziona
 
 ## 7. Scheda Finitura
 
-<!-- panel:retouch src:3675873d -->
+<!-- panel:retouch src:2b3f350f -->
 ### 7.1 Ritocco: polvere, peli, graffi
 
 Rimuove polvere, peli e graffi. Ogni riparazione viene ricostruita dalla pellicola pulita circostante.
 
 *   **Sovrapposizione**: **Contrassegnati** mostra cosa ha trovato la rimozione della polvere, **IR** il canale infrarosso della scansione.
 *   **Rimozione ottica** (anche sulla barra della scheda Finitura): trova da sola polvere e peli. **Soglia delle macchie** e **Soglia dei peli**: più basso ne trova di più ma può rimuovere dettagli reali; 1 è disattivato. **Dimensioni**: la polvere più grande da rimuovere. Per proteggere un'area, trascina con il tasto destro sopra di essa o fai clic destro su un segno; il pulsante del cursore salta il menu del clic destro.
-*   **Rimozione IR** (scansioni con un canale infrarosso, anche sulla barra della scheda Finitura): trova la polvere nell'infrarosso, dove l'immagine non compare. **Soglia IR**: più basso ne trova di più. B/N e Kodachrome vengono saltate: la loro immagine compare anche nell'infrarosso. Il canale proviene da scansioni TIFF e DNG a 4 canali oppure da un file `_IR.tif` accanto alla scansione.
+*   **Rimozione IR** (scansioni con un canale infrarosso, anche sulla barra della scheda Finitura): trova la polvere nell'infrarosso, dove l'immagine non compare. **Soglia IR**: più basso ne trova di più. Sulle pellicole B/N all'argento e sulla Kodachrome la Rimozione IR è nascosta: la loro immagine compare anche nell'infrarosso. Il canale proviene da scansioni TIFF e DNG a 4 canali oppure da un file `_IR.tif` accanto alla scansione.
 *   **Correttivo**: fai clic su un segno per ripararlo; un clic ripara sempre. Dipingi sopra un'area per riparare solo i segni che risaltano, quindi dipingi con generosità.
 *   **Graffio**: fai clic su alcuni punti lungo un graffio o un pelo, poi premi Invio.
 *   **Linea**: fai clic una volta su un graffio lungo e dritto, e Emulsion Film Lab trova e ripara l'intera linea. **Sensibilità della linea**: più basso trova linee più deboli.
@@ -497,14 +510,14 @@ Ogni modifica che hai fatto, la più recente in alto (le ultime 100). **Ora** in
 
 Questi riquadri contengono ciò che i fotogrammi di un rullino condividono: la pellicola, come è stata scansionata e le misurazioni del rullino. Ogni riquadro ha la coppia Fotogramma / Rullino ([§1](#fotogramma-o-rullino)). La riga sopra i riquadri elenca i riquadri che questo fotogramma modifica per conto proprio.
 
-<!-- panel:film src:671df263 -->
+<!-- panel:film src:590c0aea -->
 ### 10.1 Configurazione
 
 Che pellicola è e come l'hai scansionata. Queste scelte decidono quali riquadri e controlli compaiono.
 
-*   **Colore / B/N / Diapositiva**: negativo a colori (C-41), una stampa in bianco e nero, oppure diapositiva (E-6 e simili). B/N stampa qualsiasi negativo in bianco e nero. Su un negativo a colori, il riquadro Filtratura offre allora un Filtro di contrasto.
+*   **Pellicola**: la pellicola del rullino e il suo tipo, dalla finestra Pellicola del rullino ([§2](#pellicola-del-rullino)). Il tipo decide come vengono stampati i fotogrammi. **Cambia…** apre la finestra. Un avviso compare quando la scansione non sembra la pellicola indicata.
+*   **Stampa B/N** (solo negativo a colori): stampa il negativo in bianco e nero, con un Filtro di contrasto nel riquadro Filtratura.
 *   **Positivo** (solo Diapositiva): per un file che è già un positivo, come una stampa scansionata o l'esportazione di un'altra app. Emulsion Film Lab salta allora inversione e misurazione. Una diapositiva che non è un RAW di fotocamera, come una scansione TIFF, JPEG, JXL, DNG di scanner o Pakon, Noritsu, Coolscan o Flextight, parte come Positivo. Disattivalo per dare a una scansione sbiadita la curva tonale delle diapositive.
-*   **Diapositiva B/N** (solo Diapositiva): rende la diapositiva in bianco e nero, per pellicole invertibili B/N come la Scala. Una diapositiva a colori riceve allora il Filtro.
 *   **Codifica** (TIFF positivo): come i campioni codificano la luce. **Auto** legge il profilo ICC del file, altrimenti presuppone lineare sopra gli 8 bit e sRGB a 8 bit. **Lineare** è l'uscita lineare di uno scanner, come Nikon Scan con la gestione del colore disattivata. **2,2** è una gamma 2,2 con primari Adobe RGB. Scegli Lineare o 2,2 in base al software dello scanner.
 *   **Fotocamera / Scanner per pellicola**: con cosa hai eseguito la scansione. Emulsion Film Lab lo legge da ogni file (un RAW di fotocamera è una fotocamera) finché non ne scegli uno. La tua scelta vale per ogni fotogramma e imposta lo scanner della scheda Scansione.
 *   **Luce bianca / Luce a banda stretta** (non per un negativo B/N): la luce dietro il negativo. La luce bianca è un visore luminoso o un pannello LED. La banda stretta è una luce con rosso, verde e blu puri, come uno Scanlight.
@@ -885,7 +898,7 @@ L'attrezzatura che possiedi, usata da ogni selettore di attrezzatura. **Categori
 
 Una fotocamera, un obiettivo, un flash o un filtro nella borsa è ciò che **Metadati › Scatto** e **Impostazioni del rullino** propongono per un fotogramma.
 
-<!-- panel:film_fridge src:670568fb -->
+<!-- panel:film_fridge src:2ccfd2f2 -->
 ### Frigo pellicole
 
 La pellicola non esposta che hai in scorta, una riga per pellicola e formato.
@@ -904,7 +917,7 @@ La pellicola non esposta che hai in scorta, una riga per pellicola e formato.
 *   **Rimetti in frigo** (la freccia): rimette in scorta un rullino non usato. **Cestino** ne elimina la registrazione.
 *   **Sviluppato**: elenca anche i rullini sviluppati.
 
-In **Impostazioni del rullino**, **Carica da un rullino fuori dal Frigo pellicole…** compila Attrezzatura analogica dalla registrazione di un rullino, e Processo una volta che il rullino è sviluppato.
+In **Impostazioni del rullino**, **Carica da un rullino fuori dal Frigo pellicole…** compila Attrezzatura analogica dalla registrazione di un rullino, e Processo una volta che il rullino è sviluppato. Un rullino scelto nella finestra Pellicola del rullino mostra **Nella Libreria** con il nome del rullino scansionato da esso.
 
 <!-- panel:chemistry src:059efb73 -->
 ### Chimici
@@ -936,6 +949,8 @@ Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito;
 *   **Sfondo dell'area di lavoro**: dal nero al bianco. Il grigio medio è il migliore per valutare una stampa.
 *   **Zoom persistente**: mantiene lo zoom quando cambi fotogramma. **Zoom con rotellina invertito**: la rotellina in su riduce lo zoom.
 *   **Suggerimenti delle scorciatoie** (inizialmente attivo): dopo che usi un controllo con il mouse, un avviso nell'area di lavoro mostra la sua scorciatoia da tastiera, una volta per sessione.
+*   **Riquadri sempre aperti**: ogni riquadro e gruppo resta aperto, senza pulsanti per chiuderlo, dopo un riavvio.
+*   **Chiedi la pellicola per i nuovi rullini** (inizialmente attivo): apre la finestra Pellicola del rullino la prima volta che si apre un rullino.
 *   **Personalizza scorciatoie…**, **Modifica barra degli strumenti…** e **Reimposta la disposizione dei pannelli**.
 
 ### Accessibilità

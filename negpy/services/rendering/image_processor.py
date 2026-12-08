@@ -86,6 +86,7 @@ from negpy.services.rendering.gpu_engine import GPUEngine
 from negpy.infrastructure.capture.raw_demosaic import _user_sat
 from negpy.infrastructure.gpu.device import GPUDevice
 from negpy.kernel.system import timing
+from negpy.services.rendering.prepared_store import array_fingerprint, prepared_store
 from negpy.kernel.image.logic import (
     apply_exif_orientation,
     float_to_uint8,
@@ -504,6 +505,9 @@ class ImageProcessor:
         # Called with a label when a slow uncached step starts, for a UI busy cue. Set by
         # RenderWorker. The caller runs on the render thread, so keep it to a signal emit.
         self.on_slow_step: Optional[Callable[[str], None]] = None
+        # Prepare Roll's processor writes each frame's repairs to the prepared store; every
+        # processor reads them back.
+        self.store_repairs = False
 
         if use_gpu and APP_CONFIG.use_gpu:
             gpu = GPUDevice.get()
@@ -799,6 +803,59 @@ class ImageProcessor:
         self._manual_inc_hair = hair
         return score, out, hair
 
+    def _repairs_key(
+        self,
+        img: np.ndarray,
+        settings: WorkspaceConfig,
+        source_hash: str,
+        pre_key: tuple,
+        base_hash: str,
+        ir_buffer: Optional[np.ndarray],
+        detect_buffer: Optional[np.ndarray],
+        source_baked: bool,
+    ) -> Optional[tuple]:
+        """The prepared-store key of this frame's source repairs, or None when no repair runs or
+        nothing is stored for the frame. The content fingerprint of the corrected source stands in
+        for every decode and flat-field input, and the whole retouch config for the repair inputs."""
+        ret = settings.retouch
+        if self._is_flat(settings):
+            return None
+        manual = not source_baked and bool(ret.manual_heal_strokes or ret.manual_dust_spots or getattr(ret, "scratch_lines", []))
+        repairs = (ret.ir_dust_remove and ir_buffer is not None) or ret.dust_remove or manual or bool(getattr(ret, "clone_strokes", ()))
+        if not repairs or not (self.store_repairs or prepared_store().has_owner(source_hash)):
+            return None
+        return (
+            repr(pre_key),
+            base_hash,
+            repr(ret),
+            settings.process.process_mode,
+            source_baked,
+            int(APP_CONFIG.preview_render_size),
+            array_fingerprint(img),
+            None if ir_buffer is None else ir_buffer.shape,
+            None if detect_buffer is None else detect_buffer.shape,
+        )
+
+    @staticmethod
+    def _prepared_repairs(source_hash: str, key: tuple) -> Optional[tuple]:
+        """(img, ir_corrected_mask, ir_degenerate, detected_dust, hair_masks) Prepare Roll stored."""
+        hit = prepared_store().get("repairs", source_hash, key)
+        if hit is None:
+            return None
+        arrays, values = hit
+        hairs = [arrays[f"hair_{i}"] for i in range(int(values.get("hairs", 0)))]
+        return arrays["img"], arrays.get("ir_mask"), bool(values.get("ir_degenerate", False)), arrays.get("dust"), hairs
+
+    @staticmethod
+    def _store_prepared_repairs(source_hash: str, key: tuple, img, ir_mask, ir_degenerate: bool, dust, hair_masks) -> None:
+        arrays = {"img": img}
+        if ir_mask is not None:
+            arrays["ir_mask"] = ir_mask
+        if dust is not None:
+            arrays["dust"] = dust
+        arrays.update({f"hair_{i}": mask for i, mask in enumerate(hair_masks)})
+        prepared_store().put("repairs", source_hash, key, arrays, {"ir_degenerate": bool(ir_degenerate), "hairs": len(hair_masks)})
+
     def run_pipeline(
         self,
         img: ImageBuffer,
@@ -821,8 +878,10 @@ class ImageProcessor:
         source_orientation: int = 1,
         film_base: Optional[tuple] = None,
         wants_fade_grid: bool = False,
+        repairs_only: bool = False,
     ) -> Tuple[Any, Dict[str, Any]]:
-        """Runs the pipeline; returns the result (ndarray or GPUTexture) and metrics. ``source_baked``:
+        """Runs the pipeline; returns the result (ndarray or GPUTexture) and metrics. ``repairs_only``:
+        stop after the source repairs and return the repaired source, for Prepare Roll. ``source_baked``:
         *img* already holds the painted heals. ``skip_flatfield``: *img* is already flat-fielded.
         ``gain_slices`` and ``source_orientation``: the ``slice_half`` cuts and the EXIF orientation
         of *img*, for the flat-field gain."""
@@ -878,36 +937,48 @@ class ImageProcessor:
         # Bake the IR correction before detection so meters/stats see the corrected buffer.
         # Gated: the bake caches are single-slot and the export prefetch bakes on a helper thread.
         want_ir = settings.retouch.ir_dust_remove and ir_buffer is not None and not self._is_flat(settings)
+        orig_ret = settings.retouch
         with self._prepare_gate:
             timing.lap("wait for prefetch")
-            paint_planes = None if source_baked else self._paint_plane(img, settings, detect_buffer)
-            img, ir_corrected_mask, ir_degenerate, ir_routed = self._ir_bake(img, ir_buffer, settings, auto_hash)
-            timing.lap("IR repair")
+            prepared_key = self._repairs_key(img, settings, source_hash, pre_key, base_hash, ir_buffer, detect_buffer, source_baked)
+            prepared = None if prepared_key is None or self.store_repairs else self._prepared_repairs(source_hash, prepared_key)
+            if prepared is not None:
+                img, ir_corrected_mask, ir_degenerate, detected_dust, hair_masks = prepared
+                timing.lap("prepared repairs")
+            else:
+                paint_planes = None if source_baked else self._paint_plane(img, settings, detect_buffer)
+                img, ir_corrected_mask, ir_degenerate, ir_routed = self._ir_bake(img, ir_buffer, settings, auto_hash)
+                timing.lap("IR repair")
 
-            orig_ret = settings.retouch
-            detected_dust, hair_masks = self._detect_luma(settings, img, auto_hash, detect_buffer)
-            if ir_corrected_mask is not None and (detected_dust is not None or hair_masks):
-                # What IR already repaired is not repaired again from the visible.
-                detected_dust, hair_masks = _without_ir(detected_dust, hair_masks, ir_corrected_mask)
-            dust_label = _dust_step_label(orig_ret)
-            timing.lap("dust detect")
-            img = self._luma_bake(img, detected_dust, auto_hash + hair_bake_token(orig_ret), dust_label)
-            timing.lap("dust repair")
-            manual_routed: List[np.ndarray] = []
-            if not source_baked:
-                img, manual_routed = self._manual_bake(img, settings, repair_hash, paint_planes)
-            timing.lap("heal")
-            extra = ([] if ir_routed is None else [ir_routed]) + manual_routed
-            if extra:
-                hair_masks = hair_masks + extra  # never mutate the cached list
-            # Inpaint long/twisted hairs into the source, where both engines see it. The token
-            # invalidates the base stage when detection params change.
-            hair_token = hair_bake_token(orig_ret) if hair_masks else ""
-            if hair_masks:
-                img = self._hair_inpaint(img, hair_masks, repair_hash + hair_token, dust_label)
-            timing.lap("hair repair")
-            img = self._clone_bake(img, settings)
-            timing.lap("clone")
+                detected_dust, hair_masks = self._detect_luma(settings, img, auto_hash, detect_buffer)
+                if ir_corrected_mask is not None and (detected_dust is not None or hair_masks):
+                    # What IR already repaired is not repaired again from the visible.
+                    detected_dust, hair_masks = _without_ir(detected_dust, hair_masks, ir_corrected_mask)
+                dust_label = _dust_step_label(orig_ret)
+                timing.lap("dust detect")
+                img = self._luma_bake(img, detected_dust, auto_hash + hair_bake_token(orig_ret), dust_label)
+                timing.lap("dust repair")
+                manual_routed: List[np.ndarray] = []
+                if not source_baked:
+                    img, manual_routed = self._manual_bake(img, settings, repair_hash, paint_planes)
+                timing.lap("heal")
+                extra = ([] if ir_routed is None else [ir_routed]) + manual_routed
+                if extra:
+                    hair_masks = hair_masks + extra  # never mutate the cached list
+                # Inpaint long/twisted hairs into the source, where both engines see it. The token
+                # invalidates the base stage when detection params change.
+                if hair_masks:
+                    img = self._hair_inpaint(img, hair_masks, repair_hash + hair_bake_token(orig_ret), dust_label)
+                timing.lap("hair repair")
+                img = self._clone_bake(img, settings)
+                timing.lap("clone")
+                if prepared_key is not None and self.store_repairs:
+                    self._store_prepared_repairs(
+                        source_hash, prepared_key, img, ir_corrected_mask, ir_degenerate, detected_dust, hair_masks
+                    )
+        hair_token = hair_bake_token(orig_ret) if hair_masks else ""
+        if repairs_only:
+            return img, {}
 
         source_hash = base_hash + hair_token + f"|res{w_cols}x{h_orig}" + _camera_token(cam_xyz, camera_wb)
 

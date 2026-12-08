@@ -322,7 +322,7 @@ def _overlay_label_font(painter: QPainter):
     """Bold title type: the size the zone numerals and the test-strip axis labels both read at
     over a photograph."""
     font = painter.font()
-    font.setBold(True)
+    font.setWeight(QFont.Weight.DemiBold)
     font.setPixelSize(THEME.font_size_title)
     return font
 
@@ -2111,7 +2111,7 @@ class CanvasOverlay(QWidget):
         painter.save()
         plain = _overlay_label_font(painter)
         bold = QFont(plain)
-        bold.setBold(True)
+        bold.setWeight(QFont.Weight.DemiBold)
         flags = Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap
         for i, (text, (_row, _col, cell)) in enumerate(zip(texts, patches)):
             box = cell.adjusted(_STRIP_LABEL_INSET_PX, _STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX)
@@ -2154,7 +2154,7 @@ class CanvasOverlay(QWidget):
         painter.save()
         plain = _overlay_label_font(painter)
         bold = QFont(plain)
-        bold.setBold(True)
+        bold.setWeight(QFont.Weight.DemiBold)
         inset = _STRIP_LABEL_INSET_PX
         for row, col, cell in patches:
             for text, flags, on_axis in (
@@ -2645,7 +2645,7 @@ class CanvasOverlay(QWidget):
     def _rotation_cursor(self) -> QCursor:
         """A rotate-icon cursor for hovering the crop rotation handles."""
         if self._rotate_cursor is None:
-            pix = qta.icon("fa5s.sync-alt", color="white").pixmap(22, 22)
+            pix = qta.icon("mdi6.sync", color="white").pixmap(22, 22)
             self._rotate_cursor = QCursor(pix)
         return self._rotate_cursor
 
@@ -2681,7 +2681,7 @@ class CanvasOverlay(QWidget):
         if self._rot_handle_pixmap is None:
             # Rendered at 2x the drawn size so it stays crisp on hi-DPI screens.
             size = int((_ROT_HANDLE_RADIUS_PX - 3.0) * 4)
-            self._rot_handle_pixmap = qta.icon("fa5s.sync-alt", color="white").pixmap(size, size)
+            self._rot_handle_pixmap = qta.icon("mdi6.sync", color="white").pixmap(size, size)
         return self._rot_handle_pixmap
 
     def _oriented_target_ratio(self, dx: float, dy: float) -> Optional[float]:

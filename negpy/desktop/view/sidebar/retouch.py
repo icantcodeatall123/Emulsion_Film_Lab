@@ -1,5 +1,6 @@
+from negpy.services.film.kind import ir_blocked
 from negpy.kernel.system.i18n import tr
-from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
 from negpy.kernel.system.config import DEFAULT_WORKSPACE_CONFIG
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.sliders import CompactSlider, SliderGroup
@@ -15,6 +16,13 @@ _OVERLAY_LABELS = (tr("Off"), tr("Marked"), tr("IR"))
 _OVERLAY_MODES = ("off", "marked", "ir")
 _OPTICAL_TIP = tr("Optical Removal: find and remove dust without an infrared channel, and right-drag on the picture to protect an area.")
 _RIGHT_CLICK_TIP = tr("When on, a right-click on the picture brings back the mark under it, without a menu.")
+
+
+def _set_header(header: QLabel, text: str) -> None:
+    """A sub-header over the first of three columns stays on one line: in a narrow card the actions beside it give way."""
+    header.setText(text)
+    header.ensurePolished()
+    header.setMinimumWidth(header.fontMetrics().horizontalAdvance(text))
 
 
 def _clone_hint(picking: bool, has_source: bool) -> str:
@@ -39,8 +47,8 @@ class RetouchSidebar(BaseSidebar):
         )
         self.layout.addLayout(field_row(tr("Overlay"), self.overlay_btn))
 
-        self.auto_dust_btn = self._small_toggle("fa5s.magic", tr("Optical Removal"), conf.dust_remove, _OPTICAL_TIP, align_left=True)
-        self.right_click_btn = self._tool_toggle("mdi.cursor-default-click", "", _RIGHT_CLICK_TIP)
+        self.auto_dust_btn = self._small_toggle("mdi6.auto-fix", tr("Optical Removal"), conf.dust_remove, _OPTICAL_TIP, align_left=True)
+        self.right_click_btn = self._tool_toggle("mdi6.cursor-default-click", "", _RIGHT_CLICK_TIP)
         self.right_click_btn.setFixedWidth(ICON_BUTTON_WIDTH)
         self.right_click_btn.setChecked(self.state.right_click_excludes)
         optical_row = QHBoxLayout()
@@ -59,6 +67,10 @@ class RetouchSidebar(BaseSidebar):
 
         self.ir_dust_btn = self._small_toggle("mdi6.heat-wave", tr("IR Removal"), conf.ir_dust_remove, _IR_REMOVAL_TIP, align_left=True)
         self.layout.addWidget(self.ir_dust_btn)
+        self.ir_film_hint = hint_label(tr("IR Removal does not work on this film: silver B&W film and Kodachrome block infrared."))
+        self.ir_film_hint.setWordWrap(True)
+        self.ir_film_hint.setVisible(False)
+        self.layout.addWidget(self.ir_film_hint)
         self.ir_threshold_slider = CompactSlider(
             tr("IR Threshold"), 0.05, 0.95, float(default.ir_threshold), value=float(conf.ir_threshold)
         )
@@ -71,27 +83,28 @@ class RetouchSidebar(BaseSidebar):
             self.ir_threshold_slider: _IR_THRESH_TIP,
         }
 
-        self.heals_subheader = section_subheader(tr("MANUAL HEAL · 0"))
+        self.heals_subheader = section_subheader(tr("MANUAL HEAL · {num_heals}", num_heals=0))
+        _set_header(self.heals_subheader, self.heals_subheader.text())
         self.pick_dust_btn = self._tool_toggle(
-            "fa5s.eye-dropper",
+            "mdi6.eyedropper",
             tr("Heal"),
             tr("Heal: click or paint over dust to remove it, and clean film under the brush stays as it is."),
         )
         self.pick_scratch_btn = self._tool_toggle(
-            "fa5s.pen-nib",
+            "mdi6.fountain-pen-tip",
             tr("Scratch"),
             tr("Scratch: click points along a scratch or hair, then press Enter, or Esc to cancel."),
         )
         self.pick_line_btn = self._tool_toggle(
-            "fa5s.grip-lines",
+            "mdi6.drag-horizontal-variant",
             tr("Line"),
             tr("Line: click once on a long straight scratch, and the whole line is found and repaired."),
         )
-        self.undo_btn = self._labeled_action("fa5s.undo", tr("Undo"), tr("Undo Last: remove the most recent manual heal"))
+        self.undo_btn = self._labeled_action("mdi6.undo", tr("Undo"), tr("Undo Last: remove the most recent manual heal"))
         self.clear_btn = self._labeled_action(
-            "fa5s.trash-alt", tr("Clear"), tr("Clear All: remove all manual heals and keep the automatic dust removal.")
+            "mdi6.trash-can-outline", tr("Clear"), tr("Clear All: remove all manual heals and keep the automatic dust removal.")
         )
-        self.layout.addLayout(header_actions(self.heals_subheader, self.undo_btn, self.clear_btn))
+        self.layout.addLayout(header_actions(self.heals_subheader, self.undo_btn, self.clear_btn, columns=3))
         tools_row = QHBoxLayout()
         for btn in (self.pick_dust_btn, self.pick_scratch_btn, self.pick_line_btn):
             tools_row.addWidget(btn, 1)
@@ -105,25 +118,27 @@ class RetouchSidebar(BaseSidebar):
             tr("Line Sensitivity"), 0.05, 0.95, float(default.scratch_threshold), value=float(conf.scratch_threshold)
         )
         self.line_threshold_slider.setToolTip(tr("Lower finds fainter lines; raise it if the repair spreads onto good film."))
-        self.layout.addWidget(SliderGroup(self.manual_size_slider, self.line_threshold_slider))
+        self.heal_rail = SliderGroup(self.manual_size_slider, self.line_threshold_slider)
+        self.layout.addWidget(self.heal_rail)
 
-        self.clone_subheader = section_subheader(tr("CLONE · 0"))
+        self.clone_subheader = section_subheader(tr("CLONE · {num_clones}", num_clones=0))
+        _set_header(self.clone_subheader, self.clone_subheader.text())
         self.clone_btn = self._tool_toggle(
-            "fa5s.clone",
+            "mdi6.content-duplicate",
             tr("Clone"),
             tr("Clone: Alt-click to pick an area, then copy its film over a defect."),
         )
         self.clone_match_btn = self._small_toggle(
-            "fa5s.adjust",
+            "mdi6.circle-half-full",
             tr("Match Tone"),
             conf.clone_match_tone,
             tr("Keep the copied grain and detail, but match the brightness and color around the destination"),
         )
-        self.clone_undo_btn = self._labeled_action("fa5s.undo", tr("Undo"), tr("Undo Last: remove the most recent clone stroke"))
-        self.clone_clear_btn = self._labeled_action("fa5s.trash-alt", tr("Clear"), tr("Clear All: remove all clone strokes"))
-        self.layout.addLayout(header_actions(self.clone_subheader, self.clone_undo_btn, self.clone_clear_btn))
+        self.clone_undo_btn = self._labeled_action("mdi6.undo", tr("Undo"), tr("Undo Last: remove the most recent clone stroke"))
+        self.clone_clear_btn = self._labeled_action("mdi6.trash-can-outline", tr("Clear"), tr("Clear All: remove all clone strokes"))
+        self.layout.addLayout(header_actions(self.clone_subheader, self.clone_undo_btn, self.clone_clear_btn, columns=3))
         self.clone_source_btn = self._tool_toggle(
-            "fa5s.crosshairs",
+            "mdi6.crosshairs",
             tr("Set Source"),
             tr("Pick a new source with the next click on the photo"),
         )
@@ -217,14 +232,20 @@ class RetouchSidebar(BaseSidebar):
         """Each rail shows while what it tunes acts: a removal on, or a tool armed."""
         self.optical_rail.setVisible(self.auto_dust_btn.isChecked())
         has_ir = self.state.has_ir
-        self.ir_dust_btn.setVisible(has_ir)
-        self.ir_rail.setVisible(has_ir and self.ir_dust_btn.isChecked())
+        # The stated film decides before the scan does: silver film never gets IR Removal.
+        film_blocks = has_ir and ir_blocked(self.state.config.metadata)
+        self.ir_dust_btn.setVisible(has_ir and not film_blocks)
+        self.ir_film_hint.setVisible(film_blocks)
+        self.ir_rail.setVisible(has_ir and not film_blocks and self.ir_dust_btn.isChecked())
         # The brush is sized from the canvas while an exclusion is painted, which happens with
         # no tool active, so Optical Removal shows the value too. Sensitivity stands in for brush
         # size on a line: the band grows from the scratch, so what is tuned is how readily it is followed.
         brush = any(b.isChecked() for b in (self.pick_dust_btn, self.pick_scratch_btn, self.clone_btn, self.auto_dust_btn))
+        line = self.pick_line_btn.isChecked()
         self.manual_size_slider.setVisible(brush)
-        self.line_threshold_slider.setVisible(self.pick_line_btn.isChecked())
+        self.line_threshold_slider.setVisible(line)
+        # An empty rail still takes a spacing slot in the card.
+        self.heal_rail.setVisible(brush or line)
         self.clone_rail.setVisible(self.clone_btn.isChecked())
 
     def _on_pick_toggled(self, checked: bool) -> None:
@@ -270,13 +291,13 @@ class RetouchSidebar(BaseSidebar):
             self.clone_strength_slider.setValue(conf.clone_strength * 100.0)
             self.clone_feather_slider.setValue(conf.clone_feather * 100.0)
             num_clones = len(conf.clone_strokes)
-            self.clone_subheader.setText(tr("CLONE · {num_clones}", num_clones=num_clones))
+            _set_header(self.clone_subheader, tr("CLONE · {num_clones}", num_clones=num_clones))
             self.clone_undo_btn.setEnabled(num_clones > 0)
             self.clone_clear_btn.setEnabled(num_clones > 0)
             self.line_threshold_slider.setValue(float(conf.scratch_threshold))
 
             num_heals = len(conf.manual_dust_spots) + len(conf.manual_heal_strokes) + len(conf.scratch_lines)
-            self.heals_subheader.setText(tr("MANUAL HEAL · {num_heals}", num_heals=num_heals))
+            _set_header(self.heals_subheader, tr("MANUAL HEAL · {num_heals}", num_heals=num_heals))
 
             has_heals = num_heals > 0
             self.undo_btn.setEnabled(has_heals)

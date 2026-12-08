@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -13,11 +14,12 @@ STORAGE_FREEZER = "Freezer"
 STORAGE_SHELF = "Shelf"
 STORAGE_OPTIONS: tuple[str, ...] = (STORAGE_FRIDGE, STORAGE_FREEZER, STORAGE_SHELF)
 
-# A roll out of the fridge moves through these, in order.
-FILM_LOADED = "Loaded"
-FILM_EXPOSED = "Exposed"
+# How long before its expiry date a film is flagged, until the user sets another window.
+DEFAULT_EXPIRY_WARNING_DAYS = 90
+
 FILM_DEVELOPED = "Developed"
-FILM_STATUSES: tuple[str, ...] = (FILM_LOADED, FILM_EXPOSED, FILM_DEVELOPED)
+# The statuses a fridge file can hold for a roll that is not developed. A load puts such a roll back in stock.
+UNDEVELOPED_STATUSES: tuple[str, ...] = ("Loaded", "Exposed")
 
 KIND_DEVELOPER = "Developer"
 CHEMISTRY_KINDS: tuple[str, ...] = (KIND_DEVELOPER, "Stop Bath", "Fixer", "Bleach", "Blix", "Stabilizer", "Wash Aid", "Other")
@@ -55,6 +57,24 @@ def _choice(value: Any, options: tuple[str, ...], default: str) -> str:
     return value if value in options else default
 
 
+def _opt_price(value: Any) -> Optional[float]:
+    price = _opt_float(value)
+    return price if price is not None and math.isfinite(price) and price >= 0 else None
+
+
+def _opt_exposures(value: Any) -> Optional[int]:
+    exposures = _opt_int(value)
+    return exposures if exposures is not None and exposures > 0 else None
+
+
+def _cost_dict(price: Optional[float], exposures: Optional[int]) -> dict[str, Any]:
+    """The cost keys of a line or a roll. A file holds only the ones that are set."""
+    return {
+        **({"price": price} if price is not None else {}),
+        **({"exposures": exposures} if exposures is not None else {}),
+    }
+
+
 @dataclass
 class FridgeItem:
     """Unexposed film in stock: one stock in one format, and how many rolls or sheets of it."""
@@ -67,6 +87,8 @@ class FridgeItem:
     expires: str = ""  # YYYY, YYYY-MM or YYYY-MM-DD
     storage: str = STORAGE_FRIDGE
     notes: str = ""
+    price: Optional[float] = None  # of one roll or sheet, in the fridge's currency
+    exposures: Optional[int] = None  # per roll; None takes the usual count of the format
 
     @property
     def label(self) -> str:
@@ -82,6 +104,7 @@ class FridgeItem:
             "expires": self.expires,
             "storage": self.storage,
             "notes": self.notes,
+            **_cost_dict(self.price, self.exposures),
         }
 
     @classmethod
@@ -95,12 +118,14 @@ class FridgeItem:
             expires=_text(data.get("expires")),
             storage=_choice(data.get("storage"), STORAGE_OPTIONS, STORAGE_FRIDGE),
             notes=_text(data.get("notes")),
+            price=_opt_price(data.get("price")),
+            exposures=_opt_exposures(data.get("exposures")),
         )
 
 
 @dataclass
 class FilmRecord:
-    """One roll taken out of the fridge, from the camera it is loaded in to its development."""
+    """One developed roll: the film it came off the fridge as, and how it was developed."""
 
     id: str = field(default_factory=_new_id)
     film_stock_id: str = ""
@@ -109,7 +134,7 @@ class FilmRecord:
     camera_id: str = ""
     camera: str = ""
     loaded_on: str = ""  # YYYY-MM-DD
-    status: str = FILM_LOADED
+    status: str = FILM_DEVELOPED
     push_pull: int = 0
     notes: str = ""
     developed_on: str = ""
@@ -119,6 +144,10 @@ class FilmRecord:
     dilution: str = ""
     time_seconds: Optional[int] = None
     temperature_c: Optional[float] = None
+    roll_id: str = ""  # the Library roll scanned from this film
+    # The cost of the fridge line on the day this roll left it.
+    price: Optional[float] = None
+    exposures: Optional[int] = None
 
     @property
     def label(self) -> str:
@@ -143,6 +172,8 @@ class FilmRecord:
             "dilution": self.dilution,
             "timeSeconds": self.time_seconds,
             "temperatureC": self.temperature_c,
+            **({"rollId": self.roll_id} if self.roll_id else {}),
+            **_cost_dict(self.price, self.exposures),
         }
 
     @classmethod
@@ -155,7 +186,8 @@ class FilmRecord:
             camera_id=_text(data.get("cameraId")),
             camera=_text(data.get("camera")),
             loaded_on=_text(data.get("loadedOn")),
-            status=_choice(data.get("status"), FILM_STATUSES, FILM_LOADED),
+            # Any status but Developed reads as a roll that is not developed, which a load puts back in stock.
+            status=_choice(data.get("status"), (FILM_DEVELOPED, *UNDEVELOPED_STATUSES), UNDEVELOPED_STATUSES[0]),
             push_pull=_opt_int(data.get("pushPull")) or 0,
             notes=_text(data.get("notes")),
             developed_on=_text(data.get("developedOn")),
@@ -165,6 +197,9 @@ class FilmRecord:
             dilution=_text(data.get("dilution")),
             time_seconds=_opt_int(data.get("timeSeconds")),
             temperature_c=_opt_float(data.get("temperatureC")),
+            roll_id=_text(data.get("rollId")),
+            price=_opt_price(data.get("price")),
+            exposures=_opt_exposures(data.get("exposures")),
         )
 
 
@@ -220,8 +255,10 @@ class ChemistryBatch:
     comp_mode: str = COMP_NONE
     comp_amount: float = 0.0
     comp_every: float = 1.0
+    comp_compound: bool = False  # a percent step lengthens the time the step before it gave
     retired: bool = False
     notes: str = ""
+    product_id: str = ""  # the development.json product or kit this batch was mixed from
     uses: list[ChemistryUse] = field(default_factory=list)
 
     @property
@@ -245,8 +282,10 @@ class ChemistryBatch:
             "compMode": self.comp_mode,
             "compAmount": self.comp_amount,
             "compEvery": self.comp_every,
+            **({"compCompound": True} if self.comp_compound else {}),
             "retired": self.retired,
             "notes": self.notes,
+            **({"productId": self.product_id} if self.product_id else {}),
             "uses": [use.to_dict() for use in self.uses],
         }
 
@@ -269,8 +308,10 @@ class ChemistryBatch:
             comp_mode=_choice(data.get("compMode"), COMP_MODES, COMP_NONE),
             comp_amount=max(0.0, _opt_float(data.get("compAmount")) or 0.0),
             comp_every=every if every > 0 else 1.0,
+            comp_compound=bool(data.get("compCompound")),
             retired=bool(data.get("retired")),
             notes=_text(data.get("notes")),
+            product_id=_text(data.get("productId")),
             uses=[ChemistryUse.from_dict(use) for use in (data.get("uses") or []) if isinstance(use, dict)],
         )
 
@@ -282,6 +323,24 @@ class Inventory:
     fridge: list[FridgeItem] = field(default_factory=list)
     films: list[FilmRecord] = field(default_factory=list)
     chemistry: list[ChemistryBatch] = field(default_factory=list)
+    expiry_warning_days: int = DEFAULT_EXPIRY_WARNING_DAYS  # 0 turns the warning before the date off
+    currency: str = ""  # a symbol or a code, shown with every price
+
+    def fridge_settings(self) -> dict[str, Any]:
+        """The fridge settings as the fridge file holds them: only the ones that are not at their default."""
+        return {
+            **({"expiryWarningDays": self.expiry_warning_days} if self.expiry_warning_days != DEFAULT_EXPIRY_WARNING_DAYS else {}),
+            **({"currency": self.currency} if self.currency else {}),
+        }
+
+    @staticmethod
+    def fridge_settings_from(data: dict[str, Any]) -> dict[str, Any]:
+        """The fridge settings of a fridge file, as constructor arguments. A missing or unreadable one takes its default."""
+        days = _opt_int(data.get("expiryWarningDays"))
+        return {
+            "expiry_warning_days": DEFAULT_EXPIRY_WARNING_DAYS if days is None else max(0, days),
+            "currency": _text(data.get("currency")).strip(),
+        }
 
     def get_fridge_item(self, item_id: str) -> Optional[FridgeItem]:
         return next((item for item in self.fridge if item.id == item_id), None)

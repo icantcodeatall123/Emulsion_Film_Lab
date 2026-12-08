@@ -24,6 +24,7 @@ from negpy.features.metadata.models import (
     DEFAULT_DESCRIPTION_FIELDS,
     resolve_description_fields,
 )
+from negpy.services.film.kind import exposure_index
 
 _NEGPY_SOFTWARE = "Emulsion Film Lab"
 NEGPY_SOFTWARE = _NEGPY_SOFTWARE
@@ -91,10 +92,12 @@ class MetadataPayload:
     flash: str = ""
     lens_filter: str = ""
     iso: Optional[int] = None
+    exposure_index: Optional[int] = None  # set only for a pushed or pulled roll
     film_stock: str = ""
     film_manufacturer: str = ""
     film_format: str = ""
     film_color_type: str = ""
+    film_process: str = ""
     capture_exposure: str = ""
     capture_roll: str = ""
     capture_frame: Optional[int] = None
@@ -125,7 +128,8 @@ class MetadataPayload:
     push_pull: str = ""
     development_time: str = ""
     development_temperature: str = ""
-    notes: str = ""
+    archive_sheet: str = ""
+    notes: str = ""  # the roll note, then the frame note, one per line
     rating: str = ""
     exif_flags: ExifWriteFlags = ExifWriteFlags()
 
@@ -181,6 +185,8 @@ class MetadataPayload:
             capture.append((mark("Exposure"), self.capture_exposure))
         if self.iso is not None:
             capture.append((mark("Film ISO"), str(self.iso)))
+        if self.exposure_index is not None:
+            capture.append((mark("Exposure index"), str(self.exposure_index)))
         if self.film_stock:
             capture.append((mark("Film stock"), self.film_stock))
         if self.film_manufacturer:
@@ -189,6 +195,8 @@ class MetadataPayload:
             capture.append((mark("Film format"), self.film_format))
         if self.film_color_type:
             capture.append((mark("Film type"), self.film_color_type))
+        if self.film_process:
+            capture.append((mark("Film process"), self.film_process))
         place = self.place_display()
         if place:
             capture.append((mark("Place"), place))
@@ -244,6 +252,14 @@ class MetadataPayload:
             process.append((mark("Development temperature"), self.development_temperature))
         if process:
             sections.append((mark("Process"), process))
+
+        archive: list[tuple[str, str]] = []
+        if self.archive_sheet:
+            archive.append((mark("Archive sheet"), self.archive_sheet))
+        if self.notes:
+            archive.append((mark("Notes"), self.notes))
+        if archive:
+            sections.append((mark("Archive and Notes"), archive))
 
         summary: list[tuple[str, str]] = []
         if self.image_description:
@@ -323,6 +339,7 @@ def build_metadata_payload(
     film_manufacturer = config.film_manufacturer
     film_format = config.format_other if config.format == "Other" else config.format
     film_color_type = config.film_color_type
+    film_process = config.film_process
     film_stock = config.film
     flash = config.gear_flash
     lens_filter = config.gear_filter
@@ -366,6 +383,8 @@ def build_metadata_payload(
                     film_format = stock.format.value
                 if not film_color_type:
                     film_color_type = stock.color_type.value
+                if not film_process:
+                    film_process = stock.process
 
     scan: ScanExif = extract_scan_from_exif(source_exif)
     push_pull = PUSH_PULL_LABELS.get(config.push_pull, "Normal")
@@ -382,10 +401,12 @@ def build_metadata_payload(
         flash=flash.strip(),
         lens_filter=lens_filter.strip(),
         iso=iso,
+        exposure_index=exposure_index(iso, config.push_pull) if config.push_pull else None,
         film_stock=film_stock.strip(),
         film_manufacturer=film_manufacturer.strip(),
         film_format=film_format.strip(),
         film_color_type=film_color_type.strip(),
+        film_process=film_process.strip(),
         capture_exposure=capture_exposure,
         capture_roll=config.capture_roll.strip(),
         capture_frame=config.capture_frame,
@@ -414,6 +435,8 @@ def build_metadata_payload(
         development_temperature=(
             f"{format_temperature(config.process_temperature_c)} °C" if config.process_temperature_c is not None else ""
         ),
+        archive_sheet=config.archive_sheet.strip(),
+        notes="\n".join(note for note in (config.roll_note.strip(), config.frame_note.strip()) if note),
         rating=source_xmp_rating(source_exif),
     )
 
@@ -434,10 +457,12 @@ def build_metadata_payload(
         flash=draft.flash,
         lens_filter=draft.lens_filter,
         iso=draft.iso,
+        exposure_index=draft.exposure_index,
         film_stock=draft.film_stock,
         film_manufacturer=draft.film_manufacturer,
         film_format=draft.film_format,
         film_color_type=draft.film_color_type,
+        film_process=draft.film_process,
         capture_exposure=draft.capture_exposure,
         capture_roll=draft.capture_roll,
         capture_frame=draft.capture_frame,
@@ -465,6 +490,8 @@ def build_metadata_payload(
         push_pull=draft.push_pull,
         development_time=draft.development_time,
         development_temperature=draft.development_temperature,
+        archive_sheet=draft.archive_sheet,
+        notes=draft.notes,
         rating=draft.rating,
         exif_flags=exif_flags,
     )

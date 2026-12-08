@@ -257,3 +257,21 @@ def test_segmented_chip_is_warm_while_live_and_gray_while_disabled(qapp):
     disabled = seg.grab().toImage().pixelColor(probe).name()
 
     assert (live, disabled) == (QColor(THEME.bg_checked).name(), QColor(THEME.bg_selected).name())
+
+
+def test_a_channel_dot_at_rest_takes_its_full_fill_and_the_current_one_its_text_tier(qapp):
+    from PyQt6.QtGui import QColor
+
+    from negpy.desktop.view.sidebar.tone import channel_selector
+    from negpy.desktop.view.styles.theme import THEME
+
+    seg = channel_selector("tip")
+    seg.resize(300, seg.height())
+    seg.setCurrentIndex(2)
+
+    def dot(index):
+        return seg.grab().toImage().pixelColor(seg._segments()[index].center().toPoint()).name()
+
+    assert dot(1) == QColor(THEME.channel_red).name()
+    assert dot(2) == QColor(THEME.channel_green_text).name()
+    assert dot(3) == QColor(THEME.channel_blue).name()

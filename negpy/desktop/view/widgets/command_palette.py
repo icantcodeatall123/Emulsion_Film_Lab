@@ -21,10 +21,10 @@ from PyQt6.QtWidgets import (
 )
 
 from negpy.desktop.view.shortcut_editor_search import HIGHLIGHT_MS
-from negpy.desktop.view.shortcut_registry import REGISTRY, display_key, key_for, label_with_shortcut
+from negpy.desktop.view.shortcut_registry import REGISTRY, display_key, key_for
 from negpy.desktop.view.sidebar.base import BaseSidebar
 from negpy.desktop.view.slider_shortcut_groups import SLIDER_GROUPS
-from negpy.desktop.view.styles.templates import BAR_BUTTON_HEIGHT, TOP_ROW_HEIGHT, hint_label
+from negpy.desktop.view.styles.templates import BAR_BUTTON_HEIGHT, SCROLL_BAR_WIDTH, TOP_ROW_HEIGHT, hint_label
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, hidden_by_gating
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
@@ -272,27 +272,50 @@ def open_entry(window, entry: Entry) -> None:
 
 class FindField(QWidget):
     """The controls panel's title bar: a box that opens Find, as wide as the tab strip and cards below
-    it; its top and bottom margins still drag the panel."""
+    it, inboard of their scroll bar; its top and bottom margins still drag the panel."""
 
     def __init__(self, open_palette: Callable[[], None]):
         super().__init__()
         self._open = open_palette
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, THEME.space_sm, 0, THEME.space_sm)
+        layout.setContentsMargins(0, THEME.space_sm, SCROLL_BAR_WIDTH, THEME.space_sm)
         self.setFixedHeight(TOP_ROW_HEIGHT)
         self.box = QLineEdit()
         self.box.setFixedHeight(BAR_BUTTON_HEIGHT)
         self.box.setReadOnly(True)
         self.box.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.box.setCursor(Qt.CursorShape.PointingHandCursor)
-        search = self.box.addAction(qta.icon("fa5s.search", color=THEME.text_secondary), QLineEdit.ActionPosition.LeadingPosition)
+        search = self.box.addAction(qta.icon("mdi6.magnify", color=THEME.text_secondary), QLineEdit.ActionPosition.LeadingPosition)
         search.triggered.connect(self._open)
         self.box.installEventFilter(self)
+        self.box.setPlaceholderText(tr("Find a control, card or action…"))
         layout.addWidget(self.box)
+        # The key that opens Find, as a keycap at the box's right end.
+        self.keycap = QLabel(self.box)
+        self.keycap.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.keycap.setStyleSheet(
+            f"color: {THEME.text_hint}; font-size: {THEME.font_size_small}px; border: 1px solid {THEME.border_color};"
+            f" border-radius: {THEME.radius_sm}px; padding: 0px {THEME.space_sm}px; background: transparent;"
+        )
+
+    def add_trailing(self, widget: QWidget) -> None:
+        """A button at the row's right end, after the box."""
+        self.layout().addWidget(widget)
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
-        self.box.setPlaceholderText(label_with_shortcut(tr("Find a control, card or action…"), "command_palette"))
+        self._place_keycap()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._place_keycap()
+
+    def _place_keycap(self) -> None:
+        key = display_key(key_for("command_palette"))
+        self.keycap.setText(key)
+        self.keycap.setVisible(bool(key))
+        self.keycap.adjustSize()
+        self.keycap.move(self.box.width() - self.keycap.width() - THEME.space_lg, (self.box.height() - self.keycap.height()) // 2)
 
     def eventFilter(self, obj, event) -> bool:
         if obj is self.box and event.type() == QEvent.Type.MouseButtonPress:

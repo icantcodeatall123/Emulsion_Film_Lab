@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QInputDialog
 from negpy.desktop.view.sidebar.library_tree import _DETAIL_ROLE, _FOLDER_ROLE, _MISSING_ROLE, _PATH_ROLE, LibraryTree
 from negpy.desktop.view.styles.theme import THEME
 from negpy.infrastructure.storage.repository import StorageRepository
-from negpy.services.assets.rolls import create_virtual_roll, delete_roll, recognize_folder, roll_for_id, saved_rolls
+from negpy.services.assets.rolls import create_virtual_roll, delete_roll, recognize_folder, roll_for_id, saved_rolls, set_roll_defaults
 
 
 @pytest.fixture
@@ -253,6 +253,20 @@ def test_a_roll_row_says_what_the_roll_is(widget):
     assert item.data(0, _DOT_ROLE) == THEME.mode_bw
 
 
+def test_the_filter_box_has_its_own_row_and_the_buttons_line_up_under_it(widget, qapp):
+    widget.resize(300, 500)
+    widget.show()
+    qapp.processEvents()
+    box = widget.filter_input.geometry()
+    first, last = widget.starts_with_btn.geometry(), widget.more_btn.geometry()
+
+    assert box.width() == widget.width()
+    for btn in (widget.starts_with_btn, widget.sort_btn, widget.import_btn, widget.more_btn):
+        assert btn.geometry().top() == box.bottom() + 1 + THEME.space_sm
+    assert first.left() == box.left() and last.right() == box.right()
+    widget.close()
+
+
 def test_the_filter_box_hides_the_rolls_it_rules_out(widget, tree_dirs):
     recognize_folder(widget.repo, str(tree_dirs / "roll_a"), name="20260901/kentmere_400_1")
     create_virtual_roll(widget.repo, "portra", [])
@@ -408,6 +422,98 @@ def test_the_roll_list_starts_from_the_film_strips_sort_until_it_has_its_own(qap
     repo.save_global_setting("library_sort_order", "date")
     repo.save_global_setting("library_sort_descending", False)
     assert LibraryTree(controller)._saved_sort() == ("date", False)
+
+
+# --- film order ---------------------------------------------------------------
+
+
+def _portra_library(monkeypatch) -> None:
+    from negpy.features.metadata.gear_models import FilmStock, GearLibrary
+    from negpy.services.assets.gear import GearProfiles
+
+    library = GearLibrary(film_stocks=[FilmStock(id="portra", manufacturer="Kodak", stock_name="Portra 400")])
+    monkeypatch.setattr(GearProfiles, "load_library", staticmethod(lambda: library))
+
+
+def _film_rows(widget) -> list:
+    return [widget.tree.topLevelItem(i) for i in range(widget.tree.topLevelItemCount())]
+
+
+def test_film_order_groups_the_rolls_by_stock_newest_first_with_no_film_last(widget, monkeypatch):
+    import itertools
+
+    import negpy.services.assets.rolls as rolls_module
+
+    _portra_library(monkeypatch)
+    monkeypatch.setattr(rolls_module.time, "time", lambda times=itertools.count(100.0, 100.0): next(times))
+    old = create_virtual_roll(widget.repo, "old portra", [])
+    create_virtual_roll(widget.repo, "loose", [])
+    gold = create_virtual_roll(widget.repo, "gold", [])
+    new = create_virtual_roll(widget.repo, "new portra", [])
+    for roll_id in (old, new):
+        set_roll_defaults(widget.repo, roll_id, film_stock_id="portra")
+    set_roll_defaults(widget.repo, gold, film="Gold 200")
+
+    widget.set_sort("film", False)
+
+    gold_row, portra_row, none_row = _film_rows(widget)
+    assert [row.text(0) for row in (gold_row, portra_row, none_row)] == ["Gold 200", "Kodak Portra 400", "No film set"]
+    assert [portra_row.child(i).text(0) for i in range(2)] == ["new portra", "old portra"]
+    assert (portra_row.data(0, _DETAIL_ROLE), none_row.child(0).text(0)) == ("2 rolls", "loose")
+    widget.filter_input.setText("loose")
+    assert [row.isHidden() for row in _film_rows(widget)] == [True, True, False]
+    widget.filter_input.clear()
+
+    widget.set_sort("film", True)
+
+    assert [row.text(0) for row in _film_rows(widget)] == ["Kodak Portra 400", "Gold 200", "No film set"]
+
+
+def test_the_film_order_is_saved_and_read_back(widget, tmp_path):
+    create_virtual_roll(widget.repo, "loose", [])
+
+    widget.sort_btn.order_action("film").trigger()
+
+    assert widget.repo.get_global_setting("library_sort_order") == "film"
+    assert widget.sort_btn.text() == "Film"
+    assert _make(tmp_path)._saved_sort()[0] == "film"
+
+
+def test_a_collapsed_film_row_is_remembered_apart_from_the_folder_rows(qapp, tmp_path, tree_dirs):
+    widget = _make(tmp_path)
+    roll_id = recognize_folder(widget.repo, str(tree_dirs / "roll_a"), name="scans/roll_a")
+    set_roll_defaults(widget.repo, roll_id, film="Gold 200")
+    widget.reload()
+    widget.tree.topLevelItem(0).setExpanded(False)
+
+    widget.set_sort("film", False, save=True)
+    film_row = widget.tree.topLevelItem(0)
+    assert film_row.isExpanded() and film_row.child(0).text(0) == "roll_a"
+    film_row.setExpanded(False)
+
+    assert widget.repo.get_global_setting("library_collapsed_films") == ["stock:gold 200"]
+    assert widget.repo.get_global_setting("library_collapsed_folders") == ["scans"]
+    assert not _make(tmp_path).tree.topLevelItem(0).isExpanded()
+    widget.set_sort("name", False)
+    assert not widget.tree.topLevelItem(0).isExpanded(), "the folder row keeps its own state"
+
+
+def test_film_stats_counts_the_photos_the_rows_hold_without_walking_the_folders(widget, tree_dirs, monkeypatch):
+    from negpy.desktop.view.widgets.film_stats_dialog import FilmStatsDialog
+
+    _portra_library(monkeypatch)
+    roll_id = recognize_folder(widget.repo, str(tree_dirs / "roll_a"), name="roll_a")
+    set_roll_defaults(widget.repo, roll_id, film_stock_id="portra")
+    widget.controller.rgb_scan_mode_for_roll.return_value = False
+    widget.reload()
+    shown = []
+    monkeypatch.setattr("negpy.desktop.view.sidebar.library_tree.folder_image_paths", lambda path: pytest.fail("walked a folder"))
+    monkeypatch.setattr(FilmStatsDialog, "exec", lambda dialog: shown.append(dialog) or 0)
+
+    widget.stats_action.trigger()
+
+    assert [dialog.summary_label.text() for dialog in shown] == ["1 roll · 2 photos · 1 film stock"]
+    assert widget.stats_action.text() == "Film Stats…"
 
 
 # --- opening ------------------------------------------------------------------
@@ -1565,3 +1671,66 @@ def test_deleting_a_folder_row_forgets_the_rolls_a_discovery_filter_hides(widget
 
     assert saved_rolls(widget.repo) == {}
     assert import_sources(widget.repo) == []
+
+
+def test_a_roll_row_shows_its_archive_sheet_and_the_filter_finds_it(widget):
+    filed = create_virtual_roll(widget.repo, "lisbon", [])
+    create_virtual_roll(widget.repo, "porto", [])
+    set_roll_defaults(widget.repo, filed, archive_sheet="A-0123 / A-0124")
+    widget.reload()
+    rows = {widget.tree.topLevelItem(i).text(0): widget.tree.topLevelItem(i) for i in range(2)}
+
+    assert "Sheet A-0123 / A-0124" in rows["lisbon"].data(0, _DETAIL_ROLE).split(" · ")
+    assert "Sheet" not in rows["porto"].data(0, _DETAIL_ROLE)
+
+    widget.filter_input.setText("a-0124")
+    assert not rows["lisbon"].isHidden() and rows["porto"].isHidden()
+
+
+def test_the_filter_finds_a_roll_by_its_roll_note_and_the_row_does_not_show_it(widget):
+    noted = create_virtual_roll(widget.repo, "roll 12", [])
+    create_virtual_roll(widget.repo, "roll 13", [])
+    set_roll_defaults(widget.repo, noted, roll_note="Tram 28, Alfama at dusk")
+    widget.reload()
+    rows = {widget.tree.topLevelItem(i).text(0): widget.tree.topLevelItem(i) for i in range(2)}
+
+    assert "Alfama" not in rows["roll 12"].data(0, _DETAIL_ROLE)
+
+    widget.filter_input.setText("ALFAMA")
+    assert not rows["roll 12"].isHidden() and rows["roll 13"].isHidden()
+    assert widget.tally_label.text() == "1 of 2 rolls"
+
+    widget.starts_with_btn.setChecked(True)
+    assert rows["roll 12"].isHidden(), "Starts With matches the roll name only"
+
+
+def test_the_open_rolls_row_follows_a_change_to_its_archive_sheet_and_note(widget):
+    roll_id = create_virtual_roll(widget.repo, "lisbon", [])
+    widget.controller.state.active_roll_id = roll_id
+    widget.reload()
+    item = widget.tree.topLevelItem(0)
+    assert "Sheet" not in item.data(0, _DETAIL_ROLE)
+
+    set_roll_defaults(widget.repo, roll_id, archive_sheet="A-0123", roll_note="Alfama")
+    widget._follow_open_roll()
+
+    assert "Sheet A-0123" in item.data(0, _DETAIL_ROLE).split(" · ")
+    widget.filter_input.setText("alfama")
+    assert not item.isHidden()
+
+
+def test_a_roll_default_the_row_does_not_show_leaves_the_row_alone(widget, monkeypatch):
+    roll_id = create_virtual_roll(widget.repo, "lisbon", [])
+    widget.controller.state.active_roll_id = roll_id
+    widget.reload()
+    reads = []
+    monkeypatch.setattr(widget, "refresh_active_count", lambda: reads.append(1))
+
+    set_roll_defaults(widget.repo, roll_id, developer="D-76")
+    widget._follow_open_roll()
+    assert reads == []
+
+    set_roll_defaults(widget.repo, roll_id, archive_sheet="A-0123")
+    widget._follow_open_roll()
+    widget._follow_open_roll()
+    assert reads == [1]

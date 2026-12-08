@@ -35,20 +35,53 @@ def test_analysis_region_clear_reflects_committed_region_not_just_tool_state(qap
     assert not clear.isVisibleTo(sidebar.analysis_region_btn)
 
 
-def test_mode_buttons_track_config_and_switch_mode(qapp):
+def _meta(controller, **fields):
+    cfg = controller.state.config
+    controller.state.config = replace(cfg, metadata=replace(cfg.metadata, **fields))
+
+
+def test_the_film_line_names_the_stated_film_and_its_type(qapp):
     controller, sidebar = _sidebar()
     sidebar.sync_ui()
+    assert sidebar.film_value.text() == "Film not set · Color Negative"
 
-    assert sidebar.mode_btn.currentIndex() == 0
-
-    cfg = controller.state.config
-    controller.state.config = replace(cfg, process=replace(cfg.process, process_mode=ProcessMode.E6))
+    _meta(controller, film="Kodak Portra 400", film_color_type="ColorNegative", push_pull=1)
     sidebar.sync_ui()
-    assert sidebar.mode_btn.currentIndex() == 2
-    controller.set_process_mode.assert_not_called()
+    assert sidebar.film_value.text() == "Kodak Portra 400 · Color Negative · Push +1"
 
-    sidebar.mode_btn.setCurrentIndex(1)
-    controller.set_process_mode.assert_called_once_with(ProcessMode.BW)
+    assert not sidebar.film_change_btn.isEnabled(), "nothing is open, so the sheet has nothing to write to"
+    controller.state.current_file_path = "/scans/a.dng"
+    sidebar.sync_ui()
+    sidebar.film_change_btn.click()
+    controller.open_roll_film.assert_called_once()
+
+
+def test_bw_print_shows_only_on_color_negative_film(qapp):
+    controller, sidebar = _sidebar()
+    _meta(controller, film="Ilford HP5 Plus", film_color_type="B&W Negative", film_process="B&W")
+    cfg = controller.state.config
+    controller.state.config = replace(cfg, process=replace(cfg.process, process_mode=ProcessMode.BW))
+    sidebar.sync_ui()
+    assert sidebar.bw_print_btn.isHidden()
+
+    _meta(controller, film="Kodak Portra 400", film_color_type="ColorNegative", film_process="C-41")
+    sidebar.sync_ui()
+    assert not sidebar.bw_print_btn.isHidden() and sidebar.bw_print_btn.isChecked()
+    sidebar.bw_print_btn.setChecked(False)
+    controller.set_process_mode.assert_called_once_with(ProcessMode.C41)
+
+
+def test_a_scan_that_disagrees_with_the_film_warns(qapp):
+    controller, sidebar = _sidebar()
+    _meta(controller, film="Ilford HP5 Plus", film_color_type="B&W Negative", film_process="B&W")
+    controller.state.measured_color = True
+    sidebar.sync_ui()
+    assert not sidebar.film_warning.isHidden()
+    assert "Ilford HP5 Plus" in sidebar.film_warning.text()
+
+    controller.state.measured_color = False
+    sidebar.sync_ui()
+    assert sidebar.film_warning.isHidden()
 
 
 def test_lock_bounds_sits_in_the_analysis_row_and_hides_on_the_transparency_transfer(qapp):
@@ -93,7 +126,7 @@ def test_positive_is_slide_only(qapp):
 
 def test_positive_lives_in_mode_bar_not_the_normalization_body(qapp):
     """Whether the source is already a finished positive is a fact about the file, not
-    a Normalization setting -- it lives beside Film Mode in mode_bar, at the top of the
+    a Normalization setting -- it lives beside the film line in mode_bar, at the top of the
     "Setup" card, not inside Normalization's."""
     _, sidebar = _sidebar()
     assert sidebar.positive_source_btn.parentWidget() is sidebar.mode_bar
@@ -109,14 +142,22 @@ def test_positive_toggle_reaches_the_controller(qapp):
     controller.set_positive_source.assert_called_once_with(True)
 
 
+def _layout_holds(layout, widget) -> bool:
+    for j in range(layout.count()):
+        item = layout.itemAt(j)
+        if item.widget() is widget or (item.layout() is not None and _layout_holds(item.layout(), widget)):
+            return True
+    return False
+
+
 def _row_index_containing(layout, widget) -> int:
-    """Index within *layout* of the (possibly nested) row that directly holds *widget*."""
+    """Index within *layout* of the (possibly nested) row that holds *widget*."""
     for i in range(layout.count()):
         item = layout.itemAt(i)
         if item.widget() is widget or (item.widget() is not None and item.widget().isAncestorOf(widget)):
             return i
         row = item.layout()
-        if row is not None and any(row.itemAt(j).widget() is widget for j in range(row.count())):
+        if row is not None and _layout_holds(row, widget):
             return i
     raise AssertionError(f"{widget} not found in layout")
 
@@ -467,3 +508,10 @@ def test_hand_picks_gray_out_while_the_frame_prints_on_the_roll_average(qapp):
     sidebar.sync_ui()
 
     assert sidebar.dmin_btn.isEnabled() and sidebar.dmax_btn.isEnabled()
+
+
+def test_a_whole_row_option_is_left_aligned(qapp):
+    """B&W Print, Positive, Dmin and Dmax each take a row, so they read as rows of options."""
+    _, sidebar = _sidebar()
+    for btn in (sidebar.bw_print_btn, sidebar.positive_source_btn, sidebar.dmin_btn, sidebar.dmax_btn):
+        assert "text-align: left" in btn.styleSheet()

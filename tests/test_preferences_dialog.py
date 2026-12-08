@@ -1,8 +1,9 @@
 import unittest
 from unittest.mock import patch
 
-from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QDialog, QLabel
 
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.preferences_dialog import NUMBER_ROWS, PreferencesDialog, default_for, row_ceiling, row_recommendation
 from negpy.kernel.system.override import Machine
 from tests.conftest import FakeController, FakeRepo
@@ -133,6 +134,20 @@ class TestPreferencesDialog(unittest.TestCase):
         self.assertFalse(dlg.semantic_box.isChecked())
         dlg.session.set_semantic_search_enabled.assert_not_called()
 
+    def test_the_favorites_tab_toggle_defaults_on_and_applies_at_once(self):
+        from unittest.mock import MagicMock
+
+        from negpy.desktop.view.sidebar.right_panel import FAVOURITES_TAB_KEY
+
+        dlg = _dlg()
+        self.assertTrue(dlg.favourites_tab_box.isChecked())
+        dlg._window = MagicMock()
+        dlg.favourites_tab_box.setChecked(False)
+        self.assertIs(dlg.repo.data[FAVOURITES_TAB_KEY], False)
+        dlg._window.right_panel.set_favourites_shown.assert_called_once_with(False)
+        self.assertTrue(dlg._restart_hint.isHidden())
+        self.assertFalse(_dlg(**{FAVOURITES_TAB_KEY: False}).favourites_tab_box.isChecked())
+
     def test_the_restart_hint_waits_for_a_startup_change(self):
         dlg = _dlg()
         self.assertTrue(dlg._restart_hint.isHidden())
@@ -213,6 +228,45 @@ class TestPreferencesDialog(unittest.TestCase):
             with self.subTest(key):
                 self.assertNotIn("Recommended up to", hint.text())
         self.assertEqual(dlg._spins["preview_cache_max_bytes"].maximum(), 32768)
+
+
+class TestPreferencesLayout(unittest.TestCase):
+    """The dialog's cards read as the panels' cards: one field column, and whole-row toggles on the left."""
+
+    def _shown(self) -> PreferencesDialog:
+        from PyQt6.QtWidgets import QApplication
+
+        dlg = _dlg()
+        dlg.resize(700, 2000)
+        dlg.show()
+        QApplication.processEvents()
+        return dlg
+
+    def test_every_field_starts_on_one_column_across_the_cards(self):
+        from PyQt6.QtCore import QPoint
+
+        dlg = self._shown()
+        fields = [dlg.library_choice, dlg.scale_combo, dlg.canvas_combo, dlg.vision_combo, *dlg._spins.values()]
+        self.assertEqual(len({field.mapTo(dlg, QPoint(0, 0)).x() for field in fields}), 1)
+
+    def test_a_card_insets_its_content_once(self):
+        from PyQt6.QtCore import QPoint
+
+        from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+
+        dlg = self._shown()
+        library = dlg.findChildren(CollapsibleSection)[0]
+        label_x = [w for w in library.findChildren(QLabel) if w.text() == "Library"][0].mapTo(library, QPoint(0, 0)).x()
+        self.assertEqual(label_x, dlg.sticky_zoom_box.mapTo(library, QPoint(0, 0)).x())
+        self.assertLess(label_x, 2 * THEME.space_xl)
+
+    def test_a_toggle_alone_on_its_row_reads_as_a_row_of_options(self):
+        from negpy.desktop.view.styles.templates import labeled_toggle_qss
+
+        dlg = _dlg()
+        for toggle in (dlg.gpu_box, dlg.auto_roll_average_box):
+            with self.subTest(toggle.text()):
+                self.assertEqual(toggle.styleSheet(), labeled_toggle_qss(align_left=True))
 
 
 _RAM = "negpy.desktop.view.widgets.preferences_dialog.total_system_memory_bytes"

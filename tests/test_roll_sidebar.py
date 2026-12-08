@@ -111,7 +111,9 @@ def test_the_baseline_buttons_sit_on_the_rolls_header(qapp):
     _, sidebar, _ids = _sidebar()
 
     row = sidebar.body.layout().itemAt(0).layout()
-    widgets = [row.itemAt(i).widget() for i in range(row.count())]
+    from conftest import row_widgets
+
+    widgets = row_widgets(row)
     assert widgets[1:] == [sidebar.reanalyze_btn, sidebar.from_frame_btn]
     assert widgets[0].text() == "ROLL BASELINE"
 

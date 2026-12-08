@@ -1,5 +1,7 @@
 <div align="center">
   <img src="media/icons/icon.svg" width="96" height="96" alt="Emulsion Film Lab Logo"><h1>Emulsion Film Lab</h1>
+  <p>Turn scans of film negatives and slides into finished pictures, and keep track of your film, gear and chemistry.</p>
+  <p><a href="https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases/latest/download/EmulsionFilmLab-Setup.exe"><b>Download for Windows</b></a> · <a href="https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases/latest">Release notes</a></p>
 
   [![CI](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/actions/workflows/ci.yml)
   [![Release](https://img.shields.io/github/v/release/icantcodeatall123/Emulsion_Film_Lab)](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases)
@@ -8,7 +10,6 @@
 
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)](#getting-started)
   [![Film](https://img.shields.io/badge/film-C41%20%7C%20B%26W%20%7C%20E6-red?logo=googlephotos&logoColor=white)](docs/PIPELINE.md)
-  [![Languages](https://img.shields.io/badge/languages-EN%20%7C%20日本語%20%7C%20한국어%20%7C%20中文%20%7C%20DE%20%7C%20VI%20%7C%20NB%20%7C%20IT-informational)](docs/USER_GUIDE.md)
 
   [![Python](https://img.shields.io/badge/python-3.13%2B-blue)](pyproject.toml)
   [![Rust](https://img.shields.io/badge/rust-negpy__core-orange?logo=rust)](negpy_core)
@@ -23,13 +24,14 @@
 
 Emulsion Film Lab turns scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by marcinz606 and contributors, a tool made for film scans that does more than invert them. It models film and photographic paper, and adds the conveniences of a lab scanner. It runs on Linux, macOS and Windows. 
 
-![Emulsion Film Lab main window](docs/media/0680.webp)
+![The editor: a Portra 400 frame with the Library on the left and the Tone tab on the right](docs/media/editor.webp)
+
+| Roll | Develop | Inventory |
+| --- | --- | --- |
+| ![The Roll tab: film setup and Roll Analysis](docs/media/roll.webp) | ![The Develop tab: tank, chemistry and development time](docs/media/develop.webp) | ![The Inventory tab: the Gear Bag with the built-in camera catalog](docs/media/inventory.webp) |
+| One baseline for every frame of a roll. | Plan a development run, from tank to time. | Your gear, film stock and chemistry in one place. |
 
 The [User Guide](docs/USER_GUIDE.md) covers every panel and control (the ⓘ on each panel opens it in the app). [PIPELINE.md](docs/PIPELINE.md) explains the math.
-
-## Languages
-
-The desktop interface supports English, Simplified Chinese (简体中文), Japanese (日本語), Korean (한국어), German (Deutsch), Vietnamese (Tiếng Việt), Norwegian Bokmål (Norsk bokmål) and Italian (Italiano). The panel guides are translated into all of them except Vietnamese. Choose a language in **Preferences → Interface → Language**, then restart Emulsion Film Lab. **System Default** follows your system language and uses English for unsupported languages. Missing panel translations fall back to English. Italian also has a [README](README.it.md) and [translated docs](docs/it/). See [CONTRIBUTING.md](CONTRIBUTING.md#translations) to update or add a translation.
 
 ## Features
 
@@ -67,7 +69,7 @@ The desktop interface supports English, Simplified Chinese (简体中文), Japan
 * Dust, hair and scratch removal: automatic, from the IR channel or painted, keeping the film grain.
 * Darkroom tools: test strips, ring-around, step wedge, zone overlay, spot densitometer and zone placement.
 * Contrast mask, tilt and swing, edge burn, filed carrier and print mats.
-* Lith, cyanotype and toners for B&W.
+* Toners for B&W.
 * GPU rendering through wgpu (Vulkan, Metal or DX12), and a multi-core CPU path in Rust that gives the same result.
 
 ### Output
@@ -86,19 +88,28 @@ The desktop interface supports English, Simplified Chinese (简体中文), Japan
 
 ## Getting started
 
-The recommended way is to run Emulsion Film Lab from source: you get each fix as soon as it is on `main`, and your system shows no warning for an unsigned app. [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) has the steps: install `uv` and `rustup`, then run `make install` and `make run`.
+### Windows
 
-You can also download the build for your OS from the [Releases page](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases). When a new version is out, a dot shows on the ⋯ menu, and **Update to vX.Y.Z…** in its Help menu installs it. The builds are not signed, so expect a warning on first run.
+1. Download **[EmulsionFilmLab-Setup.exe](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases/latest/download/EmulsionFilmLab-Setup.exe)** (Windows 10 or 11, 64-bit). The link always gets the newest version.
+2. Run it. The installer asks for administrator rights, installs to Program Files and adds a Start menu shortcut. The installer is not code-signed, so Windows SmartScreen can say that it "protected your PC". Click **More info**, then **Run anyway**.
+3. Open Emulsion Film Lab from the Start menu.
 
-### Linux
+When a new version is out, a dot shows on the ⋯ menu, and **Update to vX.Y.Z…** in its Help menu installs it. To remove the app, use Windows Settings, Apps, Installed apps.
 
-Make the `.AppImage` executable with `chmod +x` and run it.
+Plustek OpticFilm scanners need the WinUSB driver, installed with [Zadig](https://zadig.akeo.ie/) in place of the SilverFast driver. See [PLUSTEK_WINDOWS.md](docs/PLUSTEK_WINDOWS.md). Camera scanning is not available on Windows.
+
+### From source (Linux, macOS and Windows)
+
+[CONTRIBUTING.md](CONTRIBUTING.md#development-setup) has the steps: install `uv` and `rustup`, then run `make install` and `make run`.
 
 Optional, for SANE and camera scanning:
 ```
 sudo apt install libsane        # Debian/Ubuntu
 sudo pacman -S sane libgphoto2  # Arch
+brew install sane-backends libgphoto2  # macOS, with Homebrew
 ```
+
+`build.py` makes an AppImage on Linux and a DMG on macOS. For the DMG, set `NEGPY_MACOS_ARCH=x86_64` (Intel) or `NEGPY_MACOS_ARCH=arm64` (Apple Silicon).
 
 ### Nix
 
@@ -115,24 +126,14 @@ Or add it as a flake input:
 }
 ```
 
-### macOS
+### Releases
 
-1. Open the `.dmg` and drag Emulsion Film Lab to `/Applications`.
-2. Run `xattr -cr /Applications/EmulsionFilmLab.app` in Terminal.
-3. Launch it.
+To publish a new Windows version:
 
-Optional, for SANE and camera scanning ([Homebrew](https://brew.sh/)):
-```
-brew install sane-backends libgphoto2
-```
-
-To build the DMG, set `NEGPY_MACOS_ARCH=x86_64` (Intel) or `NEGPY_MACOS_ARCH=arm64` (Apple Silicon).
-
-### Windows
-
-Run the installer past the warnings.
-
-Plustek OpticFilm scanners need the WinUSB driver, installed with [Zadig](https://zadig.akeo.ie/) in place of the SilverFast driver. See [PLUSTEK_WINDOWS.md](docs/PLUSTEK_WINDOWS.md). Camera scanning is not available on Windows.
+1. Set the version in `VERSION`.
+2. Run `uv run python build.py`. It builds the app and, with [NSIS](https://nsis.sourceforge.io/) installed, the installer in `dist/`.
+3. Commit, tag `vX.Y.Z`, and push both.
+4. Publish a GitHub release for the tag, marked latest, with the installer renamed to `EmulsionFilmLab-Setup.exe`. The download link above needs that name, and the app's updater takes the asset whose name ends in `-Setup.exe`.
 
 ## Data location
 

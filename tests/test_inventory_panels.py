@@ -4,13 +4,12 @@ import json
 from datetime import date
 
 import pytest
-from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QDialog, QHBoxLayout, QListWidget
 
 from conftest import FakeRepo
 from negpy.desktop.view.sidebar.inventory import InventorySidebar
 from negpy.desktop.view.widgets import chemistry_panel as chemistry_module
-from negpy.desktop.view.widgets.chemistry_panel import ChemistryPanel
-from negpy.desktop.view.widgets.develop_dialog import LogDevelopmentDialog, compensation_note
+from negpy.desktop.view.widgets.chemistry_panel import AddChemistryDialog, ChemistryPanel, compensation_note
 from negpy.desktop.view.widgets.film_fridge_panel import FilmFridgePanel
 from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
 from negpy.desktop.view.widgets.roll_settings_dialog import RollSettingsDialog
@@ -18,12 +17,13 @@ from negpy.domain.models import WorkspaceConfig
 from negpy.features.metadata.gear_models import Accessory, Camera, DevelopmentProcess, FilmStock, GearLibrary
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.services.assets.gear import GearProfiles
-from negpy.services.inventory.logic import DevelopmentPlan
+from negpy.services.development.models import Kit, Product
+from negpy.services.development.store import DevelopmentStore
+from negpy.services.inventory.logic import DevelopmentPlan, log_development
 from negpy.services.inventory.models import (
     COMP_PERCENT,
+    COMP_SECONDS,
     FILM_DEVELOPED,
-    FILM_EXPOSED,
-    FILM_LOADED,
     ChemistryBatch,
     ChemistryUse,
     FilmRecord,
@@ -40,6 +40,7 @@ def gear_dir(monkeypatch, tmp_path):
     path = tmp_path / "gear"
     monkeypatch.setattr(APP_CONFIG, "gear_dir", str(path))
     monkeypatch.setattr(GearProfiles, "_library_cache", None)
+    monkeypatch.setattr(DevelopmentStore, "_cache", None)
     return path
 
 
@@ -78,6 +79,30 @@ def _inventory() -> Inventory:
     )
 
 
+def _record(**fields) -> dict:
+    """A fridge file's roll record with every key an earlier version wrote."""
+    return {
+        "id": "f",
+        "filmStockId": "film",
+        "film": "Kodak Gold 200",
+        "format": "35mm",
+        "cameraId": "",
+        "camera": "Leica M6",
+        "loadedOn": "2026-11-02",
+        "status": "Developed",
+        "pushPull": 0,
+        "notes": "",
+        "developedOn": "",
+        "processId": "",
+        "chemistryId": "",
+        "developer": "",
+        "dilution": "",
+        "timeSeconds": None,
+        "temperatureC": None,
+        **fields,
+    }
+
+
 class TestStore:
     def test_an_inventory_round_trips_through_its_files(self, gear_dir):
         InventoryStore.save(_inventory())
@@ -107,9 +132,85 @@ class TestStore:
 
         loaded = InventoryStore.load()
 
-        assert (loaded.fridge[0].storage, loaded.fridge[0].quantity) == ("Fridge", 0)
-        assert loaded.films[0].status == FILM_LOADED
+        # A roll in an unknown state is not developed, so it goes back on the line of its (unnamed) film.
+        assert (loaded.fridge[0].storage, loaded.fridge[0].quantity, loaded.films) == ("Fridge", 1, [])
         assert (loaded.chemistry[0].kind, loaded.chemistry[0].comp_mode, loaded.chemistry[0].comp_every) == ("Other", "none", 1.0)
+
+    def test_a_roll_in_a_camera_goes_back_in_stock_once_and_never_loses_its_film(self, gear_dir):
+        gear_dir.mkdir()
+        before = {
+            "stock": [{"id": "a", "filmStockId": "film", "film": "Kodak Gold 200", "format": "35mm", "quantity": 3}],
+            "films": [
+                _record(id="loaded", status="Loaded"),
+                _record(id="exposed", status="Exposed", notes="Paris"),
+                _record(id="hp5", filmStockId="", film="Ilford HP5 Plus", format="120", status="Exposed", price=7.5, exposures=10),
+                _record(id="done", status="Developed", developer="C-41 Developer"),
+            ],
+        }
+        (gear_dir / "film_fridge.json").write_text(json.dumps(before), encoding="utf-8")
+
+        loaded = InventoryStore.load()
+
+        assert [(item.film, item.format, item.quantity) for item in loaded.fridge] == [
+            ("Kodak Gold 200", "35mm", 5),
+            ("Ilford HP5 Plus", "120", 1),
+        ]
+        assert (loaded.fridge[1].price, loaded.fridge[1].exposures) == (7.5, 10)
+        assert [record.id for record in loaded.films] == ["done"]
+        assert InventoryStore.load() == loaded
+        raw = json.loads((gear_dir / "film_fridge.json").read_text(encoding="utf-8"))
+        assert [entry["quantity"] for entry in raw["stock"]] == [5, 1]
+        assert [entry["id"] for entry in raw["films"]] == ["done"]
+
+    def test_a_file_without_the_cost_and_alert_keys_loads_and_saves_unchanged(self, gear_dir):
+        before = {
+            "stock": [
+                {
+                    "id": "a",
+                    "filmStockId": "film",
+                    "film": "Kodak Gold 200",
+                    "format": "35mm",
+                    "quantity": 3,
+                    "expires": "2027-03",
+                    "storage": "Fridge",
+                    "notes": "",
+                }
+            ],
+            "films": [_record()],
+        }
+        gear_dir.mkdir()
+        (gear_dir / "film_fridge.json").write_text(json.dumps(before), encoding="utf-8")
+
+        loaded = InventoryStore.load()
+        InventoryStore.save_fridge(loaded)
+
+        assert (loaded.expiry_warning_days, loaded.currency) == (90, "")
+        assert (loaded.fridge[0].price, loaded.fridge[0].exposures, loaded.films[0].price, loaded.films[0].exposures) == (None,) * 4
+        assert json.loads((gear_dir / "film_fridge.json").read_text(encoding="utf-8")) == before
+
+    def test_the_cost_and_the_fridge_settings_round_trip_through_the_file(self, gear_dir):
+        inventory = _inventory()
+        inventory.expiry_warning_days = 30
+        inventory.currency = "€"
+        inventory.fridge[0].price = 12.5
+        inventory.fridge[0].exposures = 24
+        inventory.films[0].price = 11.0
+        InventoryStore.save(inventory)
+
+        assert InventoryStore.load() == inventory
+        raw = json.loads((gear_dir / "film_fridge.json").read_text(encoding="utf-8"))
+        assert (raw["expiryWarningDays"], raw["currency"]) == (30, "€")
+        assert (raw["stock"][0]["price"], raw["stock"][0]["exposures"], raw["films"][0]["price"]) == (12.5, 24, 11.0)
+        assert not {"price", "exposures"} & set(raw["stock"][1])
+        assert "exposures" not in raw["films"][0]
+
+    def test_unreadable_fridge_settings_take_their_defaults(self, gear_dir):
+        gear_dir.mkdir()
+        (gear_dir / "film_fridge.json").write_text(json.dumps({"expiryWarningDays": "soon", "currency": None}), encoding="utf-8")
+
+        loaded = InventoryStore.load()
+
+        assert (loaded.expiry_warning_days, loaded.currency) == (90, "")
 
     def test_the_gear_library_keeps_flashes_filters_and_accessories(self):
         library = GearLibrary(
@@ -138,6 +239,10 @@ class TestFilmFridgePanel:
         assert rows[0].toolTip() == ""
         assert "expiry" in rows[1].toolTip()
 
+    def test_the_panel_holds_the_stock_and_no_rolls_out_of_it(self, panel):
+        assert panel.findChildren(QListWidget) == [panel.stock_list]
+        assert "Develop tab" in panel.findChildren(type(panel.stock_empty))[0].text()
+
     def test_search_filters_the_stock(self, panel):
         panel.search.setText("tri")
         assert panel.stock_list.count() == 1
@@ -147,22 +252,22 @@ class TestFilmFridgePanel:
         panel = FilmFridgePanel(Inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
         assert not panel.stock_empty.isHidden()
         assert panel.stock_list.isHidden()
-        assert not panel.load_btn.isEnabled()
-        assert not panel.stock_form.isEnabled()
+        assert panel.stock_form.isHidden() and panel.details_hint.isHidden()
 
-    def test_load_roll_moves_one_roll_out_and_saves(self, panel):
-        panel.load_btn.click()
+    def test_a_search_that_hides_every_film_hides_the_form_under_a_hint(self, panel):
+        assert not panel.stock_form.isHidden() and panel.details_hint.isHidden()
+        panel.search.setText("no such film")
+        assert panel.stock_form.isHidden() and not panel.details_hint.isHidden()
+        assert not panel.dup_btn.isEnabled() and panel.add_btn.isEnabled()
 
-        inventory = panel.inventory()
-        assert inventory.get_fridge_item("a").quantity == 2
-        assert len(inventory.films) == 2
-        assert inventory.films[0].loaded_on == "2026-11-18"
-        assert panel.film_list.count() == 2
-        assert InventoryStore.load().get_fridge_item("a").quantity == 2
-
-    def test_a_line_without_rolls_cannot_load(self, panel):
-        panel.stock_list.setCurrentRow(1)
-        assert not panel.load_btn.isEnabled()
+    def test_the_list_actions_sit_on_the_details_row(self, panel):
+        row = next(
+            layout
+            for layout in panel.findChildren(QHBoxLayout)
+            if any(layout.itemAt(k).widget() and layout.itemAt(k).widget().text() == "DETAILS" for k in range(layout.count()))
+        )
+        buttons = [row.itemAt(k).layout().itemAt(0).widget() for k in range(1, row.count())]
+        assert buttons == [panel.add_btn, panel.dup_btn, panel.del_btn]
 
     def test_editing_the_form_writes_the_line(self, panel):
         panel.quantity_spin.setValue(7)
@@ -195,39 +300,193 @@ class TestFilmFridgePanel:
         panel.del_btn.click()
         assert [item.film for item in panel.inventory().fridge] == ["Kodak Gold 200", "Tri-X 400"]
 
-    def test_the_camera_picker_offers_only_gear_you_own(self, panel):
-        assert [entry[1] for entry in panel.camera_combo._entries] == ["cam"]
+    def test_a_scanned_roll_links_its_developed_record(self, panel):
+        panel.inventory().films.append(FilmRecord(id="g", film="Kodak Gold 200", roll_id="roll-1"))
 
-    def test_a_camera_pick_and_a_status_change_write_the_record(self, panel):
-        panel.camera_combo._commit_id("cam")
-        panel.status_choice.setCurrentIndex(panel.status_choice.findData(FILM_EXPOSED))
+        panel.link_roll("f", "roll-1")
 
-        record = InventoryStore.load().get_film("f")
-        assert (record.camera_id, record.camera, record.status) == ("cam", "Leica M6", FILM_EXPOSED)
-        assert panel.film_list.item(0).text().endswith("Exposed")
+        stored = InventoryStore.load()
+        assert (stored.get_film("f").roll_id, stored.get_film("g").roll_id) == ("roll-1", "")
 
-    def test_a_roll_marked_developed_leaves_the_list_until_asked_for(self, panel):
-        panel.status_choice.setCurrentIndex(panel.status_choice.findData(FILM_DEVELOPED))
 
-        assert panel.inventory().get_film("f").developed_on == "2026-11-18"
-        assert panel.film_list.count() == 1  # kept in view while it is the row being edited
-        panel.refresh()
-        assert panel.film_list.count() == 0
-        panel.show_developed_btn.setChecked(True)
-        assert panel.film_list.count() == 1
-        assert not panel.develop_btn.isEnabled()
-        assert not panel.return_btn.isEnabled()
+class TestFridgeAlerts:
+    def _panel(self, library, *items: FridgeItem, **settings) -> FilmFridgePanel:
+        return FilmFridgePanel(Inventory(fridge=list(items), **settings), library, repo=FakeRepo(), today=lambda: TODAY)
 
-    def test_return_puts_the_roll_back_in_stock(self, panel):
-        panel.return_btn.click()
-        assert panel.inventory().films == []
-        assert panel.inventory().get_fridge_item("a").quantity == 4
+    def test_all_is_well_shows_no_alert_line(self, library):
+        panel = FilmFridgePanel(_inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
+        assert panel.alert_label.isHidden()
+        assert panel.warning_spin.value() == 90
 
-    def test_develop_asks_for_the_dialog_on_this_roll(self, panel):
-        asked = []
-        panel.develop_requested.connect(asked.append)
-        panel.develop_btn.click()
-        assert asked == ["f"]
+    def test_a_line_inside_the_window_shows_an_advisory(self, library):
+        panel = self._panel(library, FridgeItem(film="Gold 200", expires="2026-12"), FridgeItem(film="HP5", expires="2026-11-18"))
+
+        assert panel.stock_list.item(0).toolTip() == "This film expires in 43 days."
+        assert panel.stock_list.item(1).toolTip() == "This film expires today."
+        assert not panel.alert_label.isHidden()
+        assert panel.alert_label.text() == "2 films expire within 90 days"
+        assert panel.alert_label.property("hint") == "warning"
+
+    def test_the_alert_line_counts_soon_and_past(self, library):
+        panel = self._panel(
+            library,
+            FridgeItem(expires="2026-12"),
+            FridgeItem(expires="2026-10", quantity=2),
+            FridgeItem(expires="2026-09", quantity=0),
+        )
+        assert panel.alert_label.text() == "1 film expires within 90 days · 1 film is past the expiry date"
+        assert "expiry" in panel.stock_list.item(2).toolTip()
+
+    def test_an_edit_shows_and_hides_the_alert_line(self, library):
+        panel = FilmFridgePanel(_inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
+
+        panel.expires_edit.setText("2026-12")
+        assert panel.alert_label.text() == "1 film expires within 90 days"
+
+        panel.storage_choice.setCurrentIndex(panel.storage_choice.findData("Freezer"))
+        assert panel.alert_label.isHidden()
+        assert panel.stock_list.item(0).toolTip() == ""
+
+        panel.expires_edit.setText("2026-10")
+        assert panel.alert_label.text() == "1 film is past the expiry date"
+
+        panel.quantity_spin.setValue(0)
+        assert panel.alert_label.isHidden()
+
+    def test_the_window_is_edited_in_the_panel_and_saved_with_the_fridge(self, library):
+        panel = FilmFridgePanel(_inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
+
+        panel.warning_spin.setValue(200)
+
+        assert InventoryStore.load().expiry_warning_days == 200
+        assert panel.stock_list.item(0).toolTip() == "This film expires in 133 days."
+        assert panel.alert_label.text() == "1 film expires within 200 days"
+
+        panel.warning_spin.setValue(0)
+        assert panel.alert_label.isHidden()
+        assert panel.stock_list.item(0).toolTip() == ""
+
+    def test_a_stored_window_loads_into_the_panel(self, library):
+        panel = self._panel(library, FridgeItem(expires="2026-12"), expiry_warning_days=30, currency="kr")
+        assert (panel.warning_spin.value(), panel.currency_edit.text()) == (30, "kr")
+        assert panel.alert_label.isHidden()
+
+    def test_the_freezer_choice_says_it_gets_no_early_warning(self, library):
+        panel = self._panel(library)
+        assert "no warning before its expiry date" in panel.storage_choice._tips[panel.storage_choice.findData("Freezer")]
+
+
+class TestFridgeCost:
+    @pytest.fixture
+    def panel(self, library) -> FilmFridgePanel:
+        return FilmFridgePanel(_inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
+
+    def test_a_fridge_without_prices_shows_no_cost(self, panel):
+        assert (panel.price_edit.text(), panel.exposures_edit.text()) == ("", "")
+        assert panel.exposures_edit.placeholderText() == "36 for this format"
+        assert panel.stock_cost.isHidden()
+        assert panel.value_label.isHidden()
+
+    def test_price_and_exposures_save_and_load(self, panel):
+        panel.price_edit.setText("7,2")
+        assert InventoryStore.load().get_fridge_item("a").price == 7.2
+        assert panel.stock_cost.text() == "Cost: 7.20 per roll · 0.20 per frame"
+
+        panel.exposures_edit.setText("24")
+        assert InventoryStore.load().get_fridge_item("a").exposures == 24
+        assert panel.stock_cost.text() == "Cost: 7.20 per roll · 0.30 per frame"
+
+        panel.stock_list.setCurrentRow(1)
+        assert (panel.price_edit.text(), panel.exposures_edit.text()) == ("", "")
+        assert panel.exposures_edit.placeholderText() == "12 for this format"
+        assert panel.stock_cost.isHidden()
+
+        panel.stock_list.setCurrentRow(0)
+        assert (panel.price_edit.text(), panel.exposures_edit.text()) == ("7.20", "24")
+        assert not panel.stock_cost.isHidden()
+
+    def test_an_empty_field_clears_the_value(self, panel):
+        panel.price_edit.setText("12")
+        panel.exposures_edit.setText("24")
+        panel.price_edit.setText("")
+        panel.exposures_edit.setText("")
+
+        item = InventoryStore.load().get_fridge_item("a")
+        assert (item.price, item.exposures) == (None, None)
+        assert panel.stock_cost.isHidden()
+
+    def test_a_half_typed_price_keeps_the_stored_one(self, panel):
+        panel.price_edit.setText("12")
+        panel.price_edit.setText("12x")
+        panel.exposures_edit.setText("0")
+
+        item = panel.inventory().get_fridge_item("a")
+        assert (item.price, item.exposures) == (12.0, None)
+        assert panel.price_edit.styleSheet() and panel.exposures_edit.styleSheet()
+
+    def test_the_usual_count_follows_the_format(self, panel):
+        panel.price_edit.setText("12")
+        panel.format_combo.setCurrentIndex(panel.format_combo.findData("120"))
+        assert panel.exposures_edit.placeholderText() == "12 for this format"
+        assert panel.stock_cost.text() == "Cost: 12.00 per roll · 1.00 per frame"
+
+        panel.format_combo.setCurrentIndex(panel.format_combo.findData("Other"))
+        assert panel.exposures_edit.placeholderText() == ""
+        assert panel.stock_cost.text() == "Cost: 12.00 per roll"
+
+        panel.format_combo.setCurrentIndex(panel.format_combo.findData("4×5"))
+        assert panel.stock_cost.text() == "Cost: 12.00 per frame"
+
+    def test_the_value_line_sums_the_priced_lines_and_counts_the_rest(self, panel):
+        panel.price_edit.setText("10")
+        assert not panel.value_label.isHidden()
+        assert panel.value_label.text() == "Value of the film in stock: 30.00"
+
+        panel.stock_list.setCurrentRow(1)
+        panel.quantity_spin.setValue(2)
+        assert panel.value_label.text() == "Value of the film in stock: 30.00 · 1 film has no price"
+
+        panel.price_edit.setText("8.5")
+        assert panel.value_label.text() == "Value of the film in stock: 47.00"
+
+        panel.price_edit.setText("")
+        panel.stock_list.setCurrentRow(0)
+        panel.price_edit.setText("")
+        assert panel.value_label.isHidden()
+
+    def test_the_currency_is_saved_with_the_fridge_and_shown_with_every_price(self, panel):
+        panel.price_edit.setText("18")
+
+        panel.currency_edit.setText("$")
+        assert InventoryStore.load().currency == "$"
+        assert panel.stock_cost.text() == "Cost: $18.00 per roll · $0.50 per frame"
+        assert panel.value_label.text() == "Value of the film in stock: $54.00"
+
+        panel.currency_edit.setText("EUR")
+        assert panel.stock_cost.text() == "Cost: 18.00 EUR per roll · 0.50 EUR per frame"
+
+    def test_the_fridge_settings_sit_behind_a_fold(self, panel):
+        assert not panel.settings_fold.is_open()
+        assert panel.settings_fold.isAncestorOf(panel.warning_spin) and panel.settings_fold.isAncestorOf(panel.currency_edit)
+
+
+class _Dialog:
+    """AddChemistryDialog's stand-in: accepts at once and gives the batch it was handed."""
+
+    made: list = []
+
+    def __init__(self, batch, accepted=True):
+        self._batch, self._accepted = batch, accepted
+
+    def __call__(self, *args, **kwargs):
+        _Dialog.made.append(kwargs)
+        return self
+
+    def exec(self):
+        return QDialog.DialogCode.Accepted if self._accepted else QDialog.DialogCode.Rejected
+
+    def batch(self):
+        return self._batch
 
 
 class TestChemistryPanel:
@@ -246,6 +505,13 @@ class TestChemistryPanel:
         assert panel.next_label.text() == "Next development: 3:35"
         assert "10%" in panel.note_label.text()
         assert "17 days" in panel.status_label.text()
+
+    def test_the_note_explains_the_time(self):
+        fresh = ChemistryBatch(comp_mode=COMP_PERCENT, comp_amount=2)
+        assert compensation_note(fresh, None) == "Enter a base time to see the time this run needs."
+        assert "No time is added yet" in compensation_note(fresh, 195)
+        used = ChemistryBatch(comp_mode="seconds", comp_amount=15, comp_every=4, uses=[ChemistryUse(rolls=8)])
+        assert compensation_note(used, 195) == "Base time 3:15, plus 30 s for the 8 rolls through this batch."
 
     def test_a_bath_that_is_not_a_developer_has_no_time_fields(self, panel):
         panel.batch_list.setCurrentRow(1)
@@ -272,11 +538,28 @@ class TestChemistryPanel:
         assert panel.capacity_spin.isHidden()
         assert panel.batch_list.item(0).text() == "C-41 Developer · 5 rolls"
 
-    def test_a_new_batch_is_mixed_today(self, panel):
+    def test_add_takes_the_batch_the_makers_list_gives(self, panel, monkeypatch):
+        batch = ChemistryBatch(name="Ilford ID-11 stock", product_id="ilford-id11", mixed_on="2026-11-18", capacity_rolls=5)
+        monkeypatch.setattr(chemistry_module, "AddChemistryDialog", _Dialog(batch))
+
+        panel.add_btn.click()
+
+        assert panel.inventory().chemistry[-1] is batch
+        assert panel.batch_list.currentRow() == 3 and panel.name_edit.text() == "Ilford ID-11 stock"
+        assert InventoryStore.load().get_chemistry(batch.id) == batch
+        assert _Dialog.made[-1]["repo"] is panel._repo and _Dialog.made[-1]["today"] == TODAY
+
+    def test_a_custom_batch_is_blank_and_mixed_today(self, panel, monkeypatch):
+        monkeypatch.setattr(chemistry_module, "AddChemistryDialog", _Dialog(None))
         panel.add_btn.click()
         batch = panel.inventory().chemistry[-1]
-        assert batch.mixed_on == "2026-11-18"
+        assert (batch.name, batch.product_id, batch.mixed_on) == ("", "", "2026-11-18")
         assert panel.batch_list.currentRow() == 3
+
+    def test_a_canceled_add_adds_nothing(self, panel, monkeypatch):
+        monkeypatch.setattr(chemistry_module, "AddChemistryDialog", _Dialog(None, accepted=False))
+        panel.add_btn.click()
+        assert len(panel.inventory().chemistry) == 3
 
     def test_duplicate_mixes_a_fresh_batch_with_an_empty_log(self, panel):
         panel.dup_btn.click()
@@ -285,10 +568,23 @@ class TestChemistryPanel:
         assert fresh.id != "dev"
 
     def test_a_retired_batch_leaves_the_list_until_asked_for(self, panel):
+        assert panel.show_retired_btn.isHidden()
         panel.retired_btn.setChecked(True)
         assert panel.batch_list.count() == 2
+        assert not panel.show_retired_btn.isHidden() and panel.show_retired_btn.text().strip() == "Show Retired"
         panel.show_retired_btn.setChecked(True)
         assert panel.batch_list.count() == 3
+
+    def test_an_empty_shelf_shows_no_form_and_no_use_log(self, library):
+        panel = ChemistryPanel(Inventory(), library, repo=FakeRepo(), today=lambda: TODAY)
+        assert not panel.empty_hint.isHidden()
+        for widget in (panel.form, panel.details_hint, panel.use_header, panel.use_del_btn, panel.show_retired_btn):
+            assert widget.isHidden()
+
+    def test_a_shelf_of_retired_batches_says_where_they_are(self, library):
+        inventory = Inventory(chemistry=[ChemistryBatch(name="Old", retired=True)])
+        panel = ChemistryPanel(inventory, library, repo=FakeRepo(), today=lambda: TODAY)
+        assert "Show Retired" in panel.empty_hint.text() and not panel.show_retired_btn.isHidden()
 
     def test_removing_a_use_takes_its_rolls_back(self, panel):
         panel.use_list.setCurrentRow(0)
@@ -296,83 +592,95 @@ class TestChemistryPanel:
         assert panel.inventory().get_chemistry("dev").uses == []
         assert panel.next_label.text() == "Next development: 3:15"
 
-    def test_logging_a_development_counts_it_and_tells_the_fridge(self, panel, monkeypatch):
-        plan = DevelopmentPlan(developer_id="dev", bath_ids=("blix",), rolls=1, film="Kodak Gold 200", film_record_id="f")
-
-        class _Accepted:
-            def __init__(self, *args, **kwargs):
-                self.kwargs = kwargs
-
-            def exec(self):
-                return QDialog.DialogCode.Accepted
-
-            def plan(self):
-                return plan
-
-        monkeypatch.setattr(chemistry_module, "LogDevelopmentDialog", _Accepted)
-        logged = []
-        panel.development_logged.connect(lambda: logged.append(True))
-
-        assert panel.open_development("f")
-
-        saved = InventoryStore.load()
-        assert [use.rolls for use in saved.get_chemistry("dev").uses] == [5, 1]
-        assert [use.rolls for use in saved.get_chemistry("blix").uses] == [1]
-        assert saved.get_film("f").status == FILM_DEVELOPED
-        assert logged == [True]
-        assert panel.batch_list.item(0).text() == "C-41 Developer · 6 of 16 rolls"
-
-    def test_no_developer_no_development(self, library):
+    def test_develop_opens_the_develop_tab_even_without_a_developer(self, library):
         panel = ChemistryPanel(Inventory(chemistry=[ChemistryBatch(kind="Fixer")]), library, repo=FakeRepo(), today=lambda: TODAY)
-        assert not panel.develop_btn.isEnabled()
+        asked = []
+        panel.develop_requested.connect(lambda: asked.append(True))
+
+        assert panel.develop_btn.isEnabled()
+        panel.develop_btn.click()
+
+        assert asked == [True]
 
 
-class TestLogDevelopmentDialog:
-    def _dialog(self, library, **kwargs) -> LogDevelopmentDialog:
-        return LogDevelopmentDialog(None, _inventory(), library, repo=FakeRepo(), **kwargs)
+class TestAddChemistryDialog:
+    @pytest.fixture
+    def data(self):
+        return DevelopmentStore.load()
 
-    def test_it_opens_on_the_developer_and_the_film_asked_for(self, library):
-        dialog = self._dialog(library, developer_id="dev", film_record_id="f")
-        assert dialog.developer_combo.currentData() == "dev"
-        assert dialog.film_combo.currentData() == "f"
-        assert dialog.film_edit.isHidden()
-        assert dialog.time_edit.text() == "3:15"
-        assert dialog.result_label.text() == "Develop for 3:35"
+    def _dialog(self, data, repo=None, **kwargs) -> AddChemistryDialog:
+        return AddChemistryDialog(None, data, today=TODAY, repo=repo or FakeRepo(), **kwargs)
 
-    def test_it_offers_the_other_baths_of_the_same_process(self, library):
-        dialog = self._dialog(library, developer_id="dev")
-        assert list(dialog._bath_toggles) == ["blix"]
-        assert dialog.plan().bath_ids == ("blix",)
-        dialog._bath_toggles["blix"].setChecked(False)
-        assert dialog.plan().bath_ids == ()
+    def _pick(self, dialog, product_id: str, dilution: str = "", volume: int = 0) -> None:
+        dialog.product_combo.setCurrentIndex(dialog.product_combo.findData(product_id))
+        if dilution:
+            dialog.dilution_combo.setCurrentIndex(dialog.dilution_combo.findData(dilution))
+        if volume:
+            dialog.volume_spin.setValue(volume)
 
-    def test_a_saved_process_fills_the_base_time_and_the_recipe(self, library):
-        dialog = self._dialog(library, developer_id="dev", film_record_id="f")
-        dialog.process_combo._commit_id("proc")
+    def test_the_list_holds_the_known_products_then_the_color_kits(self, data):
+        dialog = self._dialog(data)
+        ids = [dialog.product_combo.itemData(i) for i in range(dialog.product_combo.count())]
+        assert ids[: len(data.products)] == [product.id for product in data.products]
+        assert {"tetenal-colortec-c41", "kodak-e6"} <= set(ids) and "ilford-bw" not in ids
+        assert dialog.product_combo.currentIndex() == 0 and dialog.volume_spin.value() == 1000
+        assert all(isinstance(entry, (Product, Kit)) for entry in dialog._entries)
 
-        plan = dialog.plan()
-        assert dialog.time_edit.text() == "3:30"
-        assert (plan.base_seconds, plan.process_id, plan.dilution, plan.temperature_c, plan.push_pull) == (210, "proc", "stock", 38.0, None)
-        assert dialog.result_label.text() == "Develop for 3:51"
+    def test_a_product_brings_its_makers_rules_at_the_mixed_volume(self, data):
+        dialog = self._dialog(data)
+        self._pick(dialog, "ilford-id11", "stock", 500)
 
-    def test_another_film_is_named_by_hand(self, library):
-        dialog = self._dialog(library, developer_id="dev")
-        dialog.film_edit.setText("HP5 Plus")
-        dialog.rolls_spin.setValue(2.5)
+        assert "500 mL of it develops 5 rolls." in " ".join(dialog.messages.texts())
+        assert "ILFORD_Powder_Developer" in dialog.source_label.url
+        batch = dialog.batch()
+        assert (batch.name, batch.kind, batch.process, batch.dilution, batch.volume_ml) == (
+            "Ilford ID-11 stock",
+            "Developer",
+            "B&W",
+            "stock",
+            500,
+        )
+        assert (batch.capacity_rolls, batch.comp_mode, batch.comp_amount, batch.comp_every) == (5, COMP_PERCENT, 10, 0.5)
+        assert (batch.shelf_life_days, batch.mixed_on, batch.product_id, batch.one_shot) == (180, "2026-11-18", "ilford-id11", False)
 
-        plan = dialog.plan()
-        assert (plan.film, plan.film_record_id, plan.rolls) == ("HP5 Plus", "", 2.5)
+    def test_a_color_kit_gives_its_developer_with_the_kits_time(self, data):
+        dialog = self._dialog(data)
+        self._pick(dialog, "tetenal-colortec-c41", volume=1000)
 
-    def test_without_a_developer_it_cannot_save(self, library):
-        dialog = LogDevelopmentDialog(None, Inventory(), library, repo=FakeRepo())
-        assert not dialog.log_btn.isEnabled()
+        assert dialog.dilution_combo.isHidden()
+        batch = dialog.batch()
+        assert (batch.process, batch.base_time_seconds, batch.temperature_c, batch.capacity_rolls) == ("C-41", 195, 38, 16)
+        assert (batch.comp_mode, batch.comp_amount, batch.comp_every, batch.product_id) == (COMP_SECONDS, 15, 4, "tetenal-colortec-c41")
 
-    def test_the_note_explains_the_time(self):
-        fresh = ChemistryBatch(comp_mode=COMP_PERCENT, comp_amount=2)
-        assert compensation_note(fresh, None) == "Enter a base time to see the time this run needs."
-        assert "No time is added yet" in compensation_note(fresh, 195)
-        used = ChemistryBatch(comp_mode="seconds", comp_amount=15, comp_every=4, uses=[ChemistryUse(rolls=8)])
-        assert compensation_note(used, 195) == "Base time 3:15, plus 30 s for the 8 rolls through this batch."
+    def test_a_one_shot_dilution_has_no_capacity(self, data):
+        dialog = self._dialog(data)
+        self._pick(dialog, "adox-rodinal", "1+50", 300)
+
+        assert dialog.messages.texts()[0] == "This dilution is used once and discarded, so the batch has no capacity."
+        batch = dialog.batch()
+        assert (batch.one_shot, batch.capacity_rolls, batch.comp_mode) == (True, None, "none")
+
+    def test_without_a_volume_nothing_is_added(self, data):
+        dialog = self._dialog(data)
+        dialog.volume_spin.setValue(0)
+        assert not dialog.add_btn.isEnabled() and dialog.batch() is None
+        assert dialog.messages.texts("warning") == ["Type the volume you mixed."]
+
+    def test_add_custom_asks_for_a_blank_batch(self, data):
+        dialog = self._dialog(data)
+        dialog.custom_btn.click()
+        assert dialog.result() == QDialog.DialogCode.Accepted
+        assert dialog.wants_custom() and dialog.batch() is None
+
+    def test_the_last_product_and_volume_come_back(self, data):
+        repo = FakeRepo()
+        first = self._dialog(data, repo)
+        self._pick(first, "kodak-d76", "stock", 750)
+        first.add_btn.click()
+
+        again = self._dialog(data, repo)
+
+        assert (again.product_combo.currentData(), again.volume_spin.value()) == ("kodak-d76", 750)
 
 
 class TestInventorySidebar:
@@ -387,29 +695,35 @@ class TestInventorySidebar:
         assert sidebar.fridge.inventory() is sidebar.chemistry.inventory()
         assert sidebar.sections["gear"].isAncestorOf(sidebar._gear_panel.items)
 
-    def test_develop_on_a_roll_opens_the_chemistry_tab_on_it(self, sidebar, monkeypatch):
-        opened = []
-        monkeypatch.setattr(sidebar.chemistry, "open_development", lambda film_id="": opened.append(film_id))
-        sidebar.fridge.develop_requested.emit("f")
-        assert sidebar.tabs.current_key() == "chemistry"
-        assert opened == ["f"]
+    def test_develop_on_the_chemistry_shelf_opens_the_develop_tab_with_nothing_chosen(self, sidebar):
+        asked = []
+        sidebar.develop_requested.connect(asked.append)
+        sidebar.chemistry.develop_btn.click()
+        assert asked == [""]
 
-    def test_a_logged_development_refreshes_the_fridge(self, sidebar):
-        sidebar.fridge.inventory().get_film("f").status = FILM_DEVELOPED
-        sidebar.chemistry.development_logged.emit()
-        assert sidebar.fridge.film_list.count() == 0
+    def test_a_run_taken_off_a_log_puts_its_roll_back_on_the_fridge_list(self, sidebar):
+        inventory = sidebar.inventory
+        log_development(inventory, DevelopmentPlan(developer_id="dev", fridge_item_id="a"), TODAY)
+        sidebar.refresh_inventory()
+        assert sidebar.fridge.stock_list.item(0).text().startswith("2 × Kodak Gold 200")
 
-    def test_gear_added_in_the_gear_bag_reaches_the_fridge(self, sidebar, library):
-        library.cameras.append(Camera(id="new", make="Pentax", model="67"))
+        sidebar.chemistry.use_list.setCurrentRow(0)
+        sidebar.chemistry.use_del_btn.click()
+
+        assert sidebar.fridge.stock_list.item(0).text().startswith("3 × Kodak Gold 200")
+        assert InventoryStore.load().get_fridge_item("a").quantity == 3
+
+    def test_gear_renamed_in_the_gear_bag_reaches_the_fridge(self, sidebar):
+        sidebar.inventory.get_fridge_item("a").film = "Old Name"
         sidebar._gear_panel.library_changed.emit()
-        assert "new" in [entry[1] for entry in sidebar.fridge.camera_combo._entries]
+        assert sidebar.inventory.get_fridge_item("a").film == "Kodak Gold 200"
 
 
 class TestRollSettingsFromTheFridge:
     def _dialog(self, library) -> RollSettingsDialog:
         return RollSettingsDialog(None, WorkspaceConfig(), library, sel_count=0, roll_count=3, repo=FakeRepo())
 
-    def test_without_rolls_out_of_the_fridge_the_row_is_absent(self, library):
+    def test_without_developed_rolls_the_row_is_absent(self, library):
         assert not hasattr(self._dialog(library), "film_record_combo")
 
     def test_loading_a_developed_roll_fills_gear_and_process(self, library):
@@ -443,7 +757,7 @@ class TestRollSettingsFromTheFridge:
         )
         assert {row.label for row in dialog.selected_rows()} >= {"Analog Gear", "Process"}
 
-    def test_loading_a_roll_still_in_the_camera_leaves_the_process_off(self, library):
+    def test_loading_a_roll_without_a_process_leaves_the_process_off(self, library):
         InventoryStore.save(_inventory())
         dialog = self._dialog(library)
 
@@ -459,17 +773,12 @@ class TestReviewedEdges:
         return FilmFridgePanel(inventory, library, repo=FakeRepo(), today=lambda: TODAY)
 
     def test_a_line_whose_stock_was_deleted_keeps_its_name_when_the_focus_leaves_the_picker(self, library):
-        inventory = Inventory(
-            fridge=[FridgeItem(id="a", film_stock_id="deleted", film="Fuji Superia 400", quantity=3)],
-            films=[FilmRecord(id="f", film="Fuji Superia 400", camera_id="deleted", camera="Nikon F3")],
-        )
+        inventory = Inventory(fridge=[FridgeItem(id="a", film_stock_id="deleted", film="Fuji Superia 400", quantity=3)])
         panel = self._fridge(inventory, library)
 
         panel.film_combo._finalize()
-        panel.camera_combo._finalize()
 
         assert inventory.get_fridge_item("a").film == "Fuji Superia 400"
-        assert inventory.get_film("f").camera == "Nikon F3"
 
     def test_an_edit_that_takes_a_line_out_of_the_search_keeps_it_selected(self, library):
         library.film_stocks.append(FilmStock(id="portra", manufacturer="Kodak", stock_name="Portra 400"))
@@ -502,26 +811,20 @@ class TestReviewedEdges:
         assert (inventory.get_film("f").film, inventory.get_film("f").camera) == ("Kodak Gold 200", "Leica M6")
         assert InventoryStore.load().get_fridge_item("a").film == "Kodak Gold 200"
 
-    def test_removing_a_run_in_the_panel_reverts_its_roll(self, library):
+    def test_removing_a_run_in_the_panel_puts_its_roll_back_in_stock(self, library):
         inventory = _inventory()
+        log_development(inventory, DevelopmentPlan(developer_id="dev", fridge_item_id="a"), TODAY)
         panel = ChemistryPanel(inventory, library, repo=FakeRepo(), today=lambda: TODAY)
-        from negpy.services.inventory.logic import log_development
-
-        log_development(inventory, DevelopmentPlan(developer_id="dev", film_record_id="f"), TODAY)
-        panel.refresh()
+        assert (inventory.get_fridge_item("a").quantity, len(inventory.films)) == (2, 2)
+        removed = []
+        panel.run_removed.connect(lambda: removed.append(True))
         panel.use_list.setCurrentRow(0)
 
         panel.use_del_btn.click()
 
-        assert InventoryStore.load().get_film("f").status == FILM_EXPOSED
-
-    def test_a_blank_base_time_in_the_dialog_logs_no_time(self, library):
-        dialog = LogDevelopmentDialog(None, _inventory(), library, developer_id="dev", repo=FakeRepo())
-        dialog.time_edit.setText("")
-        dialog._on_time_edited("")
-        plan = dialog.plan()
-        assert (plan.base_seconds, plan.batch_time) == (None, False)
-        assert dialog.result_label.text() == ""
+        stored = InventoryStore.load()
+        assert (stored.get_fridge_item("a").quantity, [record.id for record in stored.films]) == (3, ["f"])
+        assert removed == [True]
 
     def test_a_damaged_file_is_kept_beside_the_new_one(self, gear_dir):
         gear_dir.mkdir()

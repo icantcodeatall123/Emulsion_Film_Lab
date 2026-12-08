@@ -5,15 +5,17 @@ from negpy.kernel.system.i18n import tr
 from typing import Callable
 
 from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter
 from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QLayout, QVBoxLayout, QWidget
 import qtawesome as qta
 
-from negpy.desktop.view.styles.templates import EditedDot, FieldLabel, wrap_tooltip
+from negpy.desktop.view.styles.templates import EditedDot, FieldLabel, caps_font, ink_top, lowered, wrap_tooltip
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.expand_policy import always_open
 from negpy.desktop.view.widgets.sliders import CompactSlider, SliderGroup
 
 _CHEVRON = 10
+_CAP_TOP: list[int] = []
 _DOT = 6
 _SIGN = 10
 
@@ -32,11 +34,19 @@ class FoldButton(QAbstractButton):
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self._marked = False
         self._warning = False
-        self._font = QFont(self.font())
-        self._font.setPixelSize(THEME.font_size_base)
-        self._font.setWeight(QFont.Weight(THEME.weight_semibold))
+        self._font = caps_font()
+        # Keep Cards Open: no chevron and no click. A sub-header's name moves into the chevron's place.
+        self._held = always_open()
+        self._indent = 0 if self._held else self.GUTTER
+        if self._held:
+            self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            self.unsetCursor()
         if not text:
             self.setFixedWidth(self.GUTTER)
+
+    def setVisible(self, visible: bool) -> None:  # noqa: N802
+        # Keep Cards Open: a rail's chevron has nothing to draw, so it gives its gutter back to the row.
+        super().setVisible(visible and not (self._held and not self.text()))
 
     def set_marked(self, marked: bool, warning: bool = False) -> None:
         if (marked, warning) != (self._marked, self._warning):
@@ -53,7 +63,16 @@ class FoldButton(QAbstractButton):
     def sizeHint(self) -> QSize:  # noqa: N802
         # A sub-header's mark follows its name.
         text = QFontMetrics(self._font).horizontalAdvance(self.text()) + THEME.space_md + _SIGN if self.text() else 0
-        return QSize(self.GUTTER + text, max(QFontMetrics(self._font).height(), _CHEVRON + 2 * THEME.space_xs))
+        indent = self._indent if self.text() else self.GUTTER
+        return QSize(indent + text, max(QFontMetrics(self._font).height(), _CHEVRON + 2 * THEME.space_xs))
+
+    @classmethod
+    def cap_top(cls) -> int:
+        """Where a sub-header's capitals start, at the button's own height; measured once."""
+        if not _CAP_TOP:
+            probe = cls(tr("Roll"))
+            _CAP_TOP.append(ink_top(probe, left=probe._indent))
+        return _CAP_TOP[0]
 
     def enterEvent(self, event) -> None:
         self.update()
@@ -66,17 +85,18 @@ class FoldButton(QAbstractButton):
     def paintEvent(self, event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        color = THEME.text_primary if self.underMouse() else THEME.text_secondary if self.text() else THEME.text_hint
-        icon = qta.icon("fa5s.chevron-down" if self.isChecked() else "fa5s.chevron-right", color=color)
+        color = THEME.text_primary if self.underMouse() else THEME.text_hint
+        icon = qta.icon("mdi6.chevron-down" if self.isChecked() else "mdi6.chevron-right", color=color)
         top = (self.height() - _CHEVRON) // 2
-        p.drawPixmap(0, top, icon.pixmap(_CHEVRON, _CHEVRON))
+        if not self._held:
+            p.drawPixmap(0, top, icon.pixmap(_CHEVRON, _CHEVRON))
         if self.text():
             p.setFont(self._font)
             p.setPen(QColor(color))
-            p.drawText(QRectF(self.GUTTER, 0, self.width() - self.GUTTER, self.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+            p.drawText(QRectF(self._indent, 0, self.width() - self._indent, self.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
         if self._marked:
             if self.text():
-                center = QPointF(self.GUTTER + QFontMetrics(self._font).horizontalAdvance(self.text()) + THEME.space_md, self.height() / 2)
+                center = QPointF(self._indent + QFontMetrics(self._font).horizontalAdvance(self.text()) + THEME.space_md, self.height() / 2)
                 center += QPointF((_SIGN if self._warning else _DOT) / 2, 0)
             else:
                 center = QPointF(_CHEVRON, top)
@@ -108,6 +128,8 @@ class Fold(QWidget):
         self._warning = False
         self._default_open = default_open
         self._repo = None
+        # group_fold's header row: Qt keeps an empty row's margins, so a gated fold zeroes them.
+        self.header_row: QHBoxLayout | None = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -140,19 +162,20 @@ class Fold(QWidget):
         return self._open
 
     def set_open(self, open_: bool) -> None:
+        open_ = open_ or always_open()
         if open_ == self._open:
             return
         self._open = open_
         for button in self.buttons:
             button.setChecked(open_)
-        self.setVisible(open_)
+        self.setVisible(open_ and not self.content.isHidden())
         self._sync_mark()
         self._sync_tooltip()
         if self._repo is not None:
             self._repo.save_global_setting(f"fold_{self.key}", open_)
 
     def _sync_tooltip(self) -> None:
-        names = _names(self.content)
+        names = "" if always_open() else _names(self.content)
         text = (tr("Hide {names}", names=names) if self._open else tr("Show {names}", names=names)) if names else ""
         for button in self.buttons:
             button.setToolTip(wrap_tooltip(text) if text else "")
@@ -178,6 +201,12 @@ class Fold(QWidget):
             if obj is self.content:
                 for button in self.buttons:
                     button.setVisible(not self.content.isHidden())
+                # A gated fold takes no room: no spacing slot for it, and its header row empties.
+                self.setVisible(self._open and not self.content.isHidden())
+                if self.header_row is not None:
+                    m = self.header_row.contentsMargins()
+                    top = 0 if self.content.isHidden() else THEME.space_xl
+                    self.header_row.setContentsMargins(m.left(), top, m.right(), m.bottom())
             self._sync_mark()
         return False
 
@@ -190,8 +219,13 @@ def _gutter_button(parent: CompactSlider | QHBoxLayout) -> FoldButton:
     if row.spacing() < 0:
         row.setSpacing(THEME.space_md)
     row.insertWidget(0, button)
-    # align_slider_columns gives the anchor's label the gutter less.
-    anchor.setProperty("fold_gutter", FoldButton.GUTTER + row.spacing())
+    # _row_layout reads past a chevron that opens a row, drawn or held.
+    button.setProperty("fold_chevron", True)
+    if always_open():
+        button.setVisible(False)
+    else:
+        # align_slider_columns gives the anchor's label the gutter less.
+        anchor.setProperty("fold_gutter", FoldButton.GUTTER + row.spacing())
     return button
 
 
@@ -210,9 +244,10 @@ def group_fold(
     button = FoldButton(tr(title))
     row = QHBoxLayout()
     row.setContentsMargins(0, THEME.space_xl, 0, 0)
-    row.addWidget(button, 1)
+    # The buttons' tops meet the capitals of the name.
+    row.addWidget(button, 1, Qt.AlignmentFlag.AlignTop)
     for btn in buttons:
-        row.addWidget(btn)
+        row.addLayout(lowered(btn, button.cap_top()))
     body = QWidget()
     body.setObjectName("collapsible_content_body")
     layout = QVBoxLayout(body)
@@ -223,7 +258,9 @@ def group_fold(
             layout.addLayout(item)
         else:
             layout.addWidget(item)
-    return row, Fold(key, body, button, default_open=default_open)
+    fold = Fold(key, body, button, default_open=default_open)
+    fold.header_row = row
+    return row, fold
 
 
 def show_while(parent: CompactSlider, rail: QWidget, active: Callable[[float], bool] = lambda v: v != 0.0) -> Callable[[], None]:

@@ -55,8 +55,8 @@ class RollAnalysisSidebar(BaseSidebar):
 
         self.roll_combo = SearchableGearCombo(placeholder=tr("Search rolls…"))
         self.roll_combo.setToolTip(wrap_tooltip(tr("Picking a roll loads its saved baseline onto the loaded files.")))
-        self.reanalyze_btn = self._labeled_action("fa5s.tachometer-alt", tr("Reanalyze"), BATCH_ANALYSIS_TOOLTIP)
-        self.from_frame_btn = self._labeled_action("fa5s.crosshairs", tr("Use Frame"), FROM_FRAME_TOOLTIP)
+        self.reanalyze_btn = self._labeled_action("mdi6.speedometer", tr("Reanalyze"), BATCH_ANALYSIS_TOOLTIP)
+        self.from_frame_btn = self._labeled_action("mdi6.crosshairs", tr("Use Frame"), FROM_FRAME_TOOLTIP)
         self.layout.addLayout(header_actions(section_subheader(tr("ROLL BASELINE")), self.reanalyze_btn, self.from_frame_btn))
         self.roll_status_hint = hint_label("", "muted")
         self.layout.addWidget(self.roll_status_hint)
@@ -86,10 +86,10 @@ class RollAnalysisSidebar(BaseSidebar):
         )
         self.layout.addWidget(self.found_hint)
         self.discard_all_btn = self._labeled_action(
-            "fa5s.times", tr("Discard All"), tr("Forget every group: their frames stay with the roll baseline.")
+            "mdi6.close", tr("Discard All"), tr("Forget every group: their frames stay with the roll baseline.")
         )
         self.accept_all_btn = labeled_action(
-            "fa5s.check", tr("Accept All"), tr("Make every group a scene and give each one its own baseline."), primary=True
+            "mdi6.check", tr("Accept All"), tr("Make every group a scene and give each one its own baseline."), primary=True
         )
         self.found_actions = QWidget()
         actions_layout = QHBoxLayout(self.found_actions)
@@ -212,15 +212,17 @@ class RollAnalysisSidebar(BaseSidebar):
                 label.setToolTip(STALE_SCENE_TOOLTIP)
             row_layout.addWidget(label, 1)
             analyze = self._icon_action(
-                "fa5s.tachometer-alt", tr("Scene Analysis: measure “{value}” and give its frames their own baseline", value=entry["name"])
+                "mdi6.speedometer", tr("Scene Analysis: measure “{value}” and give its frames their own baseline", value=entry["name"])
             )
             analyze.clicked.connect(lambda _=False, sid=scene_id: self.controller.request_scene_analysis(sid))
-            select = self._icon_action("fa5s.object-group", tr("Select the frames of “{value}” in the Film Strip", value=entry["name"]))
+            select = self._icon_action("mdi6.group", tr("Select the frames of “{value}” in the Film Strip", value=entry["name"]))
             select.clicked.connect(lambda _=False, sid=scene_id: self.controller.select_scene_frames(sid))
             for btn in (analyze, select):
                 btn.setEnabled(count > 0)
                 row_layout.addWidget(btn)
-            delete = self._icon_action("fa5s.trash", tr("Delete “{value}”: its frames keep their edits and baseline.", value=entry["name"]))
+            delete = self._icon_action(
+                "mdi6.trash-can-outline", tr("Delete “{value}”: its frames keep their edits and baseline.", value=entry["name"])
+            )
             delete.clicked.connect(lambda _=False, sid=scene_id: prompt_delete_scene(self, self.controller, sid))
             row_layout.addWidget(delete)
             self._scene_rows_layout.addWidget(row)
@@ -257,9 +259,9 @@ class RollAnalysisSidebar(BaseSidebar):
             edit.returnPressed.connect(lambda k=k, e=edit: self.controller.rename_found_scene(k, e.text().strip()))
             row_layout.addWidget(edit, 1)
             row_layout.addWidget(hint_label(count_of(len(scene["hashes"]), "frame"), "muted"))
-            accept = self._icon_action("fa5s.check", tr("Accept: make this group a scene and give its frames their own baseline."))
+            accept = self._icon_action("mdi6.check", tr("Accept: make this group a scene and give its frames their own baseline."))
             accept.clicked.connect(lambda _=False, k=k: self._accept_found([k]))
-            discard = self._icon_action("fa5s.times", tr("Discard: forget this group, and its frames stay with the roll baseline."))
+            discard = self._icon_action("mdi6.close", tr("Discard: forget this group, and its frames stay with the roll baseline."))
             discard.clicked.connect(lambda _=False, k=k: self.controller.discard_found_scenes([k]))
             row_layout.addWidget(accept)
             row_layout.addWidget(discard)

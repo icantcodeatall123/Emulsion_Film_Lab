@@ -73,7 +73,7 @@ class ClipDownloadDialog(QDialog):
         root.setSpacing(THEME.space_xl)
 
         heading = QLabel(tr("Download the Model"))
-        heading.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
+        heading.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: {THEME.weight_semibold};")
         root.addWidget(heading)
 
         self.subtitle = QLabel(

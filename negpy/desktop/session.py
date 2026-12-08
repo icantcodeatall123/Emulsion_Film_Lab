@@ -61,8 +61,10 @@ from negpy.services.assets.triplets import remember_triplets, triplet_record
 from negpy.services.assets.flatfield import FlatFieldProfiles
 from negpy.services.assets import rolls
 from negpy.services.assets import semantic_model
+from negpy.services.assets.half_frame import ScanSplit, base_hash, half_of, is_composite, reset_scan_split, restore_scan_split, scan_split
 from negpy.services.assets.rolls import unforked_hash
 from negpy.services.assets.migrations.roll_fields import with_frame_seed
+from negpy.services.film.registration import without_blocked_ir
 from negpy.services.assets.search import facts_for, match, parse_query
 from negpy.services.assets.sidecar import load_or_promote, read_sidecar
 from negpy.services.assets.thumbnails import asset_thumbnail_key
@@ -182,6 +184,8 @@ class AppState:
     preview_embedded: Optional[Any] = None
     has_ir: bool = False
     ir_degenerate: bool = False  # IR plane carries image content (B&W/Kodachrome) → IR restore disabled
+    # Whether the open frame's scan measured as color film. The Setup film line compares it with the stated film.
+    measured_color: Optional[bool] = None
     original_res: tuple[int, int] = (0, 0)
     clipboard: Optional[WorkspaceConfig] = None
     # The rows a card copy holds; Paste offers only them. None after a whole copy.
@@ -982,8 +986,8 @@ def resolve_asset_stitch(params: WorkspaceConfig, asset: dict) -> WorkspaceConfi
 @dataclass
 class FrameBatch:
     """What a change to several frames overwrote: each frame's config before it, the open frame's,
-    each frame's card locks per roll, and the roll's values a push replaced (`roll_undo` puts them back).
-    `after` holds what the batch wrote to each frame."""
+    each frame's card locks per roll, the roll's values a push replaced (`roll_undo` puts them back), and
+    each scan's half-frame state a reset cleared. `after` holds what the batch wrote to each frame."""
 
     label: str
     active_hash: Optional[str]
@@ -992,6 +996,7 @@ class FrameBatch:
     locks: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     after: Dict[str, WorkspaceConfig] = field(default_factory=dict)
     roll_undo: Optional[Callable[[], None]] = None
+    splits: Dict[str, ScanSplit] = field(default_factory=dict)
 
 
 _AVERAGE_CHOICES = ("use_luma_average", "use_color_average", "use_cast_average")
@@ -1056,6 +1061,7 @@ class DesktopSessionManager(QObject):
     settings_synced = pyqtSignal(str)  # Bulk "Apply to selected" done — carries a status message
     frames_edited_offscreen = pyqtSignal(list)  # hashes whose saved edits changed without a render
     batch_recorded = pyqtSignal()  # a change to several frames that undo_last_batch can take back
+    scan_splits_reset = pyqtSignal(list)  # base hashes whose half-frame split a reset or its undo changed
     file_selected = pyqtSignal(str)  # Emits file path when active file changes
     session_emptied = pyqtSignal()  # Last file removed — the viewer must blank the stale frame
 
@@ -1236,15 +1242,26 @@ class DesktopSessionManager(QObject):
                 flags.add(new_key)
 
     def search_facts(self) -> Dict[str, Dict[str, Any]]:
-        """Searchable facts per asset hash, rebuilt on first use after any change.
+        """Searchable facts per asset hash, rebuilt on first use after any change, a change to the rolls included.
 
-        The saved edits come back in one query rather than one per frame, so a whole
-        roll's metadata costs a single round trip on the first keystroke after a change.
+        The saved edits come back in one query rather than one per frame. Each frame takes its
+        roll's defaults on top, as it does on load, so a frame with no edit is found by its roll's film.
         """
-        if self._search_facts is None:
+        from negpy.services.assets.library import RollConfigs
+
+        # read_global_setting returns one shared object until the store is written again.
+        store = self.repo.read_global_setting(rolls.ROLLS_KEY)
+        if self._search_facts is None or getattr(self, "_search_facts_rolls", None) is not store:
             files = self.state.uploaded_files
             configs = self.repo.load_file_settings_many([f["hash"] for f in files])
-            self._search_facts = {f["hash"]: facts_for(f, configs.get(f["hash"])) for f in files}
+            by_roll = RollConfigs.from_repo(self.repo)
+            active = self.state.active_roll_id
+            facts = {}
+            for f in files:
+                saved = configs.get(f["hash"])
+                config = by_roll.config_for(active or by_roll.home_roll(f.get("path") or ""), unforked_hash(f["hash"]), saved)
+                facts[f["hash"]] = facts_for(f, config, edited=saved is not None)
+            self._search_facts, self._search_facts_rolls = facts, store
         return self._search_facts
 
     def set_gpu_enabled(self, enabled: bool) -> None:
@@ -1565,12 +1582,12 @@ class DesktopSessionManager(QObject):
         """
         roll_id = rolls.frame_roll(self.repo, self.state.active_roll_id, asset)
         if roll_id is None:
-            return self._without_unbaselined_averages(config)
+            return without_blocked_ir(self._without_unbaselined_averages(config))
         if fresh and (seed := rolls.frame_seed(self.repo, roll_id)):
             config = with_frame_seed(config, seed)
         file_hash = unforked_hash(asset["hash"])
         config = rolls.resolve_roll_config(self.repo, roll_id, file_hash, config)
-        return rolls.resolve_roll_baseline(self.repo, roll_id, file_hash, config)
+        return without_blocked_ir(rolls.resolve_roll_baseline(self.repo, roll_id, file_hash, config))
 
     @staticmethod
     def _without_unbaselined_averages(config: WorkspaceConfig) -> WorkspaceConfig:
@@ -1649,15 +1666,20 @@ class DesktopSessionManager(QObject):
     def stored_process_mode(self, asset: dict) -> str:
         """The film process already decided for an asset, or "" when nothing has decided.
 
-        A composite's inherited mode, else a saved edit's. Deliberately not the sticky
-        global: that is a guess about the next file, and a caller asking this question
-        wants to know whether an answer exists, not to be handed the last roll's default.
+        A composite's inherited mode, else the roll's film type on a frame that follows it,
+        else a saved edit's. Deliberately not the sticky global: that is a guess about the
+        next file, and a caller asking this question wants to know whether an answer exists.
 
         Cheaper than config_for_asset on purpose — the filmstrip asks it once per frame of
         a roll, and a full hydration would read every sticky global that many times.
         """
         if asset.get("process_mode"):
             return str(asset["process_mode"])
+        roll_id = rolls.frame_roll(self.repo, self.state.active_roll_id, asset)
+        if roll_id is not None:
+            roll_mode = rolls.roll_defaults(self.repo, roll_id).get("process_mode")
+            if roll_mode and "film" not in rolls.frame_override_cards(self.repo, roll_id, unforked_hash(asset["hash"])):
+                return str(ProcessMode(roll_mode))
         saved = load_or_promote(
             self.repo,
             asset["hash"],
@@ -2070,6 +2092,7 @@ class DesktopSessionManager(QObject):
                 self.repo.save_file_settings(target_hash, defaults, file_path=asset["path"])
                 changed_hashes.append(target_hash)
             count += 1
+        self._reset_scan_splits([self.state.uploaded_files[i] for i in target_indices if 0 <= i < len(self.state.uploaded_files)])
         if count:
             self.settings_synced.emit(tr("Reset {count} {frame_word} to defaults", count=count, frame_word=plural(count, "frame")))
             self.settings_saved.emit()
@@ -2282,7 +2305,7 @@ class DesktopSessionManager(QObject):
                 batch.after[batch.active_hash] = self.state.config
             # An apply that changes no value can still release a lock, which Undo must give back.
             relocked = any(rolls.card_locks_snapshot(self.repo, r, list(held)) != held for r, held in batch.locks.items())
-            if batch.frames or moved or batch.roll_undo or relocked:
+            if batch.frames or moved or batch.roll_undo or relocked or batch.splits:
                 self.last_batch = batch
                 self.batch_recorded.emit()
 
@@ -2316,6 +2339,8 @@ class DesktopSessionManager(QObject):
                 rolls.restore_card_locks(self.repo, roll_id, cards, {base: snapshot})
         if batch.roll_undo is not None:
             batch.roll_undo()
+        for snapshot in batch.splits.values():
+            restore_scan_split(self.repo, snapshot)
 
         paths = {f["hash"]: f.get("path", "") for f in self.state.uploaded_files}
         changed = []
@@ -2342,6 +2367,8 @@ class DesktopSessionManager(QObject):
                     rolls.settle_card_lock(self.repo, roll_id, base, card_key, values, old, process=undone.process)
         if changed:
             self.frames_edited_offscreen.emit(changed)
+        if batch.splits:
+            self.scan_splits_reset.emit(list(batch.splits))
         moved_bases = {unforked_hash(h) for h, (now, undone, _kept) in plans.items() if undone is not now}
         return moved + len(relocked - moved_bases), kept
 
@@ -2574,10 +2601,47 @@ class DesktopSessionManager(QObject):
 
         A reset clears the sticky look. It keeps the scan-setup preferences, which describe
         the rig, and what the asset is: a composite's film process, a merge's seeded shadow
-        lift and the triplet/stitch/bracket wiring."""
+        lift and the triplet/stitch/bracket wiring. A whole scan also loses its half-frame
+        split, which only Undo Change to Several Frames puts back."""
         idx = self.state.selected_file_idx
         asset = self.state.uploaded_files[idx] if 0 <= idx < len(self.state.uploaded_files) else {}
-        self.update_config(self._reset_frame(asset), persist=True)
+        if all(scan_split(self.repo, base, whole=whole).empty for base, whole in self._scans_reset([asset]).items()):
+            self.update_config(self._reset_frame(asset), persist=True)
+            return
+        with self.recording_batch(tr("Reset Settings")):
+            self.update_config(self._reset_frame(asset), persist=True)
+            self._reset_scan_splits([asset])
+
+    @staticmethod
+    def _scans_reset(assets: Iterable[Dict]) -> Dict[str, bool]:
+        """The scans whose split a reset of *assets* clears, each True when reset whole: a whole
+        scan, or both halves of one. A roll fork or a composite keeps the scan's split."""
+        whole: Dict[str, bool] = {}
+        halves: Dict[str, set] = {}
+        for asset in assets:
+            file_hash = asset.get("hash") or ""
+            if not file_hash or is_composite(asset):
+                continue
+            if "#" not in file_hash:
+                whole[file_hash] = True
+            elif (half := half_of(file_hash)) is not None:
+                halves.setdefault(base_hash(file_hash) or "", set()).add(half)
+        return whole | {base: False for base, found in halves.items() if found >= {1, 2} and base not in whole}
+
+    def _reset_scan_splits(self, assets: List[Dict]) -> None:
+        """Each scan in `_scans_reset` goes back to the roll's split; a whole one is one plain frame
+        again, as a fresh import. What it held joins the recording batch for its undo."""
+        paths = {base_hash(a.get("hash")): a.get("path", "") for a in assets}
+        changed = []
+        for base, whole in self._scans_reset(assets).items():
+            snapshot = reset_scan_split(self.repo, base, paths.get(base, ""), whole=whole)
+            if snapshot.empty:
+                continue
+            if self._batch is not None:
+                self._batch.splits.setdefault(base, snapshot)
+            changed.append(base)
+        if changed:
+            self.scan_splits_reset.emit(changed)
 
     @_records_batch(mark("Reset Frames"))
     def reset_roll(self, assets: List[Dict]) -> None:
@@ -2597,6 +2661,7 @@ class DesktopSessionManager(QObject):
             self.push_external_history(f_info["hash"], old_p, new_p)
             self.repo.save_file_settings(f_info["hash"], new_p, file_path=f_info["path"])
             changed_hashes.append(f_info["hash"])
+        self._reset_scan_splits(assets)
         if changed_hashes:
             self.frames_edited_offscreen.emit(changed_hashes)
 

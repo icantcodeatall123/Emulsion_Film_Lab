@@ -88,13 +88,13 @@ def test_tooltip_with_multiple_shortcuts_renders_all_keys():
     assert "A" in tooltip
 
 
-def test_tooltip_places_shortcut_on_its_own_right_aligned_line():
+def test_tooltip_centers_the_shortcut_on_its_own_line():
     tooltip = tooltip_with_shortcut("Density up", "density_up", {"density_up": "Q"})
 
-    # Shortcut sits on its own right-aligned line below the text, as a bordered keycap.
-    text_part, sep, shortcut_part = tooltip.partition('<table align="right"')
+    # The shortcut sits on its own line, centered under the text, as a bordered keycap.
+    text_part, sep, shortcut_part = tooltip.partition('<table align="center"')
     assert text_part == "Density up"
-    assert sep == '<table align="right"'
+    assert sep == '<table align="center"'
     # The key renders as a bordered <td> so it reads like a physical keyboard key.
     assert "border:1px solid" in shortcut_part
     assert "<td" in shortcut_part
@@ -104,7 +104,7 @@ def test_tooltip_places_shortcut_on_its_own_right_aligned_line():
 def test_tooltip_joins_two_shortcuts_with_ampersand():
     tooltip = tooltip_with_shortcut("Density", ["density_up", "density_down"], {"density_up": "Q", "density_down": "A"})
 
-    assert '<table align="right"' in tooltip
+    assert '<table align="center"' in tooltip
     assert "&amp;" in tooltip
 
 
@@ -166,6 +166,14 @@ def test_every_slider_action_has_a_group():
     for action_id in slider_actions:
         assert action_id in REGISTRY
         assert action_id in SLIDER_GROUP_BY_ACTION
+
+
+def test_no_shortcut_reaches_an_alternative_process():
+    """The app has no Alternative Processes card, so no key may turn one on or move its sliders."""
+    words = ("lith", "cyano", "sabattier")
+    assert not [action_id for action_id in REGISTRY if any(word in action_id for word in words)]
+    assert not [group.id for group in SLIDER_GROUPS if any(word in group.id for word in words)]
+    assert "Alt Process" not in {entry.category for entry in REGISTRY.values()} | {group.category for group in SLIDER_GROUPS}
 
 
 def test_display_key_uses_the_platform_notation():

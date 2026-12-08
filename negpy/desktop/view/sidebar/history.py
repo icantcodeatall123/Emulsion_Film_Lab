@@ -145,9 +145,9 @@ class HistoryPanel(BaseSidebar):
                 )
             )
         )
-        self.history_section = make_section(repo, tr("Edit History"), "edit_history", history_body, "fa5s.history", default_expanded=True)
-        self.undo_btn = self.history_section.add_header_button("mdi.undo", tooltip_with_shortcut(tr("Undo"), "undo"))
-        self.redo_btn = self.history_section.add_header_button("mdi.redo", tooltip_with_shortcut(tr("Redo"), "redo"))
+        self.history_section = make_section(repo, tr("Edit History"), "edit_history", history_body, "mdi6.history", default_expanded=True)
+        self.undo_btn = self.history_section.add_header_button("mdi6.undo", tooltip_with_shortcut(tr("Undo"), "undo"))
+        self.redo_btn = self.history_section.add_header_button("mdi6.redo", tooltip_with_shortcut(tr("Redo"), "redo"))
 
         self.layout.addWidget(self.work_prints_section)
         self.layout.addWidget(self.history_section)

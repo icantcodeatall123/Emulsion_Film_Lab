@@ -24,6 +24,7 @@ RequestExecutionLevel admin
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
@@ -34,9 +35,10 @@ RequestExecutionLevel admin
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Install"
+Section "!${APPNAME}" SecApp
+    SectionIn RO
     SetOutPath "$INSTDIR"
-    File /r "dist\Emulsion Film Lab\*.*"
+    File /r "dist\EmulsionFilmLab\*.*"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
@@ -49,8 +51,11 @@ Section "Install"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion" "${VERSION}"
 
-    # Shortcuts
     CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\EmulsionFilmLab.exe" "" "$INSTDIR\EmulsionFilmLab.exe" 0
+SectionEnd
+
+# Off unless the user ticks it on the Components page.
+Section /o "Desktop Shortcut" SecDesktop
     CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\EmulsionFilmLab.exe" "" "$INSTDIR\EmulsionFilmLab.exe" 0
 SectionEnd
 

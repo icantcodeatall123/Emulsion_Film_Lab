@@ -120,7 +120,7 @@ class PickBetterWindow(QDialog):
         self._diff_slider = CompactSlider(tr("Difference"), 0.25, 4.0, 1.0, step=0.05, unit="×")
         self._diff_slider.valueChanged.connect(self.diffChanged)
         self._custom_routing_btn = labeled_action(
-            "fa5s.route", tr("Custom Routing"), tr("Open the window that reorders which parameter each round proposes")
+            "mdi6.map-marker-path", tr("Custom Routing"), tr("Open the window that reorders which parameter each round proposes")
         )
         self._custom_routing_btn.clicked.connect(self.customRoutingClicked)
         control_row.addWidget(self._diff_slider, 1)
@@ -130,8 +130,8 @@ class PickBetterWindow(QDialog):
         # Bottom-right: Undo (re-show the previous pair) and OK (close = end the mode).
         button_row = QHBoxLayout()
         button_row.addStretch(1)
-        self.undo_btn = labeled_action("fa5s.undo", tr("Undo"), tr("Revert the last pick and re-show that pair"))
-        self.ok_btn = labeled_action("fa5s.check", tr("OK"), tr("Finish Pick Better and close the window"), primary=True)
+        self.undo_btn = labeled_action("mdi6.undo", tr("Undo"), tr("Revert the last pick and re-show that pair"))
+        self.ok_btn = labeled_action("mdi6.check", tr("OK"), tr("Finish Pick Better and close the window"), primary=True)
         button_row.addWidget(self.undo_btn)
         button_row.addWidget(self.ok_btn)
         layout.addLayout(button_row)

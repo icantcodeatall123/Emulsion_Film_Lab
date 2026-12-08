@@ -3,14 +3,16 @@ from unittest.mock import MagicMock
 
 import pytest
 from PyQt6.QtCore import QSize, Qt
-from PyQt6.QtWidgets import QSplitter, QVBoxLayout, QWidget
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
 from negpy.desktop.view.main_window import MainWindow
+from negpy.desktop.view.widgets.grip_splitter import GripSplitter
 
 
 @pytest.fixture
 def win(qapp):
-    splitter = QSplitter(Qt.Orientation.Vertical)
+    splitter = GripSplitter(Qt.Orientation.Vertical)
     pane = QWidget()
     strip = QWidget()
     QVBoxLayout(pane).addWidget(strip)
@@ -62,7 +64,7 @@ def test_the_handle_above_the_strip_takes_the_table_color(win):
 
     MainWindow._sync_strip_handle(win)
 
-    assert f"background: {CANVAS_COLORS[0][0]}" in win.strip_splitter.styleSheet()
+    assert win.strip_splitter.handle(1).background() == QColor(CANVAS_COLORS[0][0])
 
 
 def test_only_an_open_strip_saves_its_height(win):

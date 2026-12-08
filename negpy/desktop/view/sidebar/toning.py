@@ -1,10 +1,9 @@
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.config import DEFAULT_WORKSPACE_CONFIG
 from negpy.desktop.view.sidebar.base import BaseSidebar
-from negpy.desktop.view.styles.templates import hint_label, section_subheader
+from negpy.desktop.view.styles.templates import section_subheader
 from negpy.desktop.view.widgets.fold import show_while
 from negpy.desktop.view.widgets.sliders import CompactSlider, HueSlider, SliderGroup
-from negpy.features.altprocess.models import AltProcess
 from negpy.features.process.path import is_mono
 
 
@@ -20,10 +19,6 @@ class ToningSidebar(BaseSidebar):
         self.chemical_header = section_subheader(tr("CHEMICAL TONING"))
         self.chemical_header.setToolTip(tr("Toners act in the order shown, and a later toner does not change what an earlier one toned."))
         self.layout.addWidget(self.chemical_header)
-        # Disabled sliders get no hover, so the reason an alternative process grays them hangs here.
-        self.alt_process_hint = hint_label("")
-        self.alt_process_hint.setVisible(False)
-        self.layout.addWidget(self.alt_process_hint)
 
         self.selenium_slider = CompactSlider(tr("Selenium"), 0.0, 2.0, default.selenium_strength, value=conf.selenium_strength)
         self.sepia_slider = CompactSlider(tr("Sepia"), 0.0, 2.0, default.sepia_strength, value=conf.sepia_strength)
@@ -158,21 +153,6 @@ class ToningSidebar(BaseSidebar):
             self.blue_slider.setVisible(is_bw)
             self.copper_slider.setVisible(is_bw)
             self.vanadium_slider.setVisible(is_bw)
-
-            # Only selenium and gold act on a lith print, and a cyanotype holds no silver. Disabled,
-            # not hidden, so the values come back; apply_shortcut_tooltips owns some tooltips.
-            alt = self.state.config.altproc.alt_process if is_bw else AltProcess.NONE
-            cyano_on = alt == AltProcess.CYANOTYPE
-            for w in (self.sepia_slider, self.blue_slider, self.copper_slider, self.vanadium_slider):
-                w.setEnabled(alt in (AltProcess.NONE, AltProcess.SABATTIER))
-            for w in (self.selenium_slider, self.gold_slider):
-                w.setEnabled(not cyano_on)
-            hint = {
-                AltProcess.LITH: tr("Lith: only Selenium and Gold change the print."),
-                AltProcess.CYANOTYPE: tr("Cyanotype: no silver for a toner to act on. Use Bleach and Tannin."),
-            }.get(alt, "")
-            self.alt_process_hint.setText(hint)
-            self.alt_process_hint.setVisible(bool(hint))
         finally:
             self.block_signals(False)
 

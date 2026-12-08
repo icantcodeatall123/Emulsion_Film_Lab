@@ -15,7 +15,7 @@ def make_split_button(text: str, icon_name: str, menu: QMenu, *, primary: bool =
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(0)
 
-    icon_color = THEME.text_on_accent if primary else THEME.text_primary
+    icon_color = THEME.text_on_primary if primary else THEME.text_primary
     main_btn = QPushButton(icon_text(text))
     main_btn.setObjectName("split_main_btn")
     main_btn.setIcon(qta.icon(icon_name, color=icon_color))
@@ -25,7 +25,7 @@ def make_split_button(text: str, icon_name: str, menu: QMenu, *, primary: bool =
     menu_btn = QToolButton()
     menu_btn.setObjectName("split_menu_btn")
     menu_btn.setAutoRaise(False)
-    menu_btn.setIcon(qta.icon("fa5s.chevron-down", color=icon_color))
+    menu_btn.setIcon(qta.icon("mdi6.chevron-down", color=icon_color))
     menu_btn.setIconSize(QSize(18, 18))
     menu_btn.setFixedWidth(ICON_BUTTON_WIDTH)
     menu_btn.setFixedHeight(default_button_height())
@@ -34,6 +34,9 @@ def make_split_button(text: str, icon_name: str, menu: QMenu, *, primary: bool =
     if primary:
         main_btn.setProperty("primary", True)
         menu_btn.setProperty("primary", True)
+    else:
+        # On the track surface with the main half, as a QToolButton outside the canvas bar.
+        menu_btn.setProperty("boxed", True)
 
     row.addWidget(main_btn, 1)
     row.addWidget(menu_btn, 0)

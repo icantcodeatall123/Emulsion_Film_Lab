@@ -91,11 +91,11 @@ class SectionHelpDialog(QDialog):
         self.resize(720, 720)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 18, 18, 18)
+        root.setContentsMargins(THEME.space_2xl, THEME.space_2xl, THEME.space_2xl, THEME.space_2xl)
         root.setSpacing(THEME.space_xl)
 
         label = QLabel(heading)
-        label.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
+        label.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: {THEME.weight_semibold};")
         root.addWidget(label)
 
         divider = QFrame()
@@ -123,6 +123,8 @@ class SectionHelpDialog(QDialog):
                 frame.setFormat(table)
         # The importer draws '*' items as hollow circles a full tab in; the app's lists are discs at a short indent.
         doc = self.body.document()
+        # The text starts on the heading's left edge.
+        doc.setDocumentMargin(0)
         doc.setIndentWidth(THEME.space_2xl + THEME.space_sm)
         block = doc.begin()
         while block.isValid():

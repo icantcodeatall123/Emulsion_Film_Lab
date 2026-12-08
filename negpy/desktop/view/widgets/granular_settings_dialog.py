@@ -72,7 +72,6 @@ def build_scope_row(sel_count: int, roll_count: int, show_current: bool = False)
         choice.setCurrentIndex(choice.findData("selection" if sel_count > 0 else "roll"))
     row = QHBoxLayout()
     row.addWidget(choice)
-    row.addStretch()
     return row, choice
 
 
@@ -134,7 +133,7 @@ class GranularSettingsDialog(QDialog):
             header.setToolTip(tr("A file you have already edited keeps its own look; only export and metadata settings reach it."))
         else:
             header = QLabel(tr('From "{source_name}"', source_name=source_name) if source_name else tr("Nothing to apply"))
-        header.setStyleSheet(f"color: {THEME.text_primary}; font-weight: bold;")
+        header.setStyleSheet(f"color: {THEME.text_primary}; font-weight: {THEME.weight_semibold};")
         root.addWidget(header)
 
         if ask_name:
@@ -181,7 +180,7 @@ class GranularSettingsDialog(QDialog):
         check_none = labeled_action("", tr("All Off"), tr("Turn off every listed setting"))
         check_none.clicked.connect(lambda: self._set_all_checked(False))
         self._show_unchanged = labeled_toggle(
-            "fa5s.eye", tr("Show Defaults"), False, tr("List settings still at their default, so they can be applied too")
+            "mdi6.eye-outline", tr("Show Defaults"), False, tr("List settings still at their default, so they can be applied too")
         )
         self._show_unchanged.toggled.connect(self._apply_visibility)
         self._show_unchanged.setVisible(self._preselect_ids is None)
@@ -437,7 +436,7 @@ class SyncBoundsDialog(QDialog):
         root.setSpacing(THEME.space_xl)
 
         header = QLabel(tr('From "{source_name}"', source_name=source_name) if source_name else tr("From this frame"))
-        header.setStyleSheet(f"color: {THEME.text_primary}; font-weight: bold;")
+        header.setStyleSheet(f"color: {THEME.text_primary}; font-weight: {THEME.weight_semibold};")
         root.addWidget(header)
         value = QLabel(tr("{value} → {value1}", value=_triplet(floors), value1=_triplet(ceils)))
         value.setStyleSheet(f"color: {THEME.text_hint};")

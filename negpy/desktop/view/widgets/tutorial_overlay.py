@@ -146,7 +146,9 @@ class TutorialOverlay(QWidget):
         layout.addLayout(self._header)
 
         self._title_lbl = QLabel()
-        self._title_lbl.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
+        self._title_lbl.setStyleSheet(
+            f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: {THEME.weight_semibold};"
+        )
         self._title_lbl.setWordWrap(True)
         layout.addWidget(self._title_lbl)
 
@@ -172,9 +174,9 @@ class TutorialOverlay(QWidget):
 
         extras = QHBoxLayout()
         extras.setSpacing(THEME.space_md)
-        self._offer_btn = labeled_action("fa5s.play-circle", "", "")
+        self._offer_btn = labeled_action("mdi6.play-circle-outline", "", "")
         self._offer_btn.clicked.connect(self._run_offer)
-        self._more_btn = labeled_action("fa5s.book-open", tr("Read More…"), tr("Open the full guide for this panel"))
+        self._more_btn = labeled_action("mdi6.book-open-outline", tr("Read More…"), tr("Open the full guide for this panel"))
         self._more_btn.clicked.connect(self._read_more)
         extras.addWidget(self._offer_btn)
         extras.addWidget(self._more_btn)
@@ -183,7 +185,7 @@ class TutorialOverlay(QWidget):
 
         btn_row = QHBoxLayout()
         btn_row.setSpacing(THEME.space_md)
-        self._prev_btn = labeled_action("fa5s.arrow-left", "", tr("Back (←)"))
+        self._prev_btn = labeled_action("mdi6.arrow-left", "", tr("Back (←)"))
         self._prev_btn.clicked.connect(self._prev)
         self._skip_btn = labeled_action("", tr("Skip Chapter"), tr("Go to the next chapter of the tour, or to its last step"))
         self._skip_btn.clicked.connect(self._skip_chapter)
@@ -335,9 +337,9 @@ class TutorialOverlay(QWidget):
         step = self._steps[self._idx]
         done = self._task_done
         self._task_icon.setPixmap(
-            qta.icon("fa5s.check-circle" if done else "fa5.circle", color=THEME.status_success if done else THEME.text_hint).pixmap(
-                THEME.font_size_base, THEME.font_size_base
-            )
+            qta.icon(
+                "mdi6.check-circle-outline" if done else "mdi6.circle-outline", color=THEME.status_success if done else THEME.text_hint
+            ).pixmap(THEME.font_size_base, THEME.font_size_base)
         )
         set_hint_kind(self._task_lbl, "success" if done else "muted")
         last = self._idx == len(self._steps) - 1

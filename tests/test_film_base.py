@@ -259,7 +259,7 @@ def test_the_film_base_tool_sits_on_the_readouts_header_and_hides_on_a_slide(qap
     controller.clearable_film_base.return_value = True
     panel = RightPanel(controller)
     panel._sync_film_base()
-    header = panel.readouts_fold.button.parentWidget()
+    header = panel.readouts_label.parentWidget()
     assert panel.film_base_btn.parentWidget() is header
     assert not panel.film_base_btn.isHidden() and not panel.clear_film_base_btn.isHidden()
     assert not panel.film_base_btn.edited_dot.isHidden()

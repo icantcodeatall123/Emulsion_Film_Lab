@@ -28,6 +28,7 @@ from PyQt6.QtGui import (
     QAction,
     QActionGroup,
     QColor,
+    QFont,
     QIcon,
     QImage,
     QKeySequence,
@@ -87,7 +88,6 @@ from negpy.desktop.view.shortcut_registry import label_with_shortcut, tooltip_wi
 from negpy.desktop.view.styles.templates import (
     BAR_BUTTON_HEIGHT,
     BAR_ICON_SIZE,
-    BAR_TRACK_BUTTON_HEIGHT,
     hint_label,
     icon_text,
     labeled_action,
@@ -110,7 +110,7 @@ from negpy.infrastructure.filesystem.watcher import FolderWatchService
 from negpy.infrastructure.loaders.helpers import get_supported_raw_wildcards
 from negpy.desktop.view.sidebar.library_tree import LibraryTree
 from negpy.desktop.view.widgets.file_dialogs import last_open_folder
-from negpy.services.assets.library import folder_counts, folder_label
+from negpy.services.assets.library import folder_counts
 from negpy.services.assets.thumbnails import asset_thumbnail_key
 from negpy.domain.models import WorkspaceConfig
 from negpy.kernel.image.logic import THUMBNAIL_PAD
@@ -138,12 +138,12 @@ class _ThumbnailDelegate(QStyledItemDelegate):
     def __init__(self, parent=None, state: Optional[AppState] = None) -> None:
         super().__init__(parent)
         self._state = state
-        self._placeholder_icon = qta.icon("fa5s.image", color=THEME.text_muted)
-        self._activity_icon = qta.icon("fa5s.image", color=THEME.text_secondary)
+        self._placeholder_icon = qta.icon("mdi6.image-outline", color=THEME.text_muted)
+        self._activity_icon = qta.icon("mdi6.image-outline", color=THEME.text_secondary)
         self._average_icon = qta.icon("mdi6.filmstrip", color=THEME.mark_photo)
         self._outlier_icon = qta.icon("mdi6.filmstrip", color=THEME.warn_amber)
         # The Frame half of a card's Frame/Roll pair: this frame keeps its own value.
-        self._own_icon = qta.icon("fa5s.image", color=THEME.border_scope_frame)
+        self._own_icon = qta.icon("mdi6.image-outline", color=THEME.border_scope_frame)
         self._activity_key = ""
         self._activity_index = QPersistentModelIndex()
         self._activity_phase = 0.0
@@ -784,7 +784,7 @@ def justified_rows(aspects: list[float], width: int, height: int, gap: int) -> l
     return rows
 
 
-# The corner radius of a scene's name chip; a selection mat's is half a pixel more.
+# The corner radius of a scene's name chip.
 _CHIP_RADIUS = 3
 
 
@@ -1259,7 +1259,7 @@ class _FilmGridView(ThumbnailGridView):
             text = tr("Add {value} to {name}", value=frames, name=name)
         font = painter.font()
         font.setPixelSize(THEME.font_size_small)
-        font.setBold(True)
+        font.setWeight(QFont.Weight.DemiBold)
         painter.setFont(font)
         metrics, pad = painter.fontMetrics(), THEME.space_sm
         if len(move["rows"]) > 1:
@@ -1303,14 +1303,15 @@ class _FilmGridView(ThumbnailGridView):
         painter.end()
 
     def _paint_marks(self, painter: QPainter, delegate: _FilmDelegate, area: QRect) -> None:
-        """A muted red mat over a selected frame's border, the lighter red on the open frame."""
+        """An accent mat on a selected frame's border, the lighter accent on the open frame."""
         model, selection = self.model(), self.selectionModel()
         rows = {index.row() for index in selection.selectedIndexes()} if selection is not None else set()
         if self._scene_move is not None and self._scene_move["dragging"]:
             rows -= set(self._scene_move["rows"])
-        # As wide on every side: the border around the picture, then one pixel at 90% and one at 80%; on
-        # the left and right it reaches over the neighbors' border.
-        rings = ((delegate._BORDER, 1.0), (delegate._BORDER + 1, 0.9), (delegate._BORDER + 2, 0.8))
+        # As wide on every side: half the border around the picture, then one pixel at 85%. On the left and
+        # right it reaches over the neighbor's border.
+        mat = delegate._BORDER // 2
+        rings = ((mat, 1.0), (mat + 1, 0.85))
         reach = rings[-1][0]
         marks = []
         for row in sorted(rows):
@@ -1325,7 +1326,8 @@ class _FilmGridView(ThumbnailGridView):
             inside.addRect(QRectF(window))
             for grow, alpha in rings:
                 edge = QPainterPath()
-                radius = _CHIP_RADIUS + 0.5 + grow - delegate._BORDER
+                # Round about the picture's square corner, so the mat keeps its width there.
+                radius = grow - 0.5
                 edge.addRoundedRect(QRectF(window).adjusted(-grow, -grow, grow, grow), radius, radius)
                 color.setAlphaF(alpha)
                 painter.fillPath(edge.subtracted(inside), color)
@@ -1336,7 +1338,7 @@ class _FilmGridView(ThumbnailGridView):
         start. A found scene's line is dashed, its chip outlined with a dashed edge and a dot of its color."""
         font = painter.font()
         font.setPixelSize(THEME.font_size_small)
-        font.setBold(True)
+        font.setWeight(QFont.Weight.DemiBold)
         painter.setFont(font)
         metrics = painter.fontMetrics()
         height, pad = metrics.height(), THEME.space_sm
@@ -1501,16 +1503,16 @@ class FileBrowser(QWidget):
         layout.setSpacing(0)
 
         icon_size = QSize(BAR_ICON_SIZE, BAR_ICON_SIZE)
-        btn_height = BAR_TRACK_BUTTON_HEIGHT
+        btn_height = BAR_BUTTON_HEIGHT
 
         self.apply_btn = QToolButton()
-        self.apply_btn.setIcon(qta.icon("fa5s.clone", color=THEME.text_primary))
+        self.apply_btn.setIcon(qta.icon("mdi6.content-duplicate", color=THEME.text_primary))
         self.apply_btn.setToolTip(tr("Apply settings from the current frame to selected frames or the whole roll"))
         self.apply_btn.clicked.connect(self._open_apply_dialog)
 
         # Sheet filter dropdown
         self.sheet_btn = QToolButton()
-        self.sheet_btn.setIcon(qta.icon("fa5s.filter", color=THEME.text_primary))
+        self.sheet_btn.setIcon(qta.icon("mdi6.filter-outline", color=THEME.text_primary))
         self.sheet_btn.setToolTip(tr("Sheet filter: show frames by their keep and reject marks"))
         self.sheet_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         sheet_menu = QMenu(self.sheet_btn)
@@ -1558,10 +1560,16 @@ class FileBrowser(QWidget):
         )
         self.roll_settings_btn.clicked.connect(self._open_roll_settings_dialog)
 
+        # Checked while the run goes on, the way an armed tool reads; a click then stops it.
+        self.prepare_btn = QToolButton()
+        self.prepare_btn.setCheckable(True)
+        self.prepare_btn.setIcon(qta.icon("mdi6.lightning-bolt-outline", color=THEME.text_primary))
+        self.prepare_btn.clicked.connect(self._on_prepare_roll_clicked)
+
         for btn in (self.sort_btn, self.sheet_btn):
             btn.setProperty("dropdown", True)
         # Icons alone: the tooltips name them, and the filter box keeps the room.
-        for btn in (self.sort_btn, self.sheet_btn, self.roll_settings_btn, self.apply_btn):
+        for btn in (self.sort_btn, self.sheet_btn, self.roll_settings_btn, self.prepare_btn, self.apply_btn):
             btn.setIconSize(icon_size)
             btn.setFixedHeight(btn_height)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -1589,7 +1597,7 @@ class FileBrowser(QWidget):
         )
         self.search_input.setClearButtonEnabled(True)
         self.search_input.addAction(
-            qta.icon("fa5s.search", color=THEME.text_secondary),
+            qta.icon("mdi6.magnify", color=THEME.text_secondary),
             QLineEdit.ActionPosition.LeadingPosition,
         )
         # The elastic item in the row: _fit_roll_row reads its width.
@@ -1598,14 +1606,14 @@ class FileBrowser(QWidget):
         self.search_input.installEventFilter(self)
         # Same query text, wider net: the box filters what is loaded, and this runs it
         # against every library folder and opens what it finds.
-        self.library_search_action = QAction(qta.icon("mdi.folder-search-outline", color=THEME.text_hint), "", self)
+        self.library_search_action = QAction(qta.icon("mdi6.folder-search-outline", color=THEME.text_hint), "", self)
         self.search_input.addAction(self.library_search_action, QLineEdit.ActionPosition.TrailingPosition)
         self.library_search_action.setToolTip(tr("Search the whole library and load the matches."))
         self.regex_action = self._box_toggle("mdi6.regex", tr("Regex mode"))
         # Opt-in (Preferences); hidden until then. Mutually exclusive with regex/the
         # structured query language -- ranks this session's frames by meaning instead.
         self.semantic_action = self._box_toggle(
-            "mdi.image-search-outline", tr("Search by meaning: describe what you are looking for, in place of field:value terms")
+            "mdi6.image-search-outline", tr("Search by meaning: describe what you are looking for, in place of field:value terms")
         )
         self.semantic_action.setVisible(False)
 
@@ -1664,7 +1672,7 @@ class FileBrowser(QWidget):
         # A rename or a kind change in the Library renames the open roll in the title.
         self.library_tree.rolls_changed.connect(self._on_rolls_changed)
 
-        self.save_roll_btn = labeled_action("fa5s.save", tr("Save as Virtual Roll…"), "")
+        self.save_roll_btn = labeled_action("mdi6.content-save-outline", tr("Save as Virtual Roll…"), "")
         self.save_roll_btn.clicked.connect(self._on_save_roll_button)
 
         self.hot_folder_action = QAction(tr("Hot Folder"), self)
@@ -1673,7 +1681,7 @@ class FileBrowser(QWidget):
         # folder keeps loading files. A click turns it off.
         self.hot_folder_btn = QToolButton()
         self.hot_folder_btn.setCheckable(True)
-        self.hot_folder_btn.setIcon(qta.icon("fa5s.fire", color=THEME.text_hint, color_on=THEME.text_primary))
+        self.hot_folder_btn.setIcon(qta.icon("mdi6.fire", color=THEME.text_hint, color_on=THEME.text_primary))
         self.hot_folder_btn.clicked.connect(lambda: self.hot_folder_action.setChecked(False))
         self.hot_folder_btn.setVisible(False)
 
@@ -1686,7 +1694,7 @@ class FileBrowser(QWidget):
         self.save_roll_btn.setVisible(False)
 
         self.roll_menu_btn = QToolButton()
-        self.roll_menu_btn.setIcon(qta.icon("fa5s.ellipsis-v", color=THEME.text_primary))
+        self.roll_menu_btn.setIcon(qta.icon("mdi6.dots-vertical", color=THEME.text_primary))
         self.roll_menu_btn.setIconSize(icon_size)
         self.roll_menu_btn.setFixedHeight(btn_height)
         self.roll_menu_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -1705,6 +1713,9 @@ class FileBrowser(QWidget):
         self.update_thumbnails_action = roll_menu.addAction("")
         self.update_thumbnails_action.triggered.connect(self._on_update_thumbnails_clicked)
         self._on_thumbnail_refresh_state_changed(False)
+        self.prepare_roll_action = roll_menu.addAction("")
+        self.prepare_roll_action.triggered.connect(self._on_prepare_roll_clicked)
+        self._on_prepare_roll_state_changed(False)
         roll_menu.addAction(self.hot_folder_action)
         roll_menu.addSeparator()
         self.unload_action = roll_menu.addAction(tr("Unload…"))
@@ -1736,6 +1747,7 @@ class FileBrowser(QWidget):
         roll_layout.addWidget(self.sheet_btn)
         roll_layout.addWidget(self._create_separator())
         roll_layout.addWidget(self.roll_settings_btn)
+        roll_layout.addWidget(self.prepare_btn)
         roll_layout.addWidget(self.apply_btn)
         roll_layout.addWidget(self.roll_menu_btn)
 
@@ -1747,7 +1759,6 @@ class FileBrowser(QWidget):
         self._apply_sheet_filter(str(saved_sheet), save=False)
 
     def _connect_signals(self) -> None:
-        self.library_tree.folder_roll_created.connect(self._maybe_suggest_gear)
         self.list_view.clicked.connect(self._on_item_clicked)
         self.list_view.doubleClicked.connect(self._on_item_double_clicked)
         self.list_view.customContextMenuRequested.connect(self._show_context_menu)
@@ -1761,6 +1772,7 @@ class FileBrowser(QWidget):
         self.hot_folder_action.toggled.connect(self._on_hot_folder_toggled)
         self._sync_hot_folder()
         self.controller.thumbnail_refresh_state_changed.connect(self._on_thumbnail_refresh_state_changed)
+        self.controller.prepare_roll_state_changed.connect(self._on_prepare_roll_state_changed)
         self.session.canvas_bg_changed.connect(self._sync_film)
         model = self.session.asset_model
         for signal in (model.dataChanged, model.layoutChanged, model.modelReset, model.rowsInserted, model.rowsRemoved):
@@ -2366,13 +2378,18 @@ class FileBrowser(QWidget):
 
     def open_or_browse(self, folder: str) -> None:
         """Load a folder's images into the session, or import the roll folders under it
-        into Library when it holds none directly. A folder that is a folder roll opens as
-        that roll on an empty Film Strip, as the Library opens it."""
+        into Library when it holds none directly. On an empty Film Strip the folder opens as
+        its roll, as the Library opens it."""
         images, _ = folder_counts(folder)
         roll_id = rolls.folder_roll_id_for_path(self.session.repo, folder)
         if images and roll_id and not self.session.state.uploaded_files:
             self.controller.open_roll(roll_id)
+        elif images and not self.session.state.uploaded_files:
+            self.controller.open_library_folder(folder)
         elif images:
+            # Every opened folder is a roll in the Library; added to a session, it is not the active one.
+            if roll_id is None:
+                rolls.recognize_folder(self.session.repo, folder)
             self.controller.request_asset_discovery([folder], auto_open=True, announce_rgb=True, user_add=True)
         elif self.library_tree.import_subfolders(folder):
             self.library_requested.emit(False)
@@ -2481,25 +2498,27 @@ class FileBrowser(QWidget):
         )
         return result if result.any() else None
 
-    def _maybe_suggest_gear(self, folder_path: str) -> None:
-        """A folder just became a roll for the first time: offer Roll Settings pre-filled
-        from a folder-name match against the gear library, never applied without the user
-        pressing Apply. Silent when nothing matches -- checked before
-        building the dialog, so a folder with nothing to suggest never pops one up."""
-        detected = self._detect_gear_suggestion(folder_label(folder_path))
-        if detected is None:
-            return
-        dlg = self._build_roll_settings_dialog()
-        if dlg is None:
-            return
-        dlg.apply_detected_gear(camera_id=detected.camera_id, film_stock_id=detected.film_stock_id)
-        self._exec_roll_settings_dialog(dlg)
-
     def _on_update_thumbnails_clicked(self) -> None:
         if self.controller.thumbnail_refresh_running:
             self.controller.cancel_thumbnail_refresh()
         else:
             self.controller.request_thumbnail_refresh("roll")
+
+    def _on_prepare_roll_clicked(self) -> None:
+        self.controller.prepare_roll()
+        self._on_prepare_roll_state_changed(self.controller.prepare_roll_running)
+
+    def _on_prepare_roll_state_changed(self, running: bool) -> None:
+        """The button and the menu item start the run and stop it."""
+        self.prepare_btn.setChecked(running)
+        tip = (
+            tr("Stop Preparing Roll: end the run; the frames prepared so far stay ready.")
+            if running
+            else tr("Prepare Roll: decode every frame and run its dust repairs now, so each frame opens without the wait.")
+        )
+        self.prepare_btn.setToolTip(tooltip_with_shortcut(tip, "prepare_roll"))
+        self.prepare_roll_action.setText(label_with_shortcut(tr("Stop Preparing Roll") if running else tr("Prepare Roll"), "prepare_roll"))
+        self.prepare_roll_action.setToolTip(tip)
 
     def _on_thumbnail_refresh_state_changed(self, running: bool) -> None:
         """Same button starts and stops it: a refresh over a very large folder needs a
@@ -2515,10 +2534,10 @@ class FileBrowser(QWidget):
         """Mirrors the panel toolbar's add/clear tools, for a right click on empty space."""
         icon_color = THEME.text_primary
         menu = QMenu(self)
-        menu.addAction(qta.icon("fa5s.file-import", color=icon_color), tr("Add Files…")).triggered.connect(self.prompt_add_files)
-        menu.addAction(qta.icon("fa5s.folder-plus", color=icon_color), tr("Add Folder…")).triggered.connect(self.prompt_add_folder)
+        menu.addAction(qta.icon("mdi6.file-import-outline", color=icon_color), tr("Add Files…")).triggered.connect(self.prompt_add_files)
+        menu.addAction(qta.icon("mdi6.folder-plus-outline", color=icon_color), tr("Add Folder…")).triggered.connect(self.prompt_add_folder)
         menu.addSeparator()
-        clear = menu.addAction(qta.icon("fa5s.times-circle", color=icon_color), tr("Unload All…"))
+        clear = menu.addAction(qta.icon("mdi6.close-circle-outline", color=icon_color), tr("Unload All…"))
         clear.triggered.connect(lambda: _unload_all(self, self.controller))
         clear.setEnabled(bool(self.session.state.uploaded_files))
         return menu

@@ -1,6 +1,6 @@
 # Filtering the Film Strip
 
-The search box on the toolbar's Roll row filters the Film Strip by filename, or by terms such as `film:portra iso:>=400` (see the [User Guide](USER_GUIDE.md), §2). Sorting, hot folder mode and "Export Roll" use only the visible (filtered) set.
+The search box on the toolbar's Roll row filters the Film Strip by filename, or by terms such as `film:portra iso:>=400`, `sheet:A-0123` or `note:paris` (see the [User Guide](USER_GUIDE.md), §2). Sorting, hot folder mode and "Export Roll" use only the visible (filtered) set.
 
 ## Plain mode (default)
 

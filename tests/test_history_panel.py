@@ -211,3 +211,30 @@ def test_a_hidden_panel_refreshes_once_it_is_shown(qapp):
     panel.hide()
     panel.show()
     assert controller.history_steps.call_count == 2
+
+
+def test_a_row_list_grows_through_the_layout_and_never_over_the_widget_under_it(qapp):
+    from PyQt6.QtWidgets import QLabel, QListWidgetItem, QVBoxLayout, QWidget
+
+    from negpy.desktop.view.sidebar.history import _ROW_HEIGHT, _RowDelegate
+    from negpy.desktop.view.widgets.flat_rows import RowList
+
+    host = QWidget()
+    rows = RowList(_RowDelegate, _ROW_HEIGHT)
+    under = QLabel("hint")
+    layout = QVBoxLayout(host)
+    layout.addWidget(rows)
+    layout.addWidget(under)
+    layout.addStretch(1)
+    host.resize(300, 600)
+    host.show()
+    qapp.processEvents()
+
+    for name in ("a", "b", "c", "d"):
+        rows.addItem(QListWidgetItem(name))
+    rows.fit()
+    assert rows.geometry().bottom() < under.geometry().top()
+
+    qapp.processEvents()
+    assert rows.height() == 4 * _ROW_HEIGHT + 2 * rows.frameWidth()
+    assert rows.geometry().bottom() < under.geometry().top()

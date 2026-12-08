@@ -32,6 +32,8 @@ TEXT_FIELDS = frozenset(
         "shot",
         "place",
         "scene",
+        "sheet",
+        "note",
     }
 )
 FIELDS = FLAG_FIELDS | NUMERIC_FIELDS | TEXT_FIELDS
@@ -135,9 +137,10 @@ def _apply_op(op: str, left: Any, right: Any) -> bool:
     return left == right
 
 
-def facts_for(asset: dict, config: Any = None) -> dict[str, Any]:
-    """Searchable facts for one asset: its file identity plus, when it has a saved
-    edit, that edit's archival metadata. ``config`` is None for an unedited frame."""
+def facts_for(asset: dict, config: Any = None, *, edited: Optional[bool] = None) -> dict[str, Any]:
+    """Searchable facts for one asset: its file identity plus, when it has a config,
+    that config's archival metadata. ``config`` is None for an unedited frame in no roll.
+    ``edited`` says whether the frame has a saved edit; None reads it from ``config``."""
     name = str(asset.get("name") or "")
     facts: dict[str, Any] = {
         "name": name.casefold(),
@@ -146,7 +149,7 @@ def facts_for(asset: dict, config: Any = None) -> dict[str, Any]:
         "date": _date_str(asset.get("mtime")),
         "keeper": bool(asset.get("keeper")),
         "rejected": bool(asset.get("excluded")),
-        "edited": config is not None,
+        "edited": config is not None if edited is None else edited,
         "scene": str((asset.get("scene") or (0, "", ""))[2]).casefold(),
     }
     if config is None:
@@ -173,6 +176,8 @@ def facts_for(asset: dict, config: Any = None) -> dict[str, Any]:
             "push": meta.push_pull,
             "shot": meta.capture_date.casefold(),
             "place": " ".join(p for p in (meta.location_city, meta.location_state, meta.location_country) if p).casefold(),
+            "sheet": meta.archive_sheet.casefold(),
+            "note": " ".join(p for p in (meta.roll_note, meta.frame_note) if p).casefold(),
         }
     )
     return facts

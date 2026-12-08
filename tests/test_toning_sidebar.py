@@ -1,33 +1,53 @@
+"""The Toning card on its own: no other card grays or hides a toner."""
+
 from dataclasses import replace
 from unittest.mock import MagicMock
 
 from negpy.desktop.session import AppState
 from negpy.desktop.view.sidebar.toning import ToningSidebar
-from negpy.features.altprocess.models import AltProcess
 from negpy.features.process.models import ProcessMode
 
 
-def _sidebar(alt: AltProcess) -> ToningSidebar:
+def _sidebar(mode: ProcessMode) -> ToningSidebar:
     controller = MagicMock()
     controller.state = AppState()
     cfg = controller.state.config
-    controller.state.config = replace(
-        cfg, process=replace(cfg.process, process_mode=ProcessMode.BW), altproc=replace(cfg.altproc, alt_process=alt)
-    )
+    controller.state.config = replace(cfg, process=replace(cfg.process, process_mode=mode))
     sidebar = ToningSidebar(controller)
     sidebar.sync_ui()
     return sidebar
 
 
-def test_an_alternative_process_says_why_it_grays_the_toners(qapp):
-    """Disabled sliders get no hover, so the reason has to be on screen."""
-    assert _sidebar(AltProcess.NONE).alt_process_hint.isHidden()
+def _toners(sidebar: ToningSidebar) -> tuple:
+    return (
+        sidebar.selenium_slider,
+        sidebar.sepia_slider,
+        sidebar.gold_slider,
+        sidebar.blue_slider,
+        sidebar.copper_slider,
+        sidebar.vanadium_slider,
+    )
 
-    lith = _sidebar(AltProcess.LITH)
-    assert not lith.alt_process_hint.isHidden()
-    assert "Selenium and Gold" in lith.alt_process_hint.text()
-    assert not lith.sepia_slider.isEnabled() and lith.selenium_slider.isEnabled()
 
-    cyano = _sidebar(AltProcess.CYANOTYPE)
-    assert "Bleach and Tannin" in cyano.alt_process_hint.text()
-    assert not cyano.selenium_slider.isEnabled()
+def test_every_toner_is_live_on_a_bw_frame(qapp):
+    sidebar = _sidebar(ProcessMode.BW)
+
+    assert all(slider.isVisibleTo(sidebar) and slider.isEnabled() for slider in _toners(sidebar))
+    assert not hasattr(sidebar, "alt_process_hint")
+
+
+def test_a_color_frame_keeps_split_toning_alone(qapp):
+    sidebar = _sidebar(ProcessMode.C41)
+
+    assert not any(slider.isVisibleTo(sidebar) for slider in _toners(sidebar))
+    assert sidebar.shadow_str_slider.isVisibleTo(sidebar) and sidebar.shadow_str_slider.isEnabled()
+
+
+def test_a_toner_writes_the_toning_section(qapp):
+    sidebar = _sidebar(ProcessMode.BW)
+    written = []
+    sidebar.update_config_section = lambda section, **kw: written.append((section, kw))
+
+    sidebar.sepia_slider.valueCommitted.emit(0.5)
+
+    assert written == [("toning", {"persist": True, "readback_metrics": True, "sepia_strength": 0.5})]

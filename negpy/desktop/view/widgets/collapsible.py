@@ -10,12 +10,22 @@ from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLayout,
     QStackedLayout,
 )
 from PyQt6.QtGui import QIcon
-from PyQt6.QtCore import Qt, pyqtSignal
-from negpy.desktop.view.styles.templates import FIELD_LABEL_WIDTH, HEADER_HEIGHT, header_button, tool_toggle
+from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
+from negpy.desktop.view.styles.templates import (
+    FIELD_LABEL_WIDTH,
+    HEADER_HEIGHT,
+    ICON_SCALE,
+    caps_qss,
+    header_button,
+    solid_icon_name,
+    tool_toggle,
+)
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.expand_policy import always_open
 from negpy.desktop.view.widgets.fold import Fold
 from negpy.desktop.view.widgets.sliders import align_slider_columns
 import qtawesome as qta
@@ -31,15 +41,82 @@ def roll_revert_icon(color: str, cutout: str = THEME.bg_header) -> QIcon:
     painted in `cutout`, the color of the surface under the icon."""
     film_offset = (0.188, 0.2)
     return qta.icon(
-        "fa5s.undo",
-        "fa5s.circle",
-        "fa5s.film",
+        "mdi6.undo",
+        "mdi6.circle",
+        "mdi6.filmstrip",
         options=[
             {"color": color, "color_disabled": THEME.text_muted},
-            {"color": cutout, "scale_factor": 0.924, "offset": film_offset},
-            {"color": color, "color_disabled": THEME.text_muted, "scale_factor": 0.66, "offset": film_offset},
+            {"color": cutout, "scale_factor": 0.924 * ICON_SCALE, "offset": film_offset},
+            {"color": color, "color_disabled": THEME.text_muted, "scale_factor": 0.66 * ICON_SCALE, "offset": film_offset},
         ],
     )
+
+
+def _shown(layout: QLayout) -> bool:
+    for k in range(layout.count()):
+        item = layout.itemAt(k)
+        if (w := item.widget()) is not None and not w.isHidden():
+            return True
+        if (sub := item.layout()) is not None and _shown(sub):
+            return True
+    return False
+
+
+def _lead(layout: QLayout | None):
+    """The first shown item at the top of a card, through plain column containers."""
+    if layout is None:
+        return None
+    for k in range(layout.count()):
+        item = layout.itemAt(k)
+        if (w := item.widget()) is not None:
+            if w.isHidden():
+                continue
+            inner = QWidget.layout(w)
+            if isinstance(inner, QVBoxLayout) and not isinstance(w, QLabel) and _shown(inner):
+                return _lead(inner)
+            return w
+        if (sub := item.layout()) is not None:
+            if not _shown(sub):
+                continue
+            return _lead(sub) if isinstance(sub, QVBoxLayout) else sub
+    return None
+
+
+class _LeadTrim(QObject):
+    """A card's first sub-header drops its top margin: the card's own inset is the gap, as above a
+    card's first control. It follows the content as rows show and hide."""
+
+    def __init__(self, body: QWidget) -> None:
+        super().__init__(body)
+        self._body = body
+        self._trimmed = None
+        body.installEventFilter(self)
+        self._apply()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._apply()
+        return False
+
+    @staticmethod
+    def _set_top(target, top: int) -> None:
+        m = target.contentsMargins()
+        if m.top() != top:
+            target.setContentsMargins(m.left(), top, m.right(), m.bottom())
+
+    def _apply(self) -> None:
+        lead = _lead(QWidget.layout(self._body))
+        if self._trimmed is not None and self._trimmed is not lead:
+            try:
+                # A hidden fold's row keeps no margin (Fold zeroes it, and restores it on show).
+                if not isinstance(self._trimmed, QLayout) or _shown(self._trimmed):
+                    self._set_top(self._trimmed, THEME.space_xl)
+            except RuntimeError:  # deleted with its row
+                pass
+            self._trimmed = None
+        if lead is not None and lead.contentsMargins().top() == THEME.space_xl:
+            self._set_top(lead, 0)
+            self._trimmed = lead
 
 
 def _header_icon(name: str) -> QIcon:
@@ -71,8 +148,12 @@ class CollapsibleSection(QWidget):
     ):
         super().__init__(parent)
         self._title_text = title
+        # make_section's key: the card's name in saved settings; empty for a card built without one.
+        self.key = ""
         self.collapsible = collapsible
-        if not collapsible:
+        # Keep Cards Open: the card still reads as collapsible to its owner, but nothing closes it.
+        self._held_open = collapsible and always_open()
+        if not collapsible or self._held_open:
             expanded = True
 
         self.main_layout = QVBoxLayout(self)
@@ -83,7 +164,8 @@ class CollapsibleSection(QWidget):
         if collapsible:
             self.toggle_button.setCheckable(True)
             self.toggle_button.setChecked(expanded)
-            self.toggle_button.setCursor(Qt.CursorShape.PointingHandCursor)
+            if not self._held_open:
+                self.toggle_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.toggle_button.setFixedHeight(HEADER_HEIGHT)
 
         # Styled by the QPushButton#collapsible_header rules in modern_dark.qss. overlay="true"
@@ -92,8 +174,8 @@ class CollapsibleSection(QWidget):
         self.toggle_button.setProperty("overlay", "true" if background_widget else "false")
 
         btn_layout = QHBoxLayout(self.toggle_button)
-        btn_layout.setContentsMargins(THEME.space_xl, THEME.space_lg, THEME.space_xl, THEME.space_lg)
-        btn_layout.setSpacing(10)
+        btn_layout.setContentsMargins(THEME.space_2xl, THEME.space_lg, THEME.space_xl, THEME.space_lg)
+        btn_layout.setSpacing(THEME.space_xl)
         # Kept typed: toggle_button.layout() widens to QLayout | None.
         self._header_row = btn_layout
 
@@ -114,9 +196,7 @@ class CollapsibleSection(QWidget):
             btn_layout.addWidget(self.icon_label)
 
         self.title_label = QLabel(self._title_text)
-        self.title_label.setStyleSheet(
-            f"font-weight: {THEME.weight_semibold}; font-size: {THEME.font_size_header}px; letter-spacing: 0.01em; background: transparent;"
-        )
+        self.title_label.setStyleSheet(caps_qss(THEME.text_primary) + " background: transparent;")
         btn_layout.addWidget(self.title_label)
 
         btn_layout.addStretch()
@@ -125,14 +205,14 @@ class CollapsibleSection(QWidget):
         if info:
             # Nested in the header button, like reset_btn: it eats its own clicks, so opening the help
             # does not also collapse the section.
-            self.info_btn = header_button(_header_icon("fa5s.info-circle"), tr("Open the {title} guide", title=title))
+            self.info_btn = header_button(_header_icon("mdi6.information-outline"), tr("Open the {title} guide", title=title))
             self.info_btn.clicked.connect(self.info_requested)
             btn_layout.addWidget(self.info_btn)
 
         # Built by add_compare_button; shown with reset_btn.
         self.compare_btn: Optional[QPushButton] = None
 
-        self.reset_btn = header_button(_header_icon("fa5s.undo"), tr("Reset {title} to defaults", title=title))
+        self.reset_btn = header_button(_header_icon("mdi6.undo"), tr("Reset {title} to defaults", title=title))
         self.reset_btn.setVisible(False)
         self.reset_btn.clicked.connect(self._on_reset_clicked)
         btn_layout.addWidget(self.reset_btn)
@@ -153,7 +233,7 @@ class CollapsibleSection(QWidget):
         self.modified_count = 0
 
         self.chevron_label: Optional[QLabel] = None
-        if collapsible:
+        if collapsible and not self._held_open:
             self.chevron_label = QLabel()
             self.chevron_label.setStyleSheet("background: transparent;")
             self._update_chevron(expanded)
@@ -177,7 +257,7 @@ class CollapsibleSection(QWidget):
         self.content_area = QFrame(self)
         self.content_area.setObjectName("collapsible_content")
         self.content_layout = QVBoxLayout(self.content_area)
-        self.content_layout.setContentsMargins(THEME.space_xl, THEME.space_sm, THEME.space_xl, THEME.space_lg)  # same inset as header
+        self.content_layout.setContentsMargins(THEME.space_2xl, THEME.space_xl, THEME.space_2xl, THEME.space_2xl)  # same inset as header
         self.content_layout.setSpacing(THEME.space_sm)
         self.content_area.setVisible(expanded)
 
@@ -193,6 +273,7 @@ class CollapsibleSection(QWidget):
         widget.setObjectName("collapsible_content_body")
         self.content_layout.addWidget(widget)
         align_slider_columns(widget)
+        _LeadTrim(widget)
         # A combo's own minimum is its longest item, which would hold the card wide; it elides instead.
         for combo in widget.findChildren(QComboBox):
             combo.setMinimumWidth(min(FIELD_LABEL_WIDTH, combo.minimumSizeHint().width()))
@@ -201,9 +282,9 @@ class CollapsibleSection(QWidget):
         if self.chevron_label is None:
             return
         if expanded:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-down", color=THEME.text_secondary).pixmap(12, 12))
+            self.chevron_label.setPixmap(qta.icon("mdi6.chevron-down", color=THEME.text_secondary).pixmap(12, 12))
         else:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-right", color=THEME.text_secondary).pixmap(12, 12))
+            self.chevron_label.setPixmap(qta.icon("mdi6.chevron-right", color=THEME.text_secondary).pixmap(12, 12))
 
     def set_modified(self, count: int) -> None:
         """Append count to the title when non-zero and show the reset button. The count is the
@@ -240,6 +321,11 @@ class CollapsibleSection(QWidget):
         self.reset_requested.emit()
 
     def _on_toggle(self, checked: bool) -> None:
+        if self._held_open and not checked:
+            self.toggle_button.blockSignals(True)
+            self.toggle_button.setChecked(True)
+            self.toggle_button.blockSignals(False)
+            return
         self.content_area.setVisible(checked)
         self._update_chevron(checked)
         self.expanded_changed.emit(checked)
@@ -250,7 +336,7 @@ class CollapsibleSection(QWidget):
 
     def set_expanded(self, expanded: bool) -> None:
         if self.collapsible:
-            self.toggle_button.setChecked(expanded)
+            self.toggle_button.setChecked(expanded or self._held_open)
 
     def add_header_toggle(self, icon_name: str, tooltip: str) -> QPushButton:
         btn = header_button(_header_icon(icon_name), tooltip)
@@ -260,7 +346,7 @@ class CollapsibleSection(QWidget):
 
     def add_compare_button(self, tooltip: str) -> QPushButton:
         """The eye left of Reset: held, the canvas shows the frame without this card."""
-        btn = header_button(_header_icon("fa5s.eye"), tooltip)
+        btn = header_button(_header_icon("mdi6.eye-outline"), tooltip)
         btn.setVisible(self.modified_count > 0)
         self._header_row.insertWidget(self._header_row.indexOf(self.reset_btn), btn)
         self.compare_btn = btn
@@ -285,8 +371,8 @@ class CollapsibleSection(QWidget):
         to: the frames are not one roll, which is a fact worth showing rather than hiding
         the pair and leaving the scope unsaid."""
         if self.frame_btn is None:
-            self.frame_btn = self._build_scope_button("fa5s.image", "frame")
-            self.roll_btn = self._build_scope_button("fa5s.film", "roll")
+            self.frame_btn = self._build_scope_button("mdi6.image-outline", "frame")
+            self.roll_btn = self._build_scope_button("mdi6.filmstrip", "roll")
         self._scope = scope
         for btn, key, color in ((self.frame_btn, "frame", THEME.border_scope_frame), (self.roll_btn, "roll", THEME.border_checked_hover)):
             active = key == scope
@@ -374,11 +460,12 @@ def make_section(
     section = CollapsibleSection(
         title,
         expanded=expanded,
-        icon=qta.icon(icon_name, color=THEME.text_hint),
+        icon=qta.icon(solid_icon_name(icon_name), color=THEME.text_hint),
         background_widget=background_widget,
         info=has_guide(key),
         collapsible=collapsible,
     )
+    section.key = key
     section.set_content(content)
     if repo is not None:
         for fold in content.findChildren(Fold):

@@ -60,12 +60,15 @@ class FinishSidebar(BaseSidebar):
             [tr("Paper White"), tr("Custom")],
             tr("Paper White matches the border to the paper color; Custom uses the color you pick."),
         )
-        for i, icon in enumerate(("fa5s.file", "fa5s.palette")):
+        for i, icon in enumerate(("mdi6.file-outline", "mdi6.palette-outline")):
             self.border_color_btn.setItemIcon(i, qta.icon(icon, color=THEME.text_primary, color_disabled=THEME.text_muted))
         self.border_color_btn.setCurrentIndex(0 if conf.border_match_paper else 1)
-        self.color_btn = self._icon_action("fa5s.square", tr("Pick the custom border color…"))
+        self.color_btn = self._icon_action("mdi6.square-outline", tr("Pick the custom border color…"))
         self._update_color_btn(conf.border_color)
-        border_rail = SliderGroup(self.bottom_weight_slider, field_row(tr("Color"), self.border_color_btn, self.color_btn))
+        color_row = field_row(tr("Color"), self.border_color_btn, self.color_btn)
+        # A row inside the rail takes the rail's tight spacing unless it sets the field row's own.
+        color_row.setSpacing(THEME.space_md)
+        border_rail = SliderGroup(self.bottom_weight_slider, color_row)
         self.layout.addWidget(border_rail)
         # Each effect is off at 0, and its shape controls with it.
         self._sync_rails = (
@@ -77,7 +80,7 @@ class FinishSidebar(BaseSidebar):
         self.layout.addStretch()
 
     def _update_color_btn(self, hex_color: str) -> None:
-        self.color_btn.setIcon(qta.icon("fa5s.square", color=hex_color))
+        self.color_btn.setIcon(qta.icon("mdi6.square-outline", color=hex_color))
 
     def _connect_signals(self) -> None:
         self.vignette_burn_slider.valueChanged.connect(

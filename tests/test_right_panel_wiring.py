@@ -56,7 +56,7 @@ def test_a_peek_refreshes_over_a_stale_interactive_print() -> None:
     panel._update_histograms.assert_called_once_with(metrics)
 
 
-GROUP_KEYS = ["roll", "frame", "metadata", "export", "scan", "inventory"]
+GROUP_KEYS = ["roll", "frame", "metadata", "export", "scan", "develop", "inventory"]
 
 
 def _group_panel_stub(*, active_group: int = 0) -> MagicMock:
@@ -75,7 +75,6 @@ def test_switch_group_persists_the_key_and_updates_the_stack():
 
     panel.controller.session.repo.save_global_setting.assert_called_once_with("right_panel_group", "frame")
     panel.group_stack.setCurrentIndex.assert_called_once_with(1)
-    panel.group_switcher.set_pinned.assert_called_once_with(1)
     assert panel._active_group == 1
     panel._group_buttons[1].setChecked.assert_called_once_with(True)
     panel._group_buttons[0].setChecked.assert_called_once_with(False)
@@ -331,3 +330,11 @@ def test_roll_tab_apply_gives_the_roll_every_card_of_the_visible_sections():
 )
 def test_a_saved_tab_opens_by_key_or_by_its_index_in_the_tab_order(saved, opens):
     assert saved_group_key(saved, GROUP_KEYS) == opens
+
+
+def test_develop_on_a_fridge_roll_opens_the_develop_tab_with_the_roll():
+    panel = _group_panel_stub()
+    RightPanel.develop_fridge_roll(panel, "film-1")
+
+    panel._switch_group.assert_called_once_with(GROUP_KEYS.index("develop"))
+    panel.develop_sidebar.develop_roll.assert_called_once_with("film-1")

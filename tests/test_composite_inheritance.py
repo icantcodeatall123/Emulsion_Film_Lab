@@ -297,6 +297,7 @@ class TestResetSettingsOnAComposite(unittest.TestCase):
         s = DesktopSessionManager.__new__(DesktopSessionManager)
         s.repo = MagicMock()
         s.repo.get_global_setting.side_effect = lambda k, default=None: default
+        s.repo.load_file_settings_many.return_value = {}  # no half-frame edits
         s.state = MagicMock()
         s.state.active_roll_id = None  # no roll here; a MagicMock default reads as truthy
         s.state.selected_file_idx = 0
