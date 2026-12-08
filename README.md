@@ -24,12 +24,15 @@
 
 Emulsion Film Lab turns scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by marcinz606 and contributors, a tool made for film scans that does more than invert them. It models film and photographic paper, and adds the conveniences of a lab scanner. It runs on Linux, macOS and Windows. 
 
-![The editor: a Portra 400 frame with the Library on the left and the Tone tab on the right](docs/media/editor.webp)
+![The editor: an Ektar 100 frame from San Diego, with the Library on the left and the Tone tab on the right](docs/media/editor.webp)
 
-| Roll | Develop | Inventory |
-| --- | --- | --- |
-| ![The Roll tab: film setup and Roll Analysis](docs/media/roll.webp) | ![The Develop tab: tank, chemistry and development time](docs/media/develop.webp) | ![The Inventory tab: the Gear Bag with the built-in camera catalog](docs/media/inventory.webp) |
-| One baseline for every frame of a roll. | Plan a development run, from tank to time. | Your gear, film stock and chemistry in one place. |
+| Light Table | Roll |
+| --- | --- |
+| ![The Light Table: the whole roll in rows](docs/media/light_table.webp) | ![The Roll tab: film setup and Roll Analysis](docs/media/roll.webp) |
+| The whole roll at a glance, for sorting and picking. | One baseline for every frame of a roll. |
+| **Develop** | **Inventory** |
+| ![The Develop tab: tank, chemistry and development time](docs/media/develop.webp) | ![The Inventory tab: the Gear Bag with the built-in camera catalog](docs/media/inventory.webp) |
+| Plan a development run, from tank to time. | Your gear, film stock and chemistry in one place. |
 
 The [User Guide](docs/USER_GUIDE.md) covers every panel and control (the ⓘ on each panel opens it in the app). [PIPELINE.md](docs/PIPELINE.md) explains the math.
 
