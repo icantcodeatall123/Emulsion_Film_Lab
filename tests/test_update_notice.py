@@ -1,83 +1,133 @@
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtWidgets import QDialog, QWidget
 
-from negpy.desktop.view.update_notice import UpdateNotice
+from negpy.desktop.view import update_notice
+from negpy.desktop.view.update_notice import CHECK_INTERVAL_MS, UpdateNotice
 from negpy.kernel.system.updater import UpdateInfo
 
 
-def _update(**overrides) -> UpdateInfo:
-    fields = dict(
-        version="9.9.9",
+def _update(version: str = "9.9.9") -> UpdateInfo:
+    return UpdateInfo(
+        version=version,
         notes="## What's new",
         page_url="https://example.test/release",
-        asset_name="EmulsionFilmLab-9.9.9-x86_64.AppImage",
+        asset_name="EmulsionFilmLab-Setup.exe",
         download_url="https://example.test/asset",
         size=1,
     )
-    return UpdateInfo(**{**fields, **overrides})
+
+
+class _Window(QObject):
+    """Stands in for UpdateDialog: records each window that opens."""
+
+    finished = pyqtSignal(int)
+    opened: list = []
+
+    def __init__(self, info, parent, repo=None):
+        super().__init__()
+        self.info = info
+
+    def setAttribute(self, *_args):  # noqa: N802
+        pass
+
+    def open(self):
+        _Window.opened.append(self.info.version)
+
+    def raise_(self):
+        pass
+
+    def activateWindow(self):  # noqa: N802
+        pass
 
 
 @pytest.fixture
-def notice(qapp, monkeypatch):
-    monkeypatch.setattr("negpy.desktop.view.update_notice.start_update_check", lambda cb: None)
-    return UpdateNotice(QWidget(), MagicMock())
+def checks(monkeypatch):
+    started = []
+    monkeypatch.setattr(update_notice, "start_update_check", started.append)
+    return started
 
 
-def test_nothing_is_announced_until_a_newer_release_turns_up(notice):
+@pytest.fixture
+def notice(qapp, monkeypatch, checks):
+    _Window.opened = []
+    monkeypatch.setattr(update_notice, "UpdateDialog", _Window)
+    window = QWidget()
+    window.show()
+    yield UpdateNotice(window, MagicMock())
+    window.close()
+
+
+def test_the_check_runs_at_start_and_every_hour(notice, checks):
+    assert len(checks) == 1
+    assert notice._timer.isActive() and notice._timer.interval() == CHECK_INTERVAL_MS
+
+
+def test_nothing_happens_while_the_running_version_is_current(notice):
     seen = []
     notice.update_found.connect(seen.append)
 
     notice._on_update_checked(None)
 
-    assert notice.update_info is None and seen == []
+    assert notice.update_info is None and seen == [] and _Window.opened == []
 
 
-def test_a_found_update_is_announced_with_its_version(notice):
+def test_a_new_release_opens_the_update_window_by_itself(notice):
     seen = []
     notice.update_found.connect(seen.append)
 
     notice._on_update_checked(_update())
 
-    assert seen == ["9.9.9"]
+    assert seen == ["9.9.9"] and _Window.opened == ["9.9.9"]
 
 
-def test_the_update_window_opens_once_an_update_is_found(notice, monkeypatch):
-    opened = []
-    monkeypatch.setattr(
-        "negpy.desktop.view.update_notice.UpdateDialog", lambda info, parent, repo=None: MagicMock(exec=lambda: opened.append(info))
-    )
+def test_the_window_opens_once_per_version(notice):
+    notice._on_update_checked(_update())
+    notice._dialog.finished.emit(QDialog.DialogCode.Rejected)  # Later
+
+    notice._on_update_checked(_update())
+    assert _Window.opened == ["9.9.9"]
+
+    notice._on_update_checked(_update("10.0.0"))
+    assert _Window.opened == ["9.9.9", "10.0.0"]
+
+
+def test_the_window_waits_for_another_dialog_to_close(notice, monkeypatch):
+    monkeypatch.setattr(update_notice.QApplication, "activeModalWidget", lambda: QWidget())
+
     notice._on_update_checked(_update())
 
-    notice.check_for_updates()
-
-    assert opened and opened[0].version == "9.9.9"
-
-
-def test_the_window_stays_shut_while_the_running_version_is_current(notice, monkeypatch):
-    monkeypatch.setattr("negpy.desktop.view.update_notice.UpdateDialog", lambda *a, **k: pytest.fail("no update to show"))
-
-    notice.show_update_dialog()
+    assert _Window.opened == [] and notice._retry.isActive()
+    monkeypatch.setattr(update_notice.QApplication, "activeModalWidget", lambda: None)
+    notice._retry.timeout.emit()
+    assert _Window.opened == ["9.9.9"]
 
 
-def test_a_manual_check_runs_one_thread_at_a_time(notice, monkeypatch):
-    started = []
-    monkeypatch.setattr("negpy.desktop.view.update_notice.start_update_check", lambda cb: started.append(cb))
+def test_the_ellipsis_menu_opens_the_window_again_after_later(notice):
+    notice._on_update_checked(_update())
+    notice._dialog.finished.emit(QDialog.DialogCode.Rejected)
 
     notice.check_for_updates()
+
+    assert _Window.opened == ["9.9.9", "9.9.9"]
+
+
+def test_a_check_by_hand_says_when_this_version_is_current(notice, checks, monkeypatch):
+    said = []
+    monkeypatch.setattr(update_notice.QMessageBox, "information", lambda *a, **k: said.append(a[2]))
+    notice._on_update_checked(None)
+    assert said == []
+
     notice.check_for_updates()
+    notice._on_update_checked(None)
 
-    assert len(started) == 1
+    assert len(checks) == 2 and said and "up to date" in said[0]
 
 
-def test_a_manual_check_can_run_again_once_nothing_is_new(notice, monkeypatch):
-    started = []
-    monkeypatch.setattr("PyQt6.QtWidgets.QMessageBox.information", lambda *a, **k: None)
-    monkeypatch.setattr("negpy.desktop.view.update_notice.start_update_check", lambda cb: started.append(cb))
+def test_one_check_runs_at_a_time(notice, checks):
     notice.check_for_updates()
+    notice._timer.timeout.emit()
 
-    notice._on_manual_check(None)
-    notice.check_for_updates()
-
-    assert len(started) == 2
+    assert len(checks) == 1

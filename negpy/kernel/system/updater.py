@@ -254,8 +254,8 @@ def nsis_script(setup: Path, install_dir: Path, exe: Path, pid: int) -> str:
 
     NSIS wants `/D` last and unquoted even when the path has spaces, which is why
     this is a batch file rather than an argument list. Emulsion Film Lab is restarted through
-    Explorer: this script runs elevated, and a child of it would inherit the admin
-    token that the app itself must not have.
+    Explorer: the script runs elevated when the install folder needs it, and a child of it
+    would inherit the admin token that the app itself must not have.
     """
     return (
         "@echo off\r\n"
@@ -292,17 +292,28 @@ def _spawn_posix(script: str, workdir: Path) -> None:
     )
 
 
-def _spawn_elevated_bat(script: str, workdir: Path) -> None:
-    """Launch the batch file through UAC — Program Files needs an admin token."""
+def _writable(folder: Path) -> bool:
+    """Whether this user can create files in `folder`; os.access cannot tell on Windows."""
+    try:
+        with tempfile.TemporaryFile(dir=folder):
+            return True
+    except OSError:
+        return False
+
+
+def _spawn_bat(script: str, workdir: Path, elevated: bool) -> None:
+    """Launch the batch file, through UAC when the install folder needs an admin token."""
     import ctypes
 
     path = workdir / "negpy-update.bat"
     path.write_text(script, encoding="utf-8")
 
     # SW_HIDE: the console window is noise, the installer runs silently anyway.
-    result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(path), None, str(workdir), 0)
+    result = ctypes.windll.shell32.ShellExecuteW(None, "runas" if elevated else "open", str(path), None, str(workdir), 0)
     if int(result) <= 32:
-        raise UpdateError(tr("Windows refused to start the installer (administrator approval is required)."))
+        if elevated:
+            raise UpdateError(tr("Windows refused to start the installer (administrator approval is required)."))
+        raise UpdateError(tr("Windows refused to start the installer."))
 
 
 def apply_update(downloaded: Path, info: UpdateInfo) -> None:
@@ -336,7 +347,7 @@ def apply_update(downloaded: Path, info: UpdateInfo) -> None:
 
     elif kind == NSIS:
         exe = Path(sys.executable).resolve()
-        _spawn_elevated_bat(nsis_script(downloaded, exe.parent, exe, pid), downloaded.parent)
+        _spawn_bat(nsis_script(downloaded, exe.parent, exe, pid), downloaded.parent, elevated=not _writable(exe.parent))
 
     else:
         raise UpdateError(tr("This copy of Emulsion Film Lab cannot update itself."))

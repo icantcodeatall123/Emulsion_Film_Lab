@@ -1,6 +1,6 @@
 from typing import Sequence
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.view.styles.templates import SCROLL_BAR_WIDTH
@@ -10,13 +10,32 @@ from negpy.desktop.view.widgets.panel_tab import PanelTab
 from negpy.desktop.view.widgets.sliders import align_slider_columns
 
 
+class _PageScroll(QScrollArea):
+    """Never narrower than its page, so a narrow panel cannot cut off the cards' right edge."""
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = super().minimumSizeHint()
+        page = self.widget()
+        if page is None:
+            return hint
+        width = page.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2 * self.frameWidth()
+        return QSize(max(hint.width(), width), hint.height())
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
+        # A card shown or hidden changes the page's minimum width, which the panel must read again.
+        if obj is self.widget() and event.type() == QEvent.Type.LayoutRequest:
+            self.updateGeometry()
+        return super().eventFilter(obj, event)
+
+
 def page_scroll(page: QWidget) -> QScrollArea:
     """A panel page in a scroll area whose bar always keeps its gutter: a page that fits shows an
     empty track, so card edges stay put from tab to tab."""
-    scroll = QScrollArea()
+    scroll = _PageScroll()
     scroll.setWidgetResizable(True)
     scroll.setWidget(page)
     scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     bar = scroll.verticalScrollBar()
 
     def sync(_low: int, high: int) -> None:

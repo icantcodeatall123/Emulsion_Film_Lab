@@ -344,7 +344,8 @@ def package_windows():
         cmd = found_cmd
 
     try:
-        setup_name = f"{APP_NAME}-{VERSION}-Win64-Setup.exe"
+        # One name for every version: the README links releases/latest/download/ to it.
+        setup_name = f"{APP_NAME}-Setup.exe"
         # On Windows, using shell=True helps resolving commands in PATH
         subprocess.run(
             [cmd, f"/DVERSION={VERSION}", f"/DOUTFILE={setup_name}", "installer.nsi"],

@@ -1073,9 +1073,9 @@ The memory rows of Preferences can be set here too (`max_texture_size`, `preview
 
 ## 17. Updating Emulsion Film Lab
 
-Emulsion Film Lab checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
+Emulsion Film Lab checks for a new version at startup and every hour. When a new release is out, the update window opens with its release notes. **Later** closes it, and the green dot on **⋯** and **Update to vX.Y.Z…** in its **Help** menu open it again. **Check for Updates…** checks by hand.
 
-**Install Update** downloads the new version, closes Emulsion Film Lab, installs it and opens it again. On Windows, approve the administrator prompt *before* Emulsion Film Lab closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
+**Install Update** downloads the new version, closes Emulsion Film Lab, installs it and opens it again. On Windows, an install in a folder that needs administrator rights, such as Program Files, asks for approval before Emulsion Film Lab closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
 
 When Emulsion Film Lab cannot update itself, for example when it runs from source, the button reads **Open Releases Page**.
 

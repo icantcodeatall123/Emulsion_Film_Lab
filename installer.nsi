@@ -7,7 +7,7 @@
 !endif
 
 !ifndef OUTFILE
-    !define OUTFILE "EmulsionFilmLab_Setup.exe"
+    !define OUTFILE "EmulsionFilmLab-Setup.exe"
 !endif
 
 !include "MUI2.nsh"
@@ -17,15 +17,17 @@
 
 Name "${APPNAME}"
 OutFile "dist\${OUTFILE}"
-InstallDir "$PROGRAMFILES64\${APPNAME}"
+# Per user, so the app can install its own updates without an administrator prompt.
+InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 # An upgrade must land on top of the existing install, wherever the user put it.
-InstallDirRegKey HKLM "Software\${APPNAME}" "InstallDir"
-RequestExecutionLevel admin
+InstallDirRegKey HKCU "Software\${APPNAME}" "InstallDir"
+RequestExecutionLevel user
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\EmulsionFilmLab.exe"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_WELCOME
@@ -42,14 +44,14 @@ Section "!${APPNAME}" SecApp
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
-    WriteRegStr HKLM "Software\${APPNAME}" "InstallDir" "$INSTDIR"
+    WriteRegStr HKCU "Software\${APPNAME}" "InstallDir" "$INSTDIR"
 
     # Registry info for Add/Remove Programs
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayName" "${APPNAME}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\EmulsionFilmLab.exe$\""
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayName" "${APPNAME}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\EmulsionFilmLab.exe$\""
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion" "${VERSION}"
 
     CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\EmulsionFilmLab.exe" "" "$INSTDIR\EmulsionFilmLab.exe" 0
 SectionEnd
@@ -62,7 +64,7 @@ SectionEnd
 Section "Uninstall"
     Delete "$SMPROGRAMS\${APPNAME}.lnk"
     Delete "$DESKTOP\${APPNAME}.lnk"
-    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
-    DeleteRegKey HKLM "Software\${APPNAME}"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
+    DeleteRegKey HKCU "Software\${APPNAME}"
     RMDir /r "$INSTDIR"
 SectionEnd

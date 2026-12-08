@@ -1,4 +1,4 @@
-"""The update window behind the ⋯ menu's "Update to vX.Y.Z…" item.
+"""The update window: it opens by itself for a new release, and from the ⋯ menu's "Update to vX.Y.Z…" item.
 
 Shows the release notes, downloads the asset that matches this install, and hands
 it to `updater.apply_update`. Emulsion Film Lab then closes: the swap only happens once this

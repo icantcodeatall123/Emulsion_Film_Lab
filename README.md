@@ -94,10 +94,10 @@ The [User Guide](docs/USER_GUIDE.md) covers every panel and control (the ⓘ on 
 ### Windows
 
 1. Download **[EmulsionFilmLab-Setup.exe](https://github.com/icantcodeatall123/Emulsion_Film_Lab/releases/latest/download/EmulsionFilmLab-Setup.exe)** (Windows 10 or 11, 64-bit). The link always gets the newest version.
-2. Run it. The installer asks for administrator rights, installs to Program Files and adds a Start menu shortcut. The installer is not code-signed, so Windows SmartScreen can say that it "protected your PC". Click **More info**, then **Run anyway**.
+2. Run it. It installs for your user account, with no administrator prompt, and adds a Start menu shortcut. The installer is not code-signed, so Windows SmartScreen can say that it "protected your PC". Click **More info**, then **Run anyway**.
 3. Open Emulsion Film Lab from the Start menu.
 
-When a new version is out, a dot shows on the ⋯ menu, and **Update to vX.Y.Z…** in its Help menu installs it. To remove the app, use Windows Settings, Apps, Installed apps.
+After that, nothing needs a manual download. Emulsion Film Lab checks for a new version at startup and every hour. When one is out, a window shows its release notes: **Install Update** downloads it, closes the app, installs it and opens the new version. After **Later**, the green dot on ⋯ and **Update to vX.Y.Z…** in its Help menu open the window again. To remove the app, use Windows Settings, Apps, Installed apps.
 
 Plustek OpticFilm scanners need the WinUSB driver, installed with [Zadig](https://zadig.akeo.ie/) in place of the SilverFast driver. See [PLUSTEK_WINDOWS.md](docs/PLUSTEK_WINDOWS.md). Camera scanning is not available on Windows.
 
@@ -134,9 +134,9 @@ Or add it as a flake input:
 To publish a new Windows version:
 
 1. Set the version in `VERSION`.
-2. Run `uv run python build.py`. It builds the app and, with [NSIS](https://nsis.sourceforge.io/) installed, the installer in `dist/`.
+2. Run `uv run python build.py`. It builds the app and, with [NSIS](https://nsis.sourceforge.io/) installed, the installer `dist/EmulsionFilmLab-Setup.exe`.
 3. Commit, tag `vX.Y.Z`, and push both.
-4. Publish a GitHub release for the tag, marked latest, with the installer renamed to `EmulsionFilmLab-Setup.exe`. The download link above needs that name, and the app's updater takes the asset whose name ends in `-Setup.exe`.
+4. Publish a GitHub release for the tag, marked latest, with that installer. The download link above needs its name. Every running copy finds the release within the hour and opens the update window.
 
 ## Data location
 

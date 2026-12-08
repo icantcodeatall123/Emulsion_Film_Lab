@@ -28,7 +28,7 @@ def _asset(name: str, size: int = 10) -> dict:
 
 ASSETS = [
     _asset("EmulsionFilmLab-0.9.5-x86_64.AppImage"),
-    _asset("EmulsionFilmLab-0.9.5-Win64-Setup.exe"),
+    _asset("EmulsionFilmLab-Setup.exe"),
     _asset("EmulsionFilmLab-0.9.5-macOS-arm64.dmg"),
     _asset("EmulsionFilmLab-0.9.5-macOS-x86_64.dmg"),
 ]
@@ -276,6 +276,26 @@ def test_applying_spawns_the_script_detached_and_touches_nothing_yet(monkeypatch
     assert spawned["kw"]["start_new_session"] is True
     assert Path(spawned["cmd"][1]).read_text().count(frozen_appimage.as_posix()) >= 1
     assert frozen_appimage.read_bytes() == b"old"  # the running copy survives until it exits
+
+
+@pytest.mark.parametrize("writable, elevated", [(True, False), (False, True)])
+def test_the_windows_installer_asks_for_admin_only_when_the_install_folder_needs_it(monkeypatch, tmp_path, writable, elevated):
+    spawned = {}
+    exe = tmp_path / "Emulsion Film Lab" / "EmulsionFilmLab.exe"
+    monkeypatch.setattr(updater, "install_kind", lambda: NSIS)
+    monkeypatch.setattr(updater.sys, "executable", str(exe))
+    monkeypatch.setattr(updater, "_writable", lambda folder: writable if folder == exe.parent else pytest.fail(str(folder)))
+    monkeypatch.setattr(updater, "_spawn_bat", lambda script, workdir, elevated: spawned.update(script=script, elevated=elevated))
+
+    apply_update(tmp_path / "EmulsionFilmLab-Setup.exe", _info())
+
+    assert spawned["elevated"] is elevated
+    assert f"/D={exe.parent}" in spawned["script"]
+
+
+def test_a_folder_this_user_can_write_to_needs_no_admin(tmp_path):
+    assert updater._writable(tmp_path)
+    assert not updater._writable(tmp_path / "missing")
 
 
 def test_the_appimage_stages_next_to_the_target(frozen_appimage):
