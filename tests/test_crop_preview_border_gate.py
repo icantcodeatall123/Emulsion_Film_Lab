@@ -60,6 +60,7 @@ class TestBorderGateReadsTheBuffersFlag(unittest.TestCase):
         cfg = WorkspaceConfig()
         cfg = replace(cfg, finish=replace(cfg.finish, border_size=1.0))
         stub = SimpleNamespace(
+            _shown_rotation=lambda *_a: (None, (0.5, 0.5)),
             state=AppState(
                 uploaded_files=[{"hash": "h1"}],
                 last_metrics=metrics,
@@ -120,7 +121,11 @@ class TestExportSizeOpensEachSizeAt100(unittest.TestCase):
 
         self.window = MainWindow
         self.stub = SimpleNamespace(
-            state=AppState(uploaded_files=[{"hash": "h1"}], last_metrics={}, gpu_enabled=False, config=WorkspaceConfig()),
+            _shown_rotation=lambda *_a: (None, (0.5, 0.5)),
+            # An export frame is painted only while the view is on (_paint_export_view).
+            state=AppState(
+                uploaded_files=[{"hash": "h1"}], last_metrics={}, gpu_enabled=False, config=WorkspaceConfig(), export_size_view=True
+            ),
             empty_state=MagicMock(),
             controller=MagicMock(display_transform_params=MagicMock(return_value=("sRGB", None, False))),
             canvas=MagicMock(),

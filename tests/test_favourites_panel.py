@@ -269,7 +269,7 @@ def test_a_saved_favorites_tab_off_starts_without_it(qapp):
     from negpy.desktop.view.sidebar.right_panel import FAVOURITES_TAB_KEY
 
     favourites = _right_panel(_Repo())._tab_keys.index("favourites")
-    panel = _right_panel(_Repo(**{FAVOURITES_TAB_KEY: False, "right_panel_tab": favourites}))
+    panel = _right_panel(_Repo(**{FAVOURITES_TAB_KEY: False, "right_panel_tab": "favourites"}))
 
     assert not panel.switcher.is_shown(favourites)
     assert panel._active_index == 0, "a saved Favorites tab opens the first tab"

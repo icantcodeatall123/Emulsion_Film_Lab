@@ -150,7 +150,6 @@ class ThemeConfig:
 
     sidebar_expanded_defaults: Dict[str, bool] = field(
         default_factory=lambda: {
-            "analysis": True,
             "baseline": True,
             "process": False,
             "color": True,

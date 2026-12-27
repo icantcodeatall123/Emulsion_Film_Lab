@@ -1,5 +1,7 @@
+import math
 import struct
 import sys
+import weakref
 from typing import Any, Optional, Tuple
 
 import numpy as np
@@ -7,15 +9,20 @@ import wgpu  # type: ignore
 from PyQt6.QtCore import QEvent, QTimer
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from negpy.desktop.view.canvas.film_view import FilmView
 from negpy.desktop.view.styles.theme import THEME
 from rendercanvas.pyqt6 import RenderCanvas
 
 from negpy.infrastructure.display.color_mgmt import get_display_lut
 from negpy.infrastructure.display.color_spaces import WORKING_COLOR_SPACE
 from negpy.infrastructure.display.icc_lut import DEFAULT_LUT_SIZE
+from negpy.kernel.image.logic import WORKING_INV_GAMMA
 from negpy.kernel.system.logging import get_logger
 
 logger = get_logger(__name__)
+
+
+_UNIFORM_FLOATS = 56
 
 
 class GPUCanvasWidget(QWidget):
@@ -24,7 +31,7 @@ class GPUCanvasWidget(QWidget):
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.canvas = RenderCanvas(parent=self)
+        self.canvas = RenderCanvas(parent=self, max_fps=60.0)
         self.canvas.setStyleSheet(f"background-color: {THEME.canvas_bg_black};")
         self.layout().addWidget(self.canvas)
 
@@ -36,9 +43,20 @@ class GPUCanvasWidget(QWidget):
         self.device: Optional[Any] = None
         self.context: Optional[Any] = None
         self.render_pipeline: Optional[Any] = None
+        self._current_texture: Optional[Any] = None
         self.current_texture_view: Optional[Any] = None
         self.uniform_buffer: Optional[Any] = None
         self.image_size: Tuple[int, int] = (1, 1)
+        self.after_content_rect: Optional[Tuple[int, int, int, int]] = None
+        self.before_texture_view: Optional[Any] = None
+        self.before_image_size: Tuple[int, int] = (1, 1)
+        self.before_content_rect: Optional[Tuple[int, int, int, int]] = None
+        self.compare_mode_code: int = 0  # 0: off, 1: split, 2: full-frame hold
+        self._drawn_compare_mode: int = 0
+        self.compare_split: float = 0.5
+        self._dummy_before_tex: Optional[Any] = None
+        self._dummy_before_view: Optional[Any] = None
+        self._no_frame: Optional[Any] = None
         self.format: str = ""
 
         # Working-space to display-profile LUT (3D texture plus linear sampler). Re-uploaded when
@@ -57,6 +75,8 @@ class GPUCanvasWidget(QWidget):
         self.zoom: float = 1.0
         self.pan_x: float = 0.0
         self.pan_y: float = 0.0
+        self.display_rotation: int = 0
+        self.display_flip_h: bool = False
         self._bg: Tuple[float, float, float] = (0.02, 0.02, 0.02)
         # Logical px kept clear on every side of the fit area.
         self.fit_margin: float = 0.0
@@ -67,6 +87,67 @@ class GPUCanvasWidget(QWidget):
         self.resize_timer.setInterval(50)
         self.resize_timer.timeout.connect(self._perform_resize)
         self._force_drawing = False
+        self._needs_sync_present = True
+        # Fine Rotation of the texture on screen, the point it turns about (uv), and the slider's angle.
+        self._shown_angle: Optional[float] = None
+        self._pivot: Tuple[float, float] = (0.5, 0.5)
+        self._hand_angle: Optional[float] = None
+        self._turning = False
+        # Set while the texture is the whole film, which this view turns and places.
+        self.film: Optional[FilmView] = None
+        self._film_on_screen: Optional[FilmView] = None
+        # The film of a draw on its way, and the bitmap that its own replaces.
+        self._film_drawn: Optional[Tuple[Optional[FilmView], Any]] = None
+        self._film_asked = False
+
+    def film_on_screen(self) -> Optional[FilmView]:
+        """The film as the canvas paints it: a draw behind `film`, until the bitmap is back from the GPU."""
+        if self._film_drawn is not None and self._bitmap() is not self._film_drawn[1]:
+            self._film_on_screen, self._film_drawn = self._film_drawn[0], None
+        return self._film_on_screen
+
+    def film_coming(self) -> bool:
+        """Whether a draw of the film is on its way. Its bitmap paints the overlay again too."""
+        if self.film is None or self.presents_to_screen() or not self.isVisible():
+            return False
+        self.film_on_screen()
+        return self._film_asked or self._film_drawn is not None
+
+    def _bitmap(self) -> Optional[weakref.ref]:
+        """The bitmap on screen, one object for each. A strong reference would keep its memory from the next one, and
+        an id can come back with another bitmap."""
+        shown = getattr(getattr(self.canvas, "_subwidget", None), "_last_image", None)
+        return None if shown is None else weakref.ref(shown[0])
+
+    def turn_to(self, angle: float) -> None:
+        """Show the texture turned to `angle` until the render at that angle arrives."""
+        self._turning = True
+        self._hand_angle = angle
+        self.canvas.request_draw(self._draw_frame)
+
+    def show_film(self, film: FilmView) -> None:
+        self.film = film
+        self._film_asked = True
+        self.canvas.request_draw(self._draw_frame)
+
+    def end_turn(self) -> None:
+        self._turning = False
+
+    def set_shown_rotation(self, angle: Optional[float], pivot: Tuple[float, float]) -> None:
+        self._shown_angle, self._pivot = angle, pivot
+        if not self._turning:
+            self._hand_angle = None
+
+    def displayed_angle(self) -> Optional[float]:
+        """Fine Rotation of the picture as it is on screen, or None when only a render can turn it."""
+        return self._shown_angle if self._hand_angle is None or self._shown_angle is None else self._hand_angle
+
+    def _turn(self) -> float:
+        """Radians the shader turns the texture by. A quarter turn or flip shown ahead of its render waits for it."""
+        angle = self.displayed_angle()
+        if angle is None or self._shown_angle is None or self.display_rotation or self.display_flip_h:
+            return 0.0
+        return math.radians(angle - self._shown_angle)
 
     def _configure_context(self) -> None:
         """
@@ -96,8 +177,15 @@ class GPUCanvasWidget(QWidget):
         self.format = self.context.get_preferred_format(adapter).replace("-srgb", "")
         self._configure_context()
 
-        # Uniform buffer: 3 * vec4<f32>
-        self.uniform_buffer = self.device.create_buffer(size=48, usage=wgpu.BufferUsage.UNIFORM | wgpu.BufferUsage.COPY_DST)
+        self.uniform_buffer = self.device.create_buffer(
+            size=4 * _UNIFORM_FLOATS, usage=wgpu.BufferUsage.UNIFORM | wgpu.BufferUsage.COPY_DST
+        )
+        self._dummy_before_tex = self.device.create_texture(
+            size=(1, 1, 1),
+            format=wgpu.TextureFormat.rgba32float,
+            usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST,
+        )
+        self._dummy_before_view = self._dummy_before_tex.create_view()
         self._upload_display_lut()
         self._create_render_pipeline(self.format)
 
@@ -205,10 +293,84 @@ class GPUCanvasWidget(QWidget):
         self.pan_y = py
         self.canvas.request_draw(self._draw_frame)
 
-    def update_texture(self, tex_wrapper: Any) -> None:
+    def hideEvent(self, event) -> None:
+        self._needs_sync_present = True
+        super().hideEvent(event)
+
+    def update_texture(self, tex_wrapper: Any, content_rect: Optional[Tuple[int, int, int, int]] = None) -> None:
+        self._current_texture = tex_wrapper
         self.current_texture_view = tex_wrapper.view
         self.image_size = (tex_wrapper.width, tex_wrapper.height)
+        self.after_content_rect = content_rect
+        self.display_rotation = 0
+        self.display_flip_h = False
+        self._drawn_compare_mode = self.compare_mode_code
         self.canvas.request_draw(self._draw_frame)
+        sub = getattr(self.canvas, "_subwidget", None)
+        need_first_bitmap = (
+            not self.presents_to_screen() and sub is not None and (self._needs_sync_present or getattr(sub, "_last_image", None) is None)
+        )
+        self._needs_sync_present = False
+        if need_first_bitmap and self.device is not None and self.context is not None and not self._force_drawing:
+            self._force_drawing = True
+            try:
+                self._draw_now()
+            finally:
+                self._force_drawing = False
+            sub.update()
+
+    def swap_texture(self, tex_wrapper: Any) -> None:
+        """Draw from a copy of the texture on screen. The draw lock and the view must name one texture."""
+        self._current_texture = tex_wrapper
+        self.current_texture_view = tex_wrapper.view
+
+    def rotate_display(self, direction: int) -> None:
+        turns = direction % 4
+        if not turns:
+            return
+        if self.display_flip_h:
+            self.display_rotation = (self.display_rotation - turns) % 4
+        else:
+            self.display_rotation = (self.display_rotation + turns) % 4
+        if self.current_texture_view is not None:
+            self.canvas.request_draw(self._draw_frame)
+
+    def flip_display(self, horizontal: bool) -> None:
+        if not horizontal:
+            self.display_rotation = (self.display_rotation + 2) % 4
+        self.display_flip_h = not self.display_flip_h
+        if self.current_texture_view is not None:
+            self.canvas.request_draw(self._draw_frame)
+
+    def set_compare_state(
+        self,
+        before_tex: Any,
+        before_rect: Optional[Tuple[int, int, int, int]],
+        after_rect: Optional[Tuple[int, int, int, int]],
+        split: float,
+        mode_code: int,
+        *,
+        redraw: bool = True,
+    ) -> None:
+        if before_tex is not None and getattr(before_tex, "view", None) is not None:
+            self.before_texture_view = before_tex.view
+            self.before_image_size = (before_tex.width, before_tex.height)
+            self.before_content_rect = before_rect
+            self.compare_mode_code = int(mode_code)
+        else:
+            self.before_texture_view = None
+            self.compare_mode_code = 0
+        self.after_content_rect = after_rect
+        self.compare_split = float(split)
+        if redraw:
+            if self.device and self.context and not (self._drawn_compare_mode == 0 and self.compare_mode_code == 0):
+                self.canvas.request_draw(self._draw_frame)
+            self._drawn_compare_mode = self.compare_mode_code
+
+    def set_compare_split(self, split: float) -> None:
+        self.compare_split = float(split)
+        if self.device and self.context and self.compare_mode_code == 1:
+            self.canvas.request_draw(self._draw_frame)
 
     def set_background_color(self, r: float, g: float, b: float) -> None:
         self._bg = (r, g, b)
@@ -220,13 +382,27 @@ class GPUCanvasWidget(QWidget):
         self.canvas.request_draw(self._draw_frame)
 
     def clear(self) -> None:
+        self._current_texture = None
         self.current_texture_view = None
+        self.before_texture_view = None
+        self.compare_mode_code = 0
+        self._drawn_compare_mode = 0
+        self.display_rotation = 0
+        self.display_flip_h = False
         self.canvas.request_draw(self._draw_frame)
+
+    def drop_texture(self) -> None:
+        """Release the texture without a draw: the last bitmap stays, for the next show to paint."""
+        self._current_texture = None
+        self.current_texture_view = None
+
+    def _has_drawable_texture(self) -> bool:
+        return self.current_texture_view is not None or (self.compare_mode_code == 2 and self.before_texture_view is not None)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         # Bitmap present paints the last frame stretched to the new size until a new one lands.
-        if self.current_texture_view is not None and not self._force_drawing:
+        if self._has_drawable_texture() and not self._force_drawing:
             self._force_drawing = True
             try:
                 self._draw_now()
@@ -258,7 +434,7 @@ class GPUCanvasWidget(QWidget):
             try:
                 self._configure_context()
 
-                if self.current_texture_view:
+                if self._has_drawable_texture():
                     self.canvas.request_draw(self._draw_frame)
             except Exception as e:
                 logger.error(f"Failed to reconfigure WebGPU context on resize: {e}")
@@ -267,8 +443,19 @@ class GPUCanvasWidget(QWidget):
         shader_source = """
         struct RenderUniforms {
             rect: vec4<f32>,
-            transform: vec4<f32>, // x: zoom, y: pan_x, z: pan_y, w: LUT grid size
-            filt: vec4<f32>       // x: image pixels per screen pixel
+            transform: vec4<f32>,      // x: zoom, y: pan_x, z: pan_y, w: LUT grid size
+            filt: vec4<f32>,           // x: after screen px/texel, y: compare_mode (0/1/2), z: split_x, w: before screen px/texel
+            after_content: vec4<f32>,  // normalized (x, y, w, h) of picture inside after tex
+            before_content: vec4<f32>, // normalized (x, y, w, h) of picture inside before tex
+            orient: vec4<f32>,         // x: D4 display orientation (0..7), y, z: width of the frames (RgbFrame) in place of tex and before_tex, 0 for none
+            turn: vec4<f32>,           // of the after image, x: radians, yz: its pivot (uv)
+            film_x: vec4<f32>,         // rows of the 3x3 map from the quad's uv to the film's uv; film_x.w: 1 with a film
+            film_y: vec4<f32>,         // .w: 1 when the film is laid out as its print, with the crop at after_content
+            film_z: vec4<f32>,
+            bg: vec4<f32>,             // around the film the display color, around the crop the paper before the LUT
+            vignette: vec4<f32>,       // of a film, x: stops of the encoded color (0: off), y: size, z: roundness
+            vignette_at: vec4<f32>,    // (x, y, w, h) of the crop on the quad
+            vignette_px: vec4<f32>     // xy: the crop's size in pixels
         };
         @group(0) @binding(1) var<uniform> params: RenderUniforms;
 
@@ -303,13 +490,53 @@ class GPUCanvasWidget(QWidget):
 
             var out: VertexOutput;
             out.pos = vec4<f32>(final_pos, 0.0, 1.0);
-            out.uv = uvs[in_vertex_index];
+            var uv = uvs[in_vertex_index];
+            let orient = i32(round(params.orient.x));
+            if (orient >= 4) {
+                uv = vec2<f32>(1.0 - uv.x, uv.y);
+            }
+            let rot = orient % 4;
+            if (rot == 1) {
+                uv = vec2<f32>(1.0 - uv.y, uv.x);
+            } else if (rot == 2) {
+                uv = vec2<f32>(1.0 - uv.x, 1.0 - uv.y);
+            } else if (rot == 3) {
+                uv = vec2<f32>(uv.y, 1.0 - uv.x);
+            }
+            out.uv = uv;
             return out;
         }
 
         @group(0) @binding(0) var tex: texture_2d<f32>;
         @group(0) @binding(2) var lut_tex: texture_3d<f32>;
         @group(0) @binding(3) var lut_samp: sampler;
+        @group(0) @binding(4) var before_tex: texture_2d<f32>;
+        @group(0) @binding(5) var<storage, read> frame: array<f32>;
+        @group(0) @binding(6) var<storage, read> before_frame: array<f32>;
+
+        fn image_dims(before: bool) -> vec2<i32> {
+            if (before) {
+                let width = i32(params.orient.z);
+                if (width == 0) { return vec2<i32>(textureDimensions(before_tex)); }
+                return vec2<i32>(width, i32(arrayLength(&before_frame)) / (3 * width));
+            }
+            let width = i32(params.orient.y);
+            if (width == 0) { return vec2<i32>(textureDimensions(tex)); }
+            return vec2<i32>(width, i32(arrayLength(&frame)) / (3 * width));
+        }
+
+        fn texel(before: bool, at: vec2<i32>) -> vec4<f32> {
+            if (before) {
+                let width = i32(params.orient.z);
+                if (width == 0) { return textureLoad(before_tex, at, 0); }
+                let i = 3 * (at.y * width + at.x);
+                return vec4<f32>(before_frame[i], before_frame[i + 1], before_frame[i + 2], 1.0);
+            }
+            let width = i32(params.orient.y);
+            if (width == 0) { return textureLoad(tex, at, 0); }
+            let i = 3 * (at.y * width + at.x);
+            return vec4<f32>(frame[i], frame[i + 1], frame[i + 2], 1.0);
+        }
 
         // Working-space → display-profile LUT grid size, uploaded per LUT: the soft
         // proof uses a finer grid than the plain display transform.
@@ -319,7 +546,6 @@ class GPUCanvasWidget(QWidget):
         }
 
         fn cubic(v: f32) -> f32 {
-            let a = 0.5;
             let x = abs(v);
             if (x < 1.0) {
                 return 1.5 * x * x * x - 2.5 * x * x + 1.0;
@@ -331,8 +557,8 @@ class GPUCanvasWidget(QWidget):
 
         // Minification path. Bicubic reads a 4x4 window of a much denser grid, so it
         // is no more correct than bilinear there and costs four times the taps.
-        fn textureSampleBilinear(uv: vec2<f32>) -> vec4<f32> {
-            let dims = textureDimensions(tex);
+        fn sampleBilinear(before: bool, uv: vec2<f32>) -> vec4<f32> {
+            let dims = image_dims(before);
             let fdims = vec2<f32>(f32(dims.x), f32(dims.y));
             let pixel = uv * fdims - 0.5;
             let ipos = floor(pixel);
@@ -341,56 +567,125 @@ class GPUCanvasWidget(QWidget):
             var col = vec4<f32>(0.0);
             for (var y = 0; y <= 1; y++) {
                 for (var x = 0; x <= 1; x++) {
-                    let coord = clamp(vec2<i32>(ipos + vec2<f32>(f32(x), f32(y))), vec2<i32>(0), vec2<i32>(dims) - 1);
+                    let coord = clamp(vec2<i32>(ipos + vec2<f32>(f32(x), f32(y))), vec2<i32>(0), dims - 1);
                     let wx = select(1.0 - fpos.x, fpos.x, x == 1);
                     let wy = select(1.0 - fpos.y, fpos.y, y == 1);
-                    col += textureLoad(tex, coord, 0) * (wx * wy);
+                    col += texel(before, coord) * (wx * wy);
                 }
             }
             return col;
         }
 
-        fn textureSampleBicubic(uv: vec2<f32>) -> vec4<f32> {
-            let dims = textureDimensions(tex);
+        fn sampleBicubic(before: bool, uv: vec2<f32>) -> vec4<f32> {
+            let dims = image_dims(before);
             let fdims = vec2<f32>(f32(dims.x), f32(dims.y));
-
             let pixel = uv * fdims - 0.5;
             let ipos = floor(pixel);
             let fpos = fract(pixel);
 
             var col = vec4<f32>(0.0);
-
             for (var y = -1; y <= 2; y++) {
                 for (var x = -1; x <= 2; x++) {
                     let offset = vec2<f32>(f32(x), f32(y));
-                    let coord = vec2<i32>(ipos + offset);
-
-                    let c = clamp(coord, vec2<i32>(0), vec2<i32>(dims) - 1);
-
+                    let c = clamp(vec2<i32>(ipos + offset), vec2<i32>(0), dims - 1);
                     let weight = cubic(f32(x) - fpos.x) * cubic(f32(y) - fpos.y);
-                    col += textureLoad(tex, c, 0) * weight;
+                    col += texel(before, c) * weight;
                 }
             }
             return col;
         }
 
+        // finish.wgsl's falloff, on the crop as it stands on the canvas.
+        fn vignette_gain(quad_uv: vec2<f32>) -> f32 {
+            let full = params.vignette_px.xy;
+            let center = full * 0.5;
+            let px = (quad_uv - params.vignette_at.xy) / params.vignette_at.zw * full - 0.5;
+            let off = abs(px - center);
+            let d_radial = length(off) / max(length(center), 1.0);
+            let d_rect = max(off.x / max(center.x, 1.0), off.y / max(center.y, 1.0));
+            let d = mix(d_radial, d_rect, params.vignette.z);
+            let midpoint = 1.0 - params.vignette.y;
+            let t = clamp((d - midpoint) / max(1e-6, 1.0 - midpoint), 0.0, 1.0);
+            return exp2(-params.vignette.x * 0.5 * (1.0 - cos(t * 3.14159265)));
+        }
+
         @fragment
         fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
+            let on_film = params.film_x.w > 0.5;
+            let quad = vec3<f32>(in.uv, 1.0);
+            let film_uv = vec2<f32>(dot(params.film_x.xyz, quad), dot(params.film_y.xyz, quad)) / dot(params.film_z.xyz, quad);
+            // Distance to the film's edge in screen pixels, for a smooth one.
+            let inside = min(film_uv, 1.0 - film_uv) / max(fwidth(film_uv), vec2<f32>(1e-9));
+            let mode = params.filt.y;
+            var use_before = false;
+            var b_uv = in.uv;
+            if (mode > 0.5) {
+                let c_uv = (in.uv - params.after_content.xy) / max(params.after_content.zw, vec2<f32>(1e-6));
+                let in_content = c_uv.x >= 0.0 && c_uv.x <= 1.0 && c_uv.y >= 0.0 && c_uv.y <= 1.0;
+                let orient = i32(round(params.orient.x));
+                let rot = orient % 4;
+                var split_u = c_uv.x;
+                if (rot == 1) {
+                    split_u = c_uv.y;
+                } else if (rot == 2) {
+                    split_u = 1.0 - c_uv.x;
+                } else if (rot == 3) {
+                    split_u = 1.0 - c_uv.y;
+                }
+                if (orient >= 4) {
+                    split_u = 1.0 - split_u;
+                }
+                if (in_content && (mode > 1.5 || split_u < params.filt.z)) {
+                    use_before = true;
+                    b_uv = params.before_content.xy + c_uv * params.before_content.zw;
+                }
+            }
+
             // filt.x >= 1 = magnifying, the only regime the extra taps buy anything.
-            // Must be if/else: assigning one then overwriting runs both.
             var col: vec4<f32>;
-            if (params.filt.x >= 1.0) {
-                col = textureSampleBicubic(in.uv);
+            if (use_before) {
+                if (params.filt.w >= 1.0) {
+                    col = sampleBicubic(true, b_uv);
+                } else {
+                    col = sampleBilinear(true, b_uv);
+                }
             } else {
-                col = textureSampleBilinear(in.uv);
+                let size = vec2<f32>(image_dims(false));
+                let c = cos(params.turn.x);
+                let s = sin(params.turn.x);
+                let d = (in.uv - params.turn.yz) * size;
+                let turned = params.turn.yz + vec2<f32>(c * d.x - s * d.y, s * d.x + c * d.y) / size;
+                var uv = select(in.uv, turned, params.turn.x != 0.0);
+                if (on_film) {
+                    uv = film_uv;
+                }
+                if (params.filt.x >= 1.0) {
+                    col = sampleBicubic(false, uv);
+                } else {
+                    col = sampleBilinear(false, uv);
+                }
+            }
+            if (params.vignette.x != 0.0) {
+                col = vec4<f32>(col.rgb * vignette_gain(in.uv), col.a);
+            }
+            let on_paper = params.film_y.w > 0.5;
+            if (on_paper) {
+                let c_uv = (in.uv - params.after_content.xy) / params.after_content.zw;
+                if (any(c_uv < vec2<f32>(0.0)) || any(c_uv > vec2<f32>(1.0))) {
+                    col = vec4<f32>(params.bg.rgb, 1.0);
+                }
             }
             let n = params.transform.w;
             let coord = vec3<f32>(lut_coord(col.r, n), lut_coord(col.g, n), lut_coord(col.b, n));
             let mapped = textureSampleLevel(lut_tex, lut_samp, coord, 0.0).rgb;
+            if (on_film && !on_paper) {
+                return vec4<f32>(mix(params.bg.rgb, mapped, clamp(min(inside.x, inside.y) + 0.5, 0.0, 1.0)), 1.0);
+            }
             return vec4<f32>(mapped, col.a);
         }
         """
         shader = self.device.create_shader_module(code=shader_source)
+        self._no_frame = self.device.create_buffer(size=16, usage=wgpu.BufferUsage.STORAGE)
         self.bind_group_layout = self.device.create_bind_group_layout(
             entries=[
                 {
@@ -406,7 +701,7 @@ class GPUCanvasWidget(QWidget):
                     "visibility": wgpu.ShaderStage.VERTEX | wgpu.ShaderStage.FRAGMENT,
                     "buffer": {
                         "type": wgpu.BufferBindingType.uniform,
-                        "min_binding_size": 48,
+                        "min_binding_size": 4 * _UNIFORM_FLOATS,
                     },
                 },
                 {
@@ -422,6 +717,22 @@ class GPUCanvasWidget(QWidget):
                     "visibility": wgpu.ShaderStage.FRAGMENT,
                     "sampler": {"type": wgpu.SamplerBindingType.filtering},
                 },
+                {
+                    "binding": 4,
+                    "visibility": wgpu.ShaderStage.FRAGMENT,
+                    "texture": {
+                        "sample_type": wgpu.TextureSampleType.unfilterable_float,
+                        "view_dimension": wgpu.TextureViewDimension.d2,
+                    },
+                },
+                *(
+                    {
+                        "binding": binding,
+                        "visibility": wgpu.ShaderStage.FRAGMENT,
+                        "buffer": {"type": wgpu.BufferBindingType.read_only_storage},
+                    }
+                    for binding in (5, 6)
+                ),
             ]
         )
         self.render_pipeline = self.device.create_render_pipeline(
@@ -438,10 +749,30 @@ class GPUCanvasWidget(QWidget):
             },
         )
 
+    @staticmethod
+    def _norm_rect(rect: Optional[Tuple[int, int, int, int]], size: Tuple[int, int]) -> Tuple[float, float, float, float]:
+        w, h = float(max(1, size[0])), float(max(1, size[1]))
+        if rect is not None and rect[2] > 0 and rect[3] > 0:
+            return (rect[0] / w, rect[1] / h, rect[2] / w, rect[3] / h)
+        return (0.0, 0.0, 1.0, 1.0)
+
     def _draw_frame(self) -> None:
+        self._film_asked = False
         if not self.render_pipeline or not self.context:
             return
+        if (
+            self.current_texture_view is not None
+            and getattr(self.parent(), "_compare_awaiting_edit", False)
+            and not (self.compare_mode_code == 2 and self.before_texture_view is not None)
+        ):
+            return
+        if self._current_texture is None:
+            self._encode_and_submit()
+            return
+        with self._current_texture.draw_lock:
+            self._encode_and_submit()
 
+    def _encode_and_submit(self) -> None:
         try:
             current_tex = self.context.get_current_texture()
         except (RuntimeError, wgpu.GPUError) as exc:
@@ -451,6 +782,132 @@ class GPUCanvasWidget(QWidget):
 
         if current_tex is None:
             return
+
+        self.film_on_screen()
+        self._film_drawn = self.film, self._bitmap()
+        bind_group = None
+        active_mode = float(self.compare_mode_code if self.before_texture_view is not None else 0)
+        use_before_geom = active_mode > 1.5 and (
+            self.current_texture_view is None or getattr(self.parent(), "_compare_awaiting_edit", False)
+        )
+        tex_view = self.before_texture_view if use_before_geom else self.current_texture_view
+        if tex_view is not None:
+            ww, wh = float(current_tex.width), float(current_tex.height)
+            rot = self.display_rotation % 4
+            flip_h = self.display_flip_h
+            orient = float(rot + (4 if flip_h else 0))
+            geom_size = self.before_image_size if use_before_geom else self.image_size
+            geom_rect = self.before_content_rect if use_before_geom else self.after_content_rect
+            raw_iw, raw_ih = float(max(1, geom_size[0])), float(max(1, geom_size[1]))
+            iw, ih = (raw_ih, raw_iw) if rot % 2 == 1 else (raw_iw, raw_ih)
+            fw, fh, fx, fy, pw, ph = (iw, ih, 0.0, 0.0, iw, ih)
+            film_rows, around, vignette = (0.0,) * 12, self._bg, (0.0,) * 12
+            if self.film is not None:
+                fw, fh, fx, fy, pw, ph = self.film.placement
+                iw = raw_ih if self.film.sideways else raw_iw
+
+            dpr = self.devicePixelRatioF()
+            margin_px = 2.0 * self.fit_margin * dpr
+            r = min(max(1.0, ww - margin_px) / fw, max(1.0, wh - margin_px) / fh)
+            nw, nh = pw * r, ph * r
+
+            nx = (ww - fw * r) / 2.0 + fx * r
+            ny = (wh - fh * r) / 2.0 + fy * r
+            if self.film is not None:
+                # The quad covers the paper, or the turned film, which reaches past the frame.
+                x1, y1, x2, y2 = self.film.bounds()
+                nx, ny, nw, nh = nx + x1 * nw, ny + y1 * nh, (x2 - x1) * nw, (y2 - y1) * nh
+                m = self.film.to_texture @ self.film.to_film @ np.array([[x2 - x1, 0.0, x1], [0.0, y2 - y1, y1], [0.0, 0.0, 1.0]])
+                film_rows = (*m[0], 1.0, *m[1], 0.0 if self.film.paper is None else 1.0, *m[2], 0.0)
+                orient = 0.0
+
+            ax, ay, aw, ah = self._norm_rect(geom_rect, geom_size)
+            if self.film is not None:
+                cx1, cy1, cx2, cy2 = self.film.crop
+                crop = (cx1 - x1) / (x2 - x1), (cy1 - y1) / (y2 - y1), (cx2 - cx1) / (x2 - x1), (cy2 - cy1) / (y2 - y1)
+                stops, size, roundness = self.film.vignette
+                vignette = (stops * WORKING_INV_GAMMA, size, roundness, 0.0, *crop, *self.film.crop_size(), 0.0, 0.0)
+                if self.film.paper is not None:
+                    around = self.film.paper
+                    ax, ay, aw, ah = crop
+            bx, by, bw, bh = self._norm_rect(self.before_content_rect, self.before_image_size)
+            biw, bih = float(max(1, self.before_image_size[0])), float(max(1, self.before_image_size[1]))
+            eff_aw, eff_ah = (ah, aw) if rot % 2 == 1 else (aw, ah)
+            eff_bw, eff_bh = (bih * bh, biw * bw) if rot % 2 == 1 else (biw * bw, bih * bh)
+            before_scale = min(
+                (nw * self.zoom * eff_aw) / max(1.0, eff_bw),
+                (nh * self.zoom * eff_ah) / max(1.0, eff_bh),
+            )
+
+            before_view = self.before_texture_view if self.before_texture_view is not None else self._dummy_before_view
+            # An image comes as a texture view or, from an RgbFrame, as a buffer. The other binding takes a dummy.
+            frame, before_frame = (isinstance(view, wgpu.GPUBuffer) for view in (tex_view, before_view))
+
+            self.device.queue.write_buffer(
+                self.uniform_buffer,
+                0,
+                struct.pack(
+                    f"{_UNIFORM_FLOATS}f",
+                    (nx / ww) * 2.0 - 1.0,
+                    1.0 - (ny / wh) * 2.0,
+                    (nw / ww) * 2.0,
+                    (nh / wh) * 2.0,
+                    self.zoom,
+                    self.pan_x,
+                    self.pan_y,
+                    float(self._lut_n),
+                    # Screen pixels per image pixel: r fits the image, zoom scales it.
+                    r * (pw / iw) * self.zoom,
+                    active_mode,
+                    self.compare_split,
+                    before_scale,
+                    ax,
+                    ay,
+                    aw,
+                    ah,
+                    bx,
+                    by,
+                    bw,
+                    bh,
+                    orient,
+                    float(geom_size[0]) if frame else 0.0,
+                    float(self.before_image_size[0]) if before_frame else 0.0,
+                    0.0,
+                    self._turn(),
+                    *self._pivot,
+                    0.0,
+                    *film_rows,
+                    *around,
+                    1.0,
+                    *vignette,
+                ),
+            )
+
+            try:
+                bind_group = self.device.create_bind_group(
+                    layout=self.bind_group_layout,
+                    entries=[
+                        {"binding": 0, "resource": self._dummy_before_view if frame else tex_view},
+                        {
+                            "binding": 1,
+                            "resource": {
+                                "buffer": self.uniform_buffer,
+                                "offset": 0,
+                                "size": 4 * _UNIFORM_FLOATS,
+                            },
+                        },
+                        {"binding": 2, "resource": self.lut_view},
+                        {"binding": 3, "resource": self.lut_sampler},
+                        {"binding": 4, "resource": self._dummy_before_view if before_frame else before_view},
+                        {"binding": 5, "resource": tex_view if frame else self._no_frame},
+                        {"binding": 6, "resource": before_view if before_frame else self._no_frame},
+                    ],
+                )
+            except (RuntimeError, wgpu.GPUError) as exc:
+                # Skip the whole render pass rather than submitting LoadOp.clear alone,
+                # which would overwrite the canvas with a single black frame.
+                logger.debug("stale texture view during draw: %s", exc)
+                return
 
         enc = self.device.create_command_encoder()
         pass_enc = enc.begin_render_pass(
@@ -463,71 +920,13 @@ class GPUCanvasWidget(QWidget):
                 }
             ]
         )
+        if bind_group is not None:
+            pass_enc.set_pipeline(self.render_pipeline)
+            pass_enc.set_bind_group(0, bind_group)
+            pass_enc.draw(4, 1, 0, 0)
 
-        if self.current_texture_view:
-            ww, wh = float(current_tex.width), float(current_tex.height)
-            iw, ih = float(self.image_size[0]), float(self.image_size[1])
-
-            dpr = self.devicePixelRatioF()
-            margin_px = 2.0 * self.fit_margin * dpr
-            r = min(max(1.0, ww - margin_px) / iw, max(1.0, wh - margin_px) / ih)
-            nw, nh = iw * r, ih * r
-
-            nx = (ww - nw) / 2.0
-            ny = (wh - nh) / 2.0
-
-            self.device.queue.write_buffer(
-                self.uniform_buffer,
-                0,
-                struct.pack(
-                    "ffffffffffff",
-                    (nx / ww) * 2.0 - 1.0,
-                    1.0 - (ny / wh) * 2.0,
-                    (nw / ww) * 2.0,
-                    (nh / wh) * 2.0,
-                    self.zoom,
-                    self.pan_x,
-                    self.pan_y,
-                    float(self._lut_n),
-                    # Screen pixels per image pixel: r fits the image, zoom scales it.
-                    r * self.zoom,
-                    0.0,
-                    0.0,
-                    0.0,
-                ),
-            )
-
-            try:
-                bind_group = self.device.create_bind_group(
-                    layout=self.bind_group_layout,
-                    entries=[
-                        {"binding": 0, "resource": self.current_texture_view},
-                        {
-                            "binding": 1,
-                            "resource": {
-                                "buffer": self.uniform_buffer,
-                                "offset": 0,
-                                "size": 48,
-                            },
-                        },
-                        {"binding": 2, "resource": self.lut_view},
-                        {"binding": 3, "resource": self.lut_sampler},
-                    ],
-                )
-            except (RuntimeError, wgpu.GPUError) as exc:
-                # The engine's texture pool can destroy a size it no longer needs (e.g. a
-                # border/crop change resizes the paper texture) one render generation after
-                # update_texture() last handed this widget a view onto it. A stray repaint
-                # (resize/expose) landing in that window would otherwise raise here; skip
-                # this one frame like the swapchain-unavailable case above -- the next real
-                # frame calls update_texture() with a fresh view and self-heals.
-                logger.debug("stale texture view during draw: %s", exc)
-                bind_group = None
-
-            if bind_group is not None:
-                pass_enc.set_pipeline(self.render_pipeline)
-                pass_enc.set_bind_group(0, bind_group)
-                pass_enc.draw(4, 1, 0, 0)
-
-        pass_enc.end()
-        self.device.queue.submit([enc.finish()])
+        try:
+            pass_enc.end()
+            self.device.queue.submit([enc.finish()])
+        except (RuntimeError, wgpu.GPUError) as exc:
+            logger.debug("stale texture view during submit: %s", exc)

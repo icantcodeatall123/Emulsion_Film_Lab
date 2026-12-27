@@ -255,21 +255,22 @@ from negpy.desktop.session import AppState
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.granular_settings_dialog import GranularSettingsDialog
 from negpy.domain.models import WorkspaceConfig
+from negpy.services.assets import scan_setup as scan_setups
 
 controller = MagicMock()
 controller.state = AppState()
-for capture in ('auto', 'camera', 'scanner'):
+for capture in ('camera', 'scanner'):
     for light in ('white', 'narrowband'):
-        controller.session.repo.get_global_setting.return_value = {'capture': capture, 'light': light}
+        controller.session.current_scan_setup.return_value = scan_setups.rig(capture, light, 'picked')
         card = ScanSetupSidebar(controller)
         card.sync_ui()
-        assert card.capture_btn.currentData() == ('camera' if capture == 'auto' else capture)
+        assert card.capture_btn.currentData() == capture
         assert card.light_btn.currentData() == light
         assert card.capture_btn._choices[0][1] == tr('Camera') != 'Camera'
         assert card.light_btn._choices[0][1] == tr('White Light') != 'White Light'
         assert card.hint.text() != ''
         card.light_btn.setCurrentIndex(1 - card.light_btn.currentIndex())
-        assert controller.apply_scan_setup.call_args.args[0] == capture
+        assert controller.apply_scan_setup.call_args.args == (None, card.light_btn.currentData(), None)
 
 dlg = GranularSettingsDialog(
     None, WorkspaceConfig(), 'scan.raw', show_scope=True, show_current=True,

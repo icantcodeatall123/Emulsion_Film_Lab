@@ -1,9 +1,15 @@
 from types import MethodType, SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
+
 from negpy.desktop.controller import AppController
+from negpy.services.assets import rolls
+from negpy.services.assets.capture_facts import capture_facts, scan_film
 from negpy.desktop.session import AppState
 from negpy.services.assets.rolls import folder_roll_id_for_path, recognize_folder, roll_defaults, roll_for_id, saved_rolls
+
+from negpy.services.assets import scan_setup as scan_setups
 
 
 def _controller(as_roll=False, capture_req=None):
@@ -15,6 +21,9 @@ def _controller(as_roll=False, capture_req=None):
     c._pending_scanned_file = None
     c._pending_capture_imports = {}
     c._scan_as_roll = as_roll
+    c._scan_roll_name = ""
+    c._scan_film = ("", None)
+    c._record_scan_facts = MethodType(AppController._record_scan_facts, c)
     c._batch_frame_selected = False
     c._last_capture_req = capture_req
     c._discover_scanned = MethodType(AppController._discover_scanned, c)
@@ -22,6 +31,9 @@ def _controller(as_roll=False, capture_req=None):
     c._set_roll_sensor_profile = MethodType(AppController._set_roll_sensor_profile, c)
     c._set_roll_cards = MethodType(AppController._set_roll_cards, c)
     c._card_values = AppController._card_values
+    c.session.pending_scan_setups = {}
+    c._name_scan_setups = MethodType(AppController._name_scan_setups, c)
+    c._scanner_setup = MethodType(AppController._scanner_setup, c)
     c._RGB_SCAN_MODE_BY_ROLL_KEY = AppController._RGB_SCAN_MODE_BY_ROLL_KEY
     c._store = store
     return c
@@ -114,10 +126,97 @@ def test_capture_triplet_reaches_the_roll_open():
 def test_start_scan_remembers_as_roll():
     c = _controller()
     c._batch_frame_selected = True
-    AppController.start_batch(c, SimpleNamespace(as_roll=True))
+    params = SimpleNamespace(film_format="66")
+    AppController.start_batch(c, SimpleNamespace(as_roll=True, roll_name="Roll007", film_type="positive", params=params))
     assert c._scan_as_roll is True and c._batch_frame_selected is False
-    AppController.start_scan(c, SimpleNamespace(as_roll=False))
-    assert c._scan_as_roll is False
+    assert (c._scan_roll_name, c._scan_film) == ("Roll007", ("positive", "66"))
+    AppController.start_scan(c, SimpleNamespace(as_roll=False, roll_name="", film_type="", params=SimpleNamespace(film_format=None)))
+    assert c._scan_as_roll is False and c._scan_roll_name == ""
+    assert c._scan_film == ("", None)
+
+
+def test_a_scan_as_roll_gives_the_roll_its_film_mode(monkeypatch):
+    from negpy.features.process.models import ProcessMode
+
+    c = _controller(as_roll=True)
+    c._scan_film = ("positive", "66")
+    c._roll_baseline = MethodType(AppController._roll_baseline, c)
+    monkeypatch.setattr(rolls, "recognize_folder", lambda repo, folder, name="": "roll1")
+    written = {}
+    monkeypatch.setattr(rolls, "roll_defaults", lambda repo, roll_id: {})
+    monkeypatch.setattr(rolls, "set_roll_defaults", lambda repo, roll_id, **f: written.update(roll=roll_id, **f))
+
+    AppController._record_scan_facts(c, "/out/Roll007/b.tif", 3)
+
+    assert (written["roll"], written["process_mode"]) == ("roll1", ProcessMode.E6)
+    assert scan_film(c.session.repo, "/out/Roll007/b.tif") == (ProcessMode.E6, "66")
+
+
+def test_a_scan_into_an_existing_roll_keeps_its_film_card():
+    from negpy.features.process.models import ProcessMode
+
+    c = _controller(as_roll=True)
+    c._roll_baseline = MethodType(AppController._roll_baseline, c)
+    c._scan_film = ("negative", None)
+    AppController._record_scan_facts(c, "/out/Roll007/a.tif", 1)
+    roll_id = folder_roll_id_for_path(c.session.repo, "/out/Roll007")
+    assert roll_id is not None
+    assert roll_defaults(c.session.repo, roll_id)["process_mode"] == ProcessMode.C41
+
+    rolls.set_roll_defaults(c.session.repo, roll_id, process_mode=ProcessMode.BW)
+    AppController._record_scan_facts(c, "/out/Roll007/b.tif", 2)
+
+    assert roll_defaults(c.session.repo, roll_id)["process_mode"] == ProcessMode.BW
+
+
+def test_a_scan_into_an_existing_roll_without_a_film_card_adds_none():
+    from negpy.features.process.models import ProcessMode
+
+    c = _controller(as_roll=True)
+    c._roll_baseline = MethodType(AppController._roll_baseline, c)
+    c._scan_film = ("positive", None)
+    roll_id = recognize_folder(c.session.repo, "/out/Roll007")
+
+    AppController._record_scan_facts(c, "/out/Roll007/b.tif", 2)
+
+    assert roll_defaults(c.session.repo, roll_id) == {}
+    assert scan_film(c.session.repo, "/out/Roll007/b.tif") == (ProcessMode.E6, None)
+
+
+def test_a_scan_outside_a_roll_leaves_the_roll_film_alone(monkeypatch):
+    c = _controller(as_roll=False)
+    c._scan_film = ("positive", None)
+    monkeypatch.setattr(rolls, "set_roll_defaults", lambda *a, **k: pytest.fail("no roll card"))
+    AppController._record_scan_facts(c, "/out/Roll007/b.tif", None)
+
+
+def test_a_scan_outside_a_roll_records_its_roll_name():
+    c = _controller(as_roll=False)
+    c._scan_roll_name = "Roll007"
+
+    AppController._on_scan_finished(c, "/out/Roll007/a.tif")
+
+    assert capture_facts(c.session.repo, "/out/Roll007/a.tif") == ("Roll007", None)
+    assert c._pending_capture_imports == {}
+
+
+def test_a_scan_as_roll_frame_records_its_frame_number_and_no_roll_name():
+    c = _controller(as_roll=True)
+    c._scan_roll_name = "Roll007"
+
+    AppController._on_scan_frame_done(c, 12, "/out/Roll007/b.tif")
+
+    # The Library roll names it at export, so a rename of that roll still reaches it.
+    assert capture_facts(c.session.repo, "/out/Roll007/b.tif") == ("", 12)
+
+
+def test_a_single_scan_as_roll_records_nothing():
+    c = _controller(as_roll=True)
+    c._scan_roll_name = "Roll007"
+
+    AppController._on_scan_finished(c, "/out/Roll007/c.tif")
+
+    assert "capture_facts" not in c._store
 
 
 def test_capture_records_trichrome_mode_on_the_roll_it_lands_in():
@@ -203,7 +302,9 @@ def test_single_capture_gives_its_roll_the_presets_sensor_profile(monkeypatch):
 
     defaults = roll_defaults(c.session.repo, folder_roll_id_for_path(c.session.repo, "/hot/R1"))
     assert defaults["sensor_profile"] == "Portra" and tuple(defaults["sensor_matrix"]) == tuple(_UNMIX)
-    assert defaults["linear_raw"] is True  # the unmix is blocked without it
+    # The unmix needs Linear RAW, which the frame's narrowband camera Setup gives it.
+    assert "linear_raw" not in defaults
+    assert list(c.session.pending_scan_setups.values()) == [scan_setups.rig("camera", "narrowband", scan_setups.ORIGIN_CAPTURE)]
     pending = next(iter(c._pending_capture_imports.values()))
     assert pending.sensor_profile == "Portra" and pending.sensor_matrix == tuple(_UNMIX)
 
@@ -235,6 +336,25 @@ def test_a_blend_capture_gives_its_roll_the_blend_sensor_profile_and_no_triplet(
 
     roll_id = folder_roll_id_for_path(c.session.repo, "/hot/R1")
     defaults = roll_defaults(c.session.repo, roll_id)
-    assert defaults["sensor_profile"] == "Rig" and defaults["linear_raw"] is True
+    assert defaults["sensor_profile"] == "Rig" and "linear_raw" not in defaults
+    assert list(c.session.pending_scan_setups.values()) == [scan_setups.rig("camera", "narrowband", scan_setups.ORIGIN_CAPTURE)]
     assert c._store["rgbscan_mode_by_roll"] == {roll_id: False}
     assert c.request_asset_discovery.call_args.kwargs["restore_triplets"] is None
+
+
+def test_a_film_scanner_scan_holds_its_setup_for_discovery():
+    c = _controller()
+    c._store["scan_setup"] = {"light": "narrowband"}
+
+    AppController._on_scan_frame_done(c, 1, "/out/Roll001/a.tif")
+
+    assert list(c.session.pending_scan_setups.values()) == [scan_setups.rig("scanner", "narrowband", scan_setups.ORIGIN_SCAN)]
+
+
+def test_a_white_light_capture_holds_a_white_camera_setup():
+    req = SimpleNamespace(white_mode=False, rgb_mode=False, white_process_mode="auto", roll_name="R1", frame_number=1, as_roll=True)
+    c = _controller(capture_req=req)
+
+    AppController._on_capture_finished(c, ["/hot/R1/R1_Frame001.ARW"])
+
+    assert list(c.session.pending_scan_setups.values()) == [scan_setups.rig("camera", "white", scan_setups.ORIGIN_CAPTURE)]

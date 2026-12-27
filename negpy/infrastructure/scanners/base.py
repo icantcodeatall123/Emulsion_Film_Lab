@@ -49,10 +49,11 @@ class ScannerCapabilities:
     dpi_fixed: bool = False
     auto_exposure: bool = False
     autofocus: bool = False
-    #: Low-DPI full-window preview then interactive crop (Plustek SE).
+    #: Low-DPI full-window preview then interactive crop (Plustek).
     prescan: bool = False
     prescan_dpi: int = 0
-    #: Left–right mirrored sensor (sensor order flipped in pyopticfilm's assemble()).
+    #: The Prescan image is the scan `window` mirrored left to right, so the crop flips X
+    #: (a mirrored sensor whose `window` is in sensor space).
     prescan_mirror_x: bool = False
     prescan_default_crop: tuple[float, float, float, float] | None = None
     multi_exposure: bool = False
@@ -86,10 +87,17 @@ class ScannerCapabilities:
     film_types: tuple[str, ...] = ()
     max_samples: int = 1  # per-line multi-sample bound; 1 = single read
     superfine: bool = False  # one line per pass, slower, owes the host no registration
+    #: A diffuser the transport can move into the light path (Minolta's Grain Dissolver).
+    grain_dissolver: bool = False
+    button_scan: bool = False  # front-panel buttons the backend can poll (`poll_button`)
     #: One metered exposure can be reused for every later scan (`ScanParams.exposures`).
     exposure_lock: bool = False
     #: The metered exposure can be scaled per channel before the pass (`ScanParams.analog_gain_ev`).
     analog_gain: bool = False
+    #: Metering can keep the unit's white balance or set each channel apart (`ScanParams.lock_white_balance`).
+    white_balance_lock: bool = False
+    #: The unit can measure its shading correction again with nothing loaded (`calibrate`).
+    calibrate: bool = False
 
     def multi_exposure_at(self, dpi: int) -> bool:
         return self.multi_exposure and (not self.multi_exposure_dpi or int(dpi) in self.multi_exposure_dpi)

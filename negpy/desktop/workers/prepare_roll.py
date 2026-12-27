@@ -137,9 +137,12 @@ class PrepareRollWorker(QObject):
         if load.detect_source and stored_detection(load) is None:
             from negpy.features.process.logic import detect_process_and_source
 
-            scan = self._preview.decode_for_detection(load.file_path) if load.use_camera_wb else buffer
-            if scan is not None:
-                mode, source_color = detect_process_and_source(scan)
+            film = metadata.get("film")
+            if film is None:
+                scan = self._preview.decode_for_detection(load.file_path) if load.use_camera_wb else buffer
+                film = None if scan is None else detect_process_and_source(scan)
+            if film is not None:
+                mode, source_color = film
                 values = {"mode": str(mode), "source_color": None if source_color is None else bool(source_color)}
                 prepared_store().put("detect", load.file_hash, detection_key(load), {}, values)
         self._processor.run_pipeline(

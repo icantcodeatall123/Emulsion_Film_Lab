@@ -58,10 +58,12 @@ class _PreviewService:
         full_resolution,
         file_hash,
         demosaic="Auto",  # noqa: ARG002 (accepted, not asserted on)
+        parallel_channels=True,
     ):
         self.rgb_calls.append(
             {
                 "red_path": red_path,
+                "parallel_channels": parallel_channels,
                 "green_path": rgbscan.green_path,
                 "blue_path": rgbscan.blue_path,
                 "color_space": color_space,
@@ -106,7 +108,10 @@ def test_batch_autocrop_decodes_with_render_white_balance(qapp, monkeypatch) -> 
 
     worker.process(_task(_input("camera", camera_wb), _input("flat", flat_wb)))
 
-    assert [call["use_camera_wb"] for call in preview.linear_calls] == [True, False]
+    assert {call["file_hash"]: call["use_camera_wb"] for call in preview.linear_calls} == {
+        "hash-camera": True,
+        "hash-flat": False,
+    }
     assert all(call["color_space"] == "Display P3" for call in preview.linear_calls)
     assert all(call["full_resolution"] is False for call in preview.linear_calls)
 
@@ -132,6 +137,7 @@ def test_batch_autocrop_uses_asset_rgb_triplet_paths(qapp, monkeypatch) -> None:
             "full_resolution": False,
             "file_hash": "hash-red",
             "align": False,
+            "parallel_channels": False,
         }
     ]
 
@@ -180,7 +186,7 @@ def test_batch_autocrop_applies_flatfield_and_crop_free_geometry(qapp, monkeypat
         captured["detected_image"] = transformed.copy()
         captured["target_ratio"] = target_ratio
         captured["rebate_trim"] = rebate_trim
-        return SimpleNamespace(key=key)
+        return SimpleNamespace(key=key, canvas_shape=(8, 12))
 
     monkeypatch.setattr(lens_module, "apply_flatfield", _apply_flatfield)
     monkeypatch.setattr(render_workers, "GeometryProcessor", _GeometryProcessor)
@@ -252,7 +258,7 @@ def test_batch_autocrop_per_file_failure_does_not_abort_roll(qapp, monkeypatch) 
 
     def _detect(key, _transformed, *, target_ratio, rebate_trim=1.0):
         detected.append(key)
-        return SimpleNamespace(key=key)
+        return SimpleNamespace(key=key, canvas_shape=(8, 12))
 
     def _resolve(evidence):
         assert len(evidence) == 1
@@ -358,7 +364,7 @@ def test_batch_autocrop_propagates_resolved_payload_to_source_frames(qapp, monke
     monkeypatch.setattr(
         render_workers,
         "detect_crop_candidate",
-        lambda key, _image, *, target_ratio, rebate_trim=1.0: SimpleNamespace(key=key),
+        lambda key, _image, *, target_ratio, rebate_trim=1.0: SimpleNamespace(key=key, canvas_shape=(800, 1200)),
     )
 
     def _resolve(evidence):

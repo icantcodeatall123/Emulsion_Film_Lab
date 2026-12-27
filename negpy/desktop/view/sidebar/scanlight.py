@@ -225,7 +225,10 @@ class ScanlightSidebar(QWidget):
         self._light_verified = False  # …and light, plus a folder + a selected preset
         self._white_offered = False  # white-light presets show once a poll reports a white LED
         self._ir_offered = False  # the + IR presets show once a poll reports infrared LEDs
-        self._rgb_mode = True  # Scanlight present → RGB (presets + sliders); else normal white-light scan
+        # Scanlight present → RGB (presets + sliders); else normal white-light scan. White light
+        # until a poll answers, so the Scanlight's cards never show for a light nobody has seen.
+        self._rgb_mode = False
+        self._light_polled = False
         self._manual_mode = False  # True while building a preset by hand (sliders + exposure editable)
         self._manual_populate_pending = False  # seed the sidebar exposure steppers from the body once, then let the user drive
         self._calibrating_preset = ""  # non-empty while the "+" calibration flow is saving a new preset
@@ -259,6 +262,7 @@ class ScanlightSidebar(QWidget):
         self._light_moves_film = False  # the light has a film transport: the Lento Dock
         self._strip_running = False  # a Whole Strip scan: frames finish one by one, the strip at the end
         self._capturing: tuple[str, ...] = ()  # the exposures of the capture in flight, for its status line
+        self._capturing_ir = False  # the capture in flight ends with an infrared exposure
         self._free_exposure = False  # a built-in Trichrome preset: ISO, shutter and aperture are the operator's
         self._meter_pending = False  # the card's meter pressed with Live View closed: meter once it streams
         # Advertised camera abilities (issue #621). Optimistic until a body has been opened:
@@ -420,8 +424,9 @@ class ScanlightSidebar(QWidget):
         cam.addWidget(self.dock_body)
         layout.addWidget(self.camera_body)
 
-        # Scanlight only: _set_rgb_mode hides it for white-light scanning.
+        # Scanlight only: _set_rgb_mode shows it once a poll finds one.
         self.light_body = QWidget()
+        self.light_body.setVisible(False)
         rgb = QVBoxLayout(self.light_body)
         rgb.setContentsMargins(0, 0, 0, 0)
         rgb.setSpacing(THEME.space_md)
@@ -511,7 +516,7 @@ class ScanlightSidebar(QWidget):
         _mode.setSpacing(THEME.space_xs)
         _mode.addLayout(field_row(tr("Capture mode"), self.capture_btn))
         self.bulb_release_btn = SegmentedChoice(
-            (("fa5b.usb", tr("USB")), ("mdi6.power-plug-outline", tr("Cable"))),
+            (("mdi6.usb", tr("USB")), ("mdi6.power-plug-outline", tr("Cable"))),
             _BULB_RELEASE_TOOLTIP,
             data=(BulbRelease.USB.value, BulbRelease.CABLE.value),
         )
@@ -571,7 +576,7 @@ class ScanlightSidebar(QWidget):
         self.inter_exposure_delay_slider = CompactSlider(tr("Channel Delay"), 0, 5000, 0, step=100, precision=1, unit=" ms")
         self.inter_exposure_delay_slider.setValue(self._settings.inter_exposure_delay_ms)
         self.inter_exposure_delay_slider.setToolTip(
-            tr("Wait this long between successive trichrome channel exposures so the camera can flush the previous shot.")
+            tr("Wait this long between the exposures of one scan, infrared included, so the camera can finish the previous shot.")
         )
         rgb.addWidget(self.inter_exposure_delay_slider)
         layout.addWidget(self.light_body)
@@ -593,6 +598,7 @@ class ScanlightSidebar(QWidget):
         )
         self.keep_light_btn.setChecked(self._settings.keep_light_on)
         self.keep_light_btn.setFixedWidth(ICON_BUTTON_WIDTH)
+        self.keep_light_btn.setVisible(False)
         actions = QHBoxLayout()
         actions.addWidget(self.lv_btn, 1)
         actions.addWidget(self.retake_btn)
@@ -1766,6 +1772,8 @@ class ScanlightSidebar(QWidget):
     def _track_magnifier(self, on: bool) -> None:
         """Follow the body's published magnifier state. A change from any cause restarts the
         focus peak and realigns the click toggle; a click's own echo is no change."""
+        if self._focus_settle_timer.isActive():
+            return  # the file can predate a click that the body has not answered yet
         if on == self._magnifier_seen:
             return
         self._magnifier_seen = on
@@ -2208,6 +2216,7 @@ class ScanlightSidebar(QWidget):
             shutter_ladder=self._shutter_labels(),
         )
         self._capturing = tuple(channels) + (("IR",) if req.infrared else ()) if triplet else ()
+        self._capturing_ir = req.infrared
         self._strip_running = req.whole_strip
         self.set_scanning(True)
         if triplet and channels == ("R", "G", "B"):
@@ -2241,21 +2250,30 @@ class ScanlightSidebar(QWidget):
 
     @pyqtSlot(list)
     def _on_finished(self, paths: list) -> None:
-        shot = self._capturing
+        stems = [os.path.splitext(p)[0] for p in paths]
+        # A Stop or a failed infrared exposure ends the frame early, so the files say what was shot.
+        shot = tuple(ch for ch in self._capturing if any(stem.endswith(f"_{ch}") for stem in stems))
+        ir_missing = self._capturing_ir and not any(stem.endswith("_IR") for stem in stems)
         frame = paths[0].split("_Frame")[-1][:3] if paths else ""
         if self._strip_running:  # the strip goes on: Scan stays Stop until the strip ends
             self.lv_window.flash_captured(frame)
-            self._set_status(tr("Captured frame {frame}. Inverting in Emulsion Film Lab…", frame=frame))
+            self._set_status(self._captured_text(frame, ir_missing))
             return
         self.set_scanning(False)
         self.lv_window.flash_captured(frame)
         whole = not shot or shot[:3] == ("R", "G", "B")
         self._set_status(
-            tr("Captured frame {frame}. Inverting in Emulsion Film Lab…", frame=frame)
+            self._captured_text(frame, ir_missing)
             if whole
             else tr("Captured the {channels} exposure of frame {frame}", channels=" + ".join(shot), frame=frame)
         )
         self._relight_after_capture()
+
+    @staticmethod
+    def _captured_text(frame: str, ir_missing: bool) -> str:
+        if ir_missing:
+            return tr("Captured frame {frame} without its infrared exposure.", frame=frame)
+        return tr("Captured frame {frame}. Inverting in Emulsion Film Lab…", frame=frame)
 
     @pyqtSlot(int, bool)
     def _on_strip_finished(self, scanned: int, at_end: bool) -> None:
@@ -2562,7 +2580,8 @@ class ScanlightSidebar(QWidget):
         self.capture_mode_row.setVisible(not self._settings.white_mode)
         self.bulb_release_rail.setVisible(self._blend_active())
         self.blend_sensor_row.setVisible(self._blend_active() and not self._preset_sensor_profile())
-        self.inter_exposure_delay_slider.setEnabled(not self._settings.single_capture and not self._blend_active())
+        one_exposure = self._settings.single_capture or self._blend_active()
+        self.inter_exposure_delay_slider.setEnabled(not one_exposure or (self._settings.infrared and self._light_has_ir))
         for slider in (self.r_slider, self.g_slider, self.b_slider):
             slider.setEnabled(editable)
         self.w_slider.setEnabled(False)  # the Scanlight can't light white with RGB → a manual RGB preset keeps W off
@@ -2633,8 +2652,9 @@ class ScanlightSidebar(QWidget):
         """Switch between RGB (Scanlight) and normal white-light scanning, driven by the
         Scanlight's presence: connected → show presets + level sliders (narrowband triplet);
         absent → hide them + show the hint (one plain white-light shot, only camera + output)."""
-        if on == self._rgb_mode:
+        if on == self._rgb_mode and self._light_polled:
             return
+        self._light_polled = True  # the first answer shows the hint, even for white light
         self._rgb_mode = on
         self.light_body.setVisible(on)
         self.keep_light_btn.setVisible(on)

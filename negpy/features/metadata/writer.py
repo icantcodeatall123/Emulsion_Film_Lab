@@ -228,6 +228,11 @@ def _build_custom_exif(payload: MetadataPayload) -> dict:
     gps: dict = {}
     if payload.gps_latitude is not None and payload.gps_longitude is not None:
         gps = exif_gps_rationals(payload.gps_latitude, payload.gps_longitude)
+        utc = payload.capture_date.utc() if payload.capture_date is not None else None
+        if utc is not None:
+            # The GPS time is UTC. Apps that compare it with the local time then find the same zone.
+            gps[piexif.GPSIFD.GPSDateStamp] = utc.strftime("%Y:%m:%d")
+            gps[piexif.GPSIFD.GPSTimeStamp] = ((utc.hour, 1), (utc.minute, 1), (utc.second, 1))
 
     return {"0th": zeroth, "Exif": exif, "GPS": gps, "Interop": {}, "1st": {}}
 
@@ -236,8 +241,15 @@ def _demote_scan_datetime(merged: dict) -> None:
     """The source timestamp records when the frame was digitized, not when it was shot."""
     exif = merged.setdefault("Exif", {})
     source = exif.get(piexif.ExifIFD.DateTimeOriginal)
+    # The offset and the fraction of a second belong to the scan too: they leave with its time.
+    offset = exif.pop(piexif.ExifIFD.OffsetTimeOriginal, None)
+    subsec = exif.pop(piexif.ExifIFD.SubSecTimeOriginal, None)
     if source and piexif.ExifIFD.DateTimeDigitized not in exif:
         exif[piexif.ExifIFD.DateTimeDigitized] = source
+        if offset:
+            exif[piexif.ExifIFD.OffsetTimeDigitized] = offset
+        if subsec:
+            exif[piexif.ExifIFD.SubSecTimeDigitized] = subsec
 
 
 # A RAW's 0th IFD describes its embedded preview image, including StripOffsets/
@@ -329,6 +341,10 @@ def _sanitize_exif(exif_dict: dict) -> dict:
             if ifd_name == "0th" and tag == _TIFF_XMP_TAG:
                 # A TIFF-based RAW's XMP packet. The export writes XMP in its own slot,
                 # so a copy here is a second, contradicting packet.
+                continue
+            if ifd_name == "0th" and tag == piexif.ImageIFD.InterColorProfile:
+                # A source profile describes the source's encoding; the export's
+                # pixels carry the format's own color tag.
                 continue
             if ifd_name == "Exif" and tag in _RAW_CAPTURE_EXIF_TAGS:
                 continue

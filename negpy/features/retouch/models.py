@@ -11,6 +11,10 @@ HEAL_SIZE_REF = 1600
 HEAL_SIZE_MIN = 2.0
 HEAL_SIZE_MAX = 64.0
 
+# Last element of a heal stroke that rebuilds all film under the brush. A painted stroke without it
+# comes from an edit where a stroke was a search area: only the marks found under it are repaired.
+HEAL_REBUILD = 1
+
 
 @dataclass(frozen=True)
 class RetouchConfig:
@@ -20,10 +24,9 @@ class RetouchConfig:
     dust_hair_threshold: float = 0.66
     dust_size: int = 4
     manual_dust_spots: List[Tuple[float, float, float]] = field(default_factory=list)
-    # Each stroke: (points, size, src_dx, src_dy). points = [[nx, ny], ...] source-normalized,
-    # size = diameter at HEAL_SIZE_REF scale, (src_dx, src_dy) = the source-normalized offset
-    # to the clone source. A single-point stroke is a spot. manual_dust_spots is the legacy
-    # pre-stroke format.
+    # Each stroke: (points, size, 0.0, 0.0, HEAL_REBUILD). points = [[nx, ny], ...] source-normalized,
+    # one point for a spot; size = diameter at HEAL_SIZE_REF scale; the zeros keep the saved format.
+    # manual_dust_spots is the pre-stroke format.
     manual_heal_strokes: List[Tuple] = field(default_factory=list)
     # Each line: (nx0, ny0, nx1, ny1, width), the source-normalized endpoints of a transport
     # scratch plus the width the guide drew, at HEAL_SIZE_REF scale. Traced from one click.

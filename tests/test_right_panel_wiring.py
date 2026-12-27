@@ -338,3 +338,32 @@ def test_develop_on_a_fridge_roll_opens_the_develop_tab_with_the_roll():
 
     panel._switch_group.assert_called_once_with(GROUP_KEYS.index("develop"))
     panel.develop_sidebar.develop_roll.assert_called_once_with("film-1")
+
+
+def test_a_line_or_mask_tool_waits_while_another_tab_shows(qapp) -> None:
+    from conftest import FakeController, FakeRepo
+
+    from negpy.desktop.session import ToolMode
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    right = RightPanel(FakeController(FakeRepo()))
+    controller = right.controller
+    right._switch_group(right._group_keys.index("frame"))
+    for tool, section in ((ToolMode.SCRATCH_LINE, "retouch_section"), (ToolMode.LOCAL_OVAL, "local_section")):
+        home = right._section_tab_index[section]
+        other = next(i for i in range(len(right._tab_keys)) if i != home)
+        right._switch_tab(home)
+        controller.state.active_tool = tool
+        controller.cancel_active_tool.reset_mock()
+        right._switch_tab(other)
+        controller.cancel_active_tool.assert_called_once()
+        controller.state.active_tool = ToolMode.NONE
+        right._switch_tab(home)
+        controller.set_active_tool.assert_called_with(tool)
+        controller.state.active_tool = tool
+        controller.cancel_active_tool.reset_mock()
+        right._switch_group(right._group_keys.index("roll"))
+        controller.cancel_active_tool.assert_called_once()
+        controller.state.active_tool = ToolMode.NONE
+        right._switch_group(right._group_keys.index("frame"))
+        assert right._suspended_tool is None

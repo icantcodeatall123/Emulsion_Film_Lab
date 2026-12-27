@@ -4,20 +4,13 @@ View contract: changing zoom must not trigger a full render (GPU pipeline) by it
 
 from __future__ import annotations
 
-import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-from PyQt6.QtCore import QCoreApplication
-from PyQt6.QtWidgets import QApplication
 
 from negpy.desktop.controller import AppController
 from negpy.desktop.session import AppState, DesktopSessionManager
 from negpy.services.rendering.preview_manager import PreviewManager
-
-# A full QApplication: a core-only one made at collection breaks every widget test run after it.
-if not QCoreApplication.instance():
-    _ = QApplication(sys.argv)
 
 
 class TestZoomDoesNotRequestRender(unittest.TestCase):

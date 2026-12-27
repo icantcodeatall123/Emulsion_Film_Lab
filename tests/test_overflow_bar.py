@@ -79,3 +79,15 @@ def test_a_hidden_tab_takes_no_room(qapp, tabs):
 
     tabs.set_shown(4, True)
     assert not tabs.buttons[4].isHidden() and len(_resize(qapp, tabs, 500)) == 6
+
+
+def test_names_too_wide_for_equal_shares_keep_their_own_width(qapp):
+    bar = OverflowBar(height=38, min_item=80)
+    for i, least in enumerate((50, 80, 50)):
+        bar.add_button(PanelTab("mdi6.crop", f"Tab {i}"), least)
+    bar.show()
+
+    assert _resize(qapp, bar, 210) == [60, 90, 60] and not bar.is_compact()
+    assert _resize(qapp, bar, 270) == [90, 90, 90]
+    _resize(qapp, bar, 179)
+    assert bar.is_compact()

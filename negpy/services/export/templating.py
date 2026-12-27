@@ -81,11 +81,11 @@ def _frame_padded(frame: Optional[int]) -> str:
     return pad_filter(frame, 3)
 
 
-def _metadata_context(original_stem: str, metadata: Optional[MetadataConfig]) -> dict:
+def _metadata_context(original_stem: str, metadata: Optional[MetadataConfig], library_roll: str = "") -> dict:
     meta = metadata or MetadataConfig()
     parsed_roll, parsed_frame = parse_capture_stem(original_stem)
 
-    roll = meta.capture_roll.strip() or parsed_roll or ""
+    roll = meta.capture_roll.strip() or parsed_roll or library_roll.strip()
     frame: Optional[int] = None
     if meta.capture_frame is not None:
         frame = meta.capture_frame
@@ -141,11 +141,13 @@ def render_export_filename(
     half: int = 0,
     metadata: Optional[MetadataConfig] = None,
     composite: str = "",
+    library_roll: str = "",
 ) -> str:
     """
     Renders the export filename using Jinja2 templates.
     Supported variables:
     - original_name: Original filename without extension
+    - folder: Name of the folder that holds the source file
     - colorspace: Target color space
     - format: JPEG/TIFF (export file format)
     - paper_ratio: e.g. 3:2
@@ -155,7 +157,8 @@ def render_export_filename(
     - border: "border" if border size > 0, else empty
     - date: Current date in YYYYMMDD format
     - capture_date / capture_year: Original capture date (YYYYMMDD / YYYY), empty when unset
-    - roll / frame / frame_padded: Scanlight capture roll and frame (metadata or stem parse)
+    - roll: Metadata Roll, else the `{roll}_Frame{NNN}` stem, else ``library_roll``
+    - frame / frame_padded: capture frame (metadata or stem parse)
     - camera / camera_make / camera_model, lens / lens_make / lens_model / focal_length
     - film / film_stock / film_iso / film_ei / film_manufacturer / film_color_type / film_process / film_format
     - developer / dilution / push_pull / development_time / development_temperature / scanning / exposure
@@ -183,6 +186,7 @@ def render_export_filename(
 
     context = {
         "original_name": _PLACEHOLDER,
+        "folder": path_safe(os.path.basename(os.path.dirname(os.path.abspath(original_path)))),
         "colorspace": export_settings.export_color_space,
         "format": export_settings.export_fmt,
         "paper_ratio": export_settings.paper_aspect_ratio,
@@ -194,7 +198,7 @@ def render_export_filename(
     }
     # Stem for parse fallback is the unsuffixed basename (half suffix is export-only).
     stem_for_parse = os.path.splitext(os.path.basename(original_path))[0]
-    context.update(_metadata_context(stem_for_parse, metadata))
+    context.update(_metadata_context(stem_for_parse, metadata, library_roll))
 
     env = _jinja_env()
 
@@ -204,15 +208,14 @@ def render_export_filename(
 
         # Clean up the structural separators (spaces, dashes, underscores in the template
         # skeleton). original_name is still a placeholder here, so it is untouched.
-        rendered = re.sub(r"[ _-]+", "_", rendered).strip("_")
+        rendered = re.sub(r"[ _-]+", "_", rendered)
+        # An empty folder part goes: a leading separator would make the path absolute, outside
+        # the export folder. An empty name part takes original_name.
+        parts = [part.strip("_") for part in re.split(f"[/{re.escape(os.sep)}]", rendered)]
+        rendered = "/".join([part for part in parts[:-1] if part] + [parts[-1] or original_name])
 
         # Restore original_name verbatim, with dashes, spaces and underscores intact.
-        rendered = rendered.replace(_PLACEHOLDER, original_name)
-
-        if not rendered:
-            return original_name
-
-        return rendered
+        return rendered.replace(_PLACEHOLDER, original_name)
     except Exception as exc:
         logger.warning(
             "Export filename pattern failed (%r); falling back to original_name: %s",

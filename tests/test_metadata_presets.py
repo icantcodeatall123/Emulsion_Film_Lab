@@ -36,8 +36,8 @@ from negpy.services.assets.gear import GearProfiles
 from negpy.services.assets.migrations.gear_presets import migrate_gear_presets
 from negpy.services.assets.presets import PRESET_NOTES_KEY, MetadataPresets, Presets, is_valid_preset_name, preset_notes, with_preset_notes
 
-# A frame number and a frame note belong to one frame, so they are not offered as preset fields.
-_UNPRESETABLE = {"capture_frame", "frame_note"}
+# A frame number, a frame note and a capture time belong to one frame, so they are not offered as preset fields.
+_UNPRESETABLE = {"capture_frame", "frame_note", "capture_time_source", "capture_anchor_ref", "capture_plan"}
 
 
 class _FakeRepo:

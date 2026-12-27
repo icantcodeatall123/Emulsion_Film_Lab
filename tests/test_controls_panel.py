@@ -434,6 +434,7 @@ def test_the_geometry_reset_keeps_the_crop():
     cfg = panel.controller.state.config
     geometry = replace(cfg.geometry, rotation=1, crop_rect=(0.1, 0.1, 0.9, 0.9), crop_from_auto=True, autocrop_ratio="4:3")
     panel.controller.state.config = replace(cfg, geometry=geometry)
+    panel.controller.keep_crop_on_photo.side_effect = lambda turned: turned
 
     ControlsPanel._reset_geometry_fields(panel)
 
@@ -571,7 +572,7 @@ def test_a_frame_card_menu_copies_that_card(monkeypatch):
     from negpy.desktop.settings_catalog import frame_card_rows
 
     panel, actions = _card_menu(monkeypatch, "lab")
-    assert [a.text for a in actions] == ["Copy Card Settings", "Undo Change to Several Frames"]
+    assert [a.text for a in actions] == ["Copy Card Settings", "Apply to Frames…", "Undo Change to Several Frames"]
     actions[0].slot()
     panel.controller.session.copy_card_settings.assert_called_once_with(frame_card_rows("lab"), whole_card=False)
 

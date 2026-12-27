@@ -375,3 +375,36 @@ def test_archive_sheet_token_with_two_sheets_is_path_safe():
 def test_archive_sheet_token_is_empty_when_unset():
     conf = ExportConfig(filename_pattern="{{ archive_sheet }}_{{ original_name }}")
     assert render_export_filename("shot.tif", conf, metadata=MetadataConfig()) == "shot"
+
+
+def test_a_slash_in_the_pattern_names_a_folder():
+    conf = ExportConfig(filename_pattern="Roll1/{{ original_name }}")
+    assert render_export_filename("/scans/roll_02.tif", conf) == "Roll1/roll_02"
+
+
+def test_a_slash_in_a_metadata_value_names_no_folder():
+    conf = ExportConfig(filename_pattern="{{ film }}_{{ film_format }}_{{ original_name }}")
+    meta = MetadataConfig(film="Tri-X/400", format="Other", format_other="6/7")
+    assert "/" not in render_export_filename("/scans/roll_02.tif", conf, metadata=meta)
+
+
+def test_folder_is_the_source_files_folder_name():
+    conf = ExportConfig(filename_pattern="{{ folder }}_{{ original_name }}")
+    assert render_export_filename("/scans/2026/Roll001/a.tif", conf) == "Roll001_a"
+
+
+def test_folder_drops_path_unsafe_characters():
+    conf = ExportConfig(filename_pattern="{{ folder }}_{{ original_name }}")
+    assert render_export_filename("/scans/Roll:1/a.tif", conf) == "Roll1_a"
+
+
+def test_an_empty_folder_part_stays_inside_the_export_folder():
+    conf = ExportConfig(filename_pattern="{{ film }}/{{ original_name }}")
+    assert render_export_filename("/scans/DSC-01.nef", conf) == "DSC-01"
+    conf = ExportConfig(filename_pattern="Roll/{{ film }}_/{{ original_name }}")
+    assert render_export_filename("/scans/DSC-01.nef", conf) == "Roll/DSC-01"
+
+
+def test_an_empty_name_part_takes_the_original_name():
+    conf = ExportConfig(filename_pattern="Roll/{{ film }}")
+    assert render_export_filename("/scans/DSC-01.nef", conf) == "Roll/DSC-01"

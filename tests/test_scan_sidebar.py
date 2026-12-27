@@ -135,17 +135,22 @@ class _FakeController(QObject):
     scan_batch_finished = pyqtSignal(list)
     scan_ejected = pyqtSignal(bool)
     scan_eject_error = pyqtSignal(str)
+    scan_calibrated = pyqtSignal()
+    scan_calibrate_error = pyqtSignal(str)
     scan_strip_returned = pyqtSignal(bool)
     scan_media_polled = pyqtSignal(str, object)
     scan_exposure_metered = pyqtSignal(object, int)
     scan_meter_error = pyqtSignal(str)
+    scan_button_polled = pyqtSignal(str, bool)
 
     def __init__(self, settings: dict | None = None) -> None:
         super().__init__()
         self.session = SimpleNamespace(repo=_FakeRepo(settings))
         self.started: list[tuple[str, object]] = []
         self.ejected_ids: list[str] = []
+        self.calibrated_ids: list[str] = []
         self.polled_ids: list[str] = []
+        self.button_polls: list[str] = []
         self.device_requests = 0
         self.backend_requests: list[str] = []
         self.cancels = 0
@@ -171,8 +176,14 @@ class _FakeController(QObject):
     def eject_scanner(self, device_id: str) -> None:
         self.ejected_ids.append(device_id)
 
+    def calibrate_scanner(self, device_id: str) -> None:
+        self.calibrated_ids.append(device_id)
+
     def poll_scanner_media(self, device_id: str) -> None:
         self.polled_ids.append(device_id)
+
+    def poll_scanner_button(self, device_id: str) -> None:
+        self.button_polls.append(device_id)
 
 
 _OUT = tempfile.gettempdir()  # an existing absolute folder: Scan refuses any other
@@ -440,6 +451,52 @@ def test_scan_params_include_prescan_crop() -> None:
     kind, req = controller.started[0]
     assert kind == "scan"
     assert req.params.window == (0.1, 0.2, 0.9, 0.8)
+
+
+@pytest.mark.parametrize(
+    ("film_types", "film_type", "expected"), [((), "positive", "negative"), (tuple(FILM_TYPES), "positive", "positive")]
+)
+def test_prescan_previews_as_the_film_type_reads(monkeypatch, film_types, film_type, expected) -> None:
+    """A device told nothing about the film (Plustek) previews it as a negative, as Quick Scan does."""
+    device = replace(SE_DEVICE, capabilities=replace(SE_DEVICE.capabilities, film_types=film_types))
+    sidebar, _ = _sidebar(device, settings={"backend": "plustek", "film_type": film_type})
+    seen: list[str] = []
+
+    class _FakeDialog:
+        def __init__(self, controller, device, *, initial_window=None, film_type="negative", parent=None, repo=None) -> None:
+            seen.append(film_type)
+
+        def exec(self) -> bool:
+            return False
+
+    monkeypatch.setattr("negpy.desktop.view.widgets.prescan_dialog.PrescanCropDialog", _FakeDialog)
+
+    sidebar._on_prescan()
+
+    assert seen == [expected]
+
+
+def test_a_prescan_leaves_no_progress_on_the_panel() -> None:
+    """A Prescan's progress reaches the panel too, which never sees the Prescan end: a stuck bar hid
+    the message of the next Scan that could not start."""
+    sidebar, controller = _sidebar(SE_DEVICE, settings={"backend": "plustek"})
+    for fraction in (0.02, 0.5, 1.0):
+        controller.scan_progress.emit(fraction, "Scanning")
+    assert sidebar.status_strip.showing() != "progress"
+
+    sidebar.output.folder_edit.setText(os.path.join(_OUT, "no-such-folder"))
+    sidebar._on_scan()
+    assert sidebar.status_strip.showing() == "message"
+    assert "Output folder does not exist" in sidebar.status_strip.message()
+
+
+def test_a_scan_shows_its_progress_on_the_panel() -> None:
+    sidebar, controller = _sidebar(SE_DEVICE, settings={"backend": "plustek"})
+    sidebar.output.folder_edit.setText(_OUT)
+    sidebar._on_scan()
+    controller.scan_progress.emit(0.5, "Scanning")
+    assert sidebar.status_strip.showing() == "progress"
+    assert sidebar.status_strip._bar.value() == 50
 
 
 def test_full_capability_device_gets_the_strip_preview_window_control(monkeypatch) -> None:
@@ -755,6 +812,7 @@ def test_lockout_scan_error_shows_message_box(monkeypatch) -> None:
 
 def test_indeterminate_scan_phase_uses_busy_progress_bar() -> None:
     sidebar, _ = _sidebar(SE_DEVICE, settings={"backend": "plustek"})
+    sidebar.set_scanning(True)
     sidebar._on_scan_progress(0.85, "Merging exposures")
     bar = sidebar.status_strip._bar
     assert bar.minimum() == 0
@@ -775,6 +833,69 @@ def test_a_measured_strip_device_shows_the_nkscan_controls() -> None:
     assert [sidebar.samples_btn.findData(n) for n in (1, 2, 4, 8, 16)] == [0, 1, 2, 3, 4]
     assert sidebar.samples_btn.count() == 5
     assert [sidebar.format_combo.itemData(i) for i in range(sidebar.format_combo.count())] == [None, "135", "66"]
+
+
+def test_the_format_combo_names_each_format() -> None:
+    sidebar, _ = _sidebar(NKSCAN_DEVICE)
+    assert [sidebar.format_combo.itemText(i) for i in range(sidebar.format_combo.count())] == ["Auto", "35mm", "6×6"]
+
+
+_WB_DEVICE = replace(NKSCAN_DEVICE, capabilities=replace(NKSCAN_CAPS, white_balance_lock=True))
+
+
+def _scan_params(sidebar, controller):
+    sidebar.output.folder_edit.setText(_OUT)
+    sidebar._on_scan()
+    sidebar.set_scanning(False)
+    return controller.started[-1][1]
+
+
+def test_the_white_balance_lock_starts_from_the_film() -> None:
+    sidebar, controller = _sidebar(_WB_DEVICE)
+    assert sidebar.wb_lock_btn.isVisibleTo(sidebar) is True
+    assert _scan_params(sidebar, controller).params.lock_white_balance is False
+    sidebar.film_type_btn.setCurrentIndex(sidebar.film_type_btn.findData("positive"))
+    assert sidebar.wb_lock_btn.isChecked() is True
+    assert _scan_params(sidebar, controller).params.lock_white_balance is True
+
+
+def test_a_white_balance_lock_choice_stays_with_its_film() -> None:
+    sidebar, controller = _sidebar(_WB_DEVICE)
+    sidebar.film_type_btn.setCurrentIndex(sidebar.film_type_btn.findData("positive"))
+    sidebar.wb_lock_btn.setChecked(False)
+    sidebar.film_type_btn.setCurrentIndex(sidebar.film_type_btn.findData("negative"))
+    assert sidebar.wb_lock_btn.isChecked() is False
+    sidebar.film_type_btn.setCurrentIndex(sidebar.film_type_btn.findData("positive"))
+    assert sidebar.wb_lock_btn.isChecked() is False
+    assert sidebar.settings.white_balance_lock == {"positive": False}
+    assert _scan_params(sidebar, controller).params.lock_white_balance is False
+
+
+def test_a_device_without_the_lock_hides_it_and_sends_none() -> None:
+    sidebar, controller = _sidebar(NKSCAN_DEVICE)
+    assert sidebar.wb_lock_btn.isVisibleTo(sidebar) is False
+    assert _scan_params(sidebar, controller).params.lock_white_balance is None
+
+
+def test_the_request_names_the_film_only_where_the_device_takes_one() -> None:
+    sidebar, controller = _sidebar(NKSCAN_DEVICE)
+    sidebar.film_type_btn.setCurrentIndex(sidebar.film_type_btn.findData("positive"))
+    assert _scan_params(sidebar, controller).film_type == "positive"
+    sidebar, controller = _sidebar(MINIMAL_DEVICE)
+    assert _scan_params(sidebar, controller).film_type == ""
+
+
+def test_calibrate_shows_where_the_device_can_and_locks_the_panel_until_done() -> None:
+    device = replace(NKSCAN_DEVICE, capabilities=replace(NKSCAN_CAPS, calibrate=True))
+    sidebar, controller = _sidebar(device)
+    assert sidebar.calibrate_widget.isVisibleTo(sidebar) is True
+    sidebar.calibrate_btn.click()
+    assert controller.calibrated_ids == [device.id]
+    assert sidebar.scan_btn.isEnabled() is False
+    controller.scan_calibrated.emit()
+    assert sidebar.scan_btn.isEnabled() is True
+    plain, _ = _sidebar(NKSCAN_DEVICE)
+    assert plain.calibrate_widget.isVisibleTo(plain) is False
 
 
 def test_a_sane_device_shows_none_of_them() -> None:
@@ -1613,3 +1734,176 @@ def test_frames_past_the_holders_slots_refuse_the_scan() -> None:
     assert sidebar.scan_btn.isEnabled() is False
     sidebar._on_scan()
     assert controller.started == []
+
+
+PLUSTEK_CAPS = ScannerCapabilities(
+    ir_channel=False,
+    supported_dpi=(1800, 3600, 7200),
+    supported_depths=(16,),
+    sources=(ScanMode.TRANSPARENCY,),
+    max_area_mm=(24.0, 36.0),
+    auto_exposure=True,
+    multi_exposure=True,
+    max_n_passes=9,
+    max_samples=2,
+)
+PLUSTEK_DEVICE = ScannerDevice(id="plustek:1", vendor="Plustek", model="OpticFilm 8100", capabilities=PLUSTEK_CAPS)
+
+PLUSTEK_BUTTON_CAPS = replace(PLUSTEK_CAPS, button_scan=True)
+PLUSTEK_BUTTON_DEVICE = ScannerDevice(id="plustek:2", vendor="Plustek", model="OpticFilm 8200i", capabilities=PLUSTEK_BUTTON_CAPS)
+
+
+def _preset(sidebar: ScanSidebar) -> str:
+    return sidebar.quality_btn.currentData()
+
+
+def test_quality_presets_set_the_controls_and_any_manual_change_reads_custom():
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE)
+
+    assert not sidebar.quality_widget.isHidden()
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("max"))
+    assert sidebar._capture_mode() == ScanCaptureMode.MULTI_PASS
+    assert sidebar._passes_slider_value() == 2 and sidebar._samples() == 2 and sidebar.ae_btn.isChecked()
+    assert "Max quality" in sidebar.quality_hint.text()
+
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("dense"))
+    assert sidebar._capture_mode() == ScanCaptureMode.ADAPTIVE_ME and not sidebar.ae_btn.isChecked()
+    assert _preset(sidebar) == "dense"
+
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("fast"))
+    assert _preset(sidebar) == "fast" and sidebar._samples() == 1 and not sidebar.ae_btn.isChecked()
+
+    sidebar.ae_btn.setChecked(True)
+    assert _preset(sidebar) == "clean"
+    sidebar.passes_slider.setValue(3)
+    sidebar._set_capture_mode(ScanCaptureMode.MULTI_PASS)
+    sidebar._update_settings_from_ui()
+    assert _preset(sidebar) == "custom"
+    assert sidebar.quality_hint.text().startswith("Custom")
+
+
+def test_a_scanner_without_auto_exposure_lists_no_profile_that_needs_it():
+    caps = replace(PLUSTEK_CAPS, auto_exposure=False)
+    sidebar, _ = _sidebar(replace(PLUSTEK_DEVICE, capabilities=caps), settings={"samples": 2, "auto_exposure": True})
+
+    combo = sidebar.quality_btn
+    assert not sidebar.quality_widget.isHidden()
+    assert [combo.itemData(i) for i in range(combo.count())] == ["fast", "quick", "dense", "dense_max", "custom"]
+    assert _preset(sidebar) == "quick"
+    combo.setCurrentIndex(combo.findData("dense"))
+    assert sidebar._capture_mode() == ScanCaptureMode.ADAPTIVE_ME
+    assert str(combo.itemData(3, Qt.ItemDataRole.ToolTipRole)).startswith("Dense film max")
+
+
+def test_quality_presets_are_hidden_for_other_scanners():
+    sidebar, _ = _sidebar(FULL_DEVICE)
+
+    assert sidebar.quality_widget.isHidden() and sidebar.quality_hint.isHidden()
+
+
+def test_quality_hint_scales_with_the_resolution_and_warns_above_3600():
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE)
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("max"))
+    assert "about 13 min" in sidebar.quality_hint.text() and "3600 dpi" in sidebar.quality_hint.text()
+
+    sidebar.dpi_combo.setCurrentText("1800")
+    assert "about 6 min" in sidebar.quality_hint.text()
+
+    sidebar.dpi_combo.setCurrentText("7200")
+    text = sidebar.quality_hint.text()
+    assert "about 26 min" in text and "no extra detail" in text
+
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("dense_max"))
+    assert sidebar._capture_mode() == ScanCaptureMode.ADAPTIVE_MULTI_PASS and sidebar._passes_slider_value() == 2
+
+
+def test_quality_preset_reflects_saved_settings_when_the_device_connects():
+    saved = {"samples": 2, "auto_exposure": True, "multi_exposure_mode": "off", "n_passes": 1}
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE, settings=saved)
+
+    assert sidebar._samples() == 2 and sidebar.ae_btn.isChecked()
+    assert _preset(sidebar) == "low_noise"
+    assert sidebar.quality_hint.text().startswith("Low noise")
+
+
+def test_quick_low_noise_preset_is_multi_sampling_alone():
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE)
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("quick"))
+
+    assert sidebar._capture_mode() == ScanCaptureMode.SINGLE_PASS
+    assert sidebar._samples() == 2 and not sidebar.ae_btn.isChecked()
+    assert _preset(sidebar) == "quick" and "about 2 min" in sidebar.quality_hint.text()
+
+
+def test_quality_hint_states_the_snr_gain():
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE)
+    sidebar.quality_btn.setCurrentIndex(sidebar.quality_btn.findData("quick"))
+
+    assert "SNR about ×2 vs Fast (estimate)" in sidebar.quality_hint.text()
+
+
+def test_quality_dropdown_lists_time_and_snr_for_each_preset_and_follows_dpi():
+    sidebar, _ = _sidebar(PLUSTEK_DEVICE)
+    tips = [str(sidebar.quality_btn.itemData(i, Qt.ItemDataRole.ToolTipRole) or "") for i in range(sidebar.quality_btn.count())]
+
+    assert any(t.startswith("Max quality") and "about 13 min" in t and "SNR about ×5-8" in t for t in tips)
+    assert all(len(sidebar.quality_btn.itemText(i)) < 20 for i in range(sidebar.quality_btn.count())), "the face keeps the short names"
+
+    sidebar.dpi_combo.setCurrentText("1800")
+    tips = [str(sidebar.quality_btn.itemData(i, Qt.ItemDataRole.ToolTipRole) or "") for i in range(sidebar.quality_btn.count())]
+    assert any(t.startswith("Max quality") and "about 6 min" in t for t in tips)
+
+
+# ── scanner button poll ──────────────────────────────
+
+
+def test_button_toggle_visible_and_checked_only_for_button_scan_device() -> None:
+    sidebar, _ = _sidebar(PLUSTEK_BUTTON_DEVICE)
+    assert sidebar.button_btn.isVisibleTo(sidebar) is True
+    assert sidebar.button_btn.isChecked() is True
+
+    sidebar, _ = _sidebar(FULL_DEVICE)
+    assert sidebar.button_btn.isVisibleTo(sidebar) is False
+
+
+def test_poll_button_asks_the_controller_once() -> None:
+    sidebar, controller = _sidebar(PLUSTEK_BUTTON_DEVICE)
+    sidebar._poll_button()
+    assert controller.button_polls == [PLUSTEK_BUTTON_DEVICE.id]
+
+    sidebar._poll_button()  # a poll is already in flight: nothing
+    assert controller.button_polls == [PLUSTEK_BUTTON_DEVICE.id]
+
+
+def test_button_polled_starts_one_scan_then_waits_for_release() -> None:
+    sidebar, controller = _sidebar(PLUSTEK_BUTTON_DEVICE)
+    started: list = []
+    sidebar._on_scan = lambda: started.append(1)
+
+    sidebar._on_button_polled(PLUSTEK_BUTTON_DEVICE.id, True)
+    assert len(started) == 1
+
+    sidebar._on_button_polled(PLUSTEK_BUTTON_DEVICE.id, True)  # still held down
+    assert len(started) == 1
+
+    sidebar._on_button_polled(PLUSTEK_BUTTON_DEVICE.id, False)  # released
+    sidebar._button_blocked_until = 0.0  # the 2.5 s re-arm window has passed
+    sidebar._on_button_polled(PLUSTEK_BUTTON_DEVICE.id, True)
+    assert len(started) == 2
+
+
+def test_button_polled_ignored_while_scanning() -> None:
+    sidebar, _ = _sidebar(PLUSTEK_BUTTON_DEVICE)
+    started: list = []
+    sidebar._on_scan = lambda: started.append(1)
+
+    sidebar.set_scanning(True)
+    sidebar._on_button_polled(PLUSTEK_BUTTON_DEVICE.id, True)
+    assert started == []
+
+
+def test_poll_button_skipped_when_toggle_is_off() -> None:
+    sidebar, controller = _sidebar(PLUSTEK_BUTTON_DEVICE)
+    sidebar.button_btn.setChecked(False)
+    sidebar._poll_button()
+    assert controller.button_polls == []

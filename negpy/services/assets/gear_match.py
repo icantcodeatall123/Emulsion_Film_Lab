@@ -77,6 +77,13 @@ def _whole_runs(text: str) -> set:
     return {"".join(words[i:j]) for i in range(len(words)) for j in range(i + 1, min(i + 5, len(words) + 1))}
 
 
+def _in_run(token: str, squashed: str) -> bool:
+    """A digit at either end of the token must not continue into more digits: "phoenix2" is not in "phoenix200"."""
+    head = r"(?<!\d)" if token[0].isdigit() else ""
+    tail = r"(?!\d)" if token[-1].isdigit() else ""
+    return re.search(head + re.escape(token) + tail, squashed) is not None
+
+
 def _match_strength(folder_tokens: set, folder_squashed: str, name_parts: list) -> tuple[int, int, int, int]:
     """(score, specificity, whole, named). Score 2 for a folder token that carries a digit (portra400, hp5) or the
     whole name as a run (penf); 1 for a shared word; 0 for none. Specificity counts the shared folder
@@ -90,7 +97,8 @@ def _match_strength(folder_tokens: set, folder_squashed: str, name_parts: list) 
     candidate_tokens = _tokens(name)
     candidate_squashed = _squash(name)
     shared = folder_tokens & candidate_tokens
-    runs = {t for t in folder_tokens if len(t) >= 3 and t in candidate_squashed}
+    # A bare number is a film speed: only a whole word of the name matches it, or "Delta 100" finds the Nikon F100.
+    runs = {t for t in folder_tokens if len(t) >= 3 and not t.isdigit() and _in_run(t, candidate_squashed)}
     matched = shared | runs
     name_runs = set().union(*(_whole_runs(p) for p in name_parts if p))
     whole = len(matched & name_runs)

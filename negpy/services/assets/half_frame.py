@@ -230,9 +230,20 @@ def slice_half(
     ``crop_rect`` is normalized x1,y1,x2,y2 (None = full frame); ``split_x`` and ``gutter_thickness`` are
     fractions of the cropped extent along ``split_axis`` ("x" cuts left/right, "y" top/bottom).
     """
-    h, w = buf.shape[:2]
-    y1, y2, x1, x2 = _slice_half_bounds(h, w, half, split_x, crop_rect, gutter_thickness, split_axis)
+    y1, y2, x1, x2 = slice_half_window(buf.shape[:2], half, split_x, crop_rect, gutter_thickness, split_axis)
     return buf[y1:y2, x1:x2]
+
+
+def slice_half_window(
+    shape: tuple[int, int],
+    half: int,
+    split_x: float,
+    crop_rect: Optional[tuple[float, float, float, float]] = None,
+    gutter_thickness: float = 0.0,
+    split_axis: str = "x",
+) -> tuple[int, int, int, int]:
+    """The (top, bottom, left, right) that ``slice_half`` cuts out of a buffer of ``shape``."""
+    return _slice_half_bounds(shape[0], shape[1], half, split_x, crop_rect, gutter_thickness, split_axis)
 
 
 def asset_slice(file_info: Dict[str, Any]) -> Optional[tuple]:
@@ -344,7 +355,7 @@ def remap_workspace_config(config: "WorkspaceConfig", half: int, old_geom: HalfG
         return (new_points, size, sx - nx, sy - ny)
 
     retouch = config.retouch
-    heal_strokes = [stroke(*s) for s in retouch.manual_heal_strokes]
+    heal_strokes = [(*stroke(*s[:4]), *s[4:]) for s in retouch.manual_heal_strokes]
     dust_spots = [(*pt((x, y)), size) for (x, y, size) in retouch.manual_dust_spots]
     scratch_lines = [(*pt((x0, y0)), *pt((x1, y1)), width) for (x0, y0, x1, y1, width) in retouch.scratch_lines]
     clone_strokes = [(*stroke(*c[:4]), *c[4:]) for c in retouch.clone_strokes]

@@ -24,11 +24,12 @@ from negpy.desktop.controller import AppController
 from negpy.desktop.session import ToolMode
 from negpy.infrastructure.loaders.constants import SUPPORTED_RAW_EXTENSIONS
 from negpy.desktop.converters import ImageConverter
+from negpy.desktop.view.canvas.film_view import FilmView, film_to_texture, film_view, print_film_scale, print_view
 from negpy.desktop.view.canvas.hud import INFO_BASIC, INFO_FULL, frame_info
 from negpy.desktop.view.canvas.reference_pane import ReferencePane
 from negpy.desktop.view.canvas.toolbar import ActionToolbar, frame_position
 from negpy.desktop.view.canvas.widget import ImageCanvas
-from negpy.desktop.view.keyboard_shortcuts import SpacePanKeyFilter, setup_keyboard_shortcuts
+from negpy.desktop.view.keyboard_shortcuts import RetouchDeleteKeyFilter, SpacePanKeyFilter, setup_keyboard_shortcuts
 from negpy.desktop.view.mac_menu_bar import install_mac_menus
 from negpy.desktop.view.shortcut_hints import HINT_MS, ShortcutHints
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
@@ -105,6 +106,7 @@ class _EmptyStateOverlay(QWidget):
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
+        self.setCursor(Qt.CursorShape.ArrowCursor)
         parent.installEventFilter(self)
 
         layout = QVBoxLayout(self)
@@ -170,6 +172,10 @@ class MainWindow(QMainWindow):
         self.controller = controller
         self.state = controller.state
         self._export_size_shape: Optional[tuple[int, ...]] = None
+        # (buffer size, picture rect) of the last print.
+        self._print_layout: Optional[tuple] = None
+        # (print layout, print pixels per film pixel) of a Fine Rotation drag, or () when it began on a fitted canvas.
+        self._film_layout: Optional[tuple] = None
         self._launch_request = None
         controller.launch_export_done.connect(self._on_launch_export_done)
 
@@ -182,6 +188,7 @@ class MainWindow(QMainWindow):
         self.shortcut_manager = setup_keyboard_shortcuts(self)
         self.space_pan_filter = SpacePanKeyFilter(self)
         self.space_pan_filter.space_held_changed.connect(self.canvas.set_space_pan_held)
+        self.retouch_delete_filter = RetouchDeleteKeyFilter(self)
         # macOS only: the global menu bar costs no window space, and elsewhere this is a
         # no-op. After the shortcut manager, whose actions the menu items dispatch through.
         self.mac_menus = install_mac_menus(self)
@@ -216,6 +223,9 @@ class MainWindow(QMainWindow):
         space_pan_filter = getattr(self, "space_pan_filter", None)
         if space_pan_filter is not None:
             space_pan_filter.uninstall()
+        retouch_delete_filter = self.retouch_delete_filter
+        if retouch_delete_filter is not None:
+            retouch_delete_filter.uninstall()
         try:
             geo = self.normalGeometry() if self.isMaximized() or self.isFullScreen() else self.geometry()
             self.controller.session.repo.save_global_settings(
@@ -472,6 +482,8 @@ class MainWindow(QMainWindow):
         ToolMode.WB_PICK: tr("WB Picker"),
         ToolMode.CROP_MANUAL: tr("Crop"),
         ToolMode.DUST_PICK: tr("Heal"),
+        ToolMode.SCRATCH_PICK: tr("Scratch"),
+        ToolMode.SCRATCH_LINE: tr("Line"),
         ToolMode.CLONE: tr("Clone"),
     }
 
@@ -709,10 +721,19 @@ class MainWindow(QMainWindow):
         """The frame on the canvas as displayed now; the pane keeps it until pinned again."""
         shown = self.state.canvas_value
         buffer = shown("base_positive")
+        if self.state.peek_frame is None:
+            if self.canvas._compare_awaiting_edit:
+                return None
+            if isinstance(self.canvas._last_buffer, GPUTexture):
+                buffer = self.canvas._last_buffer
         if not self.state.current_file_path or buffer is None or shown("splash"):
             return None
+        if self.canvas.film is not None and buffer is self.canvas._last_buffer:
+            buffer = self.canvas.overlay.shown_frame()
+            if buffer is None:
+                return None
         if isinstance(buffer, GPUTexture):
-            buffer = buffer.readback()[:, :, :3]
+            buffer = buffer.read_rgb()
         display_cs, monitor, proof = self.controller.display_transform_params(proofed=bool(shown("proof", True)))
         return ImageConverter.to_qimage(np.ascontiguousarray(buffer, dtype=np.float32), display_cs, monitor, proof)
 
@@ -738,6 +759,9 @@ class MainWindow(QMainWindow):
         self.toolbar.set_light_table(on)
         view = self.file_browser.light_table_view
         if on:
+            panel = self.right_panel
+            if panel is not None:
+                panel._suspended_tool = None
             self.controller.cancel_active_tool()
             self.controller.reset_all_peeks()
             self._strip_open_before_light_table = self.film_strip_expanded()
@@ -795,6 +819,7 @@ class MainWindow(QMainWindow):
             self.controller.flatfield_peek_changed,
         ):
             peek.connect(lambda on: on and self.set_light_table(False))
+            peek.connect(lambda _on: self.canvas.overlay.sync_retouch_hover())
         table = browser.light_table_view
         self.toolbar.frames_per_row.valueChanged.connect(lambda columns: table.set_columns(round(columns)))
         table.columns_changed.connect(self._sync_frames_per_row)
@@ -819,6 +844,10 @@ class MainWindow(QMainWindow):
         self.toolbar.btn_toggle_right.clicked.connect(self.toggle_controls_dock)
         self.toolbar.btn_toggle_library.clicked.connect(self.toggle_library_panel)
         self.controller.image_updated.connect(self._on_image_updated)
+        self.controller.display_transform_changed.connect(self._on_display_transform_changed)
+        self.controller.rotation_live.connect(self._on_rotation_live)
+        self.controller.rotation_live_ended.connect(self.canvas.gpu_widget.end_turn)
+        self.controller.film_moved.connect(self._place_film)
         self.controller.preview_loaded.connect(self._refresh_image_info)
         self.controller.loading_started.connect(self._on_loading_started)
         self.controller.gpu_textures_released.connect(self.canvas.release_gpu_texture)
@@ -827,10 +856,13 @@ class MainWindow(QMainWindow):
         self.controller.image_updated.connect(lambda *_: self._refresh_image_info())
         self.controller.load_failed.connect(self._on_load_failed)
         self.controller.zoom_changed.connect(self._on_zoom_info_changed)
+        self.controller.zoom_changed.connect(self._refit_film)
 
         # Metadata updates only on persistent history changes or file selection
         self.controller.session.history_changed.connect(self._refresh_image_info)
         self.controller.session.file_selected.connect(lambda _: self._refresh_image_info())
+        self.controller.session.file_selected.connect(lambda _: self.canvas.overlay.on_file_changed())
+        self.controller.preview_load_requested.connect(lambda _: self.canvas.overlay.sync_retouch_hover())
         self.controller.session.asset_model.layoutChanged.connect(lambda *_: self._refresh_image_info())
         self.controller.session.session_emptied.connect(self._on_session_emptied)
 
@@ -863,11 +895,12 @@ class MainWindow(QMainWindow):
             signal.connect(self._leave_empty_light_table)
         self.controller.session.settings_synced.connect(lambda msg: self.canvas.hud.showMessage(msg, timeout=2500))
         self.controller.tool_sync_requested.connect(self._sync_tool_buttons)
-        self.controller.config_updated.connect(self.canvas.overlay.update)
+        self.controller.config_updated.connect(self.canvas.overlay.on_config_updated)
         self.controller.analysis_buffer_preview_requested.connect(self.canvas.overlay.show_analysis_buffer)
         self.controller.analysis_buffer_drag_changed.connect(self.canvas.overlay.set_analysis_buffer_dragging)
         self.controller.rotation_guide_requested.connect(self.canvas.overlay.show_rotation_grid)
         self.controller.rotation_guide_requested.connect(self.canvas.overlay.show_crop_preview)
+        self.controller.rotation_guide_dropped.connect(self.canvas.overlay.hide_rotation_guides)
         self.controller.crop_guide_changed.connect(self.canvas.overlay.update)
         self.controller.dust_overlay_changed.connect(self.canvas.overlay.update)
         self.controller.zones_overlay_changed.connect(lambda _on: self.canvas.overlay.update())
@@ -890,8 +923,11 @@ class MainWindow(QMainWindow):
         self.controller.roll_registration_requested.connect(self._show_roll_film)
         self.controller.file_registration_requested.connect(self._show_file_film)
         self.controller.compare_frame_ready.connect(self.canvas.refresh_compare)
+        self.controller.compare_render_starting.connect(self.canvas.preserve_gpu_edit)
+        self.controller.compare_before_staged.connect(self.canvas.stage_compare_before)
         self.controller.compare_changed.connect(lambda _on: self.canvas.refresh_compare())
-        self.controller.compare_hold_changed.connect(lambda _on: self.canvas.overlay.update())
+        self.controller.compare_hold_changed.connect(lambda _on: self.canvas.overlay.on_compare_hold_changed())
+        self.controller.compare_hold_changed.connect(lambda _on: self.canvas.refresh_compare())
         self.controller.test_strip_changed.connect(lambda _up: self.canvas.overlay.on_test_strip_changed())
         self.canvas.test_strip_picked.connect(self.controller.apply_test_strip_pick)
         self.canvas.paper_strip_kept.connect(self.controller.keep_paper_strip)
@@ -1084,6 +1120,8 @@ class MainWindow(QMainWindow):
         if buffer is None:
             logger.warning("Render completed but 'base_positive' not found in metrics")
             return
+        if shown("rotation_view") and self.state.preview_raw is None:
+            return  # the source loads again, and a render follows
         content_rect = shown("content_rect")
 
         # The export render carries its own mat.
@@ -1107,7 +1145,7 @@ class MainWindow(QMainWindow):
                         PrintService.effective_border_color(finish_conf, self.state.config.toning),
                         # Capped at what this frame holds: the CPU layout resamples the
                         # content to the preview long edge, and a smaller buffer must not
-                        # be upscaled into it (see GPUEngine._calculate_layout_dims).
+                        # be upscaled into it (see GPUEngine.layout_dims).
                         min(APP_CONFIG.preview_render_size, max(buffer.shape[:2])),
                         finish=finish_conf,
                     )
@@ -1120,12 +1158,104 @@ class MainWindow(QMainWindow):
         display_cs, monitor_bytes, proof = self.controller.display_transform_params(
             splash=bool(shown("splash")), proofed=bool(shown("proof", True))
         )
-        self.canvas.update_buffer(buffer, display_cs, content_rect=content_rect, monitor_icc_bytes=monitor_bytes, proof=proof)
+        film = None
+        if shown("rotation_view") and hasattr(buffer, "width"):
+            film = self._film_now()
+        elif not shown("crop_preview_full"):
+            size = (buffer.width, buffer.height) if hasattr(buffer, "width") else buffer.shape[1::-1]
+            self._print_layout, self._film_layout = (size, content_rect or (0, 0, *size)), None
+        self.canvas.gpu_widget.set_shown_rotation(*self._shown_rotation(buffer, content_rect))
+        self.canvas.update_buffer(
+            buffer,
+            display_cs,
+            content_rect=content_rect,
+            monitor_icc_bytes=monitor_bytes,
+            proof=proof,
+            film=film,
+        )
         # An export frame of a new size opens at 100%: Export Size is for judging pixels. An edit
         # that keeps the size keeps the zoom and pan.
-        if shown("export_view") and buffer.shape[:2] != self._export_size_shape:
+        # The export frame stays the peek until the next render lands, so the view must be on too.
+        if shown("export_view") and self.state.export_size_view and buffer.shape[:2] != self._export_size_shape:
             self._export_size_shape = buffer.shape[:2]
             self.canvas.zoom_to_percent(100.0)
+
+    def _on_display_transform_changed(self) -> None:
+        """Repaint the frame on screen through the new display LUT, before the render the
+        controller also starts. The loading spinner is not touched: no new frame came in."""
+        # A cleared canvas (a failed load) stays clear, although last_metrics keeps the old frame.
+        if self.canvas.display_size() is None or self.state.canvas_value("base_positive") is None:
+            return
+        self._on_image_updated()
+        self._refresh_image_info()
+
+    def _zoomed_in(self) -> bool:
+        """Wheel steps in and back out end next to 1.0, not on it."""
+        return self.canvas.zoom_level > 1.001
+
+    def _film_view(self, geometry) -> FilmView:
+        """The whole film under `geometry`. A zoomed-in canvas keeps the crop where the print has it, because the
+        user zoomed to a detail there. With the print on its way, the film is laid out as that print."""
+        raw, layout = self.state.preview_raw, self._print_layout
+        if self.controller.print_awaited and self.controller.hand_geometry is None:
+            self._film_layout = None
+            return print_view(replace(self.state.config, geometry=geometry), raw.shape, self.controller.preview_long_edge(raw))
+        fitted = film_view(geometry, raw.shape)
+        if self.state.active_tool == ToolMode.CROP_MANUAL:
+            held = self.canvas.film
+            stays = self._zoomed_in() and held is not None and held.paper is None
+            # Zoomed in on a detail, the film turns in place until the canvas fits it again.
+            stays = stays and np.allclose(held.placement[4:], fitted.placement[4:])
+            return replace(fitted, placement=held.placement) if stays else fitted
+        if self._film_layout is None:
+            film = self.canvas.film
+            if film is not None and film.paper is not None:
+                layout = film.layout  # the drag begins before the last one's print is there
+            # Held for the drag: a crop that shrinks with the angle shrinks on screen, and the film keeps its size.
+            zoomed = self._zoomed_in() and layout is not None
+            self._film_layout = (layout, print_film_scale(fitted, layout)) if zoomed else ()
+        return film_view(geometry, raw.shape, *self._film_layout) if self._film_layout else fitted
+
+    def _film_now(self) -> FilmView:
+        """The film as the edit has it, on a texture that may be from before a quarter turn or flip."""
+        geometry, rendered = self.controller.film_geometry(), self.state.canvas_value("rotation_view")
+        finish = self.state.config.finish
+        vignette = finish.vignette_stops, finish.vignette_size, finish.vignette_roundness
+        return replace(self._film_view(geometry), to_texture=film_to_texture(geometry, rendered), vignette=vignette)
+
+    def _on_rotation_live(self, geometry) -> None:
+        """Turn the picture on screen now, ahead of any render."""
+        if self.state.compare_mode:
+            self.canvas.gpu_widget.end_turn()  # the other half of the split turns with the render only
+        else:
+            self.canvas.gpu_widget.turn_to(geometry.fine_rotation)
+        self._place_film()
+
+    def _refit_film(self) -> None:
+        if not self._zoomed_in() and self.state.active_tool == ToolMode.CROP_MANUAL:
+            self._place_film()
+
+    def _place_film(self) -> None:
+        """Turn the film on screen as the edit has it, or crop it as its print when that is on the way."""
+        shown = self.state.canvas_value
+        this_photo = shown("rotation_view") and shown("source_hash") == self.state.current_file_hash
+        if self.canvas.film is not None and self.state.preview_raw is not None and this_photo:
+            self.canvas.show_film(self._film_now())
+
+    def _shown_rotation(self, buffer, content_rect):
+        """Fine Rotation of these pixels and the point the print turns about until the whole film arrives, or None
+        where a plain turn is not the edit: a print border, which stays upright."""
+        shown = self.state.canvas_value
+        identity, raw = shown("render_identity"), self.state.preview_raw
+        if raw is None or not hasattr(buffer, "width") or not identity or shown("crop_preview_full"):
+            return None, (0.5, 0.5)
+        if content_rect and tuple(content_rect) != (0, 0, buffer.width, buffer.height):
+            return None, (0.5, 0.5)
+        geometry = identity[1].geometry
+        if geometry.crop_from_auto:
+            return geometry.fine_rotation, (0.5, 0.5)
+        x1, y1, x2, y2 = film_view(geometry, raw.shape).crop
+        return geometry.fine_rotation, ((0.5 - x1) / (x2 - x1), (0.5 - y1) / (y2 - y1))
 
     def _refresh_image_info(self) -> None:
         """Updates the frame info in the canvas strip."""
@@ -1136,7 +1266,7 @@ class MainWindow(QMainWindow):
             self.canvas.hud.update_info("", "")
             return
         self.canvas.hud.set_advisory(self._canvas_advisory())
-        w, h = st.original_res
+        h, w = st.original_res
         proof = ""
         if st.soft_proof_enabled:
             proof = os.path.splitext(os.path.basename(st.proof_icc_path))[0] if st.proof_icc_path else tr("Export profile")
@@ -1145,7 +1275,7 @@ class MainWindow(QMainWindow):
                 st.canvas_info_level,
                 st.config,
                 os.path.basename(st.current_file_path),
-                f"{w} x {h} px",
+                f"{w} × {h} px",
                 self.canvas.overlay.recipe(brief=st.canvas_info_level == INFO_BASIC, with_frame=False),
                 frame_position(self.controller.session.asset_model, st.selected_file_idx),
                 proof,
@@ -1214,6 +1344,8 @@ class MainWindow(QMainWindow):
         """Updates toggle button states to match active_tool."""
         mode = self.state.active_tool
         self.canvas.set_tool_mode(mode)
+        if mode == ToolMode.CROP_MANUAL:
+            self._place_film()  # the box is the film's, which can be behind the edit
 
         self.controls_panel.color_sidebar.pick_wb_btn.setChecked(mode == ToolMode.WB_PICK)
         self.controls_panel.autocrop_sidebar.manual_crop_btn.setChecked(mode == ToolMode.CROP_MANUAL)
