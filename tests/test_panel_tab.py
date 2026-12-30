@@ -53,7 +53,8 @@ def _image(tab, width: int, height: int = 38):
 
 def test_the_tab_in_front_is_a_lighter_cell(qapp):
     tab = PanelTab("mdi6.crop", "Geometry")
-    probe = (THEME.space_xs + THEME.space_sm, 19)
+    # Between the top hairline and the content: a wide font's name can cover any point of the middle row.
+    probe = (50, 3)
     rest = _image(tab, 105).pixelColor(*probe).name()
     tab.setChecked(True)
 

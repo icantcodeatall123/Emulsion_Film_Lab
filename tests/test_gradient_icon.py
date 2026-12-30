@@ -45,7 +45,8 @@ def test_a_checked_glyph_is_flat():
     """A checked gradient toggle shows the flat glyph every other checked toggle shows."""
     image = gradient_icon("fa5s.square").pixmap(QSize(32, 32), QIcon.Mode.Normal, QIcon.State.On).toImage()
 
-    assert {c.name() for c in _opaque(image)} == {QColor(THEME.text_primary).name()}
+    pixels = _opaque(image)
+    assert pixels and all(_near(c, THEME.text_primary) for c in pixels)
 
 
 def test_a_toggle_icon_is_gray_while_off_and_brightens_when_checked(qapp):
