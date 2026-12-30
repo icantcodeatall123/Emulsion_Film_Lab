@@ -207,3 +207,9 @@ UI copy, tooltips, `docs/USER_GUIDE.md` and the tour (`widgets/tutorial_steps.py
 - **Say it once.** A paragraph that states one constraint three ways buries it. A constraint shared by a function and its caller goes in the function that enforces it; the caller says nothing.
 - **No notes to a reviewer.** A comment asking someone to confirm, verify or check something is stale the day it merges, and outlives the answer. Open questions and things still to test go in the PR description. `TODO` is for work the code needs, not a message to a person.
 - **End on the constraint.** The last sentence of a comment, a docstring or a doc paragraph is a fact, not a conclusion about it ("the one question the pipeline cannot answer about itself", "this is what Esc is for").
+
+## Two-computer rules
+- Run `git pull` before you start work.
+- Work on a branch, not on `main`.
+- Commit and push the branch at the end of each session. Do not change the version number.
+- Merge to `main` and change the version number only when I ask for a release.
